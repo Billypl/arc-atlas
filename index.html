@@ -303,6 +303,21 @@ input.have { width: 62px; border: 1px solid var(--line); border-radius: 2px; pad
 input.have::-webkit-inner-spin-button, input.have::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
 input.have:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 .kept { font-size: 11px; color: var(--muted); border: 1px dashed var(--line); border-radius: 3px; padding: 0 5px; margin-left: 6px; }
+.st.miss { color: var(--raid); }
+.bp.miss { color: var(--raid); }
+.bp.have { color: var(--r-uncommon); }
+.bh { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-bottom: 8px; font-family: var(--f-display); font-weight: 600; font-size: 14px; }
+.bh .note { font-family: var(--f-body); font-weight: 400; }
+.bh input[type="search"] { padding: 4px 10px; border: 1px solid var(--line); border-radius: 3px; background: var(--surface); width: 240px; max-width: 100%; font: 13px var(--f-body); }
+.bsts { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px 24px; }
+.bst { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; }
+.bst .seg button { min-width: 30px; font-family: var(--f-mono); }
+.fchip.bpc[aria-pressed="false"] { text-decoration: none; }
+.unl td { vertical-align: top; }
+.unl .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.cnote { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 10px 14px; font-size: 13px; }
+.cnote.ok { color: var(--r-uncommon); }
+.clink { flex: 1 1 280px; min-width: 0; padding: 4px 8px; border: 1px solid var(--line); border-radius: 3px; background: var(--sunk); color: var(--ink); font: 12px var(--f-mono); }
 @media (prefers-reduced-motion: reduce) { .tw { transition: none; } .e, .n, .elab { transition: none; } }
 @media (max-width: 560px) { .search kbd { display: none; } .tab { padding-inline: 10px; font-size: 14px; } }
 </style>
@@ -317,6 +332,7 @@ input.have:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
       <ul id="sugg" class="sugg" role="listbox" hidden></ul>
     </div>
     <button class="btn thm" id="thm" aria-label="Przełącz jasny lub ciemny motyw" title="Jasny / ciemny motyw">◐</button>
+    <button class="btn fbtn" id="bbtn" aria-expanded="false" aria-controls="bpanel" title="Posiadane stoły i blueprinty">Moja baza<span class="fcount" id="bcount"></span></button>
     <button class="btn fbtn" id="fbtn" aria-expanded="false" aria-controls="fpanel">Filtry<span class="fcount" id="fcount"></span></button>
   </div>
   <div class="fpanel" id="fpanel" hidden>
@@ -324,6 +340,9 @@ input.have:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
       <div class="fhead"><span class="note">Kliknij kategorię, żeby ją ukryć. Ukryte przedmioty znikają z wyszukiwarki, drzew, rankingu i grafu.</span><span class="fchips"><button class="btn" id="fnone">Ukryj wszystko</button><button class="btn" id="freset">Pokaż wszystko</button></span></div>
       <div class="fchips" id="fchips"></div>
     </div>
+  </div>
+  <div class="fpanel" id="bpanel" hidden>
+    <div class="wrap" id="bbody"></div>
   </div>
 </header>
 
@@ -398,6 +417,7 @@ function init(data) {
   index(data);
   $("#stamp").textContent = `dane z wiki: ${data.fetched}`;
   renderFilters();
+  renderBase();
   $("#foot").innerHTML = `Źródło: <a href="${esc(data.source)}" target="_blank" rel="noopener">ARC Raiders Wiki</a> (Cargo: items, crafting, recycling, workshopUpgrades, projectItems, questItems; źródła łupu z sekcji „Sources” stron przedmiotów; amplifikacje ze stron Amplified Weapons i Amplified Research). ${NAMES.length} przedmiotów, ${data.recipes.length} przepisów, ${data.recycle.length} wpisów recyklingu. Pobrano ${esc(data.fetched)}.`;
   route();
 }
@@ -419,6 +439,13 @@ function index(data) {
   LONE = new Set(Object.keys(ITEMS).filter(n => !all.has(n)));
   NAMES = [...all, ...LONE].sort((a, b) => a.localeCompare(b));
   for (const n of NAMES) SLUG.set(slug(n), n);
+  const mx = new Map();
+  for (const r of data.recipes) for (const s of r.stations) { const [n, l] = stParse(s); if (l && !FREE_ST.has(n)) mx.set(n, Math.max(mx.get(n) || 0, l)); }
+  for (const u of data.upgrades) if (mx.has(u.station)) mx.set(u.station, Math.max(mx.get(u.station), u.level));
+  STATIONS = [...mx].sort((a, b) => a[0].localeCompare(b[0]));
+  BLUEPRINTS = new Map();
+  for (const r of data.recipes) if (r.blueprint) push(BLUEPRINTS, r.blueprint, r.out);
+  BLUEPRINTS = new Map([...BLUEPRINTS].sort((a, b) => a[0].localeCompare(b[0])));
 }
 
 /* ---------- category filters ---------- */
@@ -463,8 +490,95 @@ function needBadges(n) {
   if (resUse.has(n) && n !== "Research Points") b.push(`<span class="bd" title="Potrzebne do badań amplifikacji">badania ${resUse.get(n).length}</span>`);
   return b.length ? `<span class="badges">${b.join("")}</span>` : "";
 }
-const stations = r => r.stations.length ? `<span class="st">${r.stations.map(esc).join(" / ")}</span>` : "";
-const bp = r => r.blueprint ? `<span class="bp" title="${esc(r.blueprint)}">blueprint</span>` : "";
+/* ---------- my base: stations and blueprints ---------- */
+// BASE.st: {stół: posiadany poziom}, BASE.bp: posiadane blueprinty, BASE.on: czy uwzględniać je w przepisach.
+// Workbench (i Workshop) jest od początku, a craft „Inventory” zależy od umiejętności, których nie śledzimy: liczą się jako dostępne.
+const BASE = Object.assign({ on: false, st: {}, bp: [] }, store.get("arc-base", {}));
+const BASE_BP = new Set(BASE.bp);
+const saveBase = () => { BASE.bp = [...BASE_BP].sort(); store.set("arc-base", BASE); };
+const FREE_ST = new Set(["Inventory", "Workbench", "Workshop"]);
+let STATIONS = [], BLUEPRINTS = new Map(); // [[stół, maks. poziom]]; blueprint -> przedmioty, które odblokowuje
+const stParse = s => { const m = /^(.*) (\d+)$/.exec(s); return m ? [m[1], +m[2]] : [s, 0]; };
+const stOk = s => { const [n, l] = stParse(s); return FREE_ST.has(n) || (BASE.st[n] || 0) >= l; };
+// Czego brakuje do przepisu ({st: "Gunsmith 3" | null, bp: nazwa | null}); null, gdy zrobisz go teraz albo baza jest wyłączona.
+// Przy kilku stołach do wyboru brakujący to ten, do którego najbliżej (najmniej poziomów do ulepszenia).
+function lack(r) {
+  if (!BASE.on) return null;
+  let st = null;
+  if (r.stations.length && !r.stations.some(stOk)) {
+    const gap = ([n, l]) => l - (BASE.st[n] || 0);
+    st = r.stations.map(stParse).sort((a, b) => gap(a) - gap(b))[0].join(" ");
+  }
+  const bp = r.blueprint && !BASE_BP.has(r.blueprint) ? r.blueprint : null;
+  return st || bp ? { st, bp } : null;
+}
+const stations = r => {
+  if (!r.stations.length) return "";
+  const miss = BASE.on && !r.stations.some(stOk);
+  return `<span class="st${miss ? " miss" : ""}"${miss ? ` title="Nie masz tego stołu na tym poziomie (Moja baza)"` : ""}>${r.stations.map(esc).join(" / ")}</span>`;
+};
+const bp = r => !r.blueprint ? ""
+  : !BASE.on ? `<span class="bp" title="${esc(r.blueprint)}">blueprint</span>`
+  : BASE_BP.has(r.blueprint) ? `<span class="bp have" title="Masz: ${esc(r.blueprint)}">✓ blueprint</span>`
+  : `<span class="bp miss" title="Nie masz: ${esc(r.blueprint)}">brak blueprintu</span>`;
+// Materiały ulepszeń stołu n z posiadanego poziomu do poziomu lv: [[przedmiot, ile]].
+function upgradeCost(n, lv) {
+  const have = BASE.st[n] || 0, m = new Map();
+  for (const u of D.upgrades) if (u.station === n && u.level > have && u.level <= lv) m.set(u.item, (m.get(u.item) || 0) + u.qty);
+  return [...m];
+}
+// Przełącznik w zakładkach: włącza bazę; przy pierwszym włączeniu, gdy nic nie jest ustawione, otwiera panel.
+const baseToggle = () => `<label class="ctl" for="baseon" title="Oznacza przepisy, na które brakuje Ci stołu albo blueprintu. Ustawienia w „Moja baza” u góry."><input type="checkbox" id="baseon" ${BASE.on ? "checked" : ""}> moja baza</label><button class="btn sm" data-openbase>ustaw stoły i blueprinty</button>`;
+function bindBaseToggle() {
+  const c = $("#baseon"); if (c) c.onchange = () => setBaseOn(c.checked);
+  $("#panel").querySelectorAll("[data-openbase]").forEach(b => b.onclick = () => openBase(true));
+}
+function setBaseOn(on) {
+  BASE.on = on; saveBase(); renderBase(); render();
+  if (on && !Object.keys(BASE.st).length && !BASE_BP.size) openBase(true);
+}
+function openBase(show) {
+  const p = $("#bpanel"); p.hidden = !show; $("#bbtn").setAttribute("aria-expanded", String(show));
+  if (show) window.scrollTo({ top: 0 });
+}
+let bpFilter = "";
+function renderBase() {
+  $("#bcount").textContent = BASE.on ? "wł." : "";
+  const sts = STATIONS.map(([n, mx]) => {
+    const lv = BASE.st[n] || 0;
+    return `<div class="bst"><span>${esc(n)}</span><span class="seg" role="group" aria-label="${esc(n)}: posiadany poziom">${Array.from({ length: mx + 1 }, (_, i) => `<button data-st="${esc(n)}" data-lv="${i}" aria-pressed="${i === lv}" title="${i ? `${esc(n)} ${i}` : "nie mam"}">${i || "–"}</button>`).join("")}</span></div>`;
+  }).join("");
+  const f = bpFilter.trim().toLowerCase();
+  const bps = [...BLUEPRINTS].filter(([b, outs]) => !f || b.toLowerCase().includes(f) || outs.some(o => o.toLowerCase().includes(f)));
+  $("#bbody").innerHTML = `
+    <div class="fhead"><label class="ctl" for="bon"><input type="checkbox" id="bon" ${BASE.on ? "checked" : ""}> Uwzględniaj moją bazę w drzewie „Do czego się przyda”, w kalkulatorze i w przepisach</label>
+      <span class="note">Workbench i craft w rajdzie liczą się zawsze.</span></div>
+    <div><div class="bh">Stoły <span class="note">posiadany poziom</span></div><div class="bsts">${sts}</div></div>
+    <div><div class="bh">Blueprinty <span class="note">${BASE_BP.size} z ${BLUEPRINTS.size}</span>
+      <input id="bpq" type="search" placeholder="Szukaj blueprintu lub przedmiotu" value="${esc(bpFilter)}" aria-label="Szukaj blueprintu">
+      <button class="btn sm" id="bpall">zaznacz ${f ? "widoczne" : "wszystkie"}</button><button class="btn sm" id="bpnone">odznacz ${f ? "widoczne" : "wszystkie"}</button></div>
+      <div class="fchips">${bps.map(([b, outs]) => `<button class="fchip bpc" data-bp="${esc(b)}" aria-pressed="${BASE_BP.has(b)}" title="Odblokowuje: ${esc(outs.join(", "))}">${esc(b.replace(/ Blueprint$/, ""))}</button>`).join("") || `<span class="note">Nic nie pasuje do „${esc(bpFilter)}”.</span>`}</div></div>`;
+}
+{
+  const p = $("#bpanel"), changed = () => { saveBase(); renderBase(); render(); };
+  $("#bbtn").onclick = () => openBase(p.hidden);
+  p.addEventListener("click", e => {
+    const s = e.target.closest("[data-st]");
+    if (s) { const lv = +s.dataset.lv; if (lv) BASE.st[s.dataset.st] = lv; else delete BASE.st[s.dataset.st]; return changed(); }
+    const b = e.target.closest("[data-bp]");
+    if (b) { const n = b.dataset.bp; BASE_BP.has(n) ? BASE_BP.delete(n) : BASE_BP.add(n); return changed(); }
+    if (e.target.id === "bpall" || e.target.id === "bpnone") {
+      for (const x of p.querySelectorAll("[data-bp]")) e.target.id === "bpall" ? BASE_BP.add(x.dataset.bp) : BASE_BP.delete(x.dataset.bp);
+      changed();
+    }
+  });
+  p.addEventListener("change", e => { if (e.target.id === "bon") setBaseOn(e.target.checked); });
+  p.addEventListener("input", e => {
+    if (e.target.id !== "bpq") return;
+    bpFilter = e.target.value; const pos = e.target.selectionStart;
+    renderBase(); const t = $("#bpq"); t.focus(); t.setSelectionRange(pos, pos);
+  });
+}
 
 // all items reachable upward (used in, transitively)
 const descMemo = new Map();
@@ -481,6 +595,7 @@ function desc(n) {
 /* ---------- routing ---------- */
 function route() {
   const s = decodeURIComponent(location.hash.slice(1));
+  if (s.startsWith("calc=")) importCalc(s.slice(5));
   ampCur = AMPSLUG.get(s) || null;
   if (ampCur) { if (!cur) cur = SLUG.get("chemicals") || NAMES[0]; render(); window.scrollTo({ top: 0 }); return; }
   const n = SLUG.get(s) || (cur ? cur : (SLUG.get("chemicals") || NAMES[0]));
@@ -559,8 +674,11 @@ function summaryCard() {
 }
 
 /* ---------- uses tree ---------- */
+// „Tylko to, co zrobisz teraz”: przy włączonej bazie drzewo pomija przepisy, na które brakuje stołu albo blueprintu.
+const nowOnly = () => BASE.on && opt.nowOnly;
 function usesChildren(n, path) {
-  return (byIn.get(n) || []).filter(r => !path.has(r.out) && vis(r.out)).map(r => {
+  const now = nowOnly();
+  return (byIn.get(n) || []).filter(r => !path.has(r.out) && vis(r.out) && !(now && lack(r))).map(r => {
     const q = r.in.find(x => x[0] === n)[1];
     return { r, per: q / r.qty };
   }).sort((a, b) => a.r.out.localeCompare(b.r.out));
@@ -637,7 +755,9 @@ function renderChain(mode) {
     : f ? (n) => !n.toLowerCase().includes(f) || [...desc(n)].some(x => x.toLowerCase().includes(f))
     : (n, d) => d === 1 && all.size <= 40;
   nodeBudget = mode === "all" ? 4000 : 1500;
-  const list = usesList(cur, 1, 1, new Set([cur]), f, autoOpen);
+  const list = usesList(cur, 1, 1, new Set([cur]), f, autoOpen), now = nowOnly();
+  const none = !f && now ? `Z tym, co masz w bazie, nie zrobisz teraz nic z <b>${esc(cur)}</b>. Wyłącz „tylko to, co zrobisz teraz”, żeby zobaczyć, czego brakuje.`
+    : `Żadna ścieżka${now ? ", którą zrobisz teraz," : ""} nie prowadzi do „${esc(treeFilter)}”.`;
   return `<div class="sec">
     <h2>Łańcuch craftingu</h2>
     <p class="sub"><b>${esc(cur)}</b> trafia bezpośrednio do ${new Set(direct.map(r => r.out)).size} przepisów, a dalej w łańcuchu do ${all.size} przedmiotów. Przy każdym poziomie widać, ile sztuk poprzedniego elementu trzeba na 1 sztukę i ile <b>${esc(cur)}</b> to łącznie po tej ścieżce.</p>
@@ -645,8 +765,10 @@ function renderChain(mode) {
       <label class="ctl" for="tf">Pokaż tylko ścieżki do <input id="tf" type="search" placeholder="np. Deadline" value="${esc(treeFilter)}"></label>
       <button class="btn" id="expand">Rozwiń wszystko</button>
       <button class="btn" id="collapse">Zwiń</button>
+      ${baseToggle()}
+      ${BASE.on ? `<label class="ctl" for="nowonly" title="Ukrywa przepisy, na które brakuje Ci stołu albo blueprintu"><input type="checkbox" id="nowonly" ${opt.nowOnly ? "checked" : ""}> tylko to, co zrobisz teraz</label>` : ""}
     </div>
-    <div class="card"><div class="tree">${list || `<div class="empty">Żadna ścieżka nie prowadzi do „${esc(treeFilter)}”.</div>`}</div></div>
+    <div class="card"><div class="tree">${list || `<div class="empty">${none}</div>`}</div></div>
   </div>`;
 }
 function bindUses() {
@@ -658,6 +780,8 @@ function bindUses() {
   });
   $("#expand").onclick = () => renderPanel("all");
   $("#collapse").onclick = () => { treeFilter = ""; renderPanel("none"); };
+  bindBaseToggle();
+  const no = $("#nowonly"); if (no) no.onchange = () => { opt.nowOnly = no.checked; saveOpt(); renderPanel(); };
 }
 {
   $("#panel").addEventListener("toggle", e => {
@@ -1413,7 +1537,77 @@ function altLine(x, withRecycle) {
   if (!parts.length && !rc) return "";
   return `<div class="alts">${parts.length ? `<span class="lbl">albo</span>${parts.join("")}` : ""}${rc ? `<span class="lbl">${parts.length ? "lub rozłóż" : "albo rozłóż"}</span><span class="rc"><b>${fmt(Math.ceil(x.rest / rc.qty))}×</b> ${link(rc.src)} <span class="part">(${rc.qty} z 1 szt.)</span></span>` : ""}</div>`;
 }
+// Co odblokować, żeby zrobić całą listę: brakujące poziomy stołów (z materiałami ulepszeń) i blueprinty.
+function calcLacks(crafts) {
+  const st = new Map(), bps = new Map();
+  for (const c of crafts) {
+    const L = c.k ? lack(c.r) : null; if (!L) continue;
+    if (L.st) { const [n, l] = stParse(L.st); const e = st.get(n) || { lv: 0, items: [] }; e.lv = Math.max(e.lv, l); e.items.push(c.n); st.set(n, e); }
+    if (L.bp) push(bps, L.bp, c.n);
+  }
+  return { st, bps };
+}
+function unlockCard(crafts) {
+  if (!BASE.on) return "";
+  const { st, bps } = calcLacks(crafts);
+  if (!st.size && !bps.size) return `<div class="card cnote ok">✓ Wszystko z tej listy zrobisz na swoich stołach i blueprintach.</div>`;
+  const items = list => list.map(n => link(n)).join(", ");
+  const rows = [...st].map(([n, e]) => {
+    const cost = upgradeCost(n, e.lv);
+    return `<tr><td><span class="st miss">${esc(n)} ${e.lv}</span><div class="surplus">${BASE.st[n] ? `masz poziom ${BASE.st[n]}` : "nie masz tego stołu"}</div></td><td>${items(e.items)}</td>
+      <td>${cost.length ? `<div>${cost.map(([m, q]) => `<span class="nw"><b>${fmt(q)}×</b> ${link(m)}</span>`).join(" ")}</div>` : `<span class="note">brak danych o ulepszeniu</span>`}
+      <div class="acts">${cost.length ? `<button class="btn sm" data-upg="${esc(n)}" data-lv="${e.lv}" title="Dodaje materiały ulepszeń do listy „Chcę wytworzyć”">+ materiały do kalkulatora</button>` : ""}<button class="btn sm" data-setst="${esc(n)}" data-lv="${e.lv}">mam ${esc(n)} ${e.lv}</button></div></td></tr>`;
+  });
+  for (const [b, list] of bps) rows.push(`<tr><td><span class="bp miss">${esc(b)}</span></td><td>${items(list)}</td><td><div class="acts"><button class="btn sm" data-hasbp="${esc(b)}">mam ten blueprint</button></div></td></tr>`);
+  return `<div class="card unl"><div class="recipe-h"><span class="ttl">Do odblokowania</span><span class="note">tego brakuje w Twojej bazie, żeby zrobić całą listę</span></div><div class="tblwrap"><table>
+    <thead><tr><th>Brakuje</th><th>Potrzebne do</th><th>Ulepszenie</th></tr></thead><tbody>${rows.join("")}</tbody></table></div></div>`;
+}
+/* ---------- calculator link (#calc=...) ---------- */
+// Format: #calc=anvil-i:2,bandage;keep=wires;have=metal-parts:5,fabric:10 (slugi nazw, „:ile” gdy więcej niż 1).
+// Bez gwiazdek i tyld, bo komunikatory (Discord) robią z nich formatowanie.
+function calcEncode(c) {
+  const pairs = list => list.map(([n, q]) => slug(n) + (q > 1 ? ":" + q : "")).join(",");
+  const out = [pairs(c.list)];
+  if (c.keep.length) out.push("keep=" + c.keep.map(slug).join(","));
+  const h = Object.entries(c.have);
+  if (h.length) out.push("have=" + pairs(h));
+  return out.join(";");
+}
+// Zwraca { calc, bad }: bad = ile pozycji z linku nie ma w danych (np. stary link po zmianie nazwy na wiki).
+function calcDecode(code) {
+  const [list, ...rest] = code.split(";"), sec = {};
+  for (const x of rest) { const i = x.indexOf("="); if (i > 0) sec[x.slice(0, i)] = x.slice(i + 1); }
+  let bad = 0;
+  const pairs = t => (t || "").split(",").filter(Boolean).flatMap(x => {
+    const [k, q] = x.split(":"), n = SLUG.get(k);
+    if (!n) { bad++; return []; }
+    return [[n, Math.max(1, Math.round(+q || 1))]];
+  });
+  const calc = { list: [], keep: [...new Set(pairs(sec.keep).map(x => x[0]))], have: Object.fromEntries(pairs(sec.have)) };
+  for (const [n, q] of pairs(list)) { const row = calc.list.find(x => x[0] === n); if (row) row[1] += q; else calc.list.push([n, q]); }
+  return { calc, bad };
+}
+let calcNotice = null; // { n, bad, prev } po wczytaniu listy z linku
+const sameCalc = (a, b) => calcEncode(a) === calcEncode(b);
+function importCalc(code) {
+  const { calc, bad } = calcDecode(code);
+  const prev = CALC.list.length && !sameCalc(CALC, calc);
+  if (prev) store.set("arc-calc-prev", { list: CALC.list, keep: CALC.keep, have: CALC.have });
+  Object.assign(CALC, calc); saveCalc();
+  calcNotice = { n: calc.list.length, bad, prev };
+  tab = "calc"; store.set("arc-tab", tab);
+  if (!cur) cur = SLUG.get("chemicals") || NAMES[0];
+  // Hash wraca do przedmiotu, żeby odświeżenie strony nie wczytywało listy drugi raz.
+  try { history.replaceState(null, "", "#" + slug(cur)); } catch { location.hash = slug(cur); }
+}
+const calcUrl = () => location.href.split("#")[0] + "#calc=" + calcEncode(CALC);
 const haveInput = (n, need) => `<input class="have" type="number" min="0" step="1" value="${CALC.have[n] || ""}" placeholder="0" data-have="${esc(n)}" aria-label="Ile masz ${esc(n)}" title="Ile już masz (z ${fmt(need)} potrzebnych)">`;
+function noticeLine() {
+  if (!calcNotice) return "";
+  const { n, bad, prev } = calcNotice;
+  return `<div class="card cnote" style="margin-bottom:12px"><span>Wczytano listę z linku: <b>${n}</b> ${n === 1 ? "pozycja" : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? "pozycje" : "pozycji"}.${bad ? ` ${bad} z linku nie ma w aktualnych danych, pominięte.` : ""}</span>
+    ${prev ? `<button class="btn sm" id="cprev">przywróć moją poprzednią listę</button>` : ""}<button class="btn sm" id="cnclose" aria-label="Zamknij">ok</button></div>`;
+}
 function renderCalc() {
   const L = CALC.list, keep = new Set(CALC.keep), hasHave = Object.keys(CALC.have).length > 0;
   const canAdd = byOut.has(cur) && !L.some(x => x[0] === cur);
@@ -1423,9 +1617,11 @@ function renderCalc() {
         <ul id="csugg" class="sugg" role="listbox" hidden></ul></div>
       ${canAdd ? `<button class="btn" id="ccur">+ ${esc(cur)}</button>` : ""}
       ${raidToggle([...L.map(x => x[0])])}
+      ${L.length ? `<button class="btn" id="clinkb" title="Link z listą, „zdobędę gotowe” i „mam”: do wysłania znajomemu albo otwarcia na telefonie">Kopiuj link do listy</button>` : ""}
       ${hasHave ? `<button class="btn" id="chave">Wyzeruj „mam”</button>` : ""}
       ${L.length || keep.size || hasHave ? `<button class="btn" id="cclear">Wyczyść wszystko</button>` : ""}
-    </div>`;
+      ${baseToggle()}
+    </div>${noticeLine()}`;
   const head = `<h2>Kalkulator craftingu</h2>
     <p class="sub">Dodaj przedmioty i ile sztuk chcesz mieć. Kalkulator rozpisze każdy poziom: ile craftować półproduktów i ile surowców zebrać. Pod surowcem jest „albo”: ile sztuk półproduktu wyżej wystarczy zamiast niego (kliknij, żeby zdobyć go gotowy) i co rozłożyć, żeby go dostać. W kolumnie „mam” wpisz, co już masz, na dowolnym poziomie: zapas półproduktu zmniejsza też wszystko pod nim. „Zdobędę gotowe” przenosi półprodukt do listy do zdobycia, np. gdy Explosive Compound łatwiej znaleźć, niż zrobić. Przepis dający kilka sztuk naraz liczy się w pełnych craftach.</p>`;
   if (!L.length) return `<div class="sec">${head}${controls}<div class="card empty">Lista jest pusta. Wyszukaj przedmiot powyżej albo otwórz go i kliknij „+ do kalkulatora”.</div></div>`;
@@ -1458,7 +1654,7 @@ function renderCalc() {
       <td>${stations(c.r)}</td>
       <td class="act">${c.lvl ? `<button class="btn sm" data-keep="${esc(c.n)}" title="Nie craftuj: zdobędziesz gotowy (łup, handel), więc trafi do listy „Do zdobycia”">zdobędę gotowe</button>` : ""}</td></tr>`; }).join("")}
     </tbody></table></div></div>`;
-  return `<div class="sec">${head}${controls}<div style="display:grid;gap:16px">${targets}${rawT}${craftT}</div></div>`;
+  return `<div class="sec">${head}${controls}<div style="display:grid;gap:16px">${targets}${unlockCard(crafts)}${rawT}${craftT}</div></div>`;
 }
 function bindCalc() {
   const P = $("#panel"), again = () => { saveCalc(); render(); };
@@ -1466,6 +1662,22 @@ function bindCalc() {
   const cc = $("#ccur"); if (cc) cc.onclick = () => { calcAdd(cur, 1); again(); };
   const cl = $("#cclear"); if (cl) cl.onclick = () => { CALC.list = []; CALC.keep = []; CALC.have = {}; again(); };
   const ch = $("#chave"); if (ch) ch.onclick = () => { CALC.have = {}; again(); };
+  bindBaseToggle();
+  const cn = $("#cnclose"); if (cn) cn.onclick = () => { calcNotice = null; render(); };
+  const cp = $("#cprev"); if (cp) cp.onclick = () => { Object.assign(CALC, { list: [], keep: [], have: {} }, store.get("arc-calc-prev", {})); calcNotice = null; again(); };
+  const lb = $("#clinkb"); if (lb) lb.onclick = () => {
+    const url = calcUrl();
+    const fallback = () => {
+      lb.insertAdjacentHTML("afterend", `<input class="clink" id="clink" readonly value="${esc(url)}" aria-label="Link do listy">`);
+      lb.textContent = "Skopiuj link poniżej"; const i = $("#clink"); i.focus(); i.select();
+    };
+    if ($("#clink")) { $("#clink").select(); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => { lb.textContent = "Skopiowano link ✓"; setTimeout(() => { lb.textContent = "Kopiuj link do listy"; }, 2000); }, fallback);
+    else fallback();
+  };
+  P.querySelectorAll("[data-upg]").forEach(b => b.onclick = () => { for (const [n, q] of upgradeCost(b.dataset.upg, +b.dataset.lv)) calcAdd(n, q); again(); });
+  P.querySelectorAll("[data-setst]").forEach(b => b.onclick = () => { BASE.st[b.dataset.setst] = +b.dataset.lv; saveBase(); renderBase(); again(); });
+  P.querySelectorAll("[data-hasbp]").forEach(b => b.onclick = () => { BASE_BP.add(b.dataset.hasbp); saveBase(); renderBase(); again(); });
   P.querySelectorAll("[data-step]").forEach(b => b.onclick = () => { const row = CALC.list[+b.dataset.step]; row[1] = Math.max(1, row[1] + +b.dataset.d); again(); });
   P.querySelectorAll("[data-qty]").forEach(inp => inp.onchange = () => { const v = Math.round(+inp.value); if (v >= 1) CALC.list[+inp.dataset.qty][1] = v; again(); });
   P.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { CALC.list.splice(+b.dataset.del, 1); again(); });
@@ -1565,7 +1777,7 @@ document.addEventListener("keydown", e => {
 });
 
 // Haczyk dla tests/calc.test.mjs (na stronie nic nie robi).
-if (typeof globalThis.__arcTest === "function") globalThis.__arcTest({ index, calcRun, bestRecycle, CALC, opt, hidden });
+if (typeof globalThis.__arcTest === "function") globalThis.__arcTest({ index, calcRun, bestRecycle, CALC, opt, hidden, BASE, BASE_BP, lack, calcLacks, upgradeCost, calcEncode, calcDecode });
 
 fetch("data.json").then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(init).catch(err => {
   $("#stamp").textContent = "brak danych";

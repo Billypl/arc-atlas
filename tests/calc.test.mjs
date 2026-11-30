@@ -151,3 +151,59 @@ test("na prawdziwym data.json: każdy przepis daje spójny wynik", () => {
     assert.equal(crafts.at(-1).n, n);
   }
 });
+
+// ---------- moja baza: stoły i blueprinty ----------
+const withBase = (api, st = {}, bps = []) => {
+  Object.assign(api.BASE, { on: true, st });
+  api.BASE_BP.clear(); for (const b of bps) api.BASE_BP.add(b);
+  return api;
+};
+
+test("lack: brakujący stół, blueprint, Workbench i Inventory zawsze dostępne", () => {
+  const gun = { ...r("Gun", [["Metal", 1]], 1, ["Gunsmith 3"]), blueprint: "Gun Blueprint" };
+  const api = withBase(load({ recipes: [gun] }), { Gunsmith: 2 });
+  assert.deepEqual({ ...api.lack(gun) }, { st: "Gunsmith 3", bp: "Gun Blueprint" });
+  api.BASE.st.Gunsmith = 3; api.BASE_BP.add("Gun Blueprint");
+  assert.equal(api.lack(gun), null);
+  assert.equal(api.lack(r("Bandage", [["Fabric", 5]], 1, ["Inventory", "Medical Lab 1"])), null);
+  assert.equal(api.lack(r("Wires", [["Fabric", 5]], 1, ["Workbench 1"])), null);
+  api.BASE.on = false;
+  assert.equal(api.lack(r("X", [], 1, ["Refiner 3"])), null, "wyłączona baza niczego nie blokuje");
+});
+
+test("lack: przy kilku stołach wskazuje ten, do którego najbliżej", () => {
+  const api = withBase(load({}), { Refiner: 2 });
+  assert.equal(api.lack(r("X", [], 1, ["Gunsmith 2", "Refiner 3"])).st, "Refiner 3");
+});
+
+test("calcLacks zbiera brakujące stoły (najwyższy poziom) i blueprinty; upgradeCost od posiadanego poziomu", () => {
+  const recipes = [
+    { ...r("Gun", [["Part", 1]], 1, ["Gunsmith 3"]), blueprint: "Gun Blueprint" },
+    r("Part", [["Metal", 1]], 1, ["Gunsmith 2"]),
+  ];
+  const upgrades = [1, 2, 3].map(level => ({ station: "Gunsmith", level, item: "Metal", qty: level * 10 }));
+  const api = withBase(load({ recipes, upgrades }, { list: [["Gun", 1]] }), { Gunsmith: 1 });
+  const { st, bps } = api.calcLacks(api.calcRun().crafts);
+  assert.deepEqual([...st].map(([n, e]) => [n, e.lv, [...e.items].sort()]), [["Gunsmith", 3, ["Gun", "Part"]]]);
+  assert.deepEqual([...bps.keys()], ["Gun Blueprint"]);
+  assert.deepEqual(structuredClone(api.upgradeCost("Gunsmith", 3)), [["Metal", 50]]);
+});
+
+// ---------- link do listy ----------
+test("calcEncode/calcDecode: lista, zdobędę gotowe i mam wracają z linku", () => {
+  const recipes = [r("Anvil I", [["Gun Parts", 2]]), r("Gun Parts", [["Metal Parts", 3]])];
+  const calc = { list: [["Anvil I", 2]], keep: ["Gun Parts"], have: { "Metal Parts": 5 } };
+  const api = load({ recipes }, calc);
+  const code = api.calcEncode(api.CALC);
+  assert.equal(code, "anvil-i:2;keep=gun-parts;have=metal-parts:5");
+  const { calc: back, bad } = api.calcDecode(code);
+  assert.equal(bad, 0);
+  assert.deepEqual(structuredClone(back), calc);
+});
+
+test("calcDecode pomija nieznane przedmioty i scala powtórzenia", () => {
+  const api = load({ recipes: [r("Ammo", [["Metal", 1]])] });
+  const { calc, bad } = api.calcDecode("ammo,nie-ma-takiego:3,ammo:2;have=metal:x");
+  assert.equal(bad, 1);
+  assert.deepEqual(structuredClone(calc), { list: [["Ammo", 3]], keep: [], have: { Metal: 1 } });
+});
