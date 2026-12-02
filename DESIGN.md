@@ -260,7 +260,7 @@ Plum-black ground, cream ink, one amber voice and a set of game-data hues that a
 
 ### Tertiary
 - **Rarity hues** (r-common through r-amplified): the game's own colours for Common, Uncommon, Rare, Epic, Legendary and Amplified. Used for stamp frames, the tint of mounted album tokens, rarity marks in lists and the dock, and graph/map nodes. On cream stamp paper the rarity word uses the darkened **rarity-on-paper** set (rk-*), and the light theme swaps the r-* values to the same darkened set.
-- **Hazard Stripe** (stripe-1, stripe-2, stripe-3): green, amber, red thirds of a 3px band under the top bar. Nowhere else.
+- **Hazard Stripe** (stripe-1, stripe-2, stripe-3): three full-width 2px lines stacked under the top bar (green on top, then amber, then red), a 6px band. Nowhere else.
 
 ### Neutral
 - **Plum-Black Ground** (ground): page background, input wells, segmented-control trough.
@@ -306,9 +306,9 @@ Plum-black ground, cream ink, one amber voice and a set of game-data hues that a
 
 ## Layout
 
-Single main column with a docked Loot list. At 1200px and up the shell is `1fr | 400px`: the dock is sticky under the top bar, full height, on the surface colour with a hairline on its left. A chevron button in the dock header collapses it to a 46px rail (vertical "Loot list" label in condensed caps plus the target count badge; the whole rail is the expand button), the main column taking the freed width; the column width eases out over 200ms while the panel keeps its full width and is clipped, so nothing rewraps mid-transition. The choice persists (`arc-dock`). Below 1200px the dock becomes a Loot list button in the top bar and a full Loot list page. The content page is capped at 1280px (1440px on the Loot list page) and uses container queries (`page`) for its own breakpoints at 1060, 900, 760, 640, 560 and 480px.
+Single main column with a docked Loot list. At 1200px and up the shell is `1fr | 400px`: the dock is sticky under the top bar, full height, on the surface colour with a hairline on its left. A chevron button in the dock header collapses it to a 46px rail (vertical "Loot list" label in condensed caps plus the target count badge; the whole rail is the expand button), the main column taking the freed width; the column width eases out over 200ms while the panel keeps its full width and is clipped, so nothing rewraps mid-transition. The choice persists (`arc-dock`). Below 1200px there is no dock; the full Loot list page is the List. The content page is capped at 1280px (1440px on the Loot list page) and uses container queries (`page`) for its own breakpoints at 1060, 900, 760, 640, 560 and 480px.
 
-The top bar is one 56px row on the sunk colour followed by the 3px hazard stripe. Below 1100px the nav, language and theme move into a "more" popover; below 760px the bar is brand, search, Loot list and more, and page padding drops from 32px to 16px. Drawers (My base, Filters) are 480px right-side sheets that become bottom sheets on phones.
+The top bar is one 56px row on the sunk colour followed by the 6px hazard stripe (three stacked 2px lines). At 1100px and up the nav reads Map, Loot list (with the target count badge), My base, Filters, and the page you are on carries a 2px ink underline; below 1100px the nav, language and theme move into a "more" popover and Loot list becomes a bordered button in the bar; below 760px the bar is brand, search, Loot list and more, and page padding drops from 32px to 16px. Drawers (My base, Filters) are 480px right-side sheets that become bottom sheets on phones.
 
 Spacing runs on a 4px-based scale (s-1 4px to s-9 64px). Sections in a panel are 32px apart; home columns 48px to 64px; rows inside lists are 7 to 10px tall padding with 1px dividers. Touch targets grow to 44px under `pointer: coarse` for every control.
 
@@ -391,7 +391,7 @@ Materials in the Loot list as rows on the surface: token, name, have, need. Miss
 - **Do** separate sections with type, 32px of space and 1px hairlines.
 - **Do** give every control a 44px target under `pointer: coarse`.
 - **Do** keep light-theme text colours at 4.5:1 or better on light-sunk (#e5d9c4).
-- **Do** carry the 3px green/amber/red stripe directly under the top bar.
+- **Do** carry the 6px stripe (green, amber, red 2px lines stacked) directly under the top bar.
 
 ### Don't:
 - **Don't** change the ARC palette's hues; tune lightness only, for contrast.

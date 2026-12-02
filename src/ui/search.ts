@@ -2,6 +2,7 @@
 // Jedna logika dla pola w pasku u góry i dużego pola na stronie głównej.
 import { slug } from "../data/util";
 import { t, tn } from "../i18n";
+import { showIcons } from "../state/display";
 import { go } from "./app";
 import { $, $opt, esc, markText, score, shown, stamp } from "./common";
 import { allHidden, showAllCategories } from "./filters";
@@ -50,7 +51,7 @@ function bindCombo(q: HTMLInputElement, sugg: HTMLElement, box: HTMLElement, pfx
     active = 0;
     const row = ([label, key, kind]: Hit, i: number) => key === SHOW_ALL
       ? `<li role="option" class="rec" id="${pfx}${i}" data-n="${SHOW_ALL}" aria-selected="${i === 0}">${icon("warn", 14)}<span>${esc(label)}</span><span class="sep" aria-hidden="true">·</span><span class="act">${t("filters.showAll")}</span></li>`
-      : `<li role="option" id="${pfx}${i}" data-n="${esc(key)}" aria-selected="${i === 0}">${kind ? `<span class="ampmark">${icon("bend", 16)}</span>` : stamp(key, "row")}<span class="nm">${markText(label, s)}</span><span class="t">${esc(kind || (idx.ITEMS[key] && idx.ITEMS[key].type) || (idx.byOut.has(key) ? t("search.kind.craftable") : ""))}</span></li>`;
+      : `<li role="option" id="${pfx}${i}" data-n="${esc(key)}" aria-selected="${i === 0}">${kind ? `<span class="${showIcons() ? "itile row amp" : "ampmark"}" aria-hidden="true">${icon("bend", 16)}</span>` : stamp(key, "row")}<span class="nm">${markText(label, s)}</span><span class="t">${esc(kind || (idx.ITEMS[key] && idx.ITEMS[key].type) || (idx.byOut.has(key) ? t("search.kind.craftable") : ""))}</span></li>`;
     const none = hits.length && hits[0][1] !== SHOW_ALL ? "" : `<li class="none" role="presentation"><b>${t("search.none", { q: esc(q.value) })}</b> ${t("search.none.hint")}</li>`;
     sugg.innerHTML = none + hits.map(row).join("");
     setOpen(true); paint();

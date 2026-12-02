@@ -7,6 +7,8 @@
 .crumb { display: flex; flex-wrap: wrap; gap: 0 6px; }
 .crumb a { color: var(--muted); text-decoration: none; }
 .crumb a:hover { color: var(--ink); text-decoration: underline; }
+.crumb.back a { display: inline-flex; align-items: center; gap: 6px; }
+.crumb .flip svg { transform: scaleX(-1); }
 .ihead { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 26px; align-items: end; margin-top: 12px; }
 .ihead h1 {
   font-size: clamp(40px, 7.4cqi, 76px); font-weight: 900; font-stretch: var(--wd-display);
@@ -255,6 +257,7 @@ svg.dim .dlab:not(.hl) { opacity: .14; }
 .mk-craft { fill: var(--muted); } .mk-recycling { fill: var(--base); } .mk-salvaging { fill: var(--raid); }
 .elab { font: 750 11px var(--font); font-stretch: 85%; fill: var(--ink); paint-order: stroke; stroke: var(--sunk); stroke-width: 4px; stroke-linejoin: round; opacity: 0; pointer-events: none; transition: opacity .15s; }
 .g-small .elab { opacity: .85; }
+svg.dim.g-small .elab:not(.hl) { opacity: .14; }
 .n { cursor: pointer; transition: opacity .15s; }
 .n rect.box { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1; }
 .n:hover rect.box { stroke: var(--ink); }

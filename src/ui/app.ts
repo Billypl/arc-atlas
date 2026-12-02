@@ -62,7 +62,7 @@ export function render(): void {
   if (view === "home") document.title = "ARC Raiders Crafting Atlas";
   $opt("#nav-map")?.toggleAttribute("aria-current", false);
   if (view === "map") $("#nav-map").setAttribute("aria-current", "page");
-  if (view === "list") $("#listbtn").setAttribute("aria-current", "page"); else $("#listbtn").removeAttribute("aria-current");
+  for (const id of ["#listbtn", "#nav-list"]) if (view === "list") $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current");
   if (view === "map") document.title = `${t("map.title")} · ARC Raiders Crafting Atlas`;
   if (view === "list") document.title = `${t("list.title")} · ARC Raiders Crafting Atlas`;
   if (item) {
@@ -180,7 +180,7 @@ function dataDate(s: string): string {
 function renderChrome(): void {
   applyStatic();
   $("#stamp").textContent = t("stamp", { date: dataDate(idx.D.fetched) });
-  $("#foot").innerHTML = footer(idx.D);
+  $("#foot").innerHTML = `<p>${footer(idx.D)}</p>`;
   renderFilters();
   renderBase();
 }

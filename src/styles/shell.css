@@ -9,7 +9,8 @@
 }
 .top::after {
   content: ""; display: block; height: var(--stripe-h);
-  background: linear-gradient(90deg, var(--stripe-1) 0 33.333%, var(--stripe-2) 0 66.666%, var(--stripe-3) 0);
+  /* three full-width 2px lines stacked: green, amber, red */
+  background: linear-gradient(var(--stripe-1) 0 calc(var(--stripe-h) / 3), var(--stripe-2) 0 calc(var(--stripe-h) * 2 / 3), var(--stripe-3) 0);
 }
 .bar {
   height: var(--top-h);
@@ -91,7 +92,8 @@
 .icon:hover { border-color: var(--line-strong); background: var(--surface); }
 .thm .lbl { display: none; }
 
-/* List button: replaces the dock below 1200px */
+/* Loot list: a nav link next to Map while the tools sit in the bar (≥1100px), the bordered List button in the
+   bar below that (the nav moves into the ⋯ menu there); only one of the two is ever displayed */
 .listbtn {
   display: inline-flex; align-items: center; gap: var(--s-2); flex: none;
   height: var(--ctl-h); padding: 0 var(--s-3);
@@ -103,7 +105,8 @@
 .menubtn { display: none; }
 
 @media (max-width: 1399px) { .date { display: none; } .tools .seg.lang { margin-left: auto; } }
-@media (min-width: 1200px) { body:not([data-dock="off"]) .listbtn { display: none; } }
+@media (min-width: 1100px) { .listbtn { display: none; } }
+@media (max-width: 1099px) { .nav .navlist { display: none; } }
 /* while the tools sit in the bar they keep their width; the search field gives way (down to its 200/160px floor) */
 @media (min-width: 1100px) { .tools { flex-shrink: 0; } }
 @media (max-width: 1199px) {
@@ -111,7 +114,7 @@
   .tools { flex: 0 0 auto; gap: var(--s-3); }
   .tools .seg.lang { margin-left: 0; }
   .search { min-width: 160px; }
-  .listbtn { margin-left: auto; }
+  .tools { margin-left: auto; }
   .nav a, .nav button { padding: 0 10px; }
 }
 
@@ -212,7 +215,9 @@ html.locked { overflow: hidden; }
 .page { max-width: 1280px; margin: 0 auto; min-height: calc(100dvh - var(--top-h) - 80px); display: flex; flex-direction: column; }
 .panel { flex: 1; padding: var(--s-5) 0 var(--s-9); display: grid; gap: var(--s-7); align-content: start; }
 .panel > * { min-width: 0; }
-.foot { color: var(--muted); font-size: 12px; padding: var(--s-5) 0 var(--s-7); border-top: 1px solid var(--line); max-width: 110ch; }
+.foot { color: var(--muted); font-size: 12px; padding: var(--s-5) 0 var(--s-7); border-top: 1px solid var(--line); }
+/* the rule spans the content column; the text keeps a readable measure */
+.foot p { margin: 0; max-width: 110ch; }
 .foot a { color: var(--ink); }
 
 /* ---------- dock ---------- */

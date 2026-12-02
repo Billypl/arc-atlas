@@ -9,6 +9,7 @@ import { icon } from "./icons";
 import { zoomTools } from "./graph";
 import { panZoom } from "./panzoom";
 import { V, idx } from "./view";
+import { slug } from "../data/util";
 
 interface MapNode extends SimulationNodeDatum {
   id: string;
@@ -78,8 +79,14 @@ function mapData(d3: D3Force): MapCache {
   mapCache = { key, nodes, arr, links: resolved, big, preds, succs };
   return mapCache;
 }
+/** Stałe wyjście z mapy: do przedmiotu, z którego się przyszło (albo na stronę główną). */
+function backLink(): string {
+  const back = V.cur && idx.ITEMS[V.cur] ? V.cur : "";
+  return `<a href="#${back ? esc(slug(back)) : ""}"><span class="flip" aria-hidden="true">${icon("arrow", 12)}</span>${back ? t("map.back", { item: esc(back) }) : t("map.home")}</a>`;
+}
 export function renderMapShell(): string {
   return `<div class="sec">
+    <nav class="crumb back" aria-label="${esc(t("map.back.aria"))}">${backLink()}</nav>
     <div class="vhead"><h1>${t("map.title")}</h1></div>
     ${help("map", t("map.line"), `<p>${t("map.how")}</p>`)}
     <div class="controls">
@@ -147,7 +154,7 @@ function drawMap(d3: D3Force): void {
     box.innerHTML = `<div class="mi-n">${rarityDot(id)}<b>${esc(id)}</b></div>
       <div class="mi-f">${esc(it.type || t("filters.other"))}${it.rarity ? ` · ${esc(it.rarity)}` : ""}</div>
       <div class="mi-f">${chainInfo(id)}</div>
-      ${id === cur ? `<div class="mi-f">${t("map.info.current")}</div>` : `<button class="btn sm" id="mopen">${t("map.info.open", { item: esc(id) })}${icon("arrow", 12)}</button>`}
+      ${id === cur ? `<div class="mi-f">${t("map.info.current")}</div>` : ""}<button class="btn sm" id="mopen">${t("map.info.open", { item: esc(id) })}${icon("arrow", 12)}</button>
       ${sec ? `<div class="mi-h"><b>${esc(sec)}</b>: ${chainInfo(sec)}</div>` : ""}
       ${mapPin ? `<button class="btn sm ghost ico mi-x" id="mclose" aria-label="${esc(t("graph.clear"))}">${icon("close", 14)}</button>` : ""}`;
     box.hidden = false;

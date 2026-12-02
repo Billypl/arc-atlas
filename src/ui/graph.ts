@@ -45,6 +45,12 @@ const NODE_H = 28, VGAP = 10, CGAP = 96;
 // Gałąź w dół (co daje rozłożenie): rząd pod przedmiotem, odstęp od niego i minimalny rozstaw węzłów,
 // żeby etykiety „BASE ×3” / „RAID ×2” sąsiednich węzłów się nie stykały.
 const DGAP = 64, DSLOT = 112, DHG = 24;
+// Wąski kontener (telefon): rząd nie mieści się w skali czytelnej, więc łamie się zygzakiem na dwa rzędy.
+// Co drugi wynik schodzi niżej, w lukę między wynikami górnego rzędu, a jego krawędź biegnie przez tę lukę
+// (DLANE: odstęp toru od slotu sąsiada, DROW: odstęp rzędów, mieszczący etykiety dolnego rzędu).
+const DLANE = 20, DROW = 40;
+/** Skala startowa, poniżej której napisy przestają być czytelne (panZoom legibleK). */
+const LEGIBLE_K = 0.8;
 let measureCtx: CanvasRenderingContext2D | null = null;
 function textW(s: string, root: boolean): number {
   measureCtx = measureCtx || document.createElement("canvas").getContext("2d")!;
@@ -122,7 +128,7 @@ function buildGraph(): Graph {
   return { nodes, edges: [...edges.values()], D, full, srcN };
 }
 const isDown = (g: Graph, e: GEdge): boolean => g.nodes.get(e.to)!.side === "d";
-function layoutGraph(g: Graph) {
+function layoutGraph(g: Graph, maxRowW: number) {
   const preds = new Map<string, string[]>(), succs = new Map<string, string[]>();
   for (const n of g.nodes.keys()) { preds.set(n, []); succs.set(n, []); }
   for (const e of g.edges) { succs.get(e.from)!.push(e.to); preds.get(e.to)!.push(e.from); }
@@ -177,7 +183,23 @@ function layoutGraph(g: Graph) {
   for (const l of lv) colW.set(l, Math.max(0, ...layers.get(l)!.filter(n => !n.dummy).map(n => (n.w = textW(n.name, l === 0) + (l === 0 ? 40 : 34)))));
   for (const n of downs) n.w = textW(n.name, false) + 34;
   const slotW = (n: GNode) => Math.max(n.w, DSLOT);
-  const rowW = downs.reduce((s, n) => s + slotW(n), 0) + DHG * Math.max(0, downs.length - 1);
+  // x of each down node relative to the row's left edge, y as 0 (first row) or 1 (second row)
+  const dpos: [number, number][] = [];
+  let rowW = downs.reduce((s, n) => s + slotW(n), 0) + DHG * Math.max(0, downs.length - 1);
+  if (rowW <= maxRowW || downs.length < 2) {
+    let dx = 0;
+    for (const n of downs) { const sw = slotW(n); dpos.push([dx + (sw - n.w) / 2, 0]); dx += sw + DHG; }
+  } else {
+    // zigzag: even outputs on the first row, odd ones below, each centred on a lane past the previous first-row slot
+    let curA = 0, curB = 0, lane = -Infinity;
+    downs.forEach((n, i) => {
+      if (i % 2 === 0) { const x = Math.max(curA, lane + DLANE); const sw = slotW(n); dpos.push([x + (sw - n.w) / 2, 0]); curA = x + sw; }
+      else { lane = Math.max(curA + DLANE, curB + n.w / 2); dpos.push([lane - n.w / 2, 1]); curB = lane + n.w / 2 + DHG; curA = lane + DLANE; }
+    });
+    const x0 = Math.min(...dpos.map(([x]) => x));
+    dpos.forEach(p => p[0] -= x0);
+    rowW = Math.max(...downs.map((n, i) => dpos[i][0] + n.w));
+  }
   // a down row wider than the item pushes the first column on each side out, so the row never sits under a column
   const extra = Math.max(0, rowW / 2 - (colW.get(0)! / 2 + CGAP - 24));
   const colX = new Map([[0, -colW.get(0)! / 2]]);
@@ -200,12 +222,11 @@ function layoutGraph(g: Graph) {
     for (const n of L) { n.y = n.dummy ? y + LANE / 2 : y + VGAP / 2; y += slot(n); }
   }
   const C = g.nodes.get("C")!;
-  let dx = C.x + C.w / 2 - rowW / 2;
-  for (const n of downs) {
-    const sw = slotW(n);
-    n.x = dx + (sw - n.w) / 2; n.y = C.y + C.h + DGAP; n.h = NODE_H;
-    dx += sw + DHG; all.set(n.id, n);
-  }
+  const dx = C.x + C.w / 2 - rowW / 2;
+  downs.forEach((n, i) => {
+    n.x = dx + dpos[i][0]; n.y = C.y + C.h + DGAP + dpos[i][1] * (NODE_H + DROW); n.h = NODE_H;
+    all.set(n.id, n);
+  });
   const tops = new Map(lv.map(l => [l, Math.min(...layers.get(l)!.map(n => n.y))]));
   return { preds, succs, layers, lv, colX, colW, tops, all, downs };
 }
@@ -248,7 +269,7 @@ export function bindGraph(): void {
 const legendLine = (kind: string) => `<svg width="28" height="8" aria-hidden="true"><path class="e ${kind}" d="M0 4H28"></path></svg>`;
 function drawGraph(): void {
   const svg = $opt<SVGSVGElement>("#gsvg"); if (!svg) return;
-  const g = buildGraph(), L = layoutGraph(g);
+  const g = buildGraph(), L = layoutGraph(g, svg.clientWidth ? (svg.clientWidth - 40) / LEGIBLE_K : Infinity);
   const nodes = [...g.nodes.values()];
   let s = `<defs>${["craft", "recycling", "salvaging"].map(k => `<marker id="mk-${k}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk-${k}" d="M0 1L9 5L0 9z"></path></marker>`).join("")}</defs><g id="vp">`;
   for (const l of L.lv) if (l !== 0) {
@@ -340,9 +361,18 @@ function drawGraph(): void {
   // „dopasuj” pokazuje cały graf.
   const ring = nodes.filter(n => Math.abs(n.level) <= 1);
   const ringBox = { x0: Math.min(...ring.map(n => n.x)) - 20, x1: Math.max(...ring.map(n => n.x + n.w)) + 20, y0: Math.min(...ring.map(n => n.y)) - 34, y1: Math.max(...ring.map(n => n.y + n.h)) + (downE.length ? 30 : 10) };
+  // Wąski widok: gdy w skali startowej krąg się nie mieści i ucina wiersz „rozkłada się na”, start
+  // wyśrodkowuje się w poziomie na przedmiocie i tym wierszu (pionowo bez zmian).
+  if (L.downs.length) {
+    const W = svg.clientWidth, H = svg.clientHeight, C = g.nodes.get("C")!;
+    const k = Math.min(1.25, Math.max(LEGIBLE_K, Math.min((W - 40) / (ringBox.x1 - ringBox.x0), (H - 60) / (ringBox.y1 - ringBox.y0))));
+    const dx0 = Math.min(C.x, ...L.downs.map(n => n.x)) - 20, dx1 = Math.max(C.x + C.w, ...L.downs.map(n => n.x + n.w)) + 20;
+    const cx = (ringBox.x0 + ringBox.x1) / 2, half = W / 2 / k;
+    if (dx0 < cx - half || dx1 > cx + half) { const m = (dx0 + dx1) / 2, hw = Math.max((dx1 - dx0) / 2, half); ringBox.x0 = m - hw; ringBox.x1 = m + hw; }
+  }
   let sel: string | null = null, hover: string | null = null;
   const pz = panZoom(svg, vp, bb, {
-    start: ringBox, legibleK: 0.8,
+    start: ringBox, legibleK: LEGIBLE_K,
     onTap: el => { sel = el ? el.dataset.id! : null; paint(); },
   });
   const drag = () => pz.dragging();

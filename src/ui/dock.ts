@@ -53,7 +53,8 @@ export const clearList = (): void => undoable(t("toast.cleared"), clearCalc, tru
 export const resetHaveAll = (): void => undoable(t("toast.haveReset"), resetHave);
 
 export function renderListCount(): void {
-  $("#lcount").textContent = CALC.list.length ? String(CALC.list.length) : "";
+  // ten sam licznik w obu wejściach do Listy: przycisku w pasku (< 1100 px) i linku w nawigacji (≥ 1100 px)
+  for (const id of ["#lcount", "#ncount"]) $(id).textContent = CALC.list.length ? String(CALC.list.length) : "";
 }
 
 /** Pas „Zbierz najpierw”: materiał, którego brakuje najwięcej (albo informacja, że wszystko jest). */

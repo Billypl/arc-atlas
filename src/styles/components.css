@@ -142,6 +142,8 @@ label.ctl { cursor: pointer; }
 /* row: 36px square, centred in the 38px column a row stamp takes, so names line up */
 .itile.row { width: 36px; height: 36px; margin: 0 1px; }
 .itile.row .si { width: 30px; height: 30px; filter: drop-shadow(0 1px 1.5px rgb(8 4 14 / .55)); }
+/* amplification in search results: not an item, so a neutral grey plate with the amp mark, in the same 36px slot */
+.itile.amp { --tc: #9a9a9a; --tint: 30%; color: #ece2d0; }
 
 /* ---------- sign band: one line, a decision ---------- */
 .sign {
@@ -242,16 +244,18 @@ tr.done td b, tr.done .it { color: var(--muted); font-weight: 500; }
 .tree, .tree ul { list-style: none; margin: 0; padding: 0; }
 .tree ul { margin-left: 9px; padding-left: 16px; border-left: 1px solid var(--line); }
 .tree li { margin: 0; }
-.row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px var(--s-3); padding: 7px 0; min-height: 34px; }
+/* scoped to the tree: a bare .row also matched the .itile.row / .stamp.row size modifier and turned the tile into a
+   padded baseline flexbox, pushing the picture to its top-left corner */
+.tree .row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px var(--s-3); padding: 7px 0; min-height: 34px; }
 details > summary { list-style: none; cursor: pointer; }
 details > summary::-webkit-details-marker { display: none; }
-summary.row:hover .nm { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.tree summary.row:hover .nm { text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
 .tw { width: 18px; height: 18px; flex: none; align-self: center; display: inline-grid; place-items: center; color: var(--muted); transition: transform var(--dur) var(--ease-out); }
 details[open] > summary .tw { transform: rotate(90deg); color: var(--ink); }
 .leafpad { width: 18px; flex: none; }
 .q { font-size: 13px; color: var(--muted); white-space: nowrap; }
 .q b { color: var(--ink); font-weight: 750; }
-@media (pointer: coarse) { .row { min-height: 44px; } }
+@media (pointer: coarse) { .tree .row { min-height: 44px; } }
 
 /* ---------- "How does this work?": one short line, the rest on demand ---------- */
 .how { display: grid; gap: var(--s-1); justify-items: start; }
