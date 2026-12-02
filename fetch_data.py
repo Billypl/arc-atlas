@@ -6,11 +6,15 @@ Uruchom ponownie po aktualizacji wiki, żeby odświeżyć dane.
 """
 import html
 import json
+import os
 import re
+import shutil
 import sys
 import time
+import unicodedata
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -225,14 +229,253 @@ def parse_ingredients(s):
     return out
 
 
+# ---------- ikony przedmiotów ----------
+# Obrazki przedmiotów z wiki (pole image tabeli Cargo items), zmniejszone przez samą wiki (imageinfo z iiurlwidth,
+# miniatury .webp) do dwóch rozmiarów: mały do kafelków w wierszach (obrazek 30 px na ekranie), duży do kafelka
+# w nagłówku (obrazek 94 px). Oba to około 2× rozmiar na ekranie. Leżą w icons/<rozmiar>/<nazwa> obok data.json, a icons/manifest.json
+# pamięta sha1 pliku z wiki: niezmienionych nie pobieramy drugi raz.
+ICON_SIZES = (64, 192)
+ICON_HOST = "arcraiders.wiki"
+ICON_MAX_BYTES = 2_000_000
+ICON_WORKERS = 3  # grzecznie: najwyżej 3 pobrania naraz, z przerwą po każdym
+ICON_DELAY = 0.25
+
+
+def api_query(params):
+    """action=query (POST, bo listy tytułów bywają długie), formatversion 2; skleja strony z kontynuacji."""
+    pages, cont = [], {}
+    while True:
+        p = {"action": "query", "format": "json", "formatversion": 2, **params, **cont}
+        req = urllib.request.Request(API, data=urllib.parse.urlencode(p).encode(), headers={"User-Agent": UA})
+        with urllib.request.urlopen(req, timeout=60) as r:
+            data = json.load(r)
+        if "error" in data:
+            raise RuntimeError(f"query: {data['error']}")
+        q = data.get("query", {})
+        pages += q.get("pages", [])
+        if "continue" not in data:
+            q["pages"] = pages
+            return q
+        cont = data["continue"]
+        time.sleep(0.5)
+
+
+def file_name(s):
+    """„File:ARC_Alloy.png”, „ARC_Alloy.png” -> „ARC Alloy.png”: nazwa pliku na wiki bez przestrzeni nazw,
+    zapisana jak tytuł MediaWiki (spacje, pierwsza litera wielka)."""
+    s = re.sub(r"^(?:File|Image|Plik)\s*:", "", (s or "").strip(), flags=re.I).replace("_", " ").strip()
+    return s[:1].upper() + s[1:] if s else None
+
+
+def icon_slug(file):
+    """Nazwa pliku ikony bez rozszerzenia: „ARC Alloy.png” -> „arc-alloy” (te same zasady co slug strony)."""
+    stem = file.rsplit(".", 1)[0] if "." in file else file
+    s = unicodedata.normalize("NFKD", stem.lower())
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-") or "icon"
+
+
+def weapon_base(name):
+    """„Anvil IV” -> „Anvil”: strona broni bez poziomu."""
+    return re.sub(r"\s+(I|II|III|IV|V)$", "", name)
+
+
+def parse_imageinfo(q):
+    """Wynik prop=imageinfo -> {plik: {"sha1", "ts", "thumb"}}; pliki, których nie ma na wiki, pominięte."""
+    out = {}
+    for pg in q.get("pages", []):
+        info = pg.get("imageinfo")
+        if pg.get("missing") or not info:
+            continue
+        i = info[0]
+        thumb = i.get("thumburl") or i.get("url")
+        if thumb:
+            out[file_name(pg["title"])] = {"sha1": i.get("sha1"), "ts": i.get("timestamp"), "thumb": thumb}
+    return out
+
+
+def parse_pageimages(q, asked):
+    """Wynik prop=pageimages -> {tytuł, o który pytaliśmy: plik głównego obrazka strony}; rozwija przekierowania."""
+    back = {t: t for t in asked}
+    for k in ("normalized", "redirects"):
+        for m in q.get(k, []):
+            back[m["to"]] = back.get(m["from"], m["from"])
+    return {back.get(pg["title"], pg["title"]): file_name(pg["pageimage"])
+            for pg in q.get("pages", []) if pg.get("pageimage")}
+
+
+def pick_image(name, cargo_img, own_files, page_img):
+    """Plik ikony przedmiotu: pole image z Cargo items; bez niego (bronie nie mają wierszy w items) plik nazwany
+    jak przedmiot („Anvil I.png”), potem główny obrazek jego strony, a na koniec strony broni bez poziomu
+    (dla „Anvil V”: obrazek strony „Anvil”)."""
+    if cargo_img.get(name):
+        return cargo_img[name]
+    own = file_name(f"{name}.png")
+    if own in own_files:
+        return own
+    return page_img.get(name) or page_img.get(weapon_base(name))
+
+
+def imageinfo(files, width=None):
+    """imageinfo wielu plików, po 50 na zapytanie; width: miniatura o tej szerokości (skaluje sama wiki)."""
+    out, files = {}, list(files)
+    for i in range(0, len(files), 50):
+        params = {"prop": "imageinfo", "iiprop": "url|sha1|timestamp",
+                  "titles": "|".join("File:" + f for f in files[i:i + 50])}
+        if width:
+            params["iiurlwidth"] = width
+        out.update(parse_imageinfo(api_query(params)))
+        time.sleep(0.5)
+    return out
+
+
+def page_images(titles):
+    """Główny obrazek (pageimages) wielu stron, po 50 na zapytanie."""
+    out, titles = {}, list(dict.fromkeys(titles))
+    for i in range(0, len(titles), 50):
+        chunk = titles[i:i + 50]
+        out.update(parse_pageimages(api_query({"prop": "pageimages", "piprop": "name", "pilimit": 50,
+                                               "redirects": 1, "titles": "|".join(chunk)}), chunk))
+        time.sleep(0.5)
+    return out
+
+
+def item_images(names, cargo_img):
+    """{przedmiot: plik ikony na wiki} dla wszystkich przedmiotów, które ją mają (zob. pick_image)."""
+    rest = [n for n in names if not cargo_img.get(n)]
+    own = set(imageinfo(file_name(f"{n}.png") for n in rest)) if rest else set()
+    still = [n for n in rest if file_name(f"{n}.png") not in own]
+    pimg = page_images(still + [weapon_base(n) for n in still]) if still else {}
+    out = {}
+    for n in names:
+        f = pick_image(n, cargo_img, own, pimg)
+        if f:
+            out[n] = f
+    return out
+
+
+def icon_names(files, sha1, old):
+    """{plik: nazwa ikony bez rozszerzenia}: stała między uruchomieniami (z manifestu), a gdy dwa pliki dają
+    ten sam slug, drugi dostaje dopisek z sha1."""
+    out, used = {}, set()
+    for f in sorted(files):
+        name = (old.get(f) or {}).get("name")
+        if not name or name in used:
+            name = icon_slug(f)
+            if name in used:
+                name = f"{name}-{(sha1.get(f) or '')[:8] or len(used)}"
+        used.add(name)
+        out[f] = name
+    return out
+
+
+def download(url, dest):
+    """Pobiera miniaturę z wiki do dest (najpierw do .part, potem podmiana: nigdy pół pliku)."""
+    u = urllib.parse.urlparse(url)
+    if u.scheme != "https" or u.hostname != ICON_HOST:
+        raise ValueError(f"obcy adres miniatury: {url}")
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            body = r.read(ICON_MAX_BYTES + 1)
+        if len(body) > ICON_MAX_BYTES:
+            raise ValueError(f"za duży plik: {url}")
+        part = dest.with_name(dest.name + ".part")
+        part.write_bytes(body)
+        os.replace(part, dest)
+    finally:
+        time.sleep(ICON_DELAY)
+
+
+def sync_icons(images, icons_dir):
+    """Pobiera brakujące albo zmienione miniatury plików z images ({przedmiot: plik}) do icons/<rozmiar>/.
+
+    Zwraca {plik: nazwa ikony z rozszerzeniem} dla plików, które mają na dysku wszystkie rozmiary. Nieudane
+    pobranie jednego pliku nie zatrzymuje reszty: zostaje poprzednia wersja (jeśli była), a manifest zachowuje
+    jej sha1, więc następne uruchomienie spróbuje znowu."""
+    files = sorted(set(images.values()))
+    man_path = icons_dir / "manifest.json"
+    try:
+        old = json.loads(man_path.read_text(encoding="utf-8")).get("files", {})
+    except (OSError, ValueError, AttributeError):
+        old = {}
+    info = {w: imageinfo(files, w) for w in ICON_SIZES}
+    sha1 = {f: info[ICON_SIZES[0]].get(f, {}).get("sha1") for f in files}
+    names = icon_names([f for f in files if all(f in info[w] for w in ICON_SIZES)], sha1, old)
+    if files and not names:
+        raise RuntimeError("wiki nie zwróciła żadnej miniatury")
+    for w in ICON_SIZES:
+        (icons_dir / str(w)).mkdir(parents=True, exist_ok=True)
+
+    def ext(url):
+        e = Path(urllib.parse.urlparse(url).path).suffix.lower()
+        return e if e in (".webp", ".png", ".jpg", ".jpeg", ".gif") else ".png"
+
+    # Jedno rozszerzenie na plik (z dużej miniatury): mała i duża muszą się nazywać tak samo.
+    icon = {f: names[f] + ext(info[ICON_SIZES[-1]][f]["thumb"]) for f in names}
+    jobs = []
+    for f in names:
+        o = old.get(f) or {}
+        for w in ICON_SIZES:
+            dest = icons_dir / str(w) / icon[f]
+            if o.get("sha1") == sha1[f] and o.get("icon") == icon[f] and dest.is_file():
+                continue
+            jobs.append((f, w, info[w][f]["thumb"], dest))
+    print(f"  ikony: {len(names)} plików, do pobrania {len(jobs)} miniatur")
+
+    failed = set()
+
+    def run(job):
+        f, w, url, dest = job
+        try:
+            download(url, dest)
+        except Exception as e:  # noqa: BLE001 – jedna ikona nie może zatrzymać reszty
+            failed.add(f)
+            print(f"  UWAGA: ikona {f} ({w}px): {e}")
+
+    with ThreadPoolExecutor(max_workers=ICON_WORKERS) as pool:
+        list(pool.map(run, jobs))
+
+    manifest, ok = {}, {}
+    for f in names:
+        o = old.get(f) or {}
+        have = all((icons_dir / str(w) / icon[f]).is_file() for w in ICON_SIZES)
+        if f in failed:
+            # zostaje poprzednia wersja (o ile jest cała); stary sha1 wymusi ponowną próbę
+            prev_icon = o.get("icon")
+            if prev_icon and all((icons_dir / str(w) / prev_icon).is_file() for w in ICON_SIZES):
+                manifest[f] = o
+                ok[f] = prev_icon
+            continue
+        if have:
+            manifest[f] = {"name": names[f], "icon": icon[f], "sha1": sha1[f], "ts": info[ICON_SIZES[0]][f]["ts"]}
+            ok[f] = icon[f]
+    # Stare miniatury, których nic już nie używa (plik zniknął z wiki albo zmienił rozszerzenie).
+    keep = set(ok.values())
+    for w in ICON_SIZES:
+        for p in (icons_dir / str(w)).iterdir():
+            if p.is_file() and p.name not in keep:
+                p.unlink()
+    # Katalogi rozmiarów, których już nie używamy (po zmianie ICON_SIZES).
+    for p in icons_dir.iterdir():
+        if p.is_dir() and p.name.isdigit() and int(p.name) not in ICON_SIZES:
+            shutil.rmtree(p)
+    tmp = man_path.with_name("manifest.json.part")
+    tmp.write_text(json.dumps({"sizes": list(ICON_SIZES), "files": manifest}, ensure_ascii=False, indent=1,
+                              sort_keys=True) + "\n", encoding="utf-8")
+    os.replace(tmp, man_path)
+    return ok
+
+
 def main():
     out_path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).with_name("data.json")
 
     print("items…")
-    items = {}
-    for r in cargo("items", "name,rarity,type,sellprice,weight,stacksize,raritysort,location"):
+    items, cargo_img = {}, {}
+    for r in cargo("items", "name,image,rarity,type,sellprice,weight,stacksize,raritysort,location"):
         if not r.get("name"):
             continue
+        if file_name(r.get("image")):
+            cargo_img[r["name"]] = file_name(r.get("image"))
         items[r["name"]] = {
             "rarity": r.get("rarity") or None,
             "type": r.get("type") or None,
@@ -370,6 +613,27 @@ def main():
         if base in weapon_rarity:
             items[n] = {"rarity": weapon_rarity[base], "type": "Weapon", "value": None, "weight": None, "stack": None}
 
+    # Ikony: plik z wiki (img) i nazwa miniatury w icons/<rozmiar>/ (icon, tylko gdy są oba rozmiary).
+    # Gdy wiki nie odpowiada, zostają poprzednie (o ile ich pliki są na dysku); strona bez icon pokazuje
+    # uproszczony znaczek.
+    print("icons…")
+    icons_dir = out_path.parent / "icons"
+    try:
+        images = item_images(sorted(items), cargo_img)
+        icons = sync_icons(images, icons_dir)
+        for n, f in images.items():
+            items[n]["img"] = f
+            if f in icons:
+                items[n]["icon"] = icons[f]
+    except Exception as e:  # noqa: BLE001 – ikony to dodatek, nie mogą zatrzymać pobierania
+        print(f"UWAGA: ikony: {e}; zostawiam poprzednie.")
+        for n, it in items.items():
+            old = prev.get("items", {}).get(n, {})
+            if old.get("img"):
+                it["img"] = old["img"]
+            if old.get("icon") and all((icons_dir / str(w) / old["icon"]).is_file() for w in ICON_SIZES):
+                it["icon"] = old["icon"]
+
     data = {
         "source": "https://arcraiders.wiki/",
         "fetched": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
@@ -399,7 +663,8 @@ def main():
     print(f"Zapisano {out_path}: {len(items)} przedmiotów, {len(recipes)} przepisów, "
           f"{len(recycle)} rozbiórek, {len(upgrades)} ulepszeń, {len(projects)} projektów, {len(quests)} questów, "
           f"{len(amps)} materiałów amplifikacji, {len(research)} kosztów badań, {len(rewards)} nagród, "
-          f"{sum(1 for it in items.values() if it.get('src'))} przedmiotów ze źródłami")
+          f"{sum(1 for it in items.values() if it.get('src'))} przedmiotów ze źródłami, "
+          f"{sum(1 for it in items.values() if it.get('icon'))} z ikoną")
 
 
 if __name__ == "__main__":

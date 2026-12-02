@@ -1,0 +1,69 @@
+{
+    "batchcomplete": true,
+    "query": {
+        "normalized": [
+            {
+                "fromencoded": false,
+                "from": "File:ARC_Alloy.png",
+                "to": "File:ARC Alloy.png"
+            },
+            {
+                "fromencoded": false,
+                "from": "File:Anvil_V.png",
+                "to": "File:Anvil V.png"
+            }
+        ],
+        "pages": [
+            {
+                "ns": 6,
+                "title": "File:Anvil V.png",
+                "missing": true,
+                "imagerepository": ""
+            },
+            {
+                "pageid": 715,
+                "ns": 6,
+                "title": "File:ARC Alloy.png",
+                "imagerepository": "local",
+                "imageinfo": [
+                    {
+                        "timestamp": "2026-04-14T00:52:25Z",
+                        "thumburl": "https://arcraiders.wiki/w/images/thumb/a/a6/ARC_Alloy.png/48px-ARC_Alloy.png.webp",
+                        "thumbwidth": 48,
+                        "thumbheight": 48,
+                        "responsiveUrls": {
+                            "1.5": "https://arcraiders.wiki/w/images/thumb/a/a6/ARC_Alloy.png/72px-ARC_Alloy.png.webp",
+                            "2": "https://arcraiders.wiki/w/images/thumb/a/a6/ARC_Alloy.png/96px-ARC_Alloy.png.webp"
+                        },
+                        "url": "https://arcraiders.wiki/w/images/a/a6/ARC_Alloy.png",
+                        "descriptionurl": "https://arcraiders.wiki/wiki/File:ARC_Alloy.png",
+                        "descriptionshorturl": "https://arcraiders.wiki/w/index.php?curid=715",
+                        "sha1": "e198439562409532d80e534a97fb6dddd884e9de"
+                    }
+                ]
+            },
+            {
+                "pageid": 731,
+                "ns": 6,
+                "title": "File:Chemicals.png",
+                "imagerepository": "local",
+                "imageinfo": [
+                    {
+                        "timestamp": "2026-04-14T00:28:27Z",
+                        "thumburl": "https://arcraiders.wiki/w/images/thumb/9/92/Chemicals.png/48px-Chemicals.png.webp",
+                        "thumbwidth": 48,
+                        "thumbheight": 48,
+                        "responsiveUrls": {
+                            "1.5": "https://arcraiders.wiki/w/images/thumb/9/92/Chemicals.png/72px-Chemicals.png.webp",
+                            "2": "https://arcraiders.wiki/w/images/thumb/9/92/Chemicals.png/96px-Chemicals.png.webp"
+                        },
+                        "url": "https://arcraiders.wiki/w/images/9/92/Chemicals.png",
+                        "descriptionurl": "https://arcraiders.wiki/wiki/File:Chemicals.png",
+                        "descriptionshorturl": "https://arcraiders.wiki/w/index.php?curid=731",
+                        "sha1": "2dcae3834e4df18992ca0890f84d04673643c35a"
+                    }
+                ]
+            }
+        ]
+    }
+}

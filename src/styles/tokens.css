@@ -1,0 +1,146 @@
+/* Tokeny: paleta ARC (decyzja użytkownika, PRODUCT.md), skala typografii i odstępów.
+   Ciemny motyw domyślny; jasny to krem z tej samej palety. Wartości jasnego motywu przyciemnione tylko tam,
+   gdzie tekst nie miał WCAG AA (≥4.5:1 na najciemniejszym tle --sunk #e5d9c4). */
+:root {
+  /* ground and ink */
+  --ground: #130918;
+  --surface: #1e1224;
+  --sunk: #180d1d;
+  --raised: #281a2e;
+  --ink: #ece2d0;
+  --muted: #a89a8c;
+  --line: #3a2a3c;
+  --line-strong: #5a4560;
+
+  /* decisions: amber fills the sign bands and the primary action; --accent is amber as text, border and focus */
+  --amber: #f1aa1c;
+  --on-amber: #130918;
+  --accent: #f1aa1c;
+
+  /* state */
+  --raid: #ec5a3c;
+  --base: #57bb7c;
+
+  /* hazard stripe under the top bar */
+  --stripe-1: #26bf57;
+  --stripe-2: #f1aa1c;
+  --stripe-3: #d63a2a;
+
+  /* rarity: the game's colours (data, not decoration) */
+  --r-common: #9a9a9a;
+  --r-uncommon: #26bf57;
+  --r-rare: #00a9f2;
+  --r-epic: #e04aae;
+  --r-legendary: #ffc600;
+  --r-amplified: #e88629;
+
+  /* rarity as text on stamp paper (cream): darkened to ≥4.6:1 */
+  --rk-common: #5e5e5e;
+  --rk-uncommon: #126b2f;
+  --rk-rare: #006491;
+  --rk-epic: #ac217c;
+  --rk-legendary: #785a00;
+  --rk-amplified: #8f4c13;
+
+  /* stamp paper */
+  --paper: #ece2d0;
+  --paper-ink: #130918;
+  --paper-muted: #5b4a40;
+  --paper-shadow: none;
+
+  --sel: #f1aa1c;
+  --on-sel: #130918;
+  --mark: #6b4a0c;
+  --scrim: rgb(8 3 10 / .55);
+  --shadow-pop: 0 12px 32px -8px rgb(0 0 0 / .55), 0 2px 6px rgb(0 0 0 / .35);
+
+  /* type: Archivo only. Condensed heavy for names and numerals, normal width for tables and body. */
+  --font: "Archivo", system-ui, sans-serif;
+  --wd-display: 62%;
+  --wd-cond: 72%;
+  --wd-semi: 86%;
+  --fs-cap: 11px;
+  --fs-sm: 12.5px;
+  --fs-body: 14px;
+  --fs-md: 15px;
+  --fs-lg: 18px;
+  --fs-xl: 22px;
+  --fs-2xl: 30px;
+  --fs-display: clamp(44px, 4.6vw + 8px, 76px);
+  --lh-tight: .88;
+  --lh-body: 1.45;
+  --track-cap: .09em;
+
+  /* space */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-7: 32px;
+  --s-8: 48px;
+  --s-9: 64px;
+
+  /* shape and layout */
+  --rad: 4px;
+  --rad-sm: 2px;
+  --top-h: 56px;
+  --stripe-h: 6px;
+  --dock-w: 400px;
+  --rail-w: 46px;
+  --dock-dur: 200ms;
+  --keep-w: clamp(300px, 36%, 380px);
+  --pad: var(--s-7);
+  --ctl-h: 34px;
+  --tap: 34px;
+
+  /* motion */
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --dur: 180ms;
+
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --ground: #ece2d0;
+  --surface: #f7f0e3;
+  --sunk: #e5d9c4;
+  --raised: #fbf6ec;
+  --ink: #130918;
+  --muted: #6a594d;
+  --line: #cfbfa6;
+  --line-strong: #a8957b;
+
+  --amber: #f1aa1c;
+  --on-amber: #130918;
+  --accent: #875300; /* #a86800 darkened: 4.61 on sunk, 5.01 on ground, 5.67 on surface */
+
+  --raid: #aa341a;   /* #c23c1e → 4.68 on sunk */
+  --base: #226b3e;   /* #2c8a50 → 4.65 on sunk */
+
+  --r-common: #5e5e5e;
+  --r-uncommon: #126b2f;
+  --r-rare: #006491;
+  --r-epic: #ac217c;
+  --r-legendary: #785a00;
+  --r-amplified: #8f4c13;
+
+  --paper: #fffaf1;
+  --paper-shadow: drop-shadow(0 1px 1px rgb(60 35 20 / .28)) drop-shadow(0 3px 6px rgb(60 35 20 / .14));
+
+  --sel: #875300;
+  --on-sel: #fffaf1;
+  --mark: #ffd77a;
+  --scrim: rgb(40 25 20 / .28);
+  --shadow-pop: 0 12px 32px -8px rgb(60 35 20 / .35), 0 2px 6px rgb(60 35 20 / .18);
+
+  color-scheme: light;
+}
+
+@media (pointer: coarse) {
+  :root { --tap: 44px; --ctl-h: 44px; }
+}
+@media (max-width: 759px) {
+  :root { --pad: var(--s-4); --top-h: 56px; }
+}

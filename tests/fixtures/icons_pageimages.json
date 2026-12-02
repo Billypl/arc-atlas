@@ -1,0 +1,41 @@
+{
+    "batchcomplete": true,
+    "query": {
+        "normalized": [
+            {
+                "fromencoded": false,
+                "from": "Anvil_V",
+                "to": "Anvil V"
+            },
+            {
+                "fromencoded": false,
+                "from": "Nonexistent_page_xyz",
+                "to": "Nonexistent page xyz"
+            }
+        ],
+        "pages": [
+            {
+                "ns": 0,
+                "title": "Nonexistent page xyz",
+                "missing": true
+            },
+            {
+                "ns": 0,
+                "title": "Anvil V",
+                "missing": true
+            },
+            {
+                "pageid": 109,
+                "ns": 0,
+                "title": "Anvil",
+                "pageimage": "Anvil_IV.png"
+            },
+            {
+                "pageid": 127,
+                "ns": 0,
+                "title": "Kettle",
+                "pageimage": "Kettle_IV.png"
+            }
+        ]
+    }
+}

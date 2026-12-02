@@ -1,0 +1,965 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T08:03:31+00:00",
+  "title": "Design System: ARC Crafting Atlas",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Plum-Black Ground",
+        "canonical": "oklch(16.3% 0.034 313.7)",
+        "tonalRamp": [
+          "#0e0910",
+          "#29222c",
+          "#473e4c",
+          "#685c6e",
+          "#897d90",
+          "#aba1b1",
+          "#cec5d3",
+          "#f2ecf6"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Plum Surface",
+        "canonical": "oklch(20.7% 0.039 313.9)",
+        "tonalRamp": [
+          "#0e0910",
+          "#29222d",
+          "#483d4d",
+          "#695b70",
+          "#8a7c92",
+          "#aca0b2",
+          "#cfc5d4",
+          "#f3ebf7"
+        ]
+      },
+      "sunk": {
+        "role": "neutral",
+        "displayName": "Sunk Plum",
+        "canonical": "oklch(18.3% 0.036 314.7)",
+        "tonalRamp": [
+          "#0e0910",
+          "#29222c",
+          "#473e4c",
+          "#685c6e",
+          "#8a7d90",
+          "#aca0b1",
+          "#cfc5d3",
+          "#f3ebf6"
+        ]
+      },
+      "raised": {
+        "role": "neutral",
+        "displayName": "Raised Plum",
+        "canonical": "oklch(24.5% 0.042 315.4)",
+        "tonalRamp": [
+          "#0e0911",
+          "#2a212e",
+          "#493d4e",
+          "#6a5b70",
+          "#8b7c92",
+          "#ad9fb3",
+          "#d0c4d5",
+          "#f3ebf7"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Cream Ink",
+        "canonical": "oklch(91.6% 0.026 82.4)",
+        "tonalRamp": [
+          "#0e0b06",
+          "#29241c",
+          "#474136",
+          "#686052",
+          "#8a8172",
+          "#aba497",
+          "#cec8be",
+          "#f2eee6"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Dust Muted",
+        "canonical": "oklch(69.4% 0.026 67.4)",
+        "tonalRamp": [
+          "#0f0a06",
+          "#2a241d",
+          "#494037",
+          "#6b5f53",
+          "#8c8073",
+          "#aea398",
+          "#d0c7bf",
+          "#f4ede6"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(31.1% 0.038 322.7)",
+        "tonalRamp": [
+          "#0f090f",
+          "#2b212c",
+          "#4a3d4b",
+          "#6b5b6d",
+          "#8d7c8f",
+          "#ae9fb0",
+          "#d1c4d2",
+          "#f4ebf5"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "oklch(42.3% 0.051 318.6)",
+        "tonalRamp": [
+          "#0f0811",
+          "#2c202f",
+          "#4b3b50",
+          "#6d5973",
+          "#8f7a95",
+          "#b09eb5",
+          "#d2c3d6",
+          "#f5eaf9"
+        ]
+      },
+      "amber": {
+        "role": "primary",
+        "displayName": "Decision Amber",
+        "canonical": "oklch(78.6% 0.159 77.4)",
+        "tonalRamp": [
+          "#1b0400",
+          "#3e1b00",
+          "#643500",
+          "#8e5200",
+          "#b27400",
+          "#cf9a42",
+          "#edc180",
+          "#ffe9b8"
+        ]
+      },
+      "on-amber": {
+        "role": "primary",
+        "displayName": "Ink on Amber",
+        "canonical": "oklch(16.3% 0.034 313.7)",
+        "tonalRamp": [
+          "#0e0910",
+          "#29222c",
+          "#473e4c",
+          "#685c6e",
+          "#897d90",
+          "#aba1b1",
+          "#cec5d3",
+          "#f2ecf6"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Amber Accent",
+        "canonical": "oklch(78.6% 0.159 77.4)",
+        "tonalRamp": [
+          "#1b0400",
+          "#3e1b00",
+          "#643500",
+          "#8e5200",
+          "#b27400",
+          "#cf9a42",
+          "#edc180",
+          "#ffe9b8"
+        ]
+      },
+      "raid": {
+        "role": "secondary",
+        "displayName": "Raid Red",
+        "canonical": "oklch(65.5% 0.186 33.4)",
+        "tonalRamp": [
+          "#250000",
+          "#4f0000",
+          "#7c1200",
+          "#ad2a0c",
+          "#d55136",
+          "#f18068",
+          "#ffae99",
+          "#ffdbca"
+        ]
+      },
+      "base": {
+        "role": "secondary",
+        "displayName": "Base Green",
+        "canonical": "oklch(71.6% 0.132 153.7)",
+        "tonalRamp": [
+          "#001201",
+          "#003011",
+          "#005127",
+          "#09743f",
+          "#3c975f",
+          "#70b888",
+          "#a0d9b1",
+          "#d0fbdc"
+        ]
+      },
+      "stripe-1": {
+        "role": "tertiary",
+        "displayName": "Stripe Green",
+        "canonical": "oklch(70.6% 0.190 148.5)",
+        "tonalRamp": [
+          "#001300",
+          "#003200",
+          "#005505",
+          "#007a1a",
+          "#009d40",
+          "#5bbe70",
+          "#93de9f",
+          "#c7ffcf"
+        ]
+      },
+      "stripe-2": {
+        "role": "tertiary",
+        "displayName": "Stripe Amber",
+        "canonical": "oklch(78.6% 0.159 77.4)",
+        "tonalRamp": [
+          "#1b0400",
+          "#3e1b00",
+          "#643500",
+          "#8e5200",
+          "#b27400",
+          "#cf9a42",
+          "#edc180",
+          "#ffe9b8"
+        ]
+      },
+      "stripe-3": {
+        "role": "tertiary",
+        "displayName": "Stripe Red",
+        "canonical": "oklch(58.2% 0.195 29.9)",
+        "tonalRamp": [
+          "#260000",
+          "#500000",
+          "#7f0802",
+          "#b12215",
+          "#d94c3b",
+          "#f47d6b",
+          "#ffab9b",
+          "#ffd9cc"
+        ]
+      },
+      "r-common": {
+        "role": "tertiary",
+        "displayName": "Rarity Common",
+        "canonical": "oklch(68.6% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "r-uncommon": {
+        "role": "tertiary",
+        "displayName": "Rarity Uncommon",
+        "canonical": "oklch(70.6% 0.190 148.5)",
+        "tonalRamp": [
+          "#001300",
+          "#003200",
+          "#005505",
+          "#007a1a",
+          "#009d40",
+          "#5bbe70",
+          "#93de9f",
+          "#c7ffcf"
+        ]
+      },
+      "r-rare": {
+        "role": "tertiary",
+        "displayName": "Rarity Rare",
+        "canonical": "oklch(69.8% 0.155 238.2)",
+        "tonalRamp": [
+          "#000c25",
+          "#00284d",
+          "#004779",
+          "#0069a8",
+          "#008ccd",
+          "#53afe7",
+          "#8dd2ff",
+          "#c3f6ff"
+        ]
+      },
+      "r-epic": {
+        "role": "tertiary",
+        "displayName": "Rarity Epic",
+        "canonical": "oklch(64.8% 0.211 343.7)",
+        "tonalRamp": [
+          "#220015",
+          "#4a0034",
+          "#760057",
+          "#a5197c",
+          "#cd459f",
+          "#e977be",
+          "#ffa7de",
+          "#ffd5ff"
+        ]
+      },
+      "r-legendary": {
+        "role": "tertiary",
+        "displayName": "Rarity Legendary",
+        "canonical": "oklch(85.4% 0.175 87.5)",
+        "tonalRamp": [
+          "#190600",
+          "#3a1e00",
+          "#5f3900",
+          "#875700",
+          "#ab7900",
+          "#c89f2c",
+          "#e7c575",
+          "#ffecb1"
+        ]
+      },
+      "r-amplified": {
+        "role": "tertiary",
+        "displayName": "Rarity Amplified",
+        "canonical": "oklch(71.2% 0.155 58.3)",
+        "tonalRamp": [
+          "#1f0100",
+          "#441300",
+          "#6e2c00",
+          "#9a4600",
+          "#c06906",
+          "#dc9155",
+          "#f8ba8b",
+          "#ffe4c0"
+        ]
+      },
+      "rk-common": {
+        "role": "tertiary",
+        "displayName": "Rarity Common on Paper",
+        "canonical": "oklch(48.2% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "rk-uncommon": {
+        "role": "tertiary",
+        "displayName": "Rarity Uncommon on Paper",
+        "canonical": "oklch(46.4% 0.123 148.9)",
+        "tonalRamp": [
+          "#001101",
+          "#002e0e",
+          "#124f24",
+          "#28723b",
+          "#4c955b",
+          "#7bb684",
+          "#a8d7af",
+          "#d6fada"
+        ]
+      },
+      "rk-rare": {
+        "role": "tertiary",
+        "displayName": "Rarity Rare on Paper",
+        "canonical": "oklch(47.8% 0.106 237.9)",
+        "tonalRamp": [
+          "#000d1d",
+          "#002940",
+          "#054768",
+          "#1b6892",
+          "#438ab6",
+          "#73add2",
+          "#a2d0ef",
+          "#d2f4ff"
+        ]
+      },
+      "rk-epic": {
+        "role": "tertiary",
+        "displayName": "Rarity Epic on Paper",
+        "canonical": "oklch(50.9% 0.192 346.3)",
+        "tonalRamp": [
+          "#210012",
+          "#480030",
+          "#740f52",
+          "#a22676",
+          "#c94c98",
+          "#e67cb8",
+          "#ffaad9",
+          "#ffd7fb"
+        ]
+      },
+      "rk-legendary": {
+        "role": "tertiary",
+        "displayName": "Rarity Legendary on Paper",
+        "canonical": "oklch(48.5% 0.099 86.0)",
+        "tonalRamp": [
+          "#130900",
+          "#322200",
+          "#543e02",
+          "#785d16",
+          "#9b7e3c",
+          "#baa26d",
+          "#dbc79c",
+          "#fcedcd"
+        ]
+      },
+      "rk-amplified": {
+        "role": "tertiary",
+        "displayName": "Rarity Amplified on Paper",
+        "canonical": "oklch(48.9% 0.112 55.0)",
+        "tonalRamp": [
+          "#1a0400",
+          "#3d1a00",
+          "#64340b",
+          "#8d4f1f",
+          "#b17142",
+          "#cf9771",
+          "#edbe9f",
+          "#ffe6cf"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Stamp Paper",
+        "canonical": "oklch(91.6% 0.026 82.4)",
+        "tonalRamp": [
+          "#0e0b06",
+          "#29241c",
+          "#474136",
+          "#686052",
+          "#8a8172",
+          "#aba497",
+          "#cec8be",
+          "#f2eee6"
+        ]
+      },
+      "paper-ink": {
+        "role": "neutral",
+        "displayName": "Paper Ink",
+        "canonical": "oklch(16.3% 0.034 313.7)",
+        "tonalRamp": [
+          "#0e0910",
+          "#29222c",
+          "#473e4c",
+          "#685c6e",
+          "#897d90",
+          "#aba1b1",
+          "#cec5d3",
+          "#f2ecf6"
+        ]
+      },
+      "mark": {
+        "role": "neutral",
+        "displayName": "Find Highlight",
+        "canonical": "oklch(43.5% 0.085 77.2)",
+        "tonalRamp": [
+          "#140800",
+          "#332103",
+          "#553d14",
+          "#7a5b29",
+          "#9d7c4a",
+          "#bca077",
+          "#ddc5a4",
+          "#feecd2"
+        ]
+      },
+      "light-ground": {
+        "role": "neutral",
+        "displayName": "Plum-Black Ground (light theme)",
+        "canonical": "oklch(91.6% 0.026 82.4)",
+        "tonalRamp": [
+          "#0e0b06",
+          "#29241c",
+          "#474136",
+          "#686052",
+          "#8a8172",
+          "#aba497",
+          "#cec8be",
+          "#f2eee6"
+        ]
+      },
+      "light-surface": {
+        "role": "neutral",
+        "displayName": "Plum Surface (light theme)",
+        "canonical": "oklch(95.7% 0.019 83.1)",
+        "tonalRamp": [
+          "#0d0b07",
+          "#28251f",
+          "#464139",
+          "#666156",
+          "#878277",
+          "#a9a49b",
+          "#cdc9c1",
+          "#f1eee8"
+        ]
+      },
+      "light-sunk": {
+        "role": "neutral",
+        "displayName": "Sunk Plum (light theme)",
+        "canonical": "oklch(88.9% 0.031 81.7)",
+        "tonalRamp": [
+          "#0e0b05",
+          "#2a241b",
+          "#484134",
+          "#6a604f",
+          "#8b816f",
+          "#ada495",
+          "#cfc8bc",
+          "#f3eee4"
+        ]
+      },
+      "light-raised": {
+        "role": "neutral",
+        "displayName": "Raised Plum (light theme)",
+        "canonical": "oklch(97.4% 0.014 84.6)",
+        "tonalRamp": [
+          "#0c0b08",
+          "#272520",
+          "#45423c",
+          "#656159",
+          "#86827a",
+          "#a8a59d",
+          "#ccc9c3",
+          "#f0eeea"
+        ]
+      },
+      "light-ink": {
+        "role": "neutral",
+        "displayName": "Cream Ink (light theme)",
+        "canonical": "oklch(16.3% 0.034 313.7)",
+        "tonalRamp": [
+          "#0e0910",
+          "#29222c",
+          "#473e4c",
+          "#685c6e",
+          "#897d90",
+          "#aba1b1",
+          "#cec5d3",
+          "#f2ecf6"
+        ]
+      },
+      "light-muted": {
+        "role": "neutral",
+        "displayName": "Dust Muted (light theme)",
+        "canonical": "oklch(47.7% 0.029 57.2)",
+        "tonalRamp": [
+          "#100a06",
+          "#2c231d",
+          "#4c3f37",
+          "#6e5e53",
+          "#8f7f73",
+          "#b0a298",
+          "#d3c7be",
+          "#f6ece6"
+        ]
+      },
+      "light-line": {
+        "role": "neutral",
+        "displayName": "Hairline (light theme)",
+        "canonical": "oklch(81.1% 0.039 79.1)",
+        "tonalRamp": [
+          "#0f0a04",
+          "#2b2418",
+          "#4b4030",
+          "#6c5f4b",
+          "#8e806b",
+          "#afa391",
+          "#d2c8b8",
+          "#f5ede2"
+        ]
+      },
+      "light-line-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline (light theme)",
+        "canonical": "oklch(68.0% 0.043 75.6)",
+        "tonalRamp": [
+          "#100a03",
+          "#2d2316",
+          "#4c402e",
+          "#6f5e48",
+          "#907f68",
+          "#b1a38f",
+          "#d3c7b7",
+          "#f6ede0"
+        ]
+      },
+      "light-accent": {
+        "role": "primary",
+        "displayName": "Burnt Amber (light theme)",
+        "canonical": "oklch(49.0% 0.107 68.7)",
+        "tonalRamp": [
+          "#180600",
+          "#391e00",
+          "#5e3801",
+          "#855514",
+          "#a9773b",
+          "#c79c6c",
+          "#e6c29c",
+          "#ffe9cc"
+        ]
+      },
+      "light-raid": {
+        "role": "secondary",
+        "displayName": "Raid Red (light theme)",
+        "canonical": "oklch(49.8% 0.159 33.8)",
+        "tonalRamp": [
+          "#220000",
+          "#490900",
+          "#75200e",
+          "#a33821",
+          "#ca5c44",
+          "#e78772",
+          "#ffb2a0",
+          "#ffdecf"
+        ]
+      },
+      "light-base": {
+        "role": "secondary",
+        "displayName": "Base Green (light theme)",
+        "canonical": "oklch(47.1% 0.102 152.7)",
+        "tonalRamp": [
+          "#001003",
+          "#052d16",
+          "#1a4e2d",
+          "#307047",
+          "#539367",
+          "#7fb48e",
+          "#abd6b6",
+          "#d8f8e0"
+        ]
+      },
+      "light-paper": {
+        "role": "neutral",
+        "displayName": "Stamp Paper (light theme)",
+        "canonical": "oklch(98.6% 0.013 82.4)",
+        "tonalRamp": [
+          "#0c0b08",
+          "#272521",
+          "#45423c",
+          "#65615a",
+          "#86827a",
+          "#a8a59e",
+          "#ccc9c3",
+          "#f0eeea"
+        ]
+      },
+      "light-on-sel": {
+        "role": "neutral",
+        "displayName": "Ink on Selection (light theme)",
+        "canonical": "oklch(98.6% 0.013 82.4)",
+        "tonalRamp": [
+          "#0c0b08",
+          "#272521",
+          "#45423c",
+          "#65615a",
+          "#86827a",
+          "#a8a59e",
+          "#ccc9c3",
+          "#f0eeea"
+        ]
+      },
+      "light-mark": {
+        "role": "neutral",
+        "displayName": "Find Highlight (light theme)",
+        "canonical": "oklch(89.4% 0.121 86.7)",
+        "tonalRamp": [
+          "#150800",
+          "#342100",
+          "#573d00",
+          "#7d5b00",
+          "#9f7d23",
+          "#bea15f",
+          "#dec792",
+          "#ffedc5"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Item, amplification and List page names; uppercase, width 62%. Built fluid: clamp(40px, 7.4cqi, 76px) on the item page (76px is the token ceiling), clamp(34px, 5.6cqi, 60px) for long names."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Drawer titles and loading/error state headings; uppercase."
+      },
+      "verdict": {
+        "displayName": "Verdict",
+        "purpose": "The verb in an amber sign band; uppercase."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section headings and the dock's List title; uppercase."
+      },
+      "item-name": {
+        "displayName": "Item Name",
+        "purpose": "Item names in stamp rows and base-station rows."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Tables, trees, facts and prose; importance by weight at one size."
+      },
+      "body-sm": {
+        "displayName": "Body Small",
+        "purpose": "Notes, sub-lines, meta, small buttons."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase muted labels: table headers, fact terms, dock section labels."
+      },
+      "denomination": {
+        "displayName": "Denomination",
+        "purpose": "Item value printed on a header stamp; steps to 37/30/25px as digits grow."
+      }
+    },
+    "shadows": [
+      {
+        "name": "pop",
+        "value": "0 12px 32px -8px rgb(0 0 0 / .55), 0 2px 6px rgb(0 0 0 / .35)",
+        "purpose": "Floating layers: menus, search suggestions, toast, map/graph card. Light theme: 0 12px 32px -8px rgb(60 35 20 / .35), 0 2px 6px rgb(60 35 20 / .18)."
+      },
+      {
+        "name": "sheet",
+        "value": "-24px 0 48px -24px rgb(0 0 0 / .5)",
+        "purpose": "Right-side drawers; bottom sheets on phones use 0 -24px 48px -24px rgb(0 0 0 / .5)."
+      },
+      {
+        "name": "paper",
+        "value": "drop-shadow(0 1px 1px rgb(60 35 20 / .28)) drop-shadow(0 3px 6px rgb(60 35 20 / .14))",
+        "purpose": "filter on stamps in the light theme only, so cream stamps read on a cream ground."
+      },
+      {
+        "name": "focus-ring",
+        "value": "outline: 2px solid var(--accent); outline-offset: 2px",
+        "purpose": "Global :focus-visible; fields instead turn their border accent with a 0 0 0 1px accent ring."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "All state transitions, drawers and toast."
+      },
+      {
+        "name": "dur",
+        "value": "180ms",
+        "purpose": "Default hover/state transition (borders, backgrounds, chevron rotation)."
+      },
+      {
+        "name": "sheet-in",
+        "value": "280ms, translateX(32px) + fade (bottom sheet: translateY(40px))",
+        "purpose": "Drawer entrance; scrim fades in over 200ms."
+      },
+      {
+        "name": "toast",
+        "value": "opacity 220ms, transform 320ms, from translateY(12px)",
+        "purpose": "Toast entrance."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "all transitions and animations 0ms",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "759px",
+        "note": "max-width: bar compacts, page padding 32px to 16px, drawers become bottom sheets"
+      },
+      {
+        "name": "tools-menu",
+        "value": "1099px",
+        "note": "max-width: nav, language and theme move into the more menu"
+      },
+      {
+        "name": "dock",
+        "value": "1200px",
+        "note": "min-width: List docks at 400px on the right"
+      },
+      {
+        "name": "date",
+        "value": "1399px",
+        "note": "max-width: data date hides from the top bar"
+      },
+      {
+        "name": "touch",
+        "value": "pointer: coarse",
+        "note": "controls grow to 44px targets"
+      },
+      {
+        "name": "page container",
+        "value": "1060 / 900 / 760 / 640 / 560 / 480px",
+        "note": "container queries on .page for in-page layouts"
+      }
+    ],
+    "layout": {
+      "topBarHeight": "56px",
+      "stripeHeight": "3px",
+      "dockWidth": "400px",
+      "keepWidth": "clamp(300px, 36%, 380px)",
+      "pagePadding": "32px (16px on phones)",
+      "pageMax": "1280px (1440px on the List page)",
+      "controlHeight": "34px (44px touch)"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single primary action per view (Add to List, Open full list); amber fill, plum-black text.",
+      "html": "<button class=\"ds-btn ds-btn-pri\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M8 3v10M3 8h10\"/></svg>Add to List</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 1px solid var(--line, #3a2a3c); border-radius: var(--rad, 4px); background: var(--surface, #1e1224); color: var(--ink, #ece2d0); font-family: var(--font, Archivo, system-ui, sans-serif); font-weight: 600; font-size: 14px; cursor: pointer; transition: border-color 180ms cubic-bezier(.16,1,.3,1), background-color 180ms cubic-bezier(.16,1,.3,1); } .ds-btn-pri { background: var(--amber, #f1aa1c); border-color: var(--amber, #f1aa1c); color: var(--on-amber, #130918); } .ds-btn-pri:hover { background: color-mix(in srgb, var(--amber, #f1aa1c) 88%, #fff); } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: 2px solid var(--accent, #f1aa1c); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Default button: surface fill, hairline border; raised on hover.",
+      "html": "<button class=\"ds-btn2\">Wiki page</button>",
+      "css": ".ds-btn2 { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border: 1px solid var(--line, #3a2a3c); border-radius: var(--rad, 4px); background: var(--surface, #1e1224); color: var(--ink, #ece2d0); font-family: var(--font, Archivo, system-ui, sans-serif); font-weight: 600; font-size: 14px; cursor: pointer; transition: border-color 180ms cubic-bezier(.16,1,.3,1), background-color 180ms cubic-bezier(.16,1,.3,1); } .ds-btn2:hover { border-color: var(--line-strong, #5a4560); background: var(--raised, #281a2e); } .ds-btn2:active { transform: translateY(1px); } .ds-btn2:focus-visible { outline: 2px solid var(--accent, #f1aa1c); outline-offset: 2px; }"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "input-search",
+      "description": "Top-bar search: ground well, leading icon, '/' shortcut cap; accent border and 1px ring on focus.",
+      "html": "<label class=\"ds-search\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" aria-hidden=\"true\"><circle cx=\"7\" cy=\"7\" r=\"4.75\"/><path d=\"M10.5 10.5 14 14\"/></svg><input type=\"search\" placeholder=\"Search items or amplifications\"><kbd>/</kbd></label>",
+      "css": ".ds-search { position: relative; display: flex; align-items: center; width: 360px; max-width: 100%; } .ds-search svg { position: absolute; left: 12px; color: var(--muted, #a89a8c); pointer-events: none; } .ds-search input { width: 100%; height: 36px; padding: 0 40px 0 36px; border: 1px solid var(--line, #3a2a3c); border-radius: var(--rad, 4px); background: var(--ground, #130918); color: var(--ink, #ece2d0); font-family: var(--font, Archivo, system-ui, sans-serif); font-size: 14px; transition: border-color 180ms cubic-bezier(.16,1,.3,1); } .ds-search input::placeholder { color: var(--muted, #a89a8c); } .ds-search input:hover { border-color: var(--line-strong, #5a4560); } .ds-search input:focus-visible { outline: none; border-color: var(--accent, #f1aa1c); box-shadow: 0 0 0 1px var(--accent, #f1aa1c); } .ds-search kbd { position: absolute; right: 10px; font: 600 11px/1 Archivo, system-ui, sans-serif; color: var(--muted, #a89a8c); border: 1px solid var(--line, #3a2a3c); border-radius: 3px; padding: 3px 6px; } .ds-search input:focus + kbd { visibility: hidden; }"
+    },
+    {
+      "name": "Top Bar Navigation",
+      "kind": "nav",
+      "refersTo": "nav",
+      "description": "One-row bar on sunk plum with brand, plain links (2px ink underline on the current route) and the tri-colour hazard stripe beneath.",
+      "html": "<nav class=\"ds-top\"><div class=\"ds-bar\"><a class=\"ds-brand\" href=\"#\">ARC Crafting Atlas</a><a class=\"ds-nl\" href=\"#\" aria-current=\"page\">Map</a><a class=\"ds-nl\" href=\"#\">My base</a><a class=\"ds-nl\" href=\"#\">Filters</a></div></nav>",
+      "css": ".ds-top { background: var(--sunk, #180d1d); font-family: var(--font, Archivo, system-ui, sans-serif); } .ds-top::after { content: \"\"; display: block; height: 3px; background: linear-gradient(90deg, var(--stripe-1, #26bf57) 0 33.333%, var(--stripe-2, #f1aa1c) 0 66.666%, var(--stripe-3, #d63a2a) 0); } .ds-bar { height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 24px; border-bottom: 1px solid var(--line, #3a2a3c); } .ds-brand { font-weight: 850; font-size: 17px; font-stretch: 70%; letter-spacing: .03em; text-transform: uppercase; color: var(--ink, #ece2d0); text-decoration: none; margin-right: 16px; } .ds-nl { display: inline-flex; align-items: center; height: 34px; padding: 0 12px; border-radius: 4px; color: var(--ink, #ece2d0); font-weight: 500; font-size: 14px; text-decoration: none; } .ds-nl:hover { background: var(--surface, #1e1224); } .ds-nl[aria-current=\"page\"] { box-shadow: inset 0 -2px 0 var(--ink, #ece2d0); border-radius: 0; } .ds-nl:focus-visible { outline: 2px solid var(--accent, #f1aa1c); outline-offset: 2px; }"
+    },
+    {
+      "name": "Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Category and blueprint toggles: empty box when off, filled ink box with a check when on.",
+      "html": "<button class=\"ds-chip\" aria-pressed=\"true\"><span class=\"ds-box\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m3 8.5 3.25 3.25L13 5\"/></svg></span>Weapons</button> <button class=\"ds-chip\" aria-pressed=\"false\"><span class=\"ds-box\"></span>Augments</button>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px 10px 4px 7px; border: 1px solid var(--line, #3a2a3c); border-radius: 2px; background: transparent; color: var(--muted, #a89a8c); font-family: var(--font, Archivo, system-ui, sans-serif); font-size: 13px; font-weight: 500; cursor: pointer; transition: border-color 180ms cubic-bezier(.16,1,.3,1), background-color 180ms cubic-bezier(.16,1,.3,1); } .ds-chip:hover { border-color: var(--line-strong, #5a4560); color: var(--ink, #ece2d0); } .ds-chip .ds-box { width: 16px; height: 16px; display: grid; place-items: center; border: 1.5px solid var(--line-strong, #5a4560); border-radius: 2px; } .ds-chip[aria-pressed=\"true\"] { background: var(--raised, #281a2e); border-color: var(--line-strong, #5a4560); color: var(--ink, #ece2d0); font-weight: 650; } .ds-chip[aria-pressed=\"true\"] .ds-box { background: var(--ink, #ece2d0); border-color: var(--ink, #ece2d0); color: var(--ground, #130918); } .ds-chip:focus-visible { outline: 2px solid var(--accent, #f1aa1c); outline-offset: 2px; }"
+    },
+    {
+      "name": "Tabs",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Item page tabs with counts; selected goes ink with a 2px ink underline on the hairline.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"ds-tab\" role=\"tab\" aria-selected=\"true\">Uses <span>131</span></button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">How to get <span>126</span></button><button class=\"ds-tab\" role=\"tab\" aria-selected=\"false\">Graph</button></div>",
+      "css": ".ds-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--line, #3a2a3c); font-family: var(--font, Archivo, system-ui, sans-serif); } .ds-tab { border: 0; background: none; display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 14px; margin-bottom: -1px; color: var(--muted, #a89a8c); font: inherit; font-weight: 600; font-size: 15px; border-bottom: 2px solid transparent; cursor: pointer; } .ds-tab span { font-size: 14px; color: var(--muted, #a89a8c); } .ds-tab:hover { color: var(--ink, #ece2d0); } .ds-tab[aria-selected=\"true\"] { color: var(--ink, #ece2d0); border-bottom-color: var(--ink, #ece2d0); } .ds-tab:focus-visible { outline: 2px solid var(--accent, #f1aa1c); outline-offset: -2px; }"
+    },
+    {
+      "name": "Verdict Sign Band",
+      "kind": "custom",
+      "refersTo": "sign-band",
+      "description": "The one-line decision, here in its Keep state: condensed black verb, a 2px rule, then the reason with quantities bold. Other states: Sell · value, Recycle · value; quiet surface variant for no value.",
+      "html": "<div class=\"ds-sign\"><span class=\"ds-verb\">Keep</span><span class=\"ds-sep\"></span><span class=\"ds-why\">needed for <b>3 things</b> <span class=\"ds-m\">· surplus: sell for <b>640</b>, recycling gives <b>325</b></span></span></div>",
+      "css": ".ds-sign { display: flex; align-items: center; min-height: 48px; padding: 0 24px; background: var(--amber, #f1aa1c); color: var(--on-amber, #130918); font-family: var(--font, Archivo, system-ui, sans-serif); } .ds-verb { font-size: 24px; font-weight: 900; font-stretch: 66%; text-transform: uppercase; letter-spacing: .01em; line-height: 1; } .ds-sep { width: 2px; height: 22px; background: currentColor; margin: 0 16px; opacity: .85; flex: none; } .ds-why { font-size: 15px; font-weight: 500; } .ds-why b { font-weight: 800; } .ds-m { font-weight: 450; }"
+    },
+    {
+      "name": "Item Stamp",
+      "kind": "custom",
+      "refersTo": "stamp",
+      "description": "Perforated cream stamp: frame colour from the item rarity class (var(--rc)), item value as the denomination. Only items get stamps.",
+      "html": "<div class=\"ds-stamp ds-rar-uncommon\"><div class=\"ds-face\"><span class=\"ds-snm\">Mechanical Components</span><span class=\"ds-den\">640</span><span class=\"ds-rk\">Uncommon</span></div></div>",
+      "css": ".ds-stamp { --r: 5px; display: inline-block; width: 112px; height: 138px; padding: calc(2 * var(--r)); background: radial-gradient(var(--r), #0000 97%, var(--paper, #ece2d0)) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)), linear-gradient(var(--paper, #ece2d0) 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r)); color: var(--paper-ink, #130918); filter: var(--paper-shadow, none); font-family: var(--font, Archivo, system-ui, sans-serif); } .ds-face { height: 100%; box-sizing: border-box; border: 3px solid var(--rc); outline: 1px solid var(--rc); outline-offset: -7px; display: flex; flex-direction: column; justify-content: space-between; padding: 11px 11px 8px; overflow: hidden; } .ds-snm { font-size: 8.5px; font-weight: 750; font-stretch: 82%; letter-spacing: .03em; text-transform: uppercase; line-height: 1.2; } .ds-den { font-size: 46px; font-weight: 900; font-stretch: 62%; line-height: .85; letter-spacing: -.01em; font-variant-numeric: tabular-nums; } .ds-rk { font-size: 8.5px; font-weight: 750; letter-spacing: .12em; text-transform: uppercase; color: var(--rk); } .ds-rar-common { --rc: var(--r-common, #9a9a9a); --rk: var(--rk-common, #5e5e5e); } .ds-rar-uncommon { --rc: var(--r-uncommon, #26bf57); --rk: var(--rk-uncommon, #126b2f); } .ds-rar-rare { --rc: var(--r-rare, #00a9f2); --rk: var(--rk-rare, #006491); } .ds-rar-epic { --rc: var(--r-epic, #e04aae); --rk: var(--rk-epic, #ac217c); } .ds-rar-legendary { --rc: var(--r-legendary, #ffc600); --rk: var(--rk-legendary, #785a00); } .ds-rar-amplified { --rc: var(--r-amplified, #e88629); --rk: var(--rk-amplified, #8f4c13); }"
+    },
+    {
+      "name": "Album Slot",
+      "kind": "custom",
+      "refersTo": "stamp-token",
+      "description": "List material rows: dashed slot with an unfilled dashed token and red have count when missing; solid row with a mounted token tinted by rarity (28% dark, 40% light) when enough.",
+      "html": "<ul class=\"ds-slots\"><li class=\"ds-slot\"><span class=\"ds-tok ds-ghost\"><span class=\"ds-tf\"></span></span><span class=\"ds-nm\">Metal Parts</span><b class=\"ds-h\">0</b><b class=\"ds-nd\">7</b></li><li class=\"ds-slot ds-full\"><span class=\"ds-tok ds-rar-common\"><span class=\"ds-tf\"></span></span><span class=\"ds-nm\">Rubber Parts</span><b class=\"ds-h\">3</b><b class=\"ds-nd\">3</b></li></ul>",
+      "css": ".ds-slots { list-style: none; margin: 0; padding: 0; width: 340px; max-width: 100%; font-family: var(--font, Archivo, system-ui, sans-serif); color: var(--ink, #ece2d0); } .ds-slot { display: grid; grid-template-columns: 20px minmax(0, 1fr) 56px 44px; column-gap: 12px; align-items: center; padding: 0 14px; min-height: 46px; margin-top: 6px; border: 1.5px dashed var(--line-strong, #5a4560); border-radius: 2px; } .ds-nm { font-weight: 600; font-size: 14px; } .ds-h, .ds-nd { text-align: right; font-weight: 800; font-size: 16px; font-stretch: 80%; } .ds-h { color: var(--raid, #ec5a3c); } .ds-nd { color: var(--muted, #a89a8c); } .ds-full { border: 1.5px solid var(--line, #3a2a3c); background: var(--surface, #1e1224); } .ds-full .ds-h, .ds-full .ds-nd { color: var(--ink, #ece2d0); } .ds-tok { --r: 2px; justify-self: center; display: inline-block; width: 20px; height: 24px; box-sizing: border-box; padding: 4px; background: radial-gradient(var(--r), #0000 97%, var(--paper, #ece2d0)) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)), linear-gradient(var(--paper, #ece2d0) 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r)); } .ds-tf { display: block; height: 100%; box-sizing: border-box; border: 2px solid var(--rc, var(--r-common, #9a9a9a)); background: color-mix(in srgb, var(--rc, var(--r-common, #9a9a9a)) 28%, var(--paper, #ece2d0)); } .ds-tok.ds-ghost { background: none; padding: 3px; } .ds-tok.ds-ghost .ds-tf { border: 1.5px dashed var(--line-strong, #5a4560); background: none; } .ds-rar-common { --rc: var(--r-common, #9a9a9a); }"
+    },
+    {
+      "name": "Rarity Marks",
+      "kind": "custom",
+      "refersTo": "rarity-mark",
+      "description": "Rarity is never colour alone: one shape per rarity at 8-11px, the same in lists, dock, graph and map.",
+      "html": "<span class=\"ds-rl\"><span class=\"ds-dot ds-c\"></span>Common</span><span class=\"ds-rl\"><span class=\"ds-dot ds-u\"></span>Uncommon</span><span class=\"ds-rl\"><span class=\"ds-dot ds-r\"></span>Rare</span><span class=\"ds-rl\"><span class=\"ds-dot ds-e\"></span>Epic</span><span class=\"ds-rl\"><span class=\"ds-dot ds-l\"></span>Legendary</span><span class=\"ds-rl\"><span class=\"ds-dot ds-a\"></span>Amplified</span><span class=\"ds-rl\"><span class=\"ds-dot ds-n\"></span>None</span>",
+      "css": ".ds-rl { display: inline-flex; align-items: center; gap: 7px; margin-right: 14px; font-family: var(--font, Archivo, system-ui, sans-serif); font-size: 14px; font-weight: 600; color: var(--ink, #ece2d0); } .ds-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; } .ds-c { background: var(--r-common, #9a9a9a); } .ds-u { width: 10px; height: 10px; border-radius: 0; background: var(--r-uncommon, #26bf57); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); } .ds-r { width: 8px; height: 8px; border-radius: 1px; background: var(--r-rare, #00a9f2); } .ds-e { width: 10px; height: 9px; border-radius: 0; background: var(--r-epic, #e04aae); clip-path: polygon(50% 0, 100% 100%, 0 100%); } .ds-l { width: 11px; height: 11px; border-radius: 0; background: var(--r-legendary, #ffc600); clip-path: polygon(50% 0, 63% 36%, 100% 38%, 71% 63%, 81% 100%, 50% 79%, 19% 100%, 29% 63%, 0 38%, 37% 36%); } .ds-a { width: 10px; height: 9px; border-radius: 0; background: var(--r-amplified, #e88629); clip-path: polygon(50% 0, 100% 54%, 100% 100%, 50% 48%, 0 100%, 0 54%); } .ds-n { background: transparent; box-shadow: inset 0 0 0 1.5px var(--line-strong, #5a4560); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Raider's Stamp Album",
+    "overview": "A field reference built like a stamp album crossed with terminal wayfinding. Every item is a perforated cream stamp with its rarity printed as a frame and its value as the denomination; every decision is a slim amber sign band that reads in one line. The item name is the headline, set in condensed heavy Archivo at the largest size on the page. Everything else is quiet plum-black ground, cream ink and hairlines.\n\nThe density is operational, not editorial: one-row top bar, long scannable trees and tables at a single 14px size ranked by weight, a 400px docked List on wide screens. There are no card boxes around sections; type, space and 1px rules do the separating. Colour is spent on meaning only: amber for decisions, rarity hues as game data, red and green for raid and base state.\n\nThe palette is the ARC palette, fixed by the user. A light theme reuses the same hues on cream paper, with text-bearing values darkened until they pass WCAG AA on the darkest light background.",
+    "keyCharacteristics": [
+      "Perforated cream stamps are the only item token; perforation never appears on anything else.",
+      "Amber is reserved for decisions, the primary action and focus.",
+      "One family, Archivo variable; the width axis (62% to 100%) carries the hierarchy.",
+      "Flat at rest; shadows only on layers that float above the page.",
+      "Small corners (2px and 4px); the stamp's scalloped edge is the system's one ornament.",
+      "Tri-colour hazard stripe (green, amber, red) under the top bar as the brand mark."
+    ],
+    "rules": [
+      {
+        "name": "The Amber Is a Decision Rule",
+        "body": "Amber fills only the verdict band, the \"Next to gather\" band, the primary action and text selection; as a line it frames only the Keep block and its connector, the focus ring and the selected graph/map chain. Selected tabs, nav, chips and segments, hover states, counts, badges and blueprint tags use ink, muted, red or green, never amber.",
+        "section": "colors"
+      },
+      {
+        "name": "The Rarity Is Data Rule",
+        "body": "Rarity hues mean exactly what they mean in the game and are never used for decoration, and never alone: every rarity mark is a distinct shape at 8 to 11px (common circle, uncommon diamond, rare square, epic triangle, legendary star, amplified chevron, no rarity a hollow ring), the same shapes in lists, the dock, the graph and the map.",
+        "section": "colors"
+      },
+      {
+        "name": "The Light Theme Earns AA Rule",
+        "body": "Light-theme text colours are the dark-theme hues darkened until they reach at least 4.5:1 on the darkest light background (light-sunk). Hues and roles do not change; only lightness does.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Family Rule",
+        "body": "Archivo only. Hierarchy comes from width and weight on the variable axes, never from a second typeface.",
+        "section": "typography"
+      },
+      {
+        "name": "The Same Size, Heavier Rule",
+        "body": "Inside tables and trees everything is body size; importance is weight (600 to 800) and ink vs muted, so columns align and scanning stays flat.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Box Rule",
+        "body": "Content sections are never wrapped in cards. They are separated by type, 32px of space and 1px hairlines. Borders are for controls, floating layers, the album's slots and the needed-for block that hangs from the verdict band.",
+        "section": "layout"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Nothing in the page flow casts a shadow. Depth comes from the four tonal steps; a shadow means \"this floats and will go away\".",
+        "section": "elevation"
+      },
+      {
+        "name": "The Perforation Is Only for Items Rule",
+        "body": "The stamp edge marks an item token and nothing else: not buttons, not panels, not amplifications (amplification pages deliberately have no stamp).",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** put amber only on the verdict band and its Keep frame, the \"Next to gather\" band, the single primary action, focus rings, text selection and the selected graph/map chain.",
+      "**Do** draw every rarity mark as its own shape (circle, diamond, square, triangle, star, chevron, hollow ring), and use the darkened rk-* set for rarity text on cream.",
+      "**Do** set item names, verdicts and denominations in Archivo 900 at 62 to 72% width, uppercase; set tables and prose at normal width.",
+      "**Do** separate sections with type, 32px of space and 1px hairlines.",
+      "**Do** give every control a 44px target under `pointer: coarse`.",
+      "**Do** keep light-theme text colours at 4.5:1 or better on light-sunk (#e5d9c4).",
+      "**Do** carry the 3px green/amber/red stripe directly under the top bar."
+    ],
+    "donts": [
+      "**Don't** change the ARC palette's hues; tune lightness only, for contrast.",
+      "**Don't** use amber for selected tabs, chips or nav, hover, counts, badges, tags or decoration; those are ink, muted, red or green.",
+      "**Don't** put the perforated stamp edge on anything that is not an item.",
+      "**Don't** wrap content sections in card boxes or give in-flow elements a shadow.",
+      "**Don't** introduce a second typeface; hierarchy comes from Archivo's width and weight.",
+      "**Don't** use rarity colours for anything but rarity, or show rarity by colour alone."
+    ]
+  }
+}

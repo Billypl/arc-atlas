@@ -1,51 +1,37 @@
-// Testy kalkulatora (calcRun w index.html): pełne crafty, zapas, „nie craftuj”, wspólne półprodukty, alternatywy.
-//   node --test tests/
-// Skrypt strony jest uruchamiany w vm z namiastką DOM; strona oddaje swoje funkcje przez globalThis.__arcTest.
-import { test } from "node:test";
+// Testy kalkulatora (src/calc): pełne crafty, zapas, „nie craftuj”, wspólne półprodukty, alternatywy,
+// moja baza i link do listy.   npm test
+// Moduły są importowane wprost; load() składa stan jak na stronie (CALC, opt.raid, BASE, BASE_BP) i daje
+// te same funkcje, co dawny haczyk __arcTest, z tym stanem podpiętym.
+import { test } from "vitest";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import vm from "node:vm";
+import { calcLacks, lack, upgradeCost, type BaseState } from "../src/calc/base";
+import { calcRun, type CalcState, type Craft } from "../src/calc/calc";
+import { calcDecode, calcEncode } from "../src/calc/link";
+import { buildIndex } from "../src/data/index";
+import type { Data, Qty, Recipe } from "../src/data/types";
 
-const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
-const main = scripts.find(s => s.includes("__arcTest"));
-assert.ok(main, "w index.html nie ma skryptu z haczykiem __arcTest");
-
-// Element, który przyjmuje każde wywołanie i przypisanie (strona przy starcie podpina zdarzenia i pisze w DOM).
-const stub = () => {
-  const fn = function () {};
-  return new Proxy(fn, {
-    get: (t, k) => k === Symbol.toPrimitive ? () => "" : k === "then" ? undefined : k === "length" ? 0 : el,
-    set: () => true,
-    apply: () => el,
-    construct: () => el,
-  });
-};
-const el = stub();
-
-// Świeża kopia strony z podanymi danymi; zwraca jej funkcje kalkulatora.
-function load(data, calc = {}) {
-  let api;
-  const ctx = {
-    document: el, window: el, navigator: el, location: { hash: "" }, history: el,
-    localStorage: { getItem: () => null, setItem() {} },
-    fetch: () => new Promise(() => {}),
-    matchMedia: () => ({ matches: false, addEventListener() {} }),
-    requestAnimationFrame: () => 0, ResizeObserver: class { observe() {} }, getComputedStyle: () => el,
-    setTimeout, clearTimeout, console, Intl,
-    __arcTest: a => { api = a; },
+// Świeży indeks z podanymi danymi i świeży stan; zwraca funkcje kalkulatora.
+function load(data: Partial<Data>, calc: Partial<CalcState> = {}) {
+  const idx = buildIndex({ source: "", fetched: "", items: {}, recipes: [], recycle: [], upgrades: [], projects: [], quests: [], ...data });
+  const CALC: CalcState = Object.assign({ list: [], keep: [], have: {} }, calc);
+  const opt = { raid: false };
+  const BASE: BaseState = { on: false, st: {}, bp: [] };
+  const BASE_BP = new Set<string>();
+  return {
+    idx, CALC, opt, BASE, BASE_BP,
+    calcRun: () => calcRun(idx, CALC, opt.raid),
+    lack: (r: Recipe) => lack(r, BASE, BASE_BP),
+    calcLacks: (crafts: Craft[]) => calcLacks(crafts, BASE, BASE_BP),
+    upgradeCost: (n: string, lv: number) => upgradeCost(idx, BASE, n, lv),
+    calcEncode,
+    calcDecode: (code: string) => calcDecode(idx, code),
   };
-  ctx.globalThis = ctx;
-  vm.runInNewContext(main, ctx);
-  assert.ok(api, "haczyk __arcTest nie został wywołany");
-  api.index({ items: {}, recipes: [], recycle: [], upgrades: [], projects: [], quests: [], ...data });
-  Object.assign(api.CALC, { list: [], keep: [], have: {} }, calc);
-  // Obiekty z vm mają własne prototypy (Array z innego realm); klon daje zwykłe tablice do deepStrictEqual.
-  return { ...api, calcRun: () => structuredClone(api.calcRun()) };
 }
+type Api = ReturnType<typeof load>;
 
-const r = (out, ins, qty = 1, stations = ["Workbench 1"]) => ({ out, qty, in: ins, stations, blueprint: null, skill: null });
-const byN = rows => Object.fromEntries(rows.map(x => [x.n, x]));
+const r = (out: string, ins: Qty[], qty = 1, stations = ["Workbench 1"]): Recipe => ({ out, qty, in: ins, stations, blueprint: null, skill: null });
+const byN = <T extends { n: string }>(rows: T[]): Record<string, T> => Object.fromEntries(rows.map(x => [x.n, x]));
 
 test("niepełny craft zaokrągla w górę i mnoży składniki", () => {
   const { calcRun } = load({ recipes: [r("Ammo", [["Metal", 2]], 3)] }, { list: [["Ammo", 4]] });
@@ -137,7 +123,7 @@ test("przepis w rajdzie wybierany przełącznikiem", () => {
 });
 
 test("na prawdziwym data.json: każdy przepis daje spójny wynik", () => {
-  const data = JSON.parse(readFileSync(new URL("../data.json", import.meta.url), "utf8"));
+  const data = JSON.parse(readFileSync(new URL("../data.json", import.meta.url), "utf8")) as Data;
   const outs = [...new Set(data.recipes.map(x => x.out))];
   const api = load(data);
   for (const n of outs) {
@@ -148,6 +134,62 @@ test("na prawdziwym data.json: każdy przepis daje spójny wynik", () => {
       assert.equal(c.made, c.k * c.r.qty);
     }
     for (const x of raw) assert.ok(x.need > 0 && x.rest === x.need, `${n}: ${x.n}`);
-    assert.equal(crafts.at(-1).n, n);
+    assert.equal(crafts.at(-1)!.n, n);
   }
+});
+
+// ---------- moja baza: stoły i blueprinty ----------
+const withBase = (api: Api, st: Record<string, number> = {}, bps: string[] = []) => {
+  Object.assign(api.BASE, { on: true, st });
+  api.BASE_BP.clear(); for (const b of bps) api.BASE_BP.add(b);
+  return api;
+};
+
+test("lack: brakujący stół, blueprint, Workbench i Inventory zawsze dostępne", () => {
+  const gun = { ...r("Gun", [["Metal", 1]], 1, ["Gunsmith 3"]), blueprint: "Gun Blueprint" };
+  const api = withBase(load({ recipes: [gun] }), { Gunsmith: 2 });
+  assert.deepEqual({ ...api.lack(gun) }, { st: "Gunsmith 3", bp: "Gun Blueprint" });
+  api.BASE.st.Gunsmith = 3; api.BASE_BP.add("Gun Blueprint");
+  assert.equal(api.lack(gun), null);
+  assert.equal(api.lack(r("Bandage", [["Fabric", 5]], 1, ["Inventory", "Medical Lab 1"])), null);
+  assert.equal(api.lack(r("Wires", [["Fabric", 5]], 1, ["Workbench 1"])), null);
+  api.BASE.on = false;
+  assert.equal(api.lack(r("X", [], 1, ["Refiner 3"])), null, "wyłączona baza niczego nie blokuje");
+});
+
+test("lack: przy kilku stołach wskazuje ten, do którego najbliżej", () => {
+  const api = withBase(load({}), { Refiner: 2 });
+  assert.equal(api.lack(r("X", [], 1, ["Gunsmith 2", "Refiner 3"]))!.st, "Refiner 3");
+});
+
+test("calcLacks zbiera brakujące stoły (najwyższy poziom) i blueprinty; upgradeCost od posiadanego poziomu", () => {
+  const recipes = [
+    { ...r("Gun", [["Part", 1]], 1, ["Gunsmith 3"]), blueprint: "Gun Blueprint" },
+    r("Part", [["Metal", 1]], 1, ["Gunsmith 2"]),
+  ];
+  const upgrades = [1, 2, 3].map(level => ({ station: "Gunsmith", level, item: "Metal", qty: level * 10 }));
+  const api = withBase(load({ recipes, upgrades }, { list: [["Gun", 1]] }), { Gunsmith: 1 });
+  const { st, bps } = api.calcLacks(api.calcRun().crafts);
+  assert.deepEqual([...st].map(([n, e]) => [n, e.lv, [...e.items].sort()]), [["Gunsmith", 3, ["Gun", "Part"]]]);
+  assert.deepEqual([...bps.keys()], ["Gun Blueprint"]);
+  assert.deepEqual(structuredClone(api.upgradeCost("Gunsmith", 3)), [["Metal", 50]]);
+});
+
+// ---------- link do listy ----------
+test("calcEncode/calcDecode: lista, zdobędę gotowe i mam wracają z linku", () => {
+  const recipes = [r("Anvil I", [["Gun Parts", 2]]), r("Gun Parts", [["Metal Parts", 3]])];
+  const calc: CalcState = { list: [["Anvil I", 2]], keep: ["Gun Parts"], have: { "Metal Parts": 5 } };
+  const api = load({ recipes }, calc);
+  const code = api.calcEncode(api.CALC);
+  assert.equal(code, "anvil-i:2;keep=gun-parts;have=metal-parts:5");
+  const { calc: back, bad } = api.calcDecode(code);
+  assert.equal(bad, 0);
+  assert.deepEqual(structuredClone(back), calc);
+});
+
+test("calcDecode pomija nieznane przedmioty i scala powtórzenia", () => {
+  const api = load({ recipes: [r("Ammo", [["Metal", 1]])] });
+  const { calc, bad } = api.calcDecode("ammo,nie-ma-takiego:3,ammo:2;have=metal:x");
+  assert.equal(bad, 1);
+  assert.deepEqual(structuredClone(calc), { list: [["Ammo", 3]], keep: [], have: { Metal: 1 } });
 });
