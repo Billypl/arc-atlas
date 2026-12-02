@@ -1,0 +1,34 @@
+// Stan widoku strony: wczytane dane i to, co jest otwarte.
+import type { Index } from "../data/index";
+import { loadTab, type Tab } from "../state/options";
+
+/** Indeks danych (ustawiany raz po wczytaniu data.json). */
+export let idx: Index;
+export const setIndex = (i: Index): void => { idx = i; };
+
+export interface CalcNotice {
+  n: number;
+  bad: number;
+  prev: boolean;
+}
+
+/** home: strona główna (pusty albo nieznany hash), item: strona przedmiotu, amp: amplifikacja (#amp-…), map: mapa wszystkiego (#map), list: pełna Lista (#list). */
+export type View = "home" | "item" | "amp" | "map" | "list";
+
+export const V = {
+  view: "home" as View,
+  /** otwarty przedmiot ("" przed pierwszym route); mapa i Lista pamiętają ostatni */
+  cur: "",
+  /** otwarta karta amplifikacji (zamiast przedmiotu) */
+  ampCur: null as string | null,
+  tab: loadTab() as Tab,
+  showAll: false,
+  treeFilter: "",
+  bpFilter: "",
+  /** „Nie sprzedawaj” rozwinięte do pełnej listy */
+  keepAll: false,
+  /** po wczytaniu listy z linku */
+  calcNotice: null as CalcNotice | null,
+  /** otwarte „Więcej opcji” (klucze sekcji), żeby przerysowanie panelu ich nie zamykało */
+  more: new Set<string>(),
+};

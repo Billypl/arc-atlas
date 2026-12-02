@@ -6,10 +6,13 @@
 Fixtury to wikitext stron z 2026-11-28. Gdy wiki zmieni format, test „live” pokaże to od razu; po poprawie
 parsera pobierz fixtury od nowa (python3 tests/refresh_fixtures.py) i uzupełnij oczekiwania.
 """
+import json
 import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent))
@@ -120,6 +123,121 @@ class AmpResearch(unittest.TestCase):
             self.assertIn("Research Points", [r["item"] for r in rows], p)
 
 
+class Icons(unittest.TestCase):
+    """Ikony przedmiotów: nazwy plików z wiki, odpowiedzi imageinfo / pageimages (tests/fixtures/icons_*.json)."""
+
+    def test_file_name(self):
+        self.assertEqual(f.file_name("File:ARC_Alloy.png"), "ARC Alloy.png")
+        self.assertEqual(f.file_name("ARC Alloy.png"), "ARC Alloy.png")
+        self.assertEqual(f.file_name(" file:x_y.png "), "X y.png")  # MediaWiki: pierwsza litera wielka
+        self.assertIsNone(f.file_name(""))
+        self.assertIsNone(f.file_name(None))
+
+    def test_icon_slug(self):
+        self.assertEqual(f.icon_slug("ARC Alloy.png"), "arc-alloy")
+        self.assertEqual(f.icon_slug("Leviathan's Crown Ship Model.png"), "leviathan-s-crown-ship-model")
+        self.assertEqual(f.icon_slug("Mk. 3 (Healing).webp"), "mk-3-healing")
+        self.assertEqual(f.icon_slug("Café.png"), "cafe")
+
+    def test_weapon_base(self):
+        self.assertEqual(f.weapon_base("Anvil IV"), "Anvil")
+        self.assertEqual(f.weapon_base("Aphelion"), "Aphelion")
+
+    def test_parse_imageinfo(self):
+        info = f.parse_imageinfo(json.loads(fixture("icons_imageinfo.json"))["query"])
+        self.assertEqual(set(info), {"ARC Alloy.png", "Chemicals.png"})  # Anvil V.png nie istnieje
+        a = info["ARC Alloy.png"]
+        self.assertEqual(a["sha1"], "e198439562409532d80e534a97fb6dddd884e9de")
+        self.assertTrue(a["thumb"].startswith("https://arcraiders.wiki/"))
+        self.assertIn("/48px-", a["thumb"])
+
+    def test_parse_pageimages(self):
+        asked = ["Anvil_V", "Anvil", "Kettle", "Nonexistent_page_xyz"]
+        pimg = f.parse_pageimages(json.loads(fixture("icons_pageimages.json"))["query"], asked)
+        self.assertEqual(pimg, {"Anvil": "Anvil IV.png", "Kettle": "Kettle IV.png"})
+
+    def test_pick_image(self):
+        cargo = {"ARC Alloy": "ARC Alloy.png"}
+        own = {"Anvil I.png"}
+        pimg = {"Anvil": "Anvil IV.png", "Aphelion": "Aphelion.png"}
+        self.assertEqual(f.pick_image("ARC Alloy", cargo, own, pimg), "ARC Alloy.png")
+        self.assertEqual(f.pick_image("Anvil I", cargo, own, pimg), "Anvil I.png")      # plik nazwany jak przedmiot
+        self.assertEqual(f.pick_image("Anvil V", cargo, own, pimg), "Anvil IV.png")     # strona broni bez poziomu
+        self.assertEqual(f.pick_image("Aphelion", cargo, own, pimg), "Aphelion.png")    # obrazek strony
+        self.assertIsNone(f.pick_image("Nothing", cargo, own, pimg))
+
+    def test_icon_names_stable_and_unique(self):
+        names = f.icon_names(["A b.png", "A-b.png", "C.png"], {"A-b.png": "0123456789abcdef"},
+                             {"C.png": {"name": "c-old"}})
+        self.assertEqual(names["A b.png"], "a-b")
+        self.assertEqual(names["A-b.png"], "a-b-01234567")
+        self.assertEqual(names["C.png"], "c-old")  # z manifestu: nazwa nie zmienia się między uruchomieniami
+
+
+class IconSync(unittest.TestCase):
+    """sync_icons bez sieci: imageinfo i download podmienione; sprawdza pomijanie niezmienionych i odporność."""
+
+    def setUp(self):
+        self.dir = Path(tempfile.mkdtemp())
+        self.sha = {"ARC Alloy.png": "s1", "Chemicals.png": "s2"}
+        self.calls = []
+
+    def info(self, files, width=None):
+        return {fl: {"sha1": self.sha[fl], "ts": "t",
+                     "thumb": f"https://arcraiders.wiki/w/images/thumb/x/{width}px-{fl.replace(' ', '_')}.webp"}
+                for fl in files if fl in self.sha}
+
+    def fake_download(self, fail=()):
+        def dl(url, dest):
+            self.calls.append(url)
+            if any(x in url for x in fail):
+                raise OSError("boom")
+            dest.write_bytes(b"img")
+        return dl
+
+    def run_sync(self, fail=()):
+        with mock.patch.object(f, "imageinfo", self.info), mock.patch.object(f, "download", self.fake_download(fail)):
+            return f.sync_icons({"ARC Alloy": "ARC Alloy.png", "Chemicals": "Chemicals.png"}, self.dir)
+
+    def test_download_then_skip_unchanged(self):
+        ok = self.run_sync()
+        self.assertEqual(ok, {"ARC Alloy.png": "arc-alloy.webp", "Chemicals.png": "chemicals.webp"})
+        self.assertEqual(len(self.calls), 2 * len(f.ICON_SIZES))
+        for w in f.ICON_SIZES:
+            self.assertTrue((self.dir / str(w) / "arc-alloy.webp").is_file())
+        self.calls.clear()
+        self.assertEqual(self.run_sync(), ok)
+        self.assertEqual(self.calls, [])  # nic się nie zmieniło na wiki
+        self.sha["Chemicals.png"] = "s2-new"
+        self.run_sync()
+        self.assertEqual(len(self.calls), len(f.ICON_SIZES))  # tylko zmieniony plik
+
+    def test_unused_size_dir_removed(self):
+        (self.dir / "7").mkdir(parents=True)
+        (self.dir / "7" / "arc-alloy.webp").write_bytes(b"old")
+        self.run_sync()
+        self.assertFalse((self.dir / "7").exists())  # rozmiar spoza ICON_SIZES
+
+    def test_failed_download_keeps_previous(self):
+        self.run_sync()
+        self.sha["Chemicals.png"] = "s2-new"
+        ok = self.run_sync(fail=("Chemicals",))
+        self.assertEqual(ok["Chemicals.png"], "chemicals.webp")  # stara wersja zostaje
+        man = json.loads((self.dir / "manifest.json").read_text(encoding="utf-8"))["files"]
+        self.assertEqual(man["Chemicals.png"]["sha1"], "s2")  # stary sha1: następnym razem spróbuje znowu
+
+    def test_failed_first_download_gives_no_icon(self):
+        ok = self.run_sync(fail=("Chemicals",))
+        self.assertNotIn("Chemicals.png", ok)
+        self.assertIn("ARC Alloy.png", ok)
+        for w in f.ICON_SIZES:
+            self.assertFalse((self.dir / str(w) / "chemicals.webp").exists())
+
+    def test_foreign_thumb_host_rejected(self):
+        with self.assertRaises(ValueError):
+            f.download("https://example.com/x.webp", self.dir / "x.webp")
+
+
 @unittest.skipUnless(LIVE, "ustaw ARC_LIVE=1, żeby sprawdzić aktualne strony wiki")
 class LiveWiki(unittest.TestCase):
     """Te same parsery na stronach pobranych teraz: pusty albo niepełny wynik znaczy, że wiki zmieniła format."""
@@ -141,6 +259,14 @@ class LiveWiki(unittest.TestCase):
         self.assertIn(["Scavenging", []], f.parse_sources(pages["Adrenaline Shot"]))
         circ = f.parse_sources(pages["ARC Circuitry"])
         self.assertTrue(circ and circ[0][1], circ)
+
+    def test_item_images(self):
+        imgs = f.item_images(["ARC Alloy", "Anvil I", "Anvil V"], {"ARC Alloy": "ARC Alloy.png"})
+        self.assertEqual(imgs["ARC Alloy"], "ARC Alloy.png")
+        self.assertEqual(imgs["Anvil I"], "Anvil I.png")
+        self.assertTrue(imgs.get("Anvil V"), imgs)  # z obrazka strony „Anvil”
+        info = f.imageinfo(["ARC Alloy.png"], f.ICON_SIZES[0])
+        self.assertIn(f"/{f.ICON_SIZES[0]}px-", info["ARC Alloy.png"]["thumb"])
 
 
 if __name__ == "__main__":

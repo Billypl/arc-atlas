@@ -70,6 +70,12 @@ The app is built on the whole dependency graph from arcraiders.wiki: Cargo table
 - The name is **ARC Crafting Atlas**.
 - It is an unofficial fan tool. It credits arcraiders.wiki as the data source and must not present itself as an official Embark Studios product.
 - Rarity colours mean the same as in the game. They are data, not decoration.
+- **The ARC palette is binding (user decision, 2026-11-30).** The colours stay; a redesign changes type, density and composition, not the palette.
+  - Dark theme: plum-black `#130918` ground, `#1e1224` surface, `#180d1d` sunk, cream `#ece2d0` ink, `#a89a8c` muted, `#3a2a3c` lines, amber `#f1aa1c` accent.
+  - State colours: raid `#ec5a3c`, base `#57bb7c`.
+  - Tri-colour hazard stripe: `#26bf57` / `#f1aa1c` / `#d63a2a`.
+  - Light theme: cream `#ece2d0` ground, `#f7f0e3` surface, `#130918` ink, `#a86800` accent.
+  - Exact values may be tuned for contrast (WCAG AA); the hues and roles stay.
 - Copy is written in players' language and answers the questions players ask (keep / sell / recycle). Developer jargon (Cargo table names) doesn't belong in the main UI.
 
 ## Evidence on Hand

@@ -1,0 +1,46 @@
+// Ustawienia widoków zapisane w localStorage: źródła i drzewo (arc-opt), ukryte kategorie (arc-hidden),
+// graf (arc-graph), mapa (arc-map), otwarta zakładka (arc-tab).
+import type { SortKey } from "../calc/sources";
+import { store } from "./store";
+
+export interface Options {
+  recycling: boolean;
+  salvaging: boolean;
+  depth: number;
+  sort: SortKey;
+  /** tylko najlepsza ścieżka na przedmiot */
+  best: boolean;
+  /** przepisy w rajdzie */
+  raid: boolean;
+  /** tylko to, co zrobisz teraz (z włączoną bazą) */
+  nowOnly?: boolean;
+}
+export const opt: Options = Object.assign({ recycling: true, salvaging: true, depth: 2, sort: "per", best: true, raid: false } as Options, store.get<Partial<Options>>("arc-opt", {}));
+export const saveOpt = (): void => store.set("arc-opt", opt);
+
+// Filtr „bez craftingu i recyklingu” trzyma się w tym samym zbiorze `hidden` pod kluczem LONE_KEY.
+export const LONE_KEY = "__lone";
+export const hidden = new Set<string>(store.get<string[]>("arc-hidden", []));
+export const saveHidden = (): void => store.set("arc-hidden", [...hidden]);
+
+export interface GraphOpts {
+  /** poziomy zastosowań (0 = auto) */
+  up: number;
+  /** ile najlepszych źródeł z recyklingu */
+  src: number;
+  craft: boolean;
+  /** pod przedmiotem: co daje jego rozłożenie */
+  down: boolean;
+}
+export const G: GraphOpts = Object.assign({ up: 0, src: 8, craft: true, down: true }, store.get<Partial<GraphOpts>>("arc-graph", {}));
+export const saveGraph = (): void => store.set("arc-graph", G);
+
+export interface MapOpts { recycle: boolean }
+export const M: MapOpts = Object.assign({ recycle: false }, store.get<Partial<MapOpts>>("arc-map", {}));
+export const saveMap = (): void => store.set("arc-map", M);
+
+// Mapa i Lista to osobne widoki (#map, #list), nie zakładki przedmiotu: zapisane "map" / "calc" wracają do "uses".
+export type Tab = "uses" | "sources" | "graph";
+export const TABS: readonly Tab[] = ["uses", "sources", "graph"];
+export const loadTab = (): Tab => { const t = store.get<string>("arc-tab", "uses"); return (TABS as readonly string[]).includes(t) ? t as Tab : "uses"; };
+export const saveTab = (t: Tab): void => store.set("arc-tab", t);

@@ -3,29 +3,57 @@
 Przeglądarka zależności craftingu i recyklingu w ARC Raiders, zbudowana na danych z https://arcraiders.wiki/ (Cargo API).
 
 - `fetch_data.py` pobiera dane z wiki i zapisuje je do `data.json`: tabele Cargo oraz amplifikacje broni, które wiki ma tylko w tekście stron Amplified Weapons i Amplified Research (gdy ich parsowanie nic nie znajdzie, zostają poprzednie dane). Źródła łupu (sekcja „Sources”) i punkty badań bierze ze stron przedmiotów, pobieranych hurtem po 50 na zapytanie (ok. 12 zapytań); nagrody z questów i projektów są w Cargo. Uruchom go ponownie po aktualizacji wiki: `python3 fetch_data.py`
-- `index.html` to strona, która czyta `data.json`.
+- Ikony przedmiotów: `fetch_data.py` bierze plik obrazka każdego przedmiotu z wiki (pole `image` tabeli Cargo `items`;
+  bronie, których tam nie ma: plik nazwany jak przedmiot, np. `Anvil I.png`, a dla poziomu V obrazek strony broni)
+  i zapisuje go w `data.json` (`items[n].img`, a `items[n].icon` = nazwa miniatury, tylko gdy są oba rozmiary).
+  Miniatury skaluje sama wiki (API imageinfo z `iiurlwidth`, pliki `.webp`) i trafiają do `icons/48/` (znaczki
+  w wierszach, 24 px na ekranie) i `icons/128/` (znaczek w nagłówku, 64 px; 48 px na telefonie) obok `data.json`.
+  `icons/manifest.json` pamięta sha1 każdego pliku: niezmienione nie są pobierane ponownie, a gdy wiki nie odpowiada
+  albo pobranie się nie uda, zostają poprzednie ikony. Przedmiot bez ikony ma uproszczony znaczek. Ustawienie
+  „Item display” (Icons / Simplified) w nagłówku i w menu ⋯ zapisuje się w `arc-display`.
+- Strona to Vite + TypeScript bez frameworka: `index.html` (wejście Vite) i `src/`, budowana statycznie do `dist/`.
+  Czyta `data.json` i `icons/` z katalogu głównego repo (tam zapisuje je `fetch_data.py`): serwer deweloperski
+  podaje je pod `/data.json` i `/icons/…`, a `npm run build` kopiuje je do `dist/`.
+  - `src/data/`: typy `data.json` i indeksy (bez DOM)
+  - `src/calc/`: kalkulator, alternatywy, recykling i rozbiórka, „moja baza”, link `#calc=` (bez DOM)
+  - `src/state/`: ustawienia w localStorage (lista lootu, baza, filtry, motyw, zwinięty dok)
+  - `src/i18n/`: teksty interfejsu, `en.ts` (domyślny) i `pl.ts`; przełącznik EN / PL w nagłówku (`arc-lang`)
+  - `src/ui/`: rysowanie strony; `src/styles/app.css`: wygląd
 
-Uruchomienie lokalne (przeglądarka nie wczyta `data.json` z `file://`):
+Uruchomienie lokalne (wymaga Node 20.19+ albo 22.12+; przeglądarka nie wczyta `data.json` z `file://`):
 
 ```sh
-python3 -m http.server 8000
-# otwórz http://localhost:8000
+npm install
+npm run dev        # serwer deweloperski, adres wypisze Vite
+npm run build      # typecheck + statyczna strona w dist/ (base "./", działa spod dowolnej ścieżki)
+npm run preview    # podgląd dist/
+npm run typecheck  # tsc --noEmit
 ```
 
 ## Testy
 
 ```sh
-node --test tests/calc.test.mjs                # kalkulator (calcRun z index.html, w vm z namiastką DOM)
+npm test                                      # kalkulator i teksty interfejsu (Vitest, importuje moduły z src/)
 python3 -m unittest discover tests             # parsery tekstu z wiki na zapisanych stronach (tests/fixtures/)
 ARC_LIVE=1 python3 -m unittest discover tests  # do tego parsery na aktualnych stronach wiki
 ```
 
 Test „live” pokazuje, że wiki zmieniła format stron Amplified Weapons / Amplified Research albo sekcji „Sources”.
 Po poprawie parsera: `python3 tests/refresh_fixtures.py` i uzupełnij oczekiwania w `tests/test_parsers.py`.
-Testy kalkulatora korzystają z haczyka `globalThis.__arcTest` na końcu skryptu strony.
 
 ## arc.billy.pl
 
 Strona jest hostowana na Pi jako aplikacja homelaba `services/games/arc-atlas` (szczegóły w jej README).
-Po zmianie `index.html` albo `fetch_data.py`: `python3 build_site.py` zapisuje samodzielną wersję strony
-i skrypt do repo homelaba. Potem commit tam i `git pull` na Pi. Dane na Pi odświeżają się same raz w tygodniu.
+Po zmianie strony albo `fetch_data.py`: `python3 build_site.py` uruchamia `npm run build`, kopiuje `dist/`
+(bez `data.json` i `icons/`, które na Pi pisze kontener) do `web/` w repo homelaba, dokłada do `index.html` og:url (opis, og:* i ikonę ma już sam `index.html`)
+oraz kopiuje `fetch_data.py` do `app/`. Inny katalog docelowy: `python3 build_site.py <katalog>`; bez ponownego
+budowania: `--no-build`. Potem commit tam i `git pull` na Pi. Dane na Pi odświeżają się same raz w tygodniu.
+
+Ikony na Pi (konfiguracja homelaba, `services/games/arc-atlas`): kontener uruchamia `fetch_data.py /data/data.json.tmp`,
+więc ikony trafiają do `/data/icons/` (czyli `data/icons/` w repo homelaba, obok `data.json`; zapis plik po pliku,
+bez podmiany katalogu). Potrzebne:
+- `caddy/site.caddy`: przed ogólnym `handle` dodać `handle /icons/* { root * /srv/arc-data; file_server }`
+  (`/icons/48/x.webp` → `/srv/arc-data/icons/48/x.webp`; nazwy plików są stałe, więc wystarcza obecne `no-cache` + ETag);
+- `.gitignore` homelaba: `data/icons/` (jak `data.json`);
+- pierwsze pobranie ikon: `rm data/data.json && docker restart arc-atlas` (refresh.sh odświeża tylko starszy niż 7 dni plik);
+  ok. 1100 miniatur, kilka minut przy 3 pobraniach naraz, ok. 5,7 MB; kolejne odświeżenia pobierają tylko zmienione.
