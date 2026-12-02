@@ -5,7 +5,7 @@ import { slug } from "../data/util";
 import { t, tn } from "../i18n";
 import { opt, saveOpt, type Options } from "../state/options";
 import { renderPanel } from "./app";
-import { $opt, bp, esc, fmt, help, link, moreOpts, needBadges, rarityText, recipe, stations, vis, wikiUrl } from "./common";
+import { $opt, CAP, bp, capBar, capped, esc, fmt, help, link, moreOpts, needBadges, rarityText, recipe, stations, vis, wikiUrl } from "./common";
 import { icon } from "./icons";
 import { V, idx } from "./view";
 
@@ -13,6 +13,7 @@ import { V, idx } from "./view";
 export const sortLabel = (k: SortKey): string => t(k === "per" ? "sort.per" : k === "val" ? "sort.val" : "sort.kg");
 export const curSourcePaths = (): SourcePath[] => sourcePaths(idx, V.cur, opt, vis);
 
+/** Lewa kolumna Przeglądu („Skąd się bierze”): crafting, łup i nagrody, recykling i rozbiórka. */
 export function renderSources(): { html: string; count: number } {
   const cur = V.cur;
   let paths = curSourcePaths();
@@ -26,31 +27,34 @@ export function renderSources(): { html: string; count: number } {
   paths.sort(cmp);
   const srcCount = new Set(paths.map(p => p.src)).size;
   const max = Math.max(...paths.map(p => p[key] ?? 0), 0) || 1;
-  const shownPaths = V.showAll ? paths : paths.slice(0, 40);
+  const shownPaths = capped("src", paths.length) ? paths.slice(0, CAP) : paths;
   const seg = <K extends keyof Options>(name: K, vals: [Options[K], string][]) => `<span class="seg">${vals.map(([v, l]) => `<button data-opt="${name}" data-val="${v}" aria-pressed="${String(opt[name]) === String(v)}">${l}</button>`).join("")}</span>`;
   const tag = (ty: string) => `<span class="tg ${ty}" title="${esc(ty === "recycling" ? t("tag.base.title") : t("tag.raid.title"))}">${ty === "recycling" ? t("tag.base") : t("tag.raid")}</span>`;
   const rows = shownPaths.map((p, i) => {
     const first = p.steps[0];
     const by = (idx.recFrom.get(p.src) || []).find(r => r.type === first.type);
-    const extra = by ? by.out.filter(([o]) => o !== first.to && vis(o)).map(([o, q]) => `${q}× ${esc(o)}`) : [];
+    const extra = by ? by.out.filter(([o]) => o !== first.to && vis(o)).map(([o, q]) => `${q}×&nbsp;${esc(o)}`) : [];
     const chain = p.steps.map(s => `<span class="arrow">${tag(s.type)}×${s.qty}${icon("arrow", 12)}</span>${s.to === cur ? `<b>${esc(cur)}</b>` : link(s.to, "", true)}`).join("");
     const cell = (k: SortKey) => {
       const v = p[k];
       if (v == null) return "—";
       return k === key ? `<span class="metric"><i style="width:${Math.max(4, v / max * 100)}%"></i><span>${fmt(v)}</span></span>` : fmt(v);
     };
+    // nazwa z produktami ubocznymi w tej samej linii; ścieżka (rodzaje kroków, ilości, pośrednie przedmioty)
+    // dopiero na żądanie: przycisk przy wierszu otwiera dymek (najechanie, klik, dotyk, klawiatura)
     return `<tr class="${i === 0 ? "top1" : ""}">
       <td class="rank">${i + 1}</td>
-      <td>${link(p.src, "", true)}${extra.length ? `<div class="by">${t("src.byproduct", { items: extra.join(", ") })}</div>` : ""}${p.loop ? `<div class="warn">${t("src.loop", { item: esc(cur) })}</div>` : ""}</td>
-      <td>${rarityText(p.src)}</td>
-      <td><div class="chain">${link(p.src, "", true)}${chain}</div></td>
-      <td class="num">${cell("per")}</td><td class="num">${cell("val")}</td><td class="num">${cell("kg")}</td>
+      <td class="c-nm"><div class="nmrow"><span class="c-tag">${tag(first.type)}</span>${link(p.src)}${p.loop ? `<span class="c-loop" title="${esc(t("src.loop", { item: cur }))}">${icon("warn", 12)}<span class="sr">${t("src.loop", { item: esc(cur) })}</span></span>` : ""}${extra.length ? ` <span class="byx">${t("src.byproduct", { items: extra.join(", ") })}</span>` : ""}</div>${p.loop ? `<div class="warn">${t("src.loop", { item: esc(cur) })}</div>` : ""}</td>
+      <td class="c-pb"><button type="button" class="pbtn" aria-expanded="false" aria-controls="pp-${i}" aria-label="${esc(t("src.path.show", { item: p.src }))}">${icon("route", 16)}</button><div class="ppop" id="pp-${i}" popover="manual" role="group" aria-label="${esc(t("th.path"))}"><span class="ppop-h">${t("th.path")}</span><div class="chain">${link(p.src, "", true)}${chain}</div></div></td>
+      <td class="c-rar">${rarityText(p.src)}</td>
+      ${SORT_KEYS.map(k => `<td class="num mc${k === key ? " on" : ""}">${cell(k)}</td>`).join("")}
     </tr>`;
   }).join("");
-  const th = (k: SortKey, l: string) => `<th class="num${key === k ? " sorted" : ""}">${l}</th>`;
+  const th = (k: SortKey, l: string) => `<th class="num mc${key === k ? " sorted on" : ""}">${l}</th>`;
   const recycleSec = `<div class="sec">
-    <h2>${t("src.title")}</h2>
+    <h3>${t("src.title")}</h3>
     ${help("sources", t("src.line", { item: `<b>${esc(cur)}</b>` }), `<p>${t("src.how", { item: `<b>${esc(cur)}</b>` })}</p>`)}
+    <div class="blk">
     <div class="controls">
       <span class="ctl">${t("src.kind")}
         <span class="seg"><button data-flag="recycling" aria-pressed="${opt.recycling}">${t("src.kind.recycling")}</button><button data-flag="salvaging" aria-pressed="${opt.salvaging}">${t("src.kind.salvaging")}</button></span></span>
@@ -58,12 +62,13 @@ export function renderSources(): { html: string; count: number } {
       ${moreOpts("sources", (opt.depth !== 2 ? 1 : 0) + (opt.best ? 0 : 1), `<span class="ctl">${t("src.steps")} ${seg("depth", [[1, "1"], [2, "2"], [3, "3"]])}</span>
       <label class="ctl" for="best"><input type="checkbox" id="best" ${opt.best ? "checked" : ""}> ${t("src.bestOnly")}</label>`)}
     </div>
-    ${paths.length ? `<div class="tblwrap"><table>
-      <thead><tr><th>#</th><th>${t("th.recycle")}</th><th>${t("th.rarity")}</th><th>${t("th.path")}</th>${th("per", t("th.per"))}${th("val", t("th.val"))}${th("kg", t("th.kg"))}</tr></thead>
+    ${paths.length ? `<div class="tblwrap"><table class="rtab">
+      <thead><tr><th>#</th><th>${t("th.recycle")}</th><th class="c-pb"><span class="sr">${t("th.path")}</span></th><th class="c-rar">${t("th.rarity")}</th>${th("per", t("th.per"))}${th("val", t("th.val"))}${th("kg", t("th.kg"))}</tr></thead>
       <tbody>${rows}</tbody></table></div>
-      ${paths.length > shownPaths.length ? `<div class="morebar"><button class="btn" id="all">${t("src.showAll", { n: paths.length })}</button></div>` : ""}`
+      ${capBar("src", paths.length)}`
       : `<p class="empty">${t("src.none", { item: `<b>${esc(cur)}</b>` })}${!opt.recycling || !opt.salvaging || opt.depth < 3 ? ` ${t("src.none.hint")}` : ""}</p>`}
     <div class="legend"><span><span class="tg recycling">${t("tag.base")}</span> ${t("src.legend.base")}</span><span><span class="tg salvaging">${t("tag.raid")}</span> ${t("src.legend.raid")}</span><span><b>${t("th.val")}</b> ${t("src.legend.val")}</span><span><b>${t("th.kg")}</b> ${t("src.legend.kg")}</span></div>
+    </div>
   </div>`;
   const loot = lootSection();
   return { html: craftSection() + loot.html + recycleSec, count: srcCount + (idx.byOut.get(cur) || []).length + loot.count };
@@ -76,7 +81,73 @@ export function bindSources(panel: HTMLElement): void {
     saveOpt(); renderPanel();
   });
   const best = $opt<HTMLInputElement>("#best"); if (best) best.onchange = () => { opt.best = best.checked; saveOpt(); renderPanel(); };
-  const all = $opt("#all"); if (all) all.onclick = () => { V.showAll = true; renderPanel(); };
+  bindPathPops(panel);
+}
+
+/* ---------- path popover ---------- */
+// Dymek ze ścieżką przy wierszu recyklingu. Najechanie myszą pokazuje go na chwilę; klik, dotyk albo Enter/Spacja
+// przypina (aria-expanded), drugi klik, Esc albo klik poza nim zamyka. Warstwa górna (popover="manual"), bo tabela
+// przewija się w swoim kontenerze i ucięłaby zwykły dymek; położenie liczone od przycisku.
+let pop: { btn: HTMLButtonElement; el: HTMLElement; pinned: boolean } | null = null;
+let hideTimer = 0;
+function placePop(): void {
+  if (!pop) return;
+  const { btn, el } = pop, r = btn.getBoundingClientRect(), m = 8;
+  const w = el.offsetWidth, h = el.offsetHeight, vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const left = Math.min(Math.max(m, r.right - w), vw - w - m);
+  const below = r.bottom + 6 + h <= vh - m || r.top - 6 - h < m;
+  el.style.left = `${Math.max(m, left)}px`;
+  el.style.top = `${below ? r.bottom + 6 : r.top - 6 - h}px`;
+}
+function closePop(focusBtn = false): void {
+  clearTimeout(hideTimer);
+  if (!pop) return;
+  const { btn, el } = pop;
+  pop = null;
+  btn.setAttribute("aria-expanded", "false");
+  if (el.isConnected && el.matches(":popover-open")) el.hidePopover();
+  if (focusBtn && btn.isConnected) btn.focus();
+}
+function openPop(btn: HTMLButtonElement, pinned: boolean): void {
+  clearTimeout(hideTimer);
+  if (pop && pop.btn === btn) { pop.pinned ||= pinned; btn.setAttribute("aria-expanded", String(pop.pinned)); return; }
+  closePop();
+  const el = document.getElementById(btn.getAttribute("aria-controls")!);
+  if (!el) return;
+  pop = { btn, el, pinned };
+  el.showPopover();
+  btn.setAttribute("aria-expanded", String(pinned));
+  placePop();
+}
+const hideSoon = () => { clearTimeout(hideTimer); if (pop && !pop.pinned) hideTimer = window.setTimeout(() => closePop(), 160); };
+let popDocBound = false;
+function bindPathPops(panel: HTMLElement): void {
+  if (pop && !pop.el.isConnected) { pop = null; clearTimeout(hideTimer); }
+  panel.querySelectorAll<HTMLButtonElement>(".pbtn").forEach(btn => {
+    const el = document.getElementById(btn.getAttribute("aria-controls")!);
+    btn.onclick = () => { if (pop?.btn === btn && pop.pinned) closePop(); else openPop(btn, true); };
+    btn.onpointerenter = e => { if (e.pointerType === "mouse") openPop(btn, false); };
+    btn.onpointerleave = e => { if (e.pointerType === "mouse") hideSoon(); };
+    if (el) {
+      el.onpointerenter = () => clearTimeout(hideTimer);
+      el.onpointerleave = e => { if (e.pointerType === "mouse") hideSoon(); };
+    }
+  });
+  if (popDocBound) return;
+  popDocBound = true;
+  document.addEventListener("pointerdown", e => {
+    const tg = e.target as Node;
+    if (pop && !pop.el.contains(tg) && !pop.btn.contains(tg)) closePop();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape" && pop) { e.stopPropagation(); closePop(pop.pinned || pop.el.contains(document.activeElement)); }
+  }, true);
+  document.addEventListener("focusin", e => {
+    const tg = e.target as Node;
+    if (pop && !pop.el.contains(tg) && !pop.btn.contains(tg)) closePop();
+  });
+  window.addEventListener("resize", placePop);
+  document.addEventListener("scroll", placePop, { capture: true, passive: true });
 }
 
 /* ---------- loot, traders, rewards ---------- */
@@ -102,24 +173,25 @@ function lootSection(): { html: string; count: number } {
   if (!src.length && !loc.length && !rw.length) return { html: "", count: 0 };
   const cards: string[] = [];
   if (src.length || loc.length) cards.push(`<section class="blk loot">
-    <h3>${t("loot.where")} <span class="note">${t("loot.where.note")}</span></h3>
-    ${loc.length ? `<p class="zones"><span class="cap">${t("loot.zones")}</span>${loc.map(z => `<span class="z">${esc(z)}</span>`).join(", ")}</p>` : ""}
+    <h4>${t("loot.where")} <span class="note">${t("loot.where.note")}</span></h4>
+    ${loc.length ? `<p class="zones"><span class="cap">${t("loot.zones")}</span><span>${loc.map(z => `<span class="z">${esc(z)}</span>`).join(", ")}</span></p>` : ""}
     ${src.length ? `<div class="srclist">${srcTree(src)}</div>` : ""}</section>`);
   if (rw.length) {
     const nm = (r: typeof rw[number]) => r.quest || r.project || "";
-    const rows = [...rw].sort((a, b) => b.qty - a.qty || nm(a).localeCompare(nm(b))).map(r => `<tr><td class="num"><b>${fmt(r.qty)}×</b></td>
+    const sorted = [...rw].sort((a, b) => b.qty - a.qty || nm(a).localeCompare(nm(b)));
+    const rows = (capped("rw", sorted.length) ? sorted.slice(0, CAP) : sorted).map(r => `<tr><td class="num"><b>${fmt(r.qty)}×</b></td>
       <td>${r.quest ? `${esc(r.quest)} <span class="muted">· ${t("head.chip.quest")}</span>` : `${esc(r.project)}${r.stage ? t("loot.stage", { n: r.stage }) : ""} <span class="muted">· ${t("head.chip.project")}</span>`}${r.grant ? `<div class="by">${t("loot.grant")}</div>` : ""}</td></tr>`).join("");
-    cards.push(`<section class="blk"><h3>${t("loot.rewards")} <span class="note">${tn("loot.rewards.count", rw.length)}</span></h3>
-      <div class="tblwrap"><table><thead><tr><th class="num">${t("th.qty")}</th><th>${t("th.for")}</th></tr></thead><tbody>${rows}</tbody></table></div></section>`);
+    cards.push(`<section class="blk"><h4>${t("loot.rewards")} <span class="note">${tn("loot.rewards.count", rw.length)}</span></h4>
+      <div class="tblwrap"><table><thead><tr><th class="num">${t("th.qty")}</th><th>${t("th.for")}</th></tr></thead><tbody>${rows}</tbody></table></div>${capBar("rw", sorted.length)}</section>`);
   }
-  return { html: `<div class="sec"><h2>${t("loot.title")}</h2><div class="lootgrid">${cards.join("")}</div></div>`, count: src.length + rw.length };
+  return { html: `<div class="sec"><h3>${t("loot.title")}</h3><div class="lootgrid">${cards.join("")}</div></div>`, count: src.length + rw.length };
 }
 
 /* ---------- crafting down ---------- */
 function craftSection(): string {
   const cur = V.cur;
   const recs = idx.byOut.get(cur) || [];
-  if (!recs.length) return `<div class="sec"><h2>${t("craft.title")}</h2><p class="empty">${t("craft.none", { item: `<b>${esc(cur)}</b>` })}</p></div>`;
+  if (!recs.length) return `<div class="sec"><h3>${t("craft.title")}</h3><p class="empty">${t("craft.none", { item: `<b>${esc(cur)}</b>` })}</p></div>`;
   const cards = recs.map((r, i) => {
     const totals = new Map<string, number>();
     const node = (n: string, need: number, path: Set<string>): string => {
@@ -132,10 +204,10 @@ function craftSection(): string {
     const tree = `<ul>${r.in.filter(([m]) => vis(m)).map(([m, q]: Qty) => node(m, q / r.qty, new Set([cur]))).join("")}</ul>`;
     const deep = r.in.some(([m]) => idx.byOut.has(m));
     return `<section class="blk">
-      <h3>${recs.length > 1 ? t("craft.recipeN", { n: i + 1 }) : t("craft.recipe")}${stations(r)}${bp(r)}${r.qty > 1 ? `<span class="note">${t("craft.yieldsNote", { n: r.qty })}</span>` : ""}${r.skill ? `<span class="note">${t("craft.requires", { skill: esc(r.skill) })}</span>` : ""}</h3>
+      <h4>${recs.length > 1 ? t("craft.recipeN", { n: i + 1 }) : t("craft.recipe")}${stations(r)}${bp(r)}${r.qty > 1 ? `<span class="note">${t("craft.yieldsNote", { n: r.qty })}</span>` : ""}${r.skill ? `<span class="note">${t("craft.requires", { skill: esc(r.skill) })}</span>` : ""}</h4>
       <div class="tree">${tree}</div>
       ${deep ? `<div class="totals"><span class="note">${t("craft.totals")}</span>${[...totals].map(([n, q]) => `<span class="tq"><b>${fmt(q)}×</b>${link(n)}</span>`).join("")}</div>` : ""}
     </section>`;
   }).join("");
-  return `<div class="sec"><h2>${t("craft.title")}</h2><p class="sub">${t("craft.sub", { item: `<b>${esc(cur)}</b>` })}</p><div class="recipes">${cards}</div></div>`;
+  return `<div class="sec"><h3>${t("craft.title")}</h3><p class="sub">${t("craft.sub", { item: `<b>${esc(cur)}</b>` })}</p><div class="recipes">${cards}</div></div>`;
 }

@@ -235,7 +235,7 @@ components:
 
 A field reference built like a stamp album crossed with terminal wayfinding. Every item is a perforated cream stamp with its rarity printed as a frame and its value as the denomination; every decision is a slim amber sign band that reads in one line. The item name is the headline, set in condensed heavy Archivo at the largest size on the page. Everything else is quiet plum-black ground, cream ink and hairlines.
 
-The density is operational, not editorial: one-row top bar, long scannable trees and tables at a single 14px size ranked by weight, a 400px docked Loot list on wide screens. There are no card boxes around sections; type, space and 1px rules do the separating. Colour is spent on meaning only: amber for decisions, rarity hues as game data, red and green for raid and base state.
+The density is operational, not editorial: one-row top bar, long scannable trees and tables at a single 14px size ranked by weight, a 400px docked Loot list on wide screens. Sections are not wrapped in card boxes; type, space and 1px rules do the separating, with one exception: on the item page's Overview each content block sits on a quiet surface panel. Colour is spent on meaning only: amber for decisions, rarity hues as game data, red and green for raid and base state.
 
 The palette is the ARC palette, fixed by the user. A light theme reuses the same hues on cream paper, with text-bearing values darkened until they pass WCAG AA on the darkest light background.
 
@@ -308,6 +308,8 @@ Plum-black ground, cream ink, one amber voice and a set of game-data hues that a
 
 Single main column with a docked Loot list. At 1200px and up the shell is `1fr | 400px`: the dock is sticky under the top bar, full height, on the surface colour with a hairline on its left. A chevron button in the dock header collapses it to a 46px rail (vertical "Loot list" label in condensed caps plus the target count badge; the whole rail is the expand button), the main column taking the freed width; the column width eases out over 200ms while the panel keeps its full width and is clipped, so nothing rewraps mid-transition. The choice persists (`arc-dock`). Below 1200px there is no dock; the full Loot list page is the List. The content page is capped at 1280px (1440px on the Loot list page) and uses container queries (`page`) for its own breakpoints at 1060, 900, 760, 640, 560 and 480px.
 
+The item Overview is one tab in two equal columns split by a hairline: left "← Comes from" (crafting, loot and rewards, recycling and salvaging), right "Goes into →" (amplifications, the crafting chain), the same words and arrows as the graph's side captions, each heading in 24px condensed caps with its count in quiet 13px muted text. Subsections inside a column are label-style caps headings. The Overview is a container (`ov`): two columns from 1100px of container width (1440 with the dock collapsed, 1600+ with it open), otherwise stacked with Comes from first (1440 with the dock open, laptops, phones). Each column is its own container (`ovc`) and compacts by its own width: the recycling table shows # · tag, name and by-products ("also gives: …", 12.5px muted, on the same line, wrapping as one unit) · a path button · rarity · measures, and at 720px and below drops rarity and the measures not sorted on (loops shrink to a warning mark). The path (step kinds, quantities, intermediate items) never takes row space: a 28px ghost icon button (40px on touch) opens it in a surface popover with the Pop shadow, on hover and on click/tap/Enter (pinned, aria-expanded), closed by a second click, Esc or a click outside; the "Goes into" crafting chain (toolbar, tree and "Show all" on one panel) is one line per row in fixed columns with caps headers once above: Item (tree indent, chevron, rarity mark, name with ellipsis and full name in its title) · Qty (the factors along the path, this row's own first, e.g. "2 × 2", so the tail lines up under the row above; muted ×) · Total (= N, 800 weight) · Station · Notes (blueprint mark first, then badges, then "N more", kept to one line; what doesn't fit is in the cell's title), numbers in tabular figures and right-aligned; the item column shrinks by one indent per level so every other column lines up across depths, and at 560px and below station and notes drop to a small muted second line under the name (names may wrap there). Long lists (recycling sources, the first level of the uses tree, rewards, amplification tables) show 10 rows with "Show all N" and back "Show fewer". Rows are compact: 6px cell padding, 30px tree rows. Each column keeps at most four controls visible; the rest sit under More options.
+
 The top bar is one 56px row on the sunk colour followed by the 6px hazard stripe (three stacked 2px lines). At 1100px and up the nav reads Map, Loot list (with the target count badge), My base, Filters, and the page you are on carries a 2px ink underline; below 1100px the nav, language and theme move into a "more" popover and Loot list becomes a bordered button in the bar; below 760px the bar is brand, search, Loot list and more, and page padding drops from 32px to 16px. Drawers (My base, Filters) are 480px right-side sheets that become bottom sheets on phones.
 
 Spacing runs on a 4px-based scale (s-1 4px to s-9 64px). Sections in a panel are 32px apart; home columns 48px to 64px; rows inside lists are 7 to 10px tall padding with 1px dividers. Touch targets grow to 44px under `pointer: coarse` for every control.
@@ -316,6 +318,8 @@ The item head is the fixed composition: breadcrumb, then stamp + display name + 
 
 ### Named Rules
 **The No Box Rule.** Content sections are never wrapped in cards. They are separated by type, 32px of space and 1px hairlines. Borders are for controls, floating layers, the album's slots and the needed-for block that hangs from the verdict band.
+
+**Exception: Overview content panels.** On the item page's Overview tab ("Comes from" | "Goes into"), each content block (a recipe, Where to find and buy, Rewards, the recycling and salvaging table with its controls and legend, an amplification table, the uses tree) sits on a quiet panel: surface fill, 1px line border, 4px radius, 12px/16px padding (12px sides in a narrow column), no shadow. The section heading and its one-line explainer stay above the panel, outside it, with more space above the heading than below. Panels are never nested: a panel holds rows, tables and trees, never another panel. Sibling blocks of one section (Where to find and Rewards) sit side by side when the column gives each 300px.
 
 ## Elevation & Depth
 
@@ -364,7 +368,7 @@ Every stamp takes its frame colour from the item's rarity (3px frame plus a 1px 
 
 ### Cards / Containers
 - **Corner Style:** 4px where present.
-- **Background:** surface for floating layers (popovers, map card, toast, drawers); none for content sections.
+- **Background:** surface for floating layers (popovers, map card, toast, drawers) and for the Overview content panels (flat, hairline, no shadow); none for other content sections.
 - **Shadow Strategy:** pop shadow only when floating (see Elevation).
 - **Border:** strong hairline on floating layers; hairline on the switch row and canvases.
 - **Internal Padding:** 12 to 16px on floating cards, 20 to 24px in drawers.
@@ -376,7 +380,7 @@ Every stamp takes its frame colour from the item's rarity (3px frame plus a 1px 
 
 ### Navigation
 - **Top bar:** brand in 850 condensed caps, search, then plain text links (500, ink) with surface-fill hover; the current route gets a 2px ink underline. Language is a segmented control; theme is a square icon button.
-- **Tabs:** 15px 600 muted with counts; selected goes ink with a 2px ink underline on the hairline.
+- **Tabs:** 15px 600 muted; selected goes ink with a 2px ink underline on the hairline. An item page has two: Overview and Graph (older saved "uses" / "sources" values open Overview).
 - **Mobile:** tools collapse into a 280px popover with 44px rows.
 
 ### Album Slots (signature)
@@ -397,6 +401,6 @@ Materials in the Loot list as rows on the surface: token, name, have, need. Miss
 - **Don't** change the ARC palette's hues; tune lightness only, for contrast.
 - **Don't** use amber for selected tabs, chips or nav, hover, counts, badges, tags or decoration; those are ink, muted, red or green.
 - **Don't** put the perforated stamp edge on anything that is not an item.
-- **Don't** wrap content sections in card boxes or give in-flow elements a shadow.
+- **Don't** wrap content sections in card boxes (the Overview content panels are the one exception, never nested) or give in-flow elements a shadow.
 - **Don't** introduce a second typeface; hierarchy comes from Archivo's width and weight.
 - **Don't** use rarity colours for anything but rarity, or show rarity by colour alone.

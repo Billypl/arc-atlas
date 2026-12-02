@@ -22,7 +22,8 @@ export const V = {
   /** otwarta karta amplifikacji (zamiast przedmiotu) */
   ampCur: null as string | null,
   tab: loadTab() as Tab,
-  showAll: false,
+  /** długie listy rozwinięte ponad limit (klucze list: src, rw, uses, ampw, ampr) */
+  uncap: new Set<string>(),
   treeFilter: "",
   bpFilter: "",
   /** „Nie sprzedawaj” rozwinięte do pełnej listy */

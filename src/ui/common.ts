@@ -198,6 +198,14 @@ export function moreOpts(key: string, active: number, inner: string): string {
     <summary class="btn sm ghost">${icon("sliders", 14)}<span>${t("more.opts")}</span>${active ? `<span class="n" aria-label="${esc(tn("more.active", active))}">${active}</span>` : ""}${icon("chevron", 12, "cv")}</summary>
     <div class="more-b">${inner}</div></details>`;
 }
+/** Długie listy pokazują pierwsze CAP wierszy; reszta za „Pokaż wszystkie N” (V.uncap, odwracalne „Pokaż mniej”). */
+export const CAP = 10;
+export const capped = (key: string, total: number): boolean => total > CAP && !V.uncap.has(key);
+export function capBar(key: string, total: number): string {
+  if (total <= CAP) return "";
+  const open = V.uncap.has(key);
+  return `<div class="morebar"><button class="btn sm ghost" data-cap="${esc(key)}" aria-expanded="${open}">${open ? t("cap.fewer") : t("cap.all", { n: total })}${icon("chevron", 12, open ? "cv up" : "cv dn")}</button></div>`;
+}
 /** Wiersz z małym znaczkiem i nazwą (strona główna, listy przedmiotów); sub: drugi, szary tekst. */
 export function stampRow(n: string, sub = "", tail = ""): string {
   return `<li><a class="srow" href="#${slug(n)}" title="${esc(n)}">${stamp(n, "row")}<span class="sn">${esc(n)}</span>${sub ? `<span class="ss">${sub}</span>` : ""}${tail ? `<span class="st-q">${tail}</span>` : ""}</a></li>`;

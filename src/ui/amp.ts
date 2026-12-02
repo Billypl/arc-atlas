@@ -2,7 +2,7 @@
 import type { Amp, Qty, Research } from "../data/types";
 import { push, slug } from "../data/util";
 import { t, tn } from "../i18n";
-import { $, $opt, esc, fmt, link, stamp, stampRow } from "./common";
+import { $, $opt, CAP, capBar, capped, esc, fmt, link, stamp, stampRow } from "./common";
 import { addToList } from "./dock";
 import { icon } from "./icons";
 import { srcText } from "./sources";
@@ -21,24 +21,24 @@ export function ampSection(): string {
   const cur = V.cur;
   const out: string[] = [];
   const uses = idx.ampUse.get(cur) || [];
-  if (uses.length) out.push(`<section class="blk"><h3>${t("amp.weapons")} <span class="note">${t("amp.weapons.note")}</span></h3><div class="tblwrap"><table>
+  if (uses.length) out.push(`<section class="blk"><h4>${t("amp.weapons")} <span class="note">${t("amp.weapons.note")}</span></h4><div class="tblwrap"><table>
     <thead><tr><th class="num">${t("th.qty")}</th><th>${t("th.weapon")}</th><th>${t("th.amp")}</th><th>${t("th.researchFirst")}</th><th>${t("th.requires")}</th></tr></thead><tbody>
-    ${uses.map(a => `<tr><td class="num"><b>${a.qty}×</b></td><td>${link(a.weapon)}</td><td>${ampLink(a.amp)}</td><td>${resCell(a)}</td><td>${a.requires ? ampLink(a.requires) : "—"}</td></tr>`).join("")}
-    </tbody></table></div></section>`);
+    ${(capped("ampw", uses.length) ? uses.slice(0, CAP) : uses).map(a => `<tr><td class="num"><b>${a.qty}×</b></td><td>${link(a.weapon)}</td><td>${ampLink(a.amp)}</td><td>${resCell(a)}</td><td>${a.requires ? ampLink(a.requires) : "—"}</td></tr>`).join("")}
+    </tbody></table></div>${capBar("ampw", uses.length)}</section>`);
   const res = cur === "Research Points" ? [] : idx.resUse.get(cur) || [];
-  if (res.length) out.push(`<section class="blk"><h3>${t("amp.research")} <span class="note">${t("amp.research.note")}</span></h3><div class="tblwrap"><table>
+  if (res.length) out.push(`<section class="blk"><h4>${t("amp.research")} <span class="note">${t("amp.research.note")}</span></h4><div class="tblwrap"><table>
     <thead><tr><th class="num">${t("th.qty")}</th><th>${t("th.project")}</th><th>${t("th.unlocks")}</th><th>${t("th.fullCost")}</th></tr></thead><tbody>
-    ${res.map(r => `<tr><td class="num"><b>${fmt(r.qty)}×</b></td><td>${esc(r.project)}</td><td>${r.unlocks ? ampLink(r.unlocks) : "—"}</td><td>${costLine(idx.resBy.get(r.project) || [])}</td></tr>`).join("")}
-    </tbody></table></div></section>`);
+    ${(capped("ampr", res.length) ? res.slice(0, CAP) : res).map(r => `<tr><td class="num"><b>${fmt(r.qty)}×</b></td><td>${esc(r.project)}</td><td>${r.unlocks ? ampLink(r.unlocks) : "—"}</td><td>${costLine(idx.resBy.get(r.project) || [])}</td></tr>`).join("")}
+    </tbody></table></div>${capBar("ampr", res.length)}</section>`);
   const own = idx.ampOf.get(cur) || [];
   if (own.length) {
     const by = new Map<string, Amp[]>(); for (const a of own) push(by, a.amp, a);
-    out.push(`<section class="blk"><h3>${t("amp.own")} <span class="note">${t("amp.own.note")}</span></h3><div class="tblwrap"><table>
+    out.push(`<section class="blk"><h4>${t("amp.own")} <span class="note">${t("amp.own.note")}</span></h4><div class="tblwrap"><table>
       <thead><tr><th>${t("th.amp")}</th><th>${t("th.materials")}</th><th>${t("th.researchFirst")}</th><th>${t("th.requires")}</th></tr></thead><tbody>
       ${[...by].map(([amp, list]) => `<tr><td>${ampLink(amp)}</td><td>${costLine(list)}</td><td>${resCell(list[0])}</td><td>${list[0].requires ? ampLink(list[0].requires) : "—"}</td></tr>`).join("")}
       </tbody></table></div></section>`);
   }
-  return out.length ? `<div class="sec"><h2>${t("amp.title")}</h2><p class="sub">${t("amp.sub")}</p><div class="recipes">${out.join("")}</div></div>` : "";
+  return out.length ? `<div class="sec"><h3>${t("amp.title")}</h3><p class="sub">${t("amp.sub")}</p><div class="recipes">${out.join("")}</div></div>` : "";
 }
 
 /* ---------- amplification page ---------- */

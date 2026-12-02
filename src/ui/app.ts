@@ -14,7 +14,7 @@ import { isLight, toggleTheme } from "../state/theme";
 import { renderAmpPage } from "./amp";
 import { bindBasePanel, renderBase } from "./base";
 import { bindCalc, importCalc, renderCalc } from "./calc";
-import { $, $opt, desc, esc } from "./common";
+import { $, $opt, esc } from "./common";
 import { renderDock, renderListCount } from "./dock";
 import { bindFilters, renderFilters } from "./filters";
 import { bindGraph, renderGraphShell } from "./graph";
@@ -23,8 +23,8 @@ import { bindHome, renderHome } from "./home";
 import { icon } from "./icons";
 import { bindMap, renderMapShell } from "./map";
 import { bindSearch } from "./search";
-import { bindSources, renderSources } from "./sources";
-import { ampCount, bindTreeToggle, bindUses, renderUses, type PanelMode } from "./uses";
+import { bindOverview, renderOverview } from "./overview";
+import { bindTreeToggle, type PanelMode } from "./uses";
 import { V, idx, setIndex } from "./view";
 
 export function renderPanel(mode?: PanelMode): void {
@@ -33,9 +33,8 @@ export function renderPanel(mode?: PanelMode): void {
   if (V.view === "map") { panel.innerHTML = renderMapShell(); bindMap(); return; }
   if (V.view === "list") { panel.innerHTML = renderCalc(); bindCalc(); return; }
   if (V.view === "amp") { renderAmpPage(); return; }
-  if (V.tab === "uses") { panel.innerHTML = renderUses(mode); bindUses(); }
-  else if (V.tab === "graph") { panel.innerHTML = renderGraphShell(); bindGraph(); }
-  else { const s = renderSources(); panel.innerHTML = s.html; $("#n-src").textContent = String(s.count); bindSources(panel); }
+  if (V.tab === "graph") { panel.innerHTML = renderGraphShell(); bindGraph(); }
+  else { panel.innerHTML = renderOverview(mode); bindOverview(panel); }
 }
 
 function paintTabs(): void {
@@ -67,10 +66,6 @@ export function render(): void {
   if (view === "list") document.title = `${t("list.title")} · ARC Raiders Crafting Atlas`;
   if (item) {
     renderHead();
-    $("#n-uses").textContent = String(desc(V.cur).size + ampCount(V.cur));
-    if (V.tab !== "sources") {
-      const keep = V.tab; V.tab = "sources"; $("#n-src").textContent = String(renderSources().count); V.tab = keep;
-    }
     paintTabs();
   }
   renderPanel();
@@ -91,7 +86,7 @@ function route(): void {
   else if (idx.SLUG.has(s)) {
     V.view = "item"; V.ampCur = null;
     const n = idx.SLUG.get(s)!;
-    if (n !== V.cur) { V.cur = n; V.showAll = false; V.treeFilter = ""; V.keepAll = false; }
+    if (n !== V.cur) { V.cur = n; V.uncap.clear(); V.treeFilter = ""; V.keepAll = false; }
     noteRecent(n);
   } else V.view = "home";
   if (V.view !== "amp") V.ampCur = null;

@@ -39,8 +39,9 @@ export interface MapOpts { recycle: boolean }
 export const M: MapOpts = Object.assign({ recycle: false }, store.get<Partial<MapOpts>>("arc-map", {}));
 export const saveMap = (): void => store.set("arc-map", M);
 
-// Mapa i Lista to osobne widoki (#map, #list), nie zakładki przedmiotu: zapisane "map" / "calc" wracają do "uses".
-export type Tab = "uses" | "sources" | "graph";
-export const TABS: readonly Tab[] = ["uses", "sources", "graph"];
-export const loadTab = (): Tab => { const t = store.get<string>("arc-tab", "uses"); return (TABS as readonly string[]).includes(t) ? t as Tab : "uses"; };
+// Przegląd (skąd się bierze + do czego idzie) i graf. Dawne "uses" / "sources" (połączone w Przegląd) oraz
+// "map" / "calc" (dziś osobne widoki #map, #list) wracają do "overview".
+export type Tab = "overview" | "graph";
+export const TABS: readonly Tab[] = ["overview", "graph"];
+export const loadTab = (): Tab => store.get<string>("arc-tab", "overview") === "graph" ? "graph" : "overview";
 export const saveTab = (t: Tab): void => store.set("arc-tab", t);

@@ -198,13 +198,25 @@ label.ctl { cursor: pointer; }
 .warn { font-size: var(--fs-sm); color: var(--raid); }
 .by { font-size: var(--fs-sm); color: var(--muted); margin-top: 3px; }
 
-/* ---------- section headings (no boxes: type and space separate sections) ---------- */
+/* ---------- section headings (type and space separate sections; Overview blocks sit on panels, below) ---------- */
 .sec { display: grid; gap: var(--s-3); align-content: start; }
 .sec > h2 { font-size: var(--fs-xl); font-weight: 900; font-stretch: var(--wd-cond); text-transform: uppercase; letter-spacing: .015em; line-height: 1.05; }
 .sec > p.sub { color: var(--muted); max-width: 75ch; }
-.blk { display: grid; gap: var(--s-2); align-content: start; }
-.blk > h3, .blk > h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px var(--s-3); font-size: var(--fs-md); font-weight: 750; }
-.blk > h3 .note, .blk > h2 .note { font-weight: 400; }
+.blk { display: grid; gap: var(--s-2); align-content: start; min-width: 0; }
+.blk > h4, .blk > h3, .blk > h2 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px var(--s-3); font-size: var(--fs-md); font-weight: 750; }
+.blk > h4 .note, .blk > h3 .note, .blk > h2 .note { font-weight: 400; }
+/* Overview content panels: each block (a recipe, where to find, rewards, the recycling table, an amplification
+   table, the uses tree) sits on a quiet surface with a hairline; the section heading stays above, outside.
+   Never nested: a panel holds rows, tables and trees, not other panels. */
+.ovc .blk {
+  padding: var(--s-3) var(--s-4) var(--s-4);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--rad);
+}
+.ovc .blk tbody tr:last-child td { border-bottom: 0; padding-bottom: 2px; }
+.ovc .blk .legend { padding-top: var(--s-1); }
+@container ovc (max-width: 520px) {
+  .ovc .blk { padding-left: var(--s-3); padding-right: var(--s-3); }
+}
 .empty { color: var(--muted); padding: var(--s-3) 0; max-width: 75ch; }
 .empty b { color: var(--ink); }
 .legend { display: flex; flex-wrap: wrap; gap: 6px var(--s-4); font-size: 12px; color: var(--muted); }
@@ -238,7 +250,27 @@ tr.done td b, tr.done .it { color: var(--muted); font-weight: 500; }
 @media (max-width: 759px) {
   .tblwrap th:first-child, .tblwrap td:first-child { position: sticky; left: 0; z-index: 1; background: var(--ground); box-shadow: 1px 0 0 var(--line); padding-left: 0; }
   .tblwrap td:first-child { max-width: 46vw; }
+  .ovc .blk .tblwrap th:first-child, .ovc .blk .tblwrap td:first-child { background: var(--surface); }
 }
+
+/* path popover: a square icon button per row opens the route in a floating layer (ui/sources.ts) */
+.pbtn {
+  display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0;
+  border: 1px solid transparent; border-radius: var(--rad); background: none; color: var(--muted);
+  transition: border-color var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
+}
+.pbtn:hover { color: var(--ink); background: var(--raised); border-color: var(--line); }
+.pbtn[aria-expanded="true"] { color: var(--ink); background: var(--raised); border-color: var(--line-strong); }
+@media (pointer: coarse) { .pbtn { width: 40px; height: 40px; } }
+.ppop {
+  position: fixed; inset: auto; margin: 0; width: max-content; max-width: min(520px, calc(100vw - 16px));
+  display: none; gap: 6px; padding: var(--s-3) var(--s-4);
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--rad); box-shadow: var(--shadow-pop);
+  font-size: var(--fs-body);
+}
+.ppop:popover-open { display: grid; }
+.ppop-h { font-size: var(--fs-cap); font-weight: 650; letter-spacing: var(--track-cap); text-transform: uppercase; color: var(--muted); }
+.ppop .chain .it { font-weight: 650; }
 
 /* ---------- trees ---------- */
 .tree, .tree ul { list-style: none; margin: 0; padding: 0; }
