@@ -41,7 +41,8 @@ export const saveMap = (): void => store.set("arc-map", M);
 
 // Przegląd (skąd się bierze + do czego idzie) i graf. Dawne "uses" / "sources" (połączone w Przegląd) oraz
 // "map" / "calc" (dziś osobne widoki #map, #list) wracają do "overview".
-export type Tab = "overview" | "graph";
-export const TABS: readonly Tab[] = ["overview", "graph"];
-export const loadTab = (): Tab => store.get<string>("arc-tab", "overview") === "graph" ? "graph" : "overview";
+// "gear" (Uzbrojenie) jest tylko na stronie broni i moda; gdzie indziej pokazuje się Przegląd.
+export type Tab = "overview" | "gear" | "graph";
+export const TABS: readonly Tab[] = ["overview", "gear", "graph"];
+export const loadTab = (): Tab => { const s = store.get<string>("arc-tab", "overview"); return s === "graph" || s === "gear" ? s : "overview"; };
 export const saveTab = (t: Tab): void => store.set("arc-tab", t);

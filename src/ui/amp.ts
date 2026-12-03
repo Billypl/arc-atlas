@@ -6,6 +6,7 @@ import { $, $opt, CAP, capBar, capped, esc, fmt, link, stamp, stampRow } from ".
 import { addToList } from "./dock";
 import { icon } from "./icons";
 import { srcText } from "./sources";
+import { conflictText, fxList } from "./gear";
 import { V, idx } from "./view";
 
 // Badanie odblokowujące amplifikację: po nazwie projektu, a gdy wiki ma w niej literówkę, po tym, co odblokowuje.
@@ -78,7 +79,15 @@ export function renderAmpPage(): void {
   const weapon = (w: string, l: Amp[]) => `<li class="wpn">
       <div class="wpn-n">${idx.ITEMS[w] ? `<a class="srow" href="#${slug(w)}">${stamp(w, "row")}<span class="sn">${esc(w)}</span></a>` : `<span class="sn">${esc(w)}</span>`}</div>
       <div class="wpn-m">${l.map(a => qtyItem([a.item, a.qty])).join("")}${l[0].requires ? `<span class="req">${t("th.requires")}: ${ampLink(l[0].requires)}</span>` : ""}</div>
-      <div class="wpn-a"><button class="btn sm" data-ampcalc="${esc(w)}" aria-label="${esc(t("ampPage.addWeapon.title", { weapon: w }))}" title="${esc(t("ampPage.addWeapon.title", { weapon: w }))}">${icon("plus", 12)}${t("head.addCalc")}</button></div></li>`;
+      <div class="wpn-a"><button class="btn sm" data-ampcalc="${esc(w)}" aria-label="${esc(t("ampPage.addWeapon.title", { weapon: w }))}" title="${esc(t("ampPage.addWeapon.title", { weapon: w }))}">${icon("plus", 12)}${t("head.addCalc")}</button></div>${wfx(w)}</li>`;
+  // co ta amplifikacja robi na tej broni (efekty bywają różne na różnych broniach) i co wyklucza
+  const wfx = (w: string): string => {
+    const all = idx.ampFx.get(w) || [], f = all.find(x => x.amp === name);
+    if (!f) return "";
+    const con = new Set(f.conflicts); for (const b of all) if (b.conflicts.includes(name)) con.add(b.amp);
+    const fx = fxList(f.fx);
+    return fx || con.size ? `<div class="wpn-fx">${fx}${con.size ? `<p class="req">${t("gear.conflicts")}: ${[...con].map(c => /\sMod$/i.test(c) ? `<b>${esc(conflictText(c))}</b>` : ampLink(c)).join(", ")}</p>` : ""}</div>` : "";
+  };
   const s3 = step(3, t("ampPage.fit"), by.size
     ? `<p class="sub">${t("ampPage.fit.note")}</p><ul class="wpns">${[...by].map(([w, l]) => weapon(w, l)).join("")}</ul>`
     : `<p class="empty">${t("ampPage.noWeapons")}</p>`);

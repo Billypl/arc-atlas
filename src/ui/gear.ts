@@ -1,0 +1,363 @@
+/* ---------- Loadout tab: mods and amplifications of a weapon, or what a mod does and where it fits ---------- */
+// Zakładka „Uzbrojenie” jest tylko na stronie broni (sloty, pasujące mody, amplifikacje na V z efektami
+// i konfliktami) i moda (efekty, porównanie poziomów I–III, bronie, do których pasuje).
+// Efekty są w brzmieniu wiki („20% Reduced Horizontal Recoil”); tu pokazujemy je jako „−20% Horizontal Recoil”
+// z oznaczeniem, czy to zaleta, czy wada.
+import { LOWER_FX, computeStats, levelOf, type Modifier, type Source, type StatKey, type StatRow } from "../calc/loadout";
+import { weaponBase } from "../data/index";
+import type { Amp, AmpFx, Mod, WeaponInfo } from "../data/types";
+import { slug } from "../data/util";
+import { numLocale, t, tn } from "../i18n";
+import { ampLink } from "./amp";
+import { renderPanel } from "./app";
+import { esc, fmt, link, stamp, typeOf } from "./common";
+import { icon } from "./icons";
+import { idx } from "./view";
+
+type Kind = "weapon" | "mod";
+/** Czy przedmiot ma zakładkę „Uzbrojenie” (i jaką). */
+export function gearKind(n: string): Kind | null {
+  if (idx.MODS.has(n)) return "mod";
+  if (typeOf(n) !== "Weapon") return null;
+  const b = weaponBase(n);
+  return idx.modsFor.has(b) || idx.ampFx.has(`${b} V`) || !!idx.D.weapons?.[b] ? "weapon" : null;
+}
+
+/* ---------- effects ---------- */
+export interface Fx { val: string; stat: string; good: boolean | null }
+export function parseFx(s: string): Fx {
+  let m = s.match(/^\+?([\d.,]+%?)\s+(Increased|Reduced)\s+(.+)$/i);
+  let dir = 0, val = "", stat = s;
+  if (m) { dir = /^inc/i.test(m[2]) ? 1 : -1; val = m[1]; stat = m[3]; }
+  else if ((m = s.match(/^([+-])\s?([\d.,]+%?)\s+(.+)$/))) { dir = m[1] === "-" ? -1 : 1; val = m[2]; stat = m[3]; }
+  if (!dir) return { val: "", stat: s, good: null };
+  return { val: (dir > 0 ? "+" : "−") + val, stat, good: dir * (LOWER_FX.test(stat) ? -1 : 1) > 0 };
+}
+const fxItem = (f: Fx): string => f.good === null
+  ? `<li class="fx">${esc(f.stat)}</li>`
+  : `<li class="fx ${f.good ? "up" : "dn"}" title="${esc(f.good ? t("gear.fx.good") : t("gear.fx.bad"))}"><span class="fxm" aria-hidden="true"></span><b>${esc(f.val)}</b> ${esc(f.stat)}<span class="vh">, ${esc(f.good ? t("gear.fx.good") : t("gear.fx.bad"))}</span></li>`;
+/** Lista efektów: najpierw zalety, potem wady (kolejność z wiki w obrębie grupy). */
+export function fxList(fx: string[]): string {
+  if (!fx.length) return "";
+  const p = fx.map(parseFx), rank = (f: Fx) => f.good === true ? 0 : f.good === null ? 1 : 2;
+  return `<ul class="fxs">${p.map((f, i) => [f, i] as const).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([f]) => fxItem(f)).join("")}</ul>`;
+}
+
+/* ---------- slots ---------- */
+const SLOTS = ["Muzzle", "Shotgun-Muzzle", "Underbarrel", "Light-Mag", "Medium-Mag", "Shotgun-Mag", "Stock"];
+const slotRank = (s: string) => { const i = SLOTS.indexOf(s); return i < 0 ? SLOTS.length : i; };
+export function slotName(s: string | null): string {
+  const k = `slot.${s}`;
+  return s && k in DICT_KEYS ? t(k as "slot.Muzzle") : esc(s || "—");
+}
+// Klucze slotów do sprawdzenia, czy tłumaczenie istnieje (nowy slot na wiki pokazuje się w brzmieniu wiki).
+const DICT_KEYS: Record<string, true> = Object.fromEntries(SLOTS.map(s => [`slot.${s}`, true]));
+/** „Magazine Mod” z Conflicts: czy dotyczy slotu („Light-Mag”, „Shotgun-Mag”…). */
+export function blocksSlot(conflict: string, slot: string | null): boolean {
+  const m = conflict.match(/^(.+?)\s+Mod$/i);
+  if (!m || !slot) return false;
+  const k = m[1].toLowerCase() === "magazine" ? "mag" : m[1].toLowerCase();
+  return slot.toLowerCase().split("-").includes(k);
+}
+const isSlotConflict = (c: string): boolean => /\sMod$/i.test(c);
+/** „Magazine Mod” -> „slot magazynka” (nieznana grupa: w brzmieniu wiki). */
+export function conflictText(c: string): string {
+  const key = `slotgrp.${c.replace(/\s+Mod$/i, "").toLowerCase()}`;
+  return key in GRP_KEYS ? t(key as "slotgrp.magazine") : c;
+}
+const conflictLabel = (c: string): string => isSlotConflict(c) ? `<span class="gslotc">${esc(conflictText(c))}</span>` : ampLink(c);
+const GRP_KEYS: Record<string, true> = { "slotgrp.magazine": true, "slotgrp.stock": true, "slotgrp.muzzle": true, "slotgrp.underbarrel": true };
+
+/** Konflikty amplifikacji na jednej broni w obie strony (wiki czasem wpisuje je tylko po jednej stronie). */
+function conflictsOf(a: AmpFx, all: AmpFx[]): string[] {
+  const s = new Set(a.conflicts);
+  for (const b of all) if (b !== a && b.conflicts.includes(a.amp)) s.add(b.amp);
+  return [...s].sort((x, y) => Number(isSlotConflict(x)) - Number(isSlotConflict(y)) || x.localeCompare(y));
+}
+
+/** Przedmiot, na który prowadzi nazwa broni bez poziomu: najniższy poziom, jaki jest w danych. */
+function weaponItem(base: string): string | null {
+  for (const l of ["I", "II", "III", "IV", "V"]) if (idx.ITEMS[`${base} ${l}`]) return `${base} ${l}`;
+  return idx.ITEMS[base] ? base : null;
+}
+const LEVELS = ["", "I", "II", "III", "IV", "V"];
+
+/* ---------- weapon: stats panel and clickable loadout ---------- */
+// Założone dodatki żyją tylko w pamięci strony: znikają po odświeżeniu albo po przejściu na inną broń
+// (poziomy tej samej broni je zachowują: mody pasują do każdego poziomu, amplifikacje liczą się tylko na V).
+interface LoadoutState { base: string; mods: Map<string, string>; amps: string[] }
+let LO: LoadoutState = { base: "", mods: new Map(), amps: [] };
+const loFor = (base: string): LoadoutState => LO.base === base ? LO : (LO = { base, mods: new Map(), amps: [] });
+const cloneLo = (s: LoadoutState): LoadoutState => ({ base: s.base, mods: new Map(s.mods), amps: [...s.amps] });
+
+interface Ctx { n: string; base: string; vName: string; isV: boolean; level: number; levels: number; info?: WeaponInfo; mods: Mod[]; amps: AmpFx[]; ampRows: Amp[] }
+let CTX: Ctx | null = null;
+function ctxOf(n: string): Ctx {
+  const base = weaponBase(n), vName = `${base} V`;
+  const levels = ["I", "II", "III", "IV", "V"].filter(l => idx.ITEMS[`${base} ${l}`]).length || 1;
+  return { n, base, vName, isV: n === vName, level: levelOf(n), levels, info: idx.D.weapons?.[base], mods: idx.modsFor.get(base) || [], amps: idx.ampFx.get(vName) || [], ampRows: idx.ampOf.get(vName) || [] };
+}
+const requiresOf = (c: Ctx, amp: string): string | null => c.ampRows.find(x => x.amp === amp && x.requires)?.requires || null;
+const slotOf = (mod: string): string => idx.MODS.get(mod)?.slot || "—";
+
+function sources(c: Ctx, s: LoadoutState): Source[] {
+  const out: Source[] = [...s.mods.values()].map(m => ({ name: m, kind: "mod" as const, fx: idx.MODS.get(m)?.fx || [] }));
+  if (c.isV) for (const a of s.amps) { const f = c.amps.find(x => x.amp === a); if (f) out.push({ name: a, kind: "amp", fx: f.fx }); }
+  return out;
+}
+/** Stan po kliknięciu „Załóż”/„Zdejmij”: mod zastępuje inny w tym samym slocie; amplifikacja zdejmuje mody
+ * ze slotów, które blokuje; zdjęta amplifikacja zabiera te, które jej wymagały. */
+function toggled(c: Ctx, s: LoadoutState, kind: "mod" | "amp", name: string): LoadoutState {
+  const n = cloneLo(s);
+  if (kind === "mod") {
+    const slot = slotOf(name);
+    if (n.mods.get(slot) === name) n.mods.delete(slot); else n.mods.set(slot, name);
+  } else if (n.amps.includes(name)) {
+    const drop = new Set([name]);
+    for (let grew = true; grew;) { grew = false; for (const a of n.amps) if (!drop.has(a) && drop.has(requiresOf(c, a) || "")) { drop.add(a); grew = true; } }
+    n.amps = n.amps.filter(a => !drop.has(a));
+  } else {
+    n.amps.push(name);
+    const f = c.amps.find(x => x.amp === name);
+    for (const slot of [...n.mods.keys()]) if (f?.conflicts.some(x => blocksSlot(x, slot))) n.mods.delete(slot);
+  }
+  return n;
+}
+/** Dlaczego nie da się tego założyć (null: da się). */
+function blockReason(c: Ctx, s: LoadoutState, kind: "mod" | "amp", name: string): string | null {
+  if (kind === "mod") {
+    if (!c.isV) return null;
+    const slot = slotOf(name);
+    const by = s.amps.filter(a => c.amps.find(x => x.amp === a)?.conflicts.some(x => blocksSlot(x, slot)));
+    return by.length ? t("lo.slotTaken", { x: by.join(", ") }) : null;
+  }
+  if (s.amps.includes(name)) return null;
+  const f = c.amps.find(x => x.amp === name);
+  const con = f ? conflictsOf(f, c.amps).filter(x => s.amps.includes(x)) : [];
+  if (con.length) return t("lo.conflictsWith", { x: con.join(", ") });
+  const req = requiresOf(c, name);
+  return req && !s.amps.includes(req) ? t("lo.needs", { x: req }) : null;
+}
+const isOn = (s: LoadoutState, kind: "mod" | "amp", name: string): boolean => kind === "mod" ? s.mods.get(slotOf(name)) === name : s.amps.includes(name);
+
+function eqBtn(c: Ctx, kind: "mod" | "amp", name: string): string {
+  const s = loFor(c.base);
+  if (kind === "amp" && !c.isV) return `<a class="btn sm lo-btn" href="#${slug(c.vName)}" data-eqv="${esc(name)}" title="${esc(t("lo.equipOnV.title", { weapon: c.vName }))}">${icon("plus", 12)}${t("lo.equipOnV")}</a>`;
+  const on = isOn(s, kind, name), why = on ? null : blockReason(c, s, kind, name);
+  return `<button type="button" class="btn sm lo-btn${on ? " on" : ""}" data-eq="${kind}" data-name="${esc(name)}" aria-pressed="${on}"${why ? ` disabled title="${esc(why)}"` : ""}>${icon(on ? "check" : "plus", 12)}${on ? t("lo.equipped") : t("lo.equip")}</button>${why ? `<span class="lo-why">${esc(why)}</span>` : ""}`;
+}
+
+/* ---------- stats panel ---------- */
+const STAT_LABEL = (k: StatKey): string => t(`stat.${k}` as "stat.damage");
+function fmtVal(v: number, unit: string): string {
+  const s = v.toLocaleString(numLocale(), { maximumFractionDigits: 2 });
+  return unit === "s" ? `${s} s` : unit === "kg" ? `${s} kg` : s + unit;
+}
+const signed = (v: number, unit = ""): string => (v > 0 ? "+" : "−") + Math.abs(v).toLocaleString(numLocale(), { maximumFractionDigits: 2 }) + unit;
+const tone = (g: boolean | null): string => g === null ? "" : g ? "up" : "dn";
+
+function equippedList(c: Ctx, s: LoadoutState): string {
+  const chip = (kind: "mod" | "amp", name: string, sub: string, off = false) => `<li class="lo-chip${off ? " off" : ""}"><span class="lo-cs">${sub}</span><span class="lo-cn">${esc(name)}</span><button type="button" class="lo-x" data-uneq="${kind}" data-name="${esc(name)}" aria-label="${esc(t("lo.remove", { x: name }))}" title="${esc(t("lo.remove", { x: name }))}">${icon("close", 12)}</button></li>`;
+  const mods = [...s.mods].sort((a, b) => slotRank(a[0]) - slotRank(b[0])).map(([slot, m]) => chip("mod", m, slotName(slot)));
+  const amps = s.amps.map(a => chip("amp", a, c.isV ? t("lo.amp") : t("lo.ampOnlyV"), !c.isV));
+  if (!mods.length && !amps.length) return `<p class="lo-empty">${t("lo.empty")}</p>`;
+  return `<ul class="lo-eq">${mods.join("")}${amps.join("")}</ul>`;
+}
+
+/** Panel: statystyki z założonymi dodatkami; z `preview` pokazuje stan po kliknięciu i co się zmieni. */
+function panelBody(c: Ctx, preview?: { st: LoadoutState; kind: "mod" | "amp"; name: string }): string {
+  const s = loFor(c.base);
+  const info = c.info;
+  const cur = info ? computeStats(info, c.level, c.levels, sources(c, s)) : null;
+  const shown = info && preview ? computeStats(info, c.level, c.levels, sources(c, preview.st)) : cur;
+  const out: string[] = [];
+  out.push(`<div class="lo-top"><h2 id="lo-h">${t("lo.title")}</h2>${s.mods.size || s.amps.length ? `<button type="button" class="btn sm ghost" id="lo-clear">${t("lo.clear")}</button>` : ""}</div>`);
+  if (preview) {
+    const adding = !isOn(s, preview.kind, preview.name);
+    const lost = [...[...s.mods.values()].filter(m => ![...preview.st.mods.values()].includes(m)), ...s.amps.filter(a => !preview.st.amps.includes(a))].filter(x => x !== preview.name);
+    out.push(`<p class="lo-pv" role="status"><span class="cap">${t("lo.preview")}</span> <b>${adding ? "+" : "−"} ${esc(preview.name)}</b>${lost.length ? ` <span class="lo-lost">${t("lo.removes", { x: lost.map(esc).join(", ") })}</span>` : ""}</p>`);
+  } else out.push(equippedList(c, s));
+  if (shown && cur) {
+    const curBy = new Map(cur.rows.map(r => [r.key, r]));
+    const row = (r: StatRow) => {
+      const label = `<dt>${STAT_LABEL(r.key)}</dt>`;
+      if (r.value == null) return `${label}<dd><span class="lo-txt">${esc(r.text || "—")}</span></dd>`;
+      const was = curBy.get(r.key)?.value, chg = preview && was != null && Math.abs(was - r.value) > 1e-9;
+      const delta = chg ? `<span class="lo-d ${tone(goodDelta(r.key, r.value - was!))}">${signed(round2(r.value - was!))}</span>` : "";
+      const moved = r.base != null && Math.abs(r.base - r.value) > 1e-9;
+      return `${label}<dd class="${chg ? "lo-chg" : ""}" title="${esc(r.by.join(", "))}">${moved ? `<s class="lo-was">${fmtVal(r.base!, r.unit)}</s>` : ""}<b class="lo-v ${moved ? tone(r.good) : ""}">${fmtVal(r.value, r.unit)}</b>${delta}</dd>`;
+    };
+    out.push(`<dl class="lo-stats">${shown.rows.map(row).join("")}</dl>`);
+    // modyfikatory bez wartości bazowej (odrzut, prędkość pocisku…): suma z poziomu, modów i amplifikacji
+    const curMods = new Map(cur.mods.map(m => [m.stat.toLowerCase(), m])), shownMods = new Map(shown.mods.map(m => [m.stat.toLowerCase(), m]));
+    const keys = [...new Set([...shownMods.keys(), ...(preview ? curMods.keys() : [])])];
+    const modVal = (m: Modifier) => [m.pct ? signed(m.pct, "%") : "", m.flat ? signed(m.flat) : ""].filter(Boolean).join(" ");
+    const chips = keys.map(k => {
+      const m = shownMods.get(k), was = curMods.get(k);
+      if (!m) return `<li class="fx gone" title="${esc(was!.by.join(", "))}"><s><b>${modVal(was!)}</b> ${esc(was!.stat)}</s></li>`;
+      const chg = preview && (!was || was.pct !== m.pct || was.flat !== m.flat);
+      return `<li class="fx ${tone(m.good)}${chg ? " lo-chg" : ""}" title="${esc(m.by.join(", "))}"><span class="fxm" aria-hidden="true"></span><b>${modVal(m)}</b> ${esc(m.stat)}</li>`;
+    });
+    if (chips.length) out.push(`<h3 class="lo-h3">${t("lo.modifiers")}</h3><ul class="fxs lo-mods">${chips.join("")}</ul>`);
+    const meta = [info!.type, info!.ammo, info!.mode, info!.arc ? `${t("lo.arc")}: ${info!.arc}` : "", info!.trait].filter(Boolean).map(x => esc(x!));
+    out.push(`<p class="lo-meta">${meta.join(`<span class="m"> · </span>`)}</p><p class="lo-note">${t("lo.note")}</p>`);
+  } else out.push(`<p class="note">${t("lo.noStats")}</p>`);
+  return out.join("");
+}
+const round2 = (n: number): number => Math.round(n * 100) / 100;
+const goodDelta = (k: StatKey, d: number): boolean | null => Math.abs(d) < 1e-9 ? null : (d > 0) !== (k === "reloadtime" || k === "weight");
+
+/** Wiersz „Statystyki” pod nazwą broni (wartości z wiki na tym poziomie, bez dodatków). */
+export function weaponFacts(n: string): string {
+  if (typeOf(n) !== "Weapon") return "";
+  const c = ctxOf(n);
+  if (!c.info) return "";
+  const r = computeStats(c.info, c.level, c.levels, []);
+  const pick: StatKey[] = ["damage", "firerate", "magsize", "reloadtime", "range", "headshotmultiplier", "durability"];
+  const items = pick.map(k => r.rows.find(x => x.key === k)).filter((x): x is StatRow => !!x && (x.value != null || (!!x.text && x.text !== "?")))
+    .map(x => `<span class="wst"><span class="m">${STAT_LABEL(x.key)}</span> <b>${x.value != null ? fmtVal(x.value, x.unit) : esc(x.text!)}</b></span>`);
+  const meta = [c.info.type, c.info.ammo, c.info.mode].filter(Boolean).map(x => esc(x!));
+  return `<div class="wsts">${items.join("")}</div>${meta.length ? `<div class="m">${meta.join(" · ")}</div>` : ""}`;
+}
+
+function renderWeapon(n: string): string {
+  const c = CTX = ctxOf(n);
+  const { base, vName, isV, amps } = c;
+  const mods = c.mods.slice();
+  const s = loFor(base);
+  const main: string[] = [];
+
+  // poziomy broni (I–V): mody pasują do każdego, amplifikacje tylko na V
+  const levels = LEVELS.map(l => l ? `${base} ${l}` : base).filter(x => idx.ITEMS[x] && typeOf(x) === "Weapon");
+  if (levels.length > 1) main.push(`<nav class="glv" aria-label="${esc(t("gear.levels"))}"><span class="cap">${t("gear.levels")}</span>${levels.map(x => `<a class="glvl${x === n ? " on" : ""}" href="#${slug(x)}"${x === n ? ` aria-current="page"` : ""}>${esc(x === base ? base : x.slice(base.length + 1))}</a>`).join("")}</nav>`);
+
+  // mody, pogrupowane po slotach
+  const bySlot = new Map<string, Mod[]>();
+  for (const m of mods) { const sl = m.slot || "—"; if (!bySlot.has(sl)) bySlot.set(sl, []); bySlot.get(sl)!.push(m); }
+  const slots = [...bySlot].sort((a, b) => slotRank(a[0]) - slotRank(b[0]));
+  const modRow = (m: Mod) => `<li class="gmod${isOn(s, "mod", m.name) ? " on" : ""}" data-pv="mod" data-name="${esc(m.name)}"><div class="gmod-h"><a class="srow" href="#${slug(m.name)}" title="${esc(m.name)}">${stamp(m.name, "row")}<span class="sn">${esc(m.name)}</span></a><div class="lo-act">${eqBtn(c, "mod", m.name)}</div></div>${fxList(m.fx) || `<span class="note">${t("gear.noFx")}</span>`}</li>`;
+  const slotBlk = ([sl, list]: [string, Mod[]]) => {
+    const by = amps.filter(a => a.conflicts.some(x => blocksSlot(x, sl)));
+    return `<section class="gslot" aria-labelledby="gs-${slug(sl)}">
+      <h3 id="gs-${slug(sl)}">${slotName(sl)}<span class="c">${tn("gear.modsN", list.length)}</span></h3>
+      ${by.length ? `<p class="gwarn">${t(isV ? "gear.slotBlocked" : "gear.slotBlockedV", { amps: by.map(a => ampLink(a.amp)).join(", ") })}</p>` : ""}
+      <ul class="gmods">${list.map(modRow).join("")}</ul></section>`;
+  };
+  main.push(`<section class="sec gsec" aria-labelledby="g-mods"><h2 id="g-mods">${t("gear.mods")}</h2>
+    <p class="sub">${mods.length ? t("gear.mods.sub", { weapon: esc(base), n: slots.length }) : t("gear.mods.none")}</p>
+    ${slots.length ? `<div class="gslots">${slots.map(slotBlk).join("")}</div>` : ""}</section>`);
+
+  // amplifikacje (broń V)
+  if (amps.length) {
+    const ampCard = (a: AmpFx) => {
+      const rows = c.ampRows.filter(x => x.amp === a.amp), req = requiresOf(c, a.amp);
+      const con = conflictsOf(a, amps);
+      const meta = [
+        con.length ? `<span class="gm-x"><b>${t("gear.conflicts")}:</b> ${con.map(conflictLabel).join(", ")}</span>` : `<span class="note">${t("gear.noConflicts")}</span>`,
+        req ? `<span><b>${t("th.requires")}:</b> ${ampLink(req)}</span>` : "",
+        rows.length ? `<span><b>${t("th.materials")}:</b> ${rows.map(x => `<span class="nw">${fmt(x.qty)}× ${link(x.item)}</span>`).join(" ")}</span>` : "",
+      ].filter(Boolean);
+      return `<li class="gamp${isV && isOn(s, "amp", a.amp) ? " on" : ""}"${isV ? ` data-pv="amp" data-name="${esc(a.amp)}"` : ""}>
+        <div class="gamp-h"><h3><a class="wl" href="#amp-${slug(a.amp)}">${esc(a.amp)}</a></h3><div class="lo-act">${eqBtn(c, "amp", a.amp)}</div></div>
+        ${a.desc ? `<p class="gdesc">${esc(a.desc)}</p>` : ""}
+        ${fxList(a.fx) || `<p class="note">${t("gear.noFxAmp")}</p>`}
+        <p class="gmeta">${meta.join("")}</p></li>`;
+    };
+    main.push(`<section class="sec gsec" aria-labelledby="g-amps"><h2 id="g-amps">${t("gear.amps")}</h2>
+      <p class="sub">${isV ? t("gear.amps.sub") : t("gear.amps.subLower", { weapon: link(vName, "", true) })}</p>
+      <ul class="gamps">${amps.map(ampCard).join("")}</ul></section>`);
+  }
+  return `<div class="lo-wrap"><div class="lo">
+    <aside class="lo-side" aria-labelledby="lo-h"><div class="lo-card" id="lo-panel">${panelBody(c)}</div></aside>
+    <div class="lo-main gear">${main.join("")}</div></div></div>`;
+}
+
+/** Zakładka po wstawieniu: klikanie „Załóż”/„Zdejmij” i podgląd po najechaniu (albo fokusie) na mod lub amplifikację. */
+export function bindGear(panel: HTMLElement): void {
+  const c = CTX;
+  if (!c || gearKind(c.n) !== "weapon") return;
+  const lp = panel.querySelector<HTMLElement>("#lo-panel");
+  const paint = (pv?: { kind: "mod" | "amp"; name: string }) => {
+    if (!lp) return;
+    const s = loFor(c.base);
+    const ok = pv && (isOn(s, pv.kind, pv.name) || !blockReason(c, s, pv.kind, pv.name));
+    lp.innerHTML = panelBody(c, ok ? { st: toggled(c, s, pv.kind, pv.name), ...pv } : undefined);
+    bindSide();
+  };
+  const commit = (st: LoadoutState, focusSel?: string) => {
+    LO = st;
+    const y = window.scrollY;
+    renderPanel();
+    window.scrollTo({ top: y });
+    if (focusSel) document.querySelector<HTMLElement>(focusSel)?.focus({ preventScroll: true });
+  };
+  const sel = (kind: string, name: string) => `[data-eq="${kind}"][data-name="${CSS.escape(name)}"]`;
+  function bindSide(): void {
+    lp?.querySelectorAll<HTMLElement>("[data-uneq]").forEach(b => b.onclick = () => {
+      const kind = b.dataset.uneq as "mod" | "amp", name = b.dataset.name!;
+      commit(toggled(c!, loFor(c!.base), kind, name), "#lo-panel .lo-x, #lo-clear");
+    });
+    const clr = lp?.querySelector<HTMLElement>("#lo-clear");
+    if (clr) clr.onclick = () => commit({ base: c!.base, mods: new Map(), amps: [] });
+  }
+  bindSide();
+  panel.querySelectorAll<HTMLElement>("[data-eq]").forEach(b => {
+    const kind = b.dataset.eq as "mod" | "amp", name = b.dataset.name!;
+    b.onclick = () => commit(toggled(c, loFor(c.base), kind, name), sel(kind, name));
+    // tylko fokus z klawiatury: po kliknięciu fokus zostaje na przycisku, a panel ma pokazać nowy stan
+    b.addEventListener("focus", () => { if (b.matches(":focus-visible")) paint({ kind, name }); });
+    b.addEventListener("blur", () => paint());
+  });
+  // podgląd po najechaniu na cały wiersz moda albo kartę amplifikacji (tylko mysz: na dotyku najechanie to kliknięcie)
+  panel.querySelectorAll<HTMLElement>("[data-pv]").forEach(el => {
+    el.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") paint({ kind: el.dataset.pv as "mod" | "amp", name: el.dataset.name! }); });
+    el.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") paint(); });
+  });
+  // „Załóż na V” na niższym poziomie: zakłada amplifikację i przechodzi na broń V
+  panel.querySelectorAll<HTMLElement>("[data-eqv]").forEach(a => a.addEventListener("click", () => {
+    const name = a.dataset.eqv!, s = loFor(c.base), v = { ...c, isV: true };
+    if (!s.amps.includes(name) && !blockReason(v, s, "amp", name)) LO = toggled(v, s, "amp", name);
+  }));
+}
+
+/* ---------- mod ---------- */
+function renderMod(n: string): string {
+  const m = idx.MODS.get(n)!;
+  const out: string[] = [];
+  out.push(`<section class="sec gsec" aria-labelledby="g-fx"><h2 id="g-fx">${t("gear.modFx")}</h2>
+    <p class="sub">${t("gear.slot")}: <b>${slotName(m.slot)}</b></p>
+    ${fxList(m.fx) || `<p class="note">${t("gear.noFx")}</p>`}</section>`);
+
+  // porównanie poziomów tej samej rodziny (Angled Grip I / II / III)
+  const fam = weaponBase(n);
+  const tiers = [...idx.MODS.values()].filter(x => weaponBase(x.name) === fam).sort((a, b) => LEVELS.indexOf(a.name.slice(fam.length + 1)) - LEVELS.indexOf(b.name.slice(fam.length + 1)));
+  if (tiers.length > 1) {
+    const parsed = tiers.map(x => ({ name: x.name, fx: new Map(x.fx.map(parseFx).map(f => [f.stat.toLowerCase(), f] as const)) }));
+    const stats: string[] = [], seen = new Set<string>();
+    for (const x of tiers) for (const f of x.fx.map(parseFx)) { const k = f.stat.toLowerCase(); if (!seen.has(k)) { seen.add(k); stats.push(f.stat); } }
+    const cell = (f: Fx | undefined) => !f ? `<td class="num gnone">—</td>` : `<td class="num"><span class="gv ${f.good === null ? "" : f.good ? "up" : "dn"}">${esc(f.val || "✓")}</span></td>`;
+    out.push(`<section class="sec gsec" aria-labelledby="g-tiers"><h2 id="g-tiers">${t("gear.tiers")}</h2>
+      <div class="tblwrap"><table class="gtiers"><thead><tr><th>${t("gear.tier")}</th>${stats.map(s => `<th class="num">${esc(s)}</th>`).join("")}</tr></thead><tbody>
+      ${parsed.map(p => `<tr${p.name === n ? ` class="cur" aria-current="true"` : ""}><th scope="row">${p.name === n ? `<b>${esc(p.name)}</b>` : `<a class="wl" href="#${slug(p.name)}">${esc(p.name)}</a>`}</th>${stats.map(s => cell(p.fx.get(s.toLowerCase()))).join("")}</tr>`).join("")}
+      </tbody></table></div></section>`);
+  }
+
+  // bronie, do których pasuje; amplifikacje, które na V zajmują ten slot
+  const ws = m.weapons.slice().sort((a, b) => a.localeCompare(b));
+  const row = (w: string) => {
+    const it = weaponItem(w);
+    const blk = (idx.ampFx.get(`${w} V`) || []).filter(a => a.conflicts.some(c => blocksSlot(c, m.slot)));
+    const name = `<span class="sn">${esc(w)}</span>`;
+    return `<li class="gw">${it ? `<a class="srow" href="#${slug(it)}">${stamp(it, "row")}${name}</a>` : `<span class="srow"><span class="nostamp" aria-hidden="true"></span>${name}</span>`}
+      ${blk.length ? `<span class="gwarn sm">${t("gear.blockedOnV", { amps: blk.map(a => ampLink(a.amp)).join(", ") })}</span>` : ""}</li>`;
+  };
+  out.push(`<section class="sec gsec" aria-labelledby="g-fits"><h2 id="g-fits">${t("gear.fits")}</h2>
+    <p class="sub">${ws.length ? tn("gear.fits.sub", ws.length) : t("gear.fits.none")}</p>
+    ${ws.length ? `<ul class="gws">${ws.map(row).join("")}</ul>` : ""}</section>`);
+  return `<div class="gear">${out.join("")}</div>`;
+}
+
+export function renderGear(n: string): string {
+  const k = gearKind(n);
+  return k === "mod" ? renderMod(n) : k === "weapon" ? renderWeapon(n) : "";
+}

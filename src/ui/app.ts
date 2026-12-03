@@ -18,6 +18,7 @@ import { $, $opt, esc } from "./common";
 import { renderDock, renderListCount } from "./dock";
 import { bindFilters, renderFilters } from "./filters";
 import { bindGraph, renderGraphShell } from "./graph";
+import { bindGear, gearKind, renderGear } from "./gear";
 import { renderHead } from "./head";
 import { bindHome, renderHome } from "./home";
 import { icon } from "./icons";
@@ -33,17 +34,26 @@ export function renderPanel(mode?: PanelMode): void {
   if (V.view === "map") { panel.innerHTML = renderMapShell(); bindMap(); return; }
   if (V.view === "list") { panel.innerHTML = renderCalc(); bindCalc(); return; }
   if (V.view === "amp") { renderAmpPage(); return; }
-  if (V.tab === "graph") { panel.innerHTML = renderGraphShell(); bindGraph(); }
+  const tab = curTab();
+  if (tab === "graph") { panel.innerHTML = renderGraphShell(); bindGraph(); }
+  else if (tab === "gear") { panel.innerHTML = renderGear(V.cur); bindGear(panel); }
   else { panel.innerHTML = renderOverview(mode); bindOverview(panel); }
 }
 
+// Zakładka „Uzbrojenie” jest tylko dla broni i modów: wybrana na innym przedmiocie pokazuje Przegląd,
+// ale zostaje zapamiętana na następną broń.
+const tabOn = (tab: Tab): boolean => tab !== "gear" || !!gearKind(V.cur);
+const curTab = (): Tab => tabOn(V.tab) ? V.tab : "overview";
+
 function paintTabs(): void {
+  const cur = curTab();
   for (const el of document.querySelectorAll<HTMLElement>(".tab")) {
-    const on = el.dataset.tab === V.tab;
+    el.hidden = !tabOn(el.dataset.tab as Tab);
+    const on = el.dataset.tab === cur;
     el.setAttribute("aria-selected", String(on));
     el.tabIndex = on ? 0 : -1;
   }
-  $("#panel").setAttribute("aria-labelledby", "tab-" + V.tab);
+  $("#panel").setAttribute("aria-labelledby", "tab-" + cur);
 }
 
 export function renderHeadOnly(): void { if (V.view === "item") renderHead(); }
@@ -105,11 +115,11 @@ function bindTabs(): void {
   for (const el of document.querySelectorAll<HTMLElement>(".tab")) {
     el.onclick = () => selectTab(el.dataset.tab as Tab);
     el.onkeydown = e => {
-      const i = TABS.indexOf(V.tab);
-      const next = e.key === "ArrowRight" ? (i + 1) % TABS.length : e.key === "ArrowLeft" ? (i - 1 + TABS.length) % TABS.length
-        : e.key === "Home" ? 0 : e.key === "End" ? TABS.length - 1 : -1;
+      const tabs = TABS.filter(tabOn), i = tabs.indexOf(curTab());
+      const next = e.key === "ArrowRight" ? (i + 1) % tabs.length : e.key === "ArrowLeft" ? (i - 1 + tabs.length) % tabs.length
+        : e.key === "Home" ? 0 : e.key === "End" ? tabs.length - 1 : -1;
       if (next < 0) return;
-      e.preventDefault(); selectTab(TABS[next], true);
+      e.preventDefault(); selectTab(tabs[next], true);
     };
   }
 }

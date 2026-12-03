@@ -1,5 +1,5 @@
 // Indeksy z data.json, bez dotykania strony (osobno, żeby testy mogły je zbudować bez DOM).
-import type { Amp, Data, Item, ProjectItem, QuestItem, Recipe, Recycle, RecycleType, Research, Reward, Upgrade } from "./types";
+import type { Amp, AmpFx, Data, Item, ProjectItem, QuestItem, Recipe, Recycle, RecycleType, Mod, Research, Reward, Upgrade } from "./types";
 import { FREE_ST, push, slug, stParse } from "./util";
 
 /** Wpis „co daje X w recyklingu”: z jednej sztuki `src` wypada `qty` sztuk szukanego przedmiotu. */
@@ -36,6 +36,12 @@ export interface Index {
   AMPS: Map<string, Amp[]>;
   /** slug („amp-…”) -> nazwa amplifikacji */
   AMPSLUG: Map<string, string>;
+  /** mod -> jego wpis z weaponMods */
+  MODS: Map<string, Mod>;
+  /** broń bez poziomu („Kettle”) -> mody, które do niej pasują */
+  modsFor: Map<string, Mod[]>;
+  /** broń V -> efekty jej amplifikacji */
+  ampFx: Map<string, AmpFx[]>;
   /** Przedmioty bez żadnego powiązania (klucze, trinkety, przedmioty badawcze…): są tylko w wyszukiwarce. */
   LONE: Set<string>;
   NAMES: string[];
@@ -65,6 +71,9 @@ export function buildIndex(data: Data): Index {
   for (const r of data.research || []) if (r.unlocks && !AMPS.has(r.unlocks)) AMPS.set(r.unlocks, []);
   for (const a of AMPS.keys()) AMPSLUG.set("amp-" + slug(a), a);
   for (const r of data.research || []) { push(resUse, r.item, r); push(resBy, r.project, r); push(resBy, "→" + r.unlocks, r); }
+  const MODS = new Map<string, Mod>(), modsFor = new Map<string, Mod[]>(), ampFx = new Map<string, AmpFx[]>();
+  for (const m of data.mods || []) { MODS.set(m.name, m); for (const w of m.weapons) push(modsFor, w, m); }
+  for (const a of data.ampfx || []) push(ampFx, a.weapon, a);
   const all = new Set([...byOut.keys(), ...byIn.keys(), ...recFrom.keys(), ...recTo.keys(), ...ups.keys(), ...projs.keys(), ...quests.keys(), ...ampUse.keys(), ...ampOf.keys(), ...resUse.keys()]);
   const LONE = new Set(Object.keys(data.items).filter(n => !all.has(n)));
   const NAMES = [...all, ...LONE].sort((a, b) => a.localeCompare(b));
@@ -76,8 +85,11 @@ export function buildIndex(data: Data): Index {
   const bps = new Map<string, string[]>();
   for (const r of data.recipes) if (r.blueprint) push(bps, r.blueprint, r.out);
   const BLUEPRINTS = new Map([...bps].sort((a, b) => a[0].localeCompare(b[0])));
-  return { D: data, ITEMS: data.items, byOut, byIn, recTo, recFrom, ups, projs, quests, ampUse, ampOf, resUse, resBy, rewards, AMPS, AMPSLUG, LONE, NAMES, SLUG, STATIONS, BLUEPRINTS };
+  return { D: data, ITEMS: data.items, byOut, byIn, recTo, recFrom, ups, projs, quests, ampUse, ampOf, resUse, resBy, rewards, AMPS, AMPSLUG, MODS, modsFor, ampFx, LONE, NAMES, SLUG, STATIONS, BLUEPRINTS };
 }
 
 export const typeOf = (idx: Index, n: string): string => (idx.ITEMS[n] && idx.ITEMS[n].type) || "Other";
 export const rarity = (idx: Index, n: string): string => ((idx.ITEMS[n] && idx.ITEMS[n].rarity) || "none").toLowerCase();
+
+/** Broń bez poziomu: „Kettle IV” -> „Kettle” (nazwy w weaponMods i Conflicts są bez poziomu). */
+export const weaponBase = (n: string): string => n.replace(/\s+(I|II|III|IV|V)$/, "");

@@ -88,6 +88,41 @@ export interface Reward {
   grant?: boolean;
 }
 
+/** Mod broni (tabela Cargo weaponMods). */
+export interface Mod {
+  name: string;
+  /** „Muzzle”, „Underbarrel”, „Light-Mag”, „Stock”… */
+  slot: string | null;
+  /** efekty w brzmieniu wiki, np. „20% Reduced Horizontal Recoil”, „+5 Magazine Size” */
+  fx: string[];
+  /** bronie bez poziomu („Kettle”) */
+  weapons: string[];
+}
+
+/** Co amplifikacja robi na jednej broni V (strona Amplified Weapons). */
+export interface AmpFx {
+  weapon: string;
+  amp: string;
+  desc: string;
+  fx: string[];
+  /** amplifikacje albo sloty modów („Magazine Mod”), których nie da się z nią połączyć */
+  conflicts: string[];
+}
+
+/** Strona broni na wiki (infobox i bonusy z ulepszeń), klucz: broń bez poziomu („Kettle”). */
+export interface WeaponInfo {
+  type?: string;
+  ammo?: string;
+  mode?: string;
+  /** przebicie pancerza ARC, np. „Very Weak (0.2x)” */
+  arc?: string;
+  trait?: string;
+  /** statystyka -> wartości jak na wiki: jedna (wszystkie poziomy) albo po jednej na poziom (null: wiki nie podaje) */
+  stats: Record<string, (string | null)[]>;
+  /** poziom ("2".."4") -> bonusy względem poziomu I, np. „25% Increased Fire Rate” */
+  perks?: Record<string, string[]>;
+}
+
 export interface Data {
   source: string;
   fetched: string;
@@ -100,4 +135,7 @@ export interface Data {
   amps?: Amp[];
   research?: Research[];
   rewards?: Reward[];
+  mods?: Mod[];
+  ampfx?: AmpFx[];
+  weapons?: Record<string, WeaponInfo>;
 }

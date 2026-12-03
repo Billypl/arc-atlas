@@ -7,6 +7,7 @@ import { t, tn } from "../i18n";
 import { $, $opt, bp, esc, fmt, link, pendingUps, rarityText, stamp, wikiUrl } from "./common";
 import { icon } from "./icons";
 import { addToList } from "./dock";
+import { weaponFacts } from "./gear";
 import { renderHeadOnly } from "./app";
 import { srcText } from "./sources";
 import { V, idx } from "./view";
@@ -56,6 +57,8 @@ function factsList(cur: string): string {
   const rows = idx.recFrom.get(cur) || [];
   const out: string[] = [];
   const dd = (label: string, body: string) => out.push(`<dt class="cap">${label}</dt><dd>${body}</dd>`);
+  const ws = weaponFacts(cur);
+  if (ws) dd(t("facts.stats"), ws);
   dd(t("facts.craft"), recs.length
     ? recs.map(r => {
       const v = worth(idx, r.in);

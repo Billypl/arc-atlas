@@ -78,6 +78,41 @@ class Sources(unittest.TestCase):
         self.assertEqual(f.parse_sources(text), [["Scavenging", []]])
 
 
+class AmpEffects(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.rows = f.parse_amp_effects(fixture("Amplified_Weapons.wiki"))
+
+    def test_one_per_weapon_and_amp(self):
+        amps, _ = f.parse_amplified(fixture("Amplified_Weapons.wiki"))
+        self.assertEqual({(r["weapon"], r["amp"]) for r in self.rows}, {(a["weapon"], a["amp"]) for a in amps})
+        self.assertEqual(len(self.rows), len({(r["weapon"], r["amp"]) for r in self.rows}))
+
+    def test_first_entry(self):
+        r = self.rows[0]
+        self.assertEqual((r["weapon"], r["amp"]), ("Kettle V", "X-Rounds"))
+        self.assertTrue(r["desc"].startswith("Adds an explosive compound"))
+        self.assertEqual(r["fx"][0], "+6.5 Base Damage")
+        self.assertIn("-4 Magazine Size", r["fx"])
+        self.assertEqual(r["conflicts"], ["Anti-Shield", "Full-Auto", "Magazine Mod"])
+
+    def test_every_entry_has_description(self):
+        for r in self.rows:
+            self.assertTrue(r["desc"], r)
+            self.assertFalse(any("Materials" in x or "Research" in x for x in r["fx"]), r)
+
+
+class Mods(unittest.TestCase):
+    def test_parse(self):
+        rows = [{"name": "Angled Grip III", "slot": "Underbarrel",
+                 "function": "40% Reduced Horizontal Recoil @ 30% Reduced ADS Speed @  @  @  @",
+                 "compatible weapons": "Ferro, Kettle, Il Toro"},
+                {"name": "", "slot": "Stock", "function": "", "compatible weapons": ""}]
+        self.assertEqual(f.parse_mods(rows), [{"name": "Angled Grip III", "slot": "Underbarrel",
+                                               "fx": ["40% Reduced Horizontal Recoil", "30% Reduced ADS Speed"],
+                                               "weapons": ["Ferro", "Kettle", "Il Toro"]}])
+
+
 class Amplified(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

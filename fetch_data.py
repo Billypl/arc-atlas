@@ -170,6 +170,113 @@ def parse_amplified(text):
     return amps, levels
 
 
+def parse_amp_effects(text):
+    """Ta sama strona „Amplified Weapons”: co amplifikacja robi na danej broni. Opis (pierwsza linia komórki),
+    zmiany statystyk (punkty „* …”) i Conflicts: amplifikacje albo sloty modów („Magazine Mod”), których nie da
+    się mieć razem z nią. Jeden wpis na parę broń + amplifikacja (te same efekty mogą się różnić między broniami)."""
+    out = []
+    for b in re.split(r"\{\{ILink\|", text)[1:]:
+        head = b.split("}}", 1)[0]
+        args = dict(a.split("=", 1) for a in head.split("|") if "=" in a)
+        weapon = args.get("2", "").strip()
+        if not weapon:
+            continue
+        for t in re.split(r"\n\{\|", b)[1:]:
+            t = t.split("\n|}", 1)[0]
+            m = re.search(r"^!.*\|\s*([^|\n]+?)\s*$", t, re.M)
+            if not m or "Materials:" not in t:
+                continue
+            cell = t.split("\n|-", 2)[1] if t.count("\n|-") >= 1 else ""
+            lines = [ln.strip() for ln in cell.splitlines()]
+            desc = next((clean_src(ln.lstrip("| ").strip()) for ln in lines if ln.startswith("|") and ln.strip("| ")), "")
+            fx = [clean_src(ln.lstrip("* ").strip()) for ln in lines if ln.startswith("*")]
+            con = re.search(B3 + r"Conflicts:" + B3 + r"\s*([^<\n]+)", t)
+            out.append({"weapon": weapon, "amp": m.group(1), "desc": desc, "fx": [x for x in fx if x],
+                        "conflicts": [c.strip() for c in con.group(1).split(",") if c.strip()] if con else []})
+    return out
+
+
+def template_body(text, name):
+    """Treść szablonu {{name …}} (z zagnieżdżonymi {{…}}), bez nawiasów; brak: None."""
+    i = text.find("{{" + name)
+    if i < 0:
+        return None
+    depth, j = 0, i
+    while j < len(text):
+        if text.startswith("{{", j):
+            depth += 1
+            j += 2
+        elif text.startswith("}}", j):
+            depth -= 1
+            j += 2
+            if depth == 0:
+                return text[i + 2:j - 2]
+        else:
+            j += 1
+    return None
+
+
+def template_args(body):
+    """Pola „| klucz = wartość” szablonu (wartość może ciągnąć się przez kilka linii)."""
+    out = {}
+    for m in re.finditer(r"^\|\s*([\w-]+)\s*=(.*?)(?=^\||\Z)", body, re.S | re.M):
+        out[m.group(1)] = m.group(2).strip()
+    return out
+
+
+WEAPON_STATS = ("damage", "firerate", "magsize", "reloadtime", "range", "headshotmultiplier",
+                "stability", "agility", "stealth", "weight")
+
+
+def stat_pieces(v):
+    """Wartość z infoboksu jako lista na poziomy: „5 {{!}} 6 {{!}} 7”, „3s, 2.75s”, „a<br>b” -> [..]; puste i „?” -> None."""
+    v = re.sub(r"<ref[^>]*/>|<ref[^>]*>.*?</ref>|<!--.*?-->", "", v or "", flags=re.S).strip()
+    parts = [p.strip() for p in re.split(r"\s*(?:\{\{!\}\}|<br\s*/?>|,\s+)\s*", v)] if v else []
+    parts = [None if p in ("", "?") else html.unescape(p) for p in parts]
+    return parts if any(parts) else []
+
+
+def parse_weapon(text):
+    """Strona broni: infobox (typ, amunicja, tryb ognia, statystyki) i bonusy z ulepszeń (Weapon upgrades, poziomy 2–4).
+    Statystyki są tekstem, jak na wiki, po jednym na poziom, gdy wiki podaje je osobno (przeliczenia robi strona)."""
+    box = template_body(text, "Infobox weapon")
+    if box is None:
+        return None
+    a = template_args(box)
+    stats = {k: p for k in WEAPON_STATS if (p := stat_pieces(a.get(k)))}
+    dur = [stat_pieces(a.get(f"durability{i}")) for i in range(1, 5)]
+    if any(dur):
+        stats["durability"] = [d[0] if d else None for d in dur]
+        while stats["durability"] and stats["durability"][-1] is None:
+            stats["durability"].pop()
+    out = {k: clean_src(a[src]) for k, src in (("type", "type"), ("ammo", "ammo"), ("mode", "firingmode"),
+                                                 ("arc", "ARCarmorpenetr"), ("trait", "SpecialTrait"))
+           if clean_src(a.get(src) or "")}
+    out["stats"] = stats
+    up = template_body(text, "Weapon upgrades")
+    if up:
+        ua = template_args(up)
+        perks = {str(lv): [clean_src(x) for x in re.split(r"<br\s*/?>", ua.get(f"level{lv}-perks", "")) if clean_src(x)]
+                 for lv in (2, 3, 4)}
+        perks = {k: v for k, v in perks.items() if v}
+        if perks:
+            out["perks"] = perks
+    return out
+
+
+def parse_mods(rows):
+    """Tabela Cargo weaponMods: slot moda, jego efekty (pole „function” rozdzielane @) i bronie, do których pasuje."""
+    out = []
+    for r in rows:
+        name = (r.get("name") or "").strip()
+        if not name:
+            continue
+        fx = [clean_src(x.strip()) for x in (r.get("function") or "").split("@")]
+        out.append({"name": name, "slot": (r.get("slot") or "").strip() or None, "fx": [x for x in fx if x],
+                    "weapons": [w.strip() for w in (r.get("compatible weapons") or r.get("compatible_weapons") or "").split(",") if w.strip()]})
+    return sorted(out, key=lambda m: m["name"])
+
+
 def parse_amp_research(text):
     """Strona „Amplified Research”: koszt każdego projektu badawczego (krok 2) i amplifikacja, którą odblokowuje."""
     out = []
@@ -554,6 +661,19 @@ def main():
         for w in category_members(f"Category:{rar} Weapons"):
             weapon_rarity[w] = rar
 
+    # Statystyki broni z infoboksów jej stron (Kettle, Aphelion…); gdy wiki nie odpowie, zostają poprzednie.
+    print("weapon stats…")
+    try:
+        wpages = pages_wikitext(sorted(weapon_rarity))
+        weapons = {n: w for n in sorted(wpages) if (w := parse_weapon(wpages[n]))}
+    except Exception as e:  # noqa: BLE001 – statystyki to dodatek, nie mogą zatrzymać pobierania
+        print(f"UWAGA: strony broni: {e}; zostawiam poprzednie statystyki.")
+        weapons = {}
+
+    # Mody broni: slot, efekty i bronie, do których pasują (nazwy broni bez poziomu, np. „Kettle”).
+    print("weapon mods…")
+    mods = parse_mods(cargo("weaponMods", "name,slot,function,compatible_weapons"))
+
     # Strony przedmiotów: skąd wypadają (sekcja „Sources”) i, dla przedmiotów badawczych, ile dają punktów badań
     # ({{Price|1000|Research Points}} albo zwykły tekst „grants 150 Research Points”). Wszystkie strony idą
     # hurtem, ~12 zapytań. Gdy pobranie się nie uda, zostają poprzednie dane z data.json.
@@ -566,6 +686,8 @@ def main():
         prev = json.loads(prev_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         pass
+    if not weapons:
+        weapons = prev.get("weapons", {})
     try:
         pages = pages_wikitext(items)
     except Exception as e:  # noqa: BLE001 – źródła to dodatek, nie mogą zatrzymać pobierania
@@ -588,8 +710,13 @@ def main():
     # Amplifikacje (broń na poziomie V) są tylko w tekście dwóch stron wiki, nie w Cargo. Gdy parser nic nie
     # znajdzie (ktoś przebudował stronę), bierzemy poprzednie dane z data.json i ostrzegamy, zamiast je zgubić.
     print("amplifications…")
-    amps, levels = parse_amplified(wikitext("Amplified Weapons"))
+    aw = wikitext("Amplified Weapons")
+    amps, levels = parse_amplified(aw)
     research = parse_amp_research(wikitext("Amplified Research"))
+    ampfx = parse_amp_effects(aw)
+    if not ampfx:
+        ampfx = prev.get("ampfx", [])
+        print(f"UWAGA: nie znalazłem efektów amplifikacji, zostawiam poprzednie ({len(ampfx)}).")
     if not amps:
         amps = prev.get("amps", [])
         levels = [[r["out"], r["in"][0][0]] for r in prev.get("recipes", []) if r.get("amplified")]
@@ -640,6 +767,7 @@ def main():
         "items": items, "recipes": recipes, "recycle": recycle,
         "upgrades": upgrades, "projects": projects, "quests": quests,
         "amps": amps, "research": research, "rewards": rewards,
+        "mods": mods, "ampfx": ampfx, "weapons": weapons,
     }
 
     # Jeden rekord na linię: plik da się czytać i porównywać w diffie.
@@ -662,7 +790,7 @@ def main():
 
     print(f"Zapisano {out_path}: {len(items)} przedmiotów, {len(recipes)} przepisów, "
           f"{len(recycle)} rozbiórek, {len(upgrades)} ulepszeń, {len(projects)} projektów, {len(quests)} questów, "
-          f"{len(amps)} materiałów amplifikacji, {len(research)} kosztów badań, {len(rewards)} nagród, "
+          f"{len(amps)} materiałów amplifikacji, {len(ampfx)} efektów amplifikacji, {len(mods)} modów, {len(weapons)} broni ze statystykami, {len(research)} kosztów badań, {len(rewards)} nagród, "
           f"{sum(1 for it in items.values() if it.get('src'))} przedmiotów ze źródłami, "
           f"{sum(1 for it in items.values() if it.get('icon'))} z ikoną")
 
