@@ -117,6 +117,8 @@ export interface WeaponInfo {
   /** przebicie pancerza ARC, np. „Very Weak (0.2x)” */
   arc?: string;
   trait?: string;
+  /** szybkostrzelność z tabeli na stronie Weapons (poziom I), gdy infoboks nie podaje RPM */
+  rpm?: string;
   /** statystyka -> wartości jak na wiki: jedna (wszystkie poziomy) albo po jednej na poziom (null: wiki nie podaje) */
   stats: Record<string, (string | null)[]>;
   /** poziom ("2".."4") -> bonusy względem poziomu I, np. „25% Increased Fire Rate” */

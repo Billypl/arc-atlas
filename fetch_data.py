@@ -236,6 +236,28 @@ def stat_pieces(v):
     return parts if any(parts) else []
 
 
+def parse_weapons_table(text):
+    """Szybkostrzelność z tabel na stronie „Weapons” (poziom I): {"Ferro": "20 RPM", …}.
+
+    Infoboksy części broni podają liczbę z paska w grze (Ferro 6.6, Aphelion 9) zamiast RPM; tabela ma RPM.
+    Wiersz: „| {{ILink|Kettle||160|Kettle IV}}”, potem „| ammo || tryb || obrażenia || szybkostrzelność || …”.
+    """
+    out = {}
+    for row in re.split(r"\n\|-", text):
+        m = re.search(r"\{\{ILink\|([^|}]+)", row)
+        cells = next((ln for ln in row.splitlines() if ln.startswith("|") and "||" in ln and "ILink" not in ln), None)
+        if not m or not cells:
+            continue
+        parts = [c.strip() for c in cells[1:].split("||")]
+        if len(parts) >= 4 and parts[3]:
+            out[weapon_name(m.group(1).strip())] = parts[3]
+    return out
+
+
+def weapon_name(n):
+    return re.sub(r"\s+(I|II|III|IV|V)$", "", n)
+
+
 def parse_weapon(text):
     """Strona broni: infobox (typ, amunicja, tryb ognia, statystyki) i bonusy z ulepszeń (Weapon upgrades, poziomy 2–4).
     Statystyki są tekstem, jak na wiki, po jednym na poziom, gdy wiki podaje je osobno (przeliczenia robi strona)."""
@@ -666,6 +688,9 @@ def main():
     try:
         wpages = pages_wikitext(sorted(weapon_rarity))
         weapons = {n: w for n in sorted(wpages) if (w := parse_weapon(wpages[n]))}
+        for n, rpm in parse_weapons_table(wikitext("Weapons")).items():
+            if n in weapons:
+                weapons[n]["rpm"] = rpm
     except Exception as e:  # noqa: BLE001 – statystyki to dodatek, nie mogą zatrzymać pobierania
         print(f"UWAGA: strony broni: {e}; zostawiam poprzednie statystyki.")
         weapons = {}

@@ -113,6 +113,23 @@ class Mods(unittest.TestCase):
                                                "weapons": ["Ferro", "Kettle", "Il Toro"]}])
 
 
+class WeaponsTable(unittest.TestCase):
+    TEXT = """{| class="wikitable sortable"
+! Name !! Ammo Type !! Firing Mode !! Damage
+! Fire Rate !! Magazine
+|-
+| {{ILink|Ferro||160|Ferro IV}}
+| {{Icon|Ammo Heavy}} [[Heavy Ammo]] || Break-Action || 40 || 20 RPM || 1 Round
+|50 Dmg
+|-
+| {{ILink|Equalizer||160|Equalizer}}
+| {{Icon|Ammo Energy}} [[Energy Clip]] || Fully-Automatic || 8 Dmg || 600 RPM || 50 Rounds
+|}"""
+
+    def test_fire_rate_per_weapon_without_level(self):
+        self.assertEqual(f.parse_weapons_table(self.TEXT), {"Ferro": "20 RPM", "Equalizer": "600 RPM"})
+
+
 class Amplified(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

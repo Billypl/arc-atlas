@@ -3,7 +3,7 @@
 // i konfliktami) i moda (efekty, porównanie poziomów I–III, bronie, do których pasuje).
 // Efekty są w brzmieniu wiki („20% Reduced Horizontal Recoil”); tu pokazujemy je jako „−20% Horizontal Recoil”
 // z oznaczeniem, czy to zaleta, czy wada.
-import { LOWER_FX, computeStats, levelOf, type Modifier, type Source, type StatKey, type StatRow } from "../calc/loadout";
+import { LOWER_FX, LOWER_KEYS, STAT_KEYS, computeStats, levelOf, type Modifier, type Source, type StatKey, type StatRow, type Warn } from "../calc/loadout";
 import { weaponBase } from "../data/index";
 import type { Amp, AmpFx, Mod, WeaponInfo } from "../data/types";
 import { slug } from "../data/util";
@@ -29,7 +29,7 @@ export function parseFx(s: string): Fx {
   let m = s.match(/^\+?([\d.,]+%?)\s+(Increased|Reduced)\s+(.+)$/i);
   let dir = 0, val = "", stat = s;
   if (m) { dir = /^inc/i.test(m[2]) ? 1 : -1; val = m[1]; stat = m[3]; }
-  else if ((m = s.match(/^([+-])\s?([\d.,]+%?)\s+(.+)$/))) { dir = m[1] === "-" ? -1 : 1; val = m[2]; stat = m[3]; }
+  else if ((m = s.match(/^([+-])\s?([\d.,]+(?:%|\/s|s)?)\s+(.+)$/i))) { dir = m[1] === "-" ? -1 : 1; val = m[2]; stat = m[3]; }
   if (!dir) return { val: "", stat: s, good: null };
   return { val: (dir > 0 ? "+" : "−") + val, stat, good: dir * (LOWER_FX.test(stat) ? -1 : 1) > 0 };
 }
@@ -148,13 +148,31 @@ function eqBtn(c: Ctx, kind: "mod" | "amp", name: string): string {
 }
 
 /* ---------- stats panel ---------- */
-const STAT_LABEL = (k: StatKey): string => t(`stat.${k}` as "stat.damage");
+// Jak łączyć procenty z kilku źródeł: gra tego nie podaje, więc użytkownik wybiera (zapamiętane w przeglądarce).
+let MUL = (() => { try { return localStorage.getItem("arc-lo-mul") === "1"; } catch { return false; } })();
+const setMul = (v: boolean) => { MUL = v; try { localStorage.setItem("arc-lo-mul", v ? "1" : "0"); } catch { /* bez zapisu */ } };
+const stats = (c: Ctx, s: LoadoutState) => computeStats(c.info!, c.level, c.levels, sources(c, s), { mul: MUL });
+
+const STAT_LABEL = (k: StatKey, perShot = false): string => k === "damage" && perShot ? t("stat.damage.per") : t(`stat.${k}` as "stat.damage");
 function fmtVal(v: number, unit: string): string {
   const s = v.toLocaleString(numLocale(), { maximumFractionDigits: 2 });
-  return unit === "s" ? `${s} s` : unit === "kg" ? `${s} kg` : s + unit;
+  return unit === "s" ? `${s} s` : unit === "kg" ? `${s} kg` : unit === "m" ? `${s} m` : s + unit;
 }
-const signed = (v: number, unit = ""): string => (v > 0 ? "+" : "−") + Math.abs(v).toLocaleString(numLocale(), { maximumFractionDigits: 2 }) + unit;
+const signed = (v: number, unit = ""): string => (v > 0 ? "+" : "−") + Math.abs(v).toLocaleString(numLocale(), { maximumFractionDigits: 2 }) + (unit === "s" ? " s" : unit);
 const tone = (g: boolean | null): string => g === null ? "" : g ? "up" : "dn";
+
+/** Tekst ostrzeżenia (albo dopisku) z kodu i argumentów obliczeń. */
+export function warnText(w: Warn): string {
+  const a = w.args || {};
+  switch (w.code) {
+    case "levelMismatch": return t("warn.levelMismatch", { wiki: fmtVal(+a.wiki, String(a.unit)), calc: fmtVal(+a.calc, String(a.unit)) });
+    case "perRound": return t("warn.perRound", { s: fmtVal(+a.s, "s") });
+    case "pctOver": return t("warn.pctOver", { x: (STAT_KEYS as readonly string[]).includes(String(a.x)) ? STAT_LABEL(a.x as StatKey) : String(a.x) });
+    case "pellets": return t("warn.pellets", { raw: String(a.raw), n: fmtVal(+a.n, ""), d: fmtVal(+a.d, "") });
+    default: return t(`warn.${w.code}` as "warn.levelV", Object.fromEntries(Object.entries(a).map(([k, v]) => [k, String(v)])));
+  }
+}
+const warnMark = (ws: Warn[]): string => ws.length ? ` <span class="lo-w" title="${esc(ws.map(warnText).join("\n"))}" aria-hidden="true">⚠</span>` : "";
 
 function equippedList(c: Ctx, s: LoadoutState): string {
   const chip = (kind: "mod" | "amp", name: string, sub: string, off = false) => `<li class="lo-chip${off ? " off" : ""}"><span class="lo-cs">${sub}</span><span class="lo-cn">${esc(name)}</span><button type="button" class="lo-x" data-uneq="${kind}" data-name="${esc(name)}" aria-label="${esc(t("lo.remove", { x: name }))}" title="${esc(t("lo.remove", { x: name }))}">${icon("close", 12)}</button></li>`;
@@ -168,8 +186,8 @@ function equippedList(c: Ctx, s: LoadoutState): string {
 function panelBody(c: Ctx, preview?: { st: LoadoutState; kind: "mod" | "amp"; name: string }): string {
   const s = loFor(c.base);
   const info = c.info;
-  const cur = info ? computeStats(info, c.level, c.levels, sources(c, s)) : null;
-  const shown = info && preview ? computeStats(info, c.level, c.levels, sources(c, preview.st)) : cur;
+  const cur = info ? stats(c, s) : null;
+  const shown = info && preview ? stats(c, preview.st) : cur;
   const out: string[] = [];
   out.push(`<div class="lo-top"><h2 id="lo-h">${t("lo.title")}</h2>${s.mods.size || s.amps.length ? `<button type="button" class="btn sm ghost" id="lo-clear">${t("lo.clear")}</button>` : ""}</div>`);
   if (preview) {
@@ -179,33 +197,49 @@ function panelBody(c: Ctx, preview?: { st: LoadoutState; kind: "mod" | "amp"; na
   } else out.push(equippedList(c, s));
   if (shown && cur) {
     const curBy = new Map(cur.rows.map(r => [r.key, r]));
+    const perShot = shown.rows.some(r => r.key === "projectiles");
+    const warnsOf = (k: StatKey) => shown.warns.filter(w => w.key === k);
     const row = (r: StatRow) => {
-      const label = `<dt>${STAT_LABEL(r.key)}</dt>`;
-      if (r.value == null) return `${label}<dd><span class="lo-txt">${esc(r.text || "—")}</span></dd>`;
+      const ws = warnsOf(r.key), bad = ws.filter(w => !w.info), infos = ws.filter(w => w.info);
+      const label = `<dt>${STAT_LABEL(r.key, perShot)}${warnMark(bad)}</dt>`;
+      const sub = infos.map(w => esc(warnText(w)));
+      const note = r.note ? ` <span class="lo-nn">${esc(r.note)}</span>` : "";
+      const subHtml = sub.length ? `<small class="lo-n">${sub.join(" · ")}</small>` : "";
+      if (r.value == null) return `${label}<dd><span class="lo-txt">${esc(r.text || "—")}</span>${subHtml}</dd>`;
       const was = curBy.get(r.key)?.value, chg = preview && was != null && Math.abs(was - r.value) > 1e-9;
       const delta = chg ? `<span class="lo-d ${tone(goodDelta(r.key, r.value - was!))}">${signed(round2(r.value - was!))}</span>` : "";
       const moved = r.base != null && Math.abs(r.base - r.value) > 1e-9;
-      return `${label}<dd class="${chg ? "lo-chg" : ""}" title="${esc(r.by.join(", "))}">${moved ? `<s class="lo-was">${fmtVal(r.base!, r.unit)}</s>` : ""}<b class="lo-v ${moved ? tone(r.good) : ""}">${fmtVal(r.value, r.unit)}</b>${delta}</dd>`;
+      const alts = r.alts.map(a => `<span class="lo-alt">${Math.abs(a.base - a.value) > 1e-9 ? `<s class="lo-was">${fmtVal(a.base, r.unit)}</s> ` : ""}<b>${fmtVal(a.value, r.unit)}</b>${a.note ? ` <span class="lo-nn">${esc(a.note)}</span>` : ""}</span>`).join("");
+      return `${label}<dd class="${chg ? "lo-chg" : ""}" title="${esc(r.by.join(", "))}">${moved ? `<s class="lo-was">${fmtVal(r.base!, r.unit)}</s>` : ""}<b class="lo-v ${moved ? tone(r.good) : ""}">${fmtVal(r.value, r.unit)}</b>${note}${delta}${subHtml}${alts}</dd>`;
     };
     out.push(`<dl class="lo-stats">${shown.rows.map(row).join("")}</dl>`);
+    // ostrzeżenia: co jest założeniem albo czego wiki nie podaje
+    const ws = shown.warns.filter(w => !w.info);
+    if (ws.length) out.push(`<ul class="lo-warns" aria-label="${esc(t("lo.warns"))}">${ws.map(w => `<li><span class="lo-w" aria-hidden="true">⚠</span> ${w.key ? `<b>${STAT_LABEL(w.key, perShot)}:</b> ` : ""}${esc(warnText(w))}</li>`).join("")}</ul>`);
     // modyfikatory bez wartości bazowej (odrzut, prędkość pocisku…): suma z poziomu, modów i amplifikacji
     const curMods = new Map(cur.mods.map(m => [m.stat.toLowerCase(), m])), shownMods = new Map(shown.mods.map(m => [m.stat.toLowerCase(), m]));
     const keys = [...new Set([...shownMods.keys(), ...(preview ? curMods.keys() : [])])];
-    const modVal = (m: Modifier) => [m.pct ? signed(m.pct, "%") : "", m.flat ? signed(m.flat) : ""].filter(Boolean).join(" ");
+    const modVal = (m: Modifier) => [m.pct ? signed(m.pct, "%") : "", m.flat ? signed(m.flat, m.unit) : ""].filter(Boolean).join(" ");
     const chips = keys.map(k => {
       const m = shownMods.get(k), was = curMods.get(k);
       if (!m) return `<li class="fx gone" title="${esc(was!.by.join(", "))}"><s><b>${modVal(was!)}</b> ${esc(was!.stat)}</s></li>`;
       const chg = preview && (!was || was.pct !== m.pct || was.flat !== m.flat);
       return `<li class="fx ${tone(m.good)}${chg ? " lo-chg" : ""}" title="${esc(m.by.join(", "))}"><span class="fxm" aria-hidden="true"></span><b>${modVal(m)}</b> ${esc(m.stat)}</li>`;
     });
+    // efekty, których nie da się zamienić na liczbę: jako tekst, żeby nic nie znikało
+    const curOther = new Set(cur.other.map(o => o.text));
+    chips.push(...shown.other.map(o => `<li class="fx${preview && !curOther.has(o.text) ? " lo-chg" : ""}" title="${esc(o.by.join(", "))}">${esc(o.text)}</li>`));
     if (chips.length) out.push(`<h3 class="lo-h3">${t("lo.modifiers")}</h3><ul class="fxs lo-mods">${chips.join("")}</ul>`);
     const meta = [info!.type, info!.ammo, info!.mode, info!.arc ? `${t("lo.arc")}: ${info!.arc}` : "", info!.trait].filter(Boolean).map(x => esc(x!));
-    out.push(`<p class="lo-meta">${meta.join(`<span class="m"> · </span>`)}</p><p class="lo-note">${t("lo.note")}</p>`);
+    const mode = (v: boolean, label: string) => `<button type="button" class="lo-seg${MUL === v ? " on" : ""}" data-mul="${v ? 1 : 0}" aria-pressed="${MUL === v}">${label}</button>`;
+    out.push(`<p class="lo-meta">${meta.join(`<span class="m"> · </span>`)}</p>`);
+    out.push(`<div class="lo-mode"><span class="m" id="lo-mode-l">${t("lo.mode")}</span><span role="group" aria-labelledby="lo-mode-l">${mode(false, t("lo.mode.add"))}${mode(true, t("lo.mode.mul"))}</span></div>`);
+    out.push(`<p class="lo-note">${t("lo.note")}</p>`);
   } else out.push(`<p class="note">${t("lo.noStats")}</p>`);
   return out.join("");
 }
 const round2 = (n: number): number => Math.round(n * 100) / 100;
-const goodDelta = (k: StatKey, d: number): boolean | null => Math.abs(d) < 1e-9 ? null : (d > 0) !== (k === "reloadtime" || k === "weight");
+const goodDelta = (k: StatKey, d: number): boolean | null => Math.abs(d) < 1e-9 ? null : (d > 0) !== LOWER_KEYS.has(k);
 
 /** Wiersz „Statystyki” pod nazwą broni (wartości z wiki na tym poziomie, bez dodatków). */
 export function weaponFacts(n: string): string {
@@ -213,9 +247,16 @@ export function weaponFacts(n: string): string {
   const c = ctxOf(n);
   if (!c.info) return "";
   const r = computeStats(c.info, c.level, c.levels, []);
+  const get = (k: StatKey) => r.rows.find(x => x.key === k);
   const pick: StatKey[] = ["damage", "firerate", "magsize", "reloadtime", "range", "headshotmultiplier", "durability"];
-  const items = pick.map(k => r.rows.find(x => x.key === k)).filter((x): x is StatRow => !!x && (x.value != null || (!!x.text && x.text !== "?")))
-    .map(x => `<span class="wst"><span class="m">${STAT_LABEL(x.key)}</span> <b>${x.value != null ? fmtVal(x.value, x.unit) : esc(x.text!)}</b></span>`);
+  const proj = get("projectiles"), shot = get("shotdamage");
+  const val = (x: StatRow): string => {
+    // śrut: obrażenia strzału (pociski × obrażenia pocisku)
+    if (x.key === "damage" && proj && shot && x.value != null) return `${fmtVal(shot.value!, "")} <span class="m">(${fmtVal(proj.value!, "")}×${fmtVal(x.value, "")})</span>`;
+    return x.value != null ? fmtVal(x.value, x.unit) : esc(x.text!);
+  };
+  const items = pick.map(get).filter((x): x is StatRow => !!x && (x.value != null || (!!x.text && x.text !== "?")))
+    .map(x => `<span class="wst"><span class="m">${STAT_LABEL(x.key)}</span> <b>${val(x)}</b>${warnMark(r.warns.filter(w => w.key === x.key && !w.info))}</span>`);
   const meta = [c.info.type, c.info.ammo, c.info.mode].filter(Boolean).map(x => esc(x!));
   return `<div class="wsts">${items.join("")}</div>${meta.length ? `<div class="m">${meta.join(" · ")}</div>` : ""}`;
 }
@@ -299,6 +340,10 @@ export function bindGear(panel: HTMLElement): void {
     });
     const clr = lp?.querySelector<HTMLElement>("#lo-clear");
     if (clr) clr.onclick = () => commit({ base: c!.base, mods: new Map(), amps: [] });
+    lp?.querySelectorAll<HTMLElement>("[data-mul]").forEach(b => b.onclick = () => {
+      setMul(b.dataset.mul === "1");
+      commit(loFor(c!.base), `#lo-panel [data-mul="${b.dataset.mul}"]`);
+    });
   }
   bindSide();
   panel.querySelectorAll<HTMLElement>("[data-eq]").forEach(b => {

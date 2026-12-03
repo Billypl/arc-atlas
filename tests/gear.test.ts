@@ -12,6 +12,7 @@ describe("parseFx", () => {
   it("reads flat effects", () => {
     expect(parseFx("-4 Magazine Size")).toEqual({ val: "−4", stat: "Magazine Size", good: false });
     expect(parseFx("+6.5 Base Damage")).toEqual({ val: "+6.5", stat: "Base Damage", good: true });
+    expect(parseFx("+5/s Burn Damage")).toEqual({ val: "+5/s", stat: "Burn Damage", good: true });
   });
   it("leaves text without a number neutral", () => {
     expect(parseFx("Converts to burst")).toEqual({ val: "", stat: "Converts to burst", good: null });
