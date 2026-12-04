@@ -632,3 +632,16 @@ svg.dim .me.hv { stroke: var(--ink); stroke-opacity: .8; stroke-width: 1.6; stro
 .lo-seg.on { background: var(--amber); color: var(--on-amber); }
 .wst .lo-w { margin-left: 2px; }
 .lo-nn { font-size: var(--fs-sm); color: var(--muted); }
+
+/* configurator actions and upgrade path */
+.lo-acts { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.lo-acts .btn { display: inline-flex; align-items: center; gap: 6px; }
+.gup td { vertical-align: top; min-width: 130px; font-size: var(--fs-sm); }
+.gup td.num { min-width: 0; }
+.gup .cur { background: var(--raised); }
+.gup th a { color: inherit; }
+.gup .fxs { display: grid; gap: 4px; }
+.gup-l { list-style: none; margin: 0 0 2px; padding: 0; display: grid; gap: 2px; }
+.gup .m { color: var(--muted); font-size: 12px; }
+.gup .btn { display: inline-flex; align-items: center; gap: 4px; }
+.gup .lo-w { margin-left: 1px; }

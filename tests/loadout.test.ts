@@ -59,8 +59,9 @@ describe("computeStats", () => {
     const w: WeaponInfo = { stats: { firerate: ["40"], durability: ["188"] }, perks: { "3": ["50% Increased Fire Rate", "+20 Durability"] } };
     const r = computeStats(w, 3, 4, []);
     expect(row(r, "firerate")).toMatchObject({ base: 60, value: 60, good: null });
-    expect(row(r, "durability")).toMatchObject({ value: null, text: "?" });
-    expect(r.warns).toContainEqual({ key: "durability", code: "missingLevel" });
+    // jedna wartość wytrzymałości: na wyższym poziomie szacunek wiki (I / 0.8 na III)
+    expect(row(r, "durability")).toMatchObject({ value: 235 });
+    expect(r.warns).toContainEqual({ key: "durability", code: "durEstimate" });
   });
   it("computes variants of a weapon without levels (hipfire / ADS)", () => {
     const r = computeStats({ stats: { firerate: ["55 RPM (Hipfire)", "37.5 RPM (ADS)"] } }, 1, 1, [{ name: "M", kind: "mod", fx: ["20% Increased Fire Rate"] }]);
@@ -88,7 +89,8 @@ describe("computeStats", () => {
   });
   it("shows the range for a missing level and flags wiki values that disagree with the perk", () => {
     const w: WeaponInfo = { stats: { durability: ["759", null, null, "1095"], reloadtime: ["5s", "4.5s", "4s", "3.5s"] }, perks: { "4": ["40% Reduced Reload Time"] } };
-    expect(row(computeStats(w, 2, 5, []), "durability")).toMatchObject({ value: null, text: "759–1095" });
+    expect(row(computeStats(w, 2, 5, []), "durability")).toMatchObject({ value: 843 });
+    expect(row(computeStats({ stats: { reloadtime: ["3s", null, "2s"] } }, 2, 5, []), "reloadtime")).toMatchObject({ value: null, text: "3–2" });
     expect(computeStats(w, 4, 5, []).warns).toContainEqual({ key: "reloadtime", code: "levelMismatch", args: { wiki: 3.5, calc: 3, unit: "s" } });
   });
   it("models round-by-round reloads from the level values", () => {
@@ -111,5 +113,18 @@ describe("computeStats", () => {
     expect(r.warns.map(x => x.code)).toEqual(expect.arrayContaining(["control", "falloff", "derived"]));
     const big = computeStats(w, 1, 1, [{ name: "X", kind: "amp", fx: ["90% Reduced Base Dispersion", "20% Reduced Base Dispersion"] }]);
     expect(big.warns.map(x => x.code)).toContain("pctOver");
+  });
+  it("computes DPS, magazine damage and DPS with reloads", () => {
+    const r = computeStats(kettle, 1, 5, []);
+    expect(row(r, "dps").value).toBe(63.8); // 8.5 × 450 / 60
+    expect(row(r, "magdamage").value).toBe(170);
+    expect(row(r, "sustained").value).toBe(22.2); // 170 / (20 / 7.5 + 5)
+    const b = computeStats({ mode: "3-Round Burst", stats: { damage: ["10"], firerate: ["300 RPM"] } }, 1, 1, []);
+    expect(b.warns.map(x => x.code)).toContain("burst");
+    expect(computeStats({ stats: { damage: ["10"], firerate: ["9"] } }, 1, 1, []).rows.some(x => x.key === "dps")).toBe(false);
+  });
+  it("counts durability in shots and lowers it with Durability Burn Rate", () => {
+    const r = computeStats(kettle, 4, 5, [{ name: "Compensator III", kind: "mod", fx: ["20% Increased Durability Burn Rate"] }]);
+    expect(row(r, "durability")).toMatchObject({ base: 898, value: 748, good: false, by: ["Compensator III"] });
   });
 });

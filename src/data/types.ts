@@ -119,6 +119,8 @@ export interface WeaponInfo {
   trait?: string;
   /** szybkostrzelność z tabeli na stronie Weapons (poziom I), gdy infoboks nie podaje RPM */
   rpm?: string;
+  /** naprawa na poziomie („I”…„IV”): koszt i ile przywraca („+50”, punkty paska wytrzymałości) */
+  repair?: Record<string, { in: Qty[]; dur: string }>;
   /** statystyka -> wartości jak na wiki: jedna (wszystkie poziomy) albo po jednej na poziom (null: wiki nie podaje) */
   stats: Record<string, (string | null)[]>;
   /** poziom ("2".."4") -> bonusy względem poziomu I, np. „25% Increased Fire Rate” */

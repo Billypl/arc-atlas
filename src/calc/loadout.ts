@@ -6,7 +6,7 @@
 // Wszędzie, gdzie coś jest założeniem albo wiki czegoś nie podaje, wynik ma ostrzeżenie (`warns`).
 import type { WeaponInfo } from "../data/types";
 
-export const STAT_KEYS = ["damage", "projectiles", "shotdamage", "firerate", "magsize", "reloadtime", "range", "headshotmultiplier", "durability", "stability", "agility", "stealth", "weight"] as const;
+export const STAT_KEYS = ["damage", "projectiles", "shotdamage", "firerate", "magsize", "reloadtime", "range", "headshotmultiplier", "durability", "stability", "agility", "stealth", "weight", "dps", "sustained", "magdamage"] as const;
 export type StatKey = (typeof STAT_KEYS)[number];
 /** Statystyki, w których mniej znaczy lepiej (kolor zmiany). */
 export const LOWER_KEYS = new Set<StatKey>(["reloadtime", "weight"]);
@@ -77,7 +77,7 @@ export interface Source { name: string; kind: "level" | "mod" | "amp"; fx: strin
 /** Ostrzeżenie (albo, z `info`, dopisek) do statystyki `key` lub całości (key null). Tekst robi UI z `code`. */
 export interface Warn { key: StatKey | null; code: WarnCode; args?: Record<string, string | number>; info?: boolean }
 export type WarnCode = "levelV" | "unit" | "rpmTable" | "pellets" | "missingLevel" | "levelMismatch" | "perRound" | "loadedAssume"
-  | "loadedNoModel" | "falloff" | "derived" | "control" | "pctOver";
+  | "loadedNoModel" | "falloff" | "derived" | "control" | "pctOver" | "durEstimate" | "durV" | "burst" | "allHit";
 
 export interface Alt { note: string; base: number; value: number }
 export interface StatRow {
@@ -134,6 +134,8 @@ function levelPiece(info: WeaponInfo, key: StatKey, level: number, levels: numbe
   if (p.length > 1) {
     const i = Math.min(level, p.length) - 1, v = p[i];
     if (v != null) return { piece: fix(parsePiece(v)), alts: [], text: null, perLevel: true, warn };
+    const est = key === "durability" ? durEstimate(p[0], level) : null;
+    if (est != null) { warn.push({ key, code: "durEstimate" }); return { piece: { n: est, unit: "", raw: String(est), note: "" }, alts: [], text: null, perLevel: true, warn }; }
     // brak wartości dla poziomu: zakres z sąsiednich poziomów, które wiki podaje
     const lo = p.slice(0, i).filter(Boolean).pop(), hi = p.slice(i + 1).find(Boolean);
     warn.push({ key, code: "missingLevel" });
@@ -142,10 +144,21 @@ function levelPiece(info: WeaponInfo, key: StatKey, level: number, levels: numbe
   }
   // jedna wartość wytrzymałości przy broni z ulepszeniami: dotyczy poziomu I (bonusy „+10 Durability” to coś innego)
   if (key === "durability" && info.perks && levels > 1 && level > 1) {
+    const est = durEstimate(p[0], level);
+    if (est != null) { warn.push({ key, code: "durEstimate" }); return { piece: { n: est, unit: "", raw: String(est), note: "" }, alts: [], text: null, perLevel: true, warn }; }
     warn.push({ key, code: "missingLevel" });
     return { ...none, text: "?", perLevel: true, warn };
   }
   return { piece: fix(parsePiece(p[0]!)), alts: [], text: null, perLevel: false, warn };
+}
+
+/**
+ * Wytrzymałość (liczba strzałów do zepsucia) na poziomie, którego wiki nie podaje: szacunek samej wiki
+ * (Template:Infobox weapon/Durability): poziom I / 0.9, / 0.8, / 0.7 dla II, III, IV.
+ */
+export function durEstimate(first: string | null | undefined, level: number): number | null {
+  const n = first ? parsePiece(first).n : null;
+  return n == null || level <= 1 ? null : Math.floor(n / (1 - 0.1 * (Math.min(level, 4) - 1)));
 }
 
 /** Przeładowanie nabój po naboju: czas = stały + na nabój × magazynek, dopasowane do wartości z poziomów. */
@@ -196,6 +209,7 @@ export function computeStats(info: WeaponInfo, level: number, levels: number, so
   const modMap = new Map<string, Modifier & { pcts: number[] }>();
   const other: Other[] = [];
   let loaded = 0;
+  const burn: number[] = []; // Durability Burn Rate: szybsze zużycie = mniej strzałów
   const add = <T>(m: Map<StatKey, T>, k: StatKey, f: (old: T | undefined) => T) => m.set(k, f(m.get(k)));
   for (const s of [...perkSrc, ...sources]) for (const raw of s.fx) {
     if (/reduced .*recoil control/i.test(raw)) warn({ key: null, code: "control", args: { x: s.name } });
@@ -206,6 +220,7 @@ export function computeStats(info: WeaponInfo, level: number, levels: number, so
       continue;
     }
     if (LOADED.test(e.stat)) loaded += e.n;
+    if (/^durability burn rate$/i.test(e.stat) && e.pct) burn.push(e.n);
     const key = FX_KEY.find(([re]) => re.test(e.stat))?.[1];
     if (key) {
       if (s.kind === "level" && lvl.get(key)!.perLevel) {
@@ -254,7 +269,12 @@ export function computeStats(info: WeaponInfo, level: number, levels: number, so
       } else if (loaded) warn({ key, code: "loadedNoModel" });
     }
     const base = calc(start, baseFlat.get(key) || 0, basePct.get(key) || []);
-    const value = calc(startV, flat.get(key) || 0, pct.get(key) || []);
+    let value = calc(startV, flat.get(key) || 0, pct.get(key) || []);
+    if (key === "durability" && burn.length) {
+      value = Math.floor(value / Math.max(factor(burn, mul), 0.01));
+      add(by, key, o => { const set = o || new Set<string>(); for (const s of sources) if (s.fx.some(f => /durability burn rate/i.test(f))) set.add(s.name); return set; });
+    }
+    if (key === "durability" && level >= 5) warn({ key, code: "durV" });
     rows.push({
       key, base, value, unit: piece.unit, text: null, note: piece.note,
       alts: alts.map(a => ({ note: a.note, base: calc(a.n!, baseFlat.get(key) || 0, basePct.get(key) || []), value: calc(a.n!, flat.get(key) || 0, pct.get(key) || []) })),
@@ -277,6 +297,24 @@ export function computeStats(info: WeaponInfo, level: number, levels: number, so
         rows.push({ key: "shotdamage", base: sB, value: sV, unit: "", text: null, note: "", alts: [], good: goodOf(false, sV - sB), by: [...new Set([...(by.get("damage") || []), ...(by.get("projectiles") || [])])] });
       }
     }
+  }
+
+  // obrażenia w czasie: DPS (bez przeładowania), ciągły DPS (z przeładowaniem) i obrażenia całego magazynka
+  const shotR = rowOf("shotdamage") || rowOf("damage"), fr = rowOf("firerate"), mag = rowOf("magsize"), rl = rowOf("reloadtime");
+  if (shotR?.value != null && fr?.value != null && fr.unit === " RPM" && fr.value > 0) {
+    const by2 = [...new Set([shotR, fr, mag, rl].flatMap(r => r?.by || []))];
+    const r1 = (n: number) => Math.round(n * 10) / 10;
+    const mk = (key: StatKey, f: (w: "base" | "value") => number | null) => {
+      const b = f("base"), v = f("value");
+      if (b != null && v != null && Number.isFinite(b) && Number.isFinite(v)) rows.push({ key, base: r1(b), value: r1(v), unit: "", text: null, note: "", alts: [], good: goodOf(false, r1(v) - r1(b)), by: by2 });
+    };
+    mk("dps", w => shotR[w]! * fr[w]! / 60);
+    if (mag?.value != null) {
+      mk("magdamage", w => shotR[w]! * mag[w]!);
+      if (rl?.value != null) mk("sustained", w => shotR[w]! * mag[w]! / (mag[w]! / (fr[w]! / 60) + rl[w]!));
+    }
+    if (/burst/i.test(info.mode || "")) warn({ key: "dps", code: "burst" });
+    if ((rowOf("projectiles")?.value ?? 1) > 1) warn({ key: "dps", code: "allHit", info: true });
   }
 
   const mods: Modifier[] = [...modMap.values()].map(({ pcts, ...m }) => {

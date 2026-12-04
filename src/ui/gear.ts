@@ -5,11 +5,13 @@
 // z oznaczeniem, czy to zaleta, czy wada.
 import { LOWER_FX, LOWER_KEYS, STAT_KEYS, computeStats, levelOf, type Modifier, type Source, type StatKey, type StatRow, type Warn } from "../calc/loadout";
 import { weaponBase } from "../data/index";
-import type { Amp, AmpFx, Mod, WeaponInfo } from "../data/types";
+import type { Amp, AmpFx, Mod, Qty, WeaponInfo } from "../data/types";
 import { slug } from "../data/util";
 import { numLocale, t, tn } from "../i18n";
 import { ampLink } from "./amp";
 import { renderPanel } from "./app";
+import { shareLink } from "./calc";
+import { addToList } from "./dock";
 import { esc, fmt, link, stamp, typeOf } from "./common";
 import { icon } from "./icons";
 import { idx } from "./view";
@@ -89,6 +91,33 @@ interface LoadoutState { base: string; mods: Map<string, string>; amps: string[]
 let LO: LoadoutState = { base: "", mods: new Map(), amps: [] };
 const loFor = (base: string): LoadoutState => LO.base === base ? LO : (LO = { base, mods: new Map(), amps: [] });
 const cloneLo = (s: LoadoutState): LoadoutState => ({ base: s.base, mods: new Map(s.mods), amps: [...s.amps] });
+
+// Link do konfiguracji: #kettle-v;lo=angled-grip-iii,x-rounds (slugi modów, potem amplifikacji w kolejności zakładania,
+// żeby „Increased Burst” przyszło po „Charged Burst”). Po wczytaniu hash wraca do samego przedmiotu.
+const loCode = (s: LoadoutState): string => [...s.mods.values(), ...s.amps].map(slug).join(",");
+const loUrl = (n: string, s: LoadoutState): string => {
+  const code = loCode(s);
+  return location.href.split("#")[0] + "#" + slug(n) + (code ? ";lo=" + code : "");
+};
+/** Zakłada dodatki z linku na broń `n`; zwraca, ilu nie dało się założyć (nie pasują albo się wykluczają). */
+export function applyLoadout(n: string, code: string): number {
+  const c = { ...ctxOf(n), isV: true };
+  let st: LoadoutState = { base: c.base, mods: new Map(), amps: [] }, bad = 0;
+  for (const k of code.split(",").filter(Boolean)) {
+    const mod = c.mods.find(m => slug(m.name) === k), amp = c.amps.find(a => slug(a.amp) === k);
+    const kind = mod ? "mod" : amp ? "amp" : null, name = mod?.name || amp?.amp;
+    if (!kind || !name || isOn(st, kind, name) || blockReason(c, st, kind, name)) { bad++; continue; }
+    st = toggled(c, st, kind, name);
+  }
+  LO = st;
+  return bad;
+}
+/** Do Listy: broń na tym poziomie, założone mody i materiały amplifikacji (tylko na V). */
+function loadoutItems(c: Ctx, s: LoadoutState): Qty[] {
+  const out: Qty[] = [[c.n, 1], ...[...s.mods.values()].map((m): Qty => [m, 1])];
+  if (c.isV) for (const a of s.amps) for (const r of c.ampRows.filter(x => x.amp === a)) out.push([r.item, r.qty]);
+  return out;
+}
 
 interface Ctx { n: string; base: string; vName: string; isV: boolean; level: number; levels: number; info?: WeaponInfo; mods: Mod[]; amps: AmpFx[]; ampRows: Amp[] }
 let CTX: Ctx | null = null;
@@ -195,6 +224,7 @@ function panelBody(c: Ctx, preview?: { st: LoadoutState; kind: "mod" | "amp"; na
     const lost = [...[...s.mods.values()].filter(m => ![...preview.st.mods.values()].includes(m)), ...s.amps.filter(a => !preview.st.amps.includes(a))].filter(x => x !== preview.name);
     out.push(`<p class="lo-pv" role="status"><span class="cap">${t("lo.preview")}</span> <b>${adding ? "+" : "−"} ${esc(preview.name)}</b>${lost.length ? ` <span class="lo-lost">${t("lo.removes", { x: lost.map(esc).join(", ") })}</span>` : ""}</p>`);
   } else out.push(equippedList(c, s));
+  out.push(`<div class="lo-acts"><button type="button" class="btn sm" id="lo-add" title="${esc(t("lo.add.title"))}">${icon("plus", 14)}<span>${t("lo.add")}</span></button><button type="button" class="btn sm ghost" id="lo-link" title="${esc(t("lo.link.title"))}">${icon("link", 14)}<span>${t("lo.link")}</span></button></div>`);
   if (shown && cur) {
     const curBy = new Map(cur.rows.map(r => [r.key, r]));
     const perShot = shown.rows.some(r => r.key === "projectiles");
@@ -206,13 +236,17 @@ function panelBody(c: Ctx, preview?: { st: LoadoutState; kind: "mod" | "amp"; na
       const note = r.note ? ` <span class="lo-nn">${esc(r.note)}</span>` : "";
       const subHtml = sub.length ? `<small class="lo-n">${sub.join(" · ")}</small>` : "";
       if (r.value == null) return `${label}<dd><span class="lo-txt">${esc(r.text || "—")}</span>${subHtml}</dd>`;
+      const unit = unitOf(r);
       const was = curBy.get(r.key)?.value, chg = preview && was != null && Math.abs(was - r.value) > 1e-9;
       const delta = chg ? `<span class="lo-d ${tone(goodDelta(r.key, r.value - was!))}">${signed(round2(r.value - was!))}</span>` : "";
+      const fv = (v: number) => fmtVal(v, unit);
       const moved = r.base != null && Math.abs(r.base - r.value) > 1e-9;
-      const alts = r.alts.map(a => `<span class="lo-alt">${Math.abs(a.base - a.value) > 1e-9 ? `<s class="lo-was">${fmtVal(a.base, r.unit)}</s> ` : ""}<b>${fmtVal(a.value, r.unit)}</b>${a.note ? ` <span class="lo-nn">${esc(a.note)}</span>` : ""}</span>`).join("");
-      return `${label}<dd class="${chg ? "lo-chg" : ""}" title="${esc(r.by.join(", "))}">${moved ? `<s class="lo-was">${fmtVal(r.base!, r.unit)}</s>` : ""}<b class="lo-v ${moved ? tone(r.good) : ""}">${fmtVal(r.value, r.unit)}</b>${note}${delta}${subHtml}${alts}</dd>`;
+      const alts = r.alts.map(a => `<span class="lo-alt">${Math.abs(a.base - a.value) > 1e-9 ? `<s class="lo-was">${fv(a.base)}</s> ` : ""}<b>${fv(a.value)}</b>${a.note ? ` <span class="lo-nn">${esc(a.note)}</span>` : ""}</span>`).join("");
+      return `${label}<dd class="${chg ? "lo-chg" : ""}" title="${esc(r.by.join(", "))}">${moved ? `<s class="lo-was">${fv(r.base!)}</s>` : ""}<b class="lo-v ${moved ? tone(r.good) : ""}">${fv(r.value)}</b>${note}${delta}${subHtml}${alts}</dd>`;
     };
-    out.push(`<dl class="lo-stats">${shown.rows.map(row).join("")}</dl>`);
+    const main = shown.rows.filter(r => !TIME_KEYS.has(r.key)), time = shown.rows.filter(r => TIME_KEYS.has(r.key));
+    out.push(`<dl class="lo-stats">${main.map(row).join("")}</dl>`);
+    if (time.length) out.push(`<h3 class="lo-h3">${t("lo.time")}</h3><dl class="lo-stats">${time.map(row).join("")}</dl>`);
     // ostrzeżenia: co jest założeniem albo czego wiki nie podaje
     const ws = shown.warns.filter(w => !w.info);
     if (ws.length) out.push(`<ul class="lo-warns" aria-label="${esc(t("lo.warns"))}">${ws.map(w => `<li><span class="lo-w" aria-hidden="true">⚠</span> ${w.key ? `<b>${STAT_LABEL(w.key, perShot)}:</b> ` : ""}${esc(warnText(w))}</li>`).join("")}</ul>`);
@@ -239,6 +273,9 @@ function panelBody(c: Ctx, preview?: { st: LoadoutState; kind: "mod" | "amp"; na
   return out.join("");
 }
 const round2 = (n: number): number => Math.round(n * 100) / 100;
+const TIME_KEYS = new Set<StatKey>(["dps", "sustained", "magdamage"]);
+/** Wytrzymałość na wiki to liczba strzałów do zepsucia broni. */
+const unitOf = (r: StatRow): string => r.key === "durability" ? " " + t("lo.shots") : r.unit;
 const goodDelta = (k: StatKey, d: number): boolean | null => Math.abs(d) < 1e-9 ? null : (d > 0) !== LOWER_KEYS.has(k);
 
 /** Wiersz „Statystyki” pod nazwą broni (wartości z wiki na tym poziomie, bez dodatków). */
@@ -248,12 +285,12 @@ export function weaponFacts(n: string): string {
   if (!c.info) return "";
   const r = computeStats(c.info, c.level, c.levels, []);
   const get = (k: StatKey) => r.rows.find(x => x.key === k);
-  const pick: StatKey[] = ["damage", "firerate", "magsize", "reloadtime", "range", "headshotmultiplier", "durability"];
+  const pick: StatKey[] = ["damage", "dps", "firerate", "magsize", "reloadtime", "range", "headshotmultiplier", "durability"];
   const proj = get("projectiles"), shot = get("shotdamage");
   const val = (x: StatRow): string => {
     // śrut: obrażenia strzału (pociski × obrażenia pocisku)
     if (x.key === "damage" && proj && shot && x.value != null) return `${fmtVal(shot.value!, "")} <span class="m">(${fmtVal(proj.value!, "")}×${fmtVal(x.value, "")})</span>`;
-    return x.value != null ? fmtVal(x.value, x.unit) : esc(x.text!);
+    return x.value != null ? fmtVal(x.value, unitOf(x)) : esc(x.text!);
   };
   const items = pick.map(get).filter((x): x is StatRow => !!x && (x.value != null || (!!x.text && x.text !== "?")))
     .map(x => `<span class="wst"><span class="m">${STAT_LABEL(x.key)}</span> <b>${val(x)}</b>${warnMark(r.warns.filter(w => w.key === x.key && !w.info))}</span>`);
@@ -308,9 +345,59 @@ function renderWeapon(n: string): string {
       <p class="sub">${isV ? t("gear.amps.sub") : t("gear.amps.subLower", { weapon: link(vName, "", true) })}</p>
       <ul class="gamps">${amps.map(ampCard).join("")}</ul></section>`);
   }
+  if (levels.length > 1 && c.info) main.push(upgradePath(c, levels));
   return `<div class="lo-wrap"><div class="lo">
     <aside class="lo-side" aria-labelledby="lo-h"><div class="lo-card" id="lo-panel">${panelBody(c)}</div></aside>
     <div class="lo-main gear">${main.join("")}</div></div></div>`;
+}
+
+/* ---------- upgrade path I → IV (V) ---------- */
+// Co daje każdy poziom (statystyki z wiki i bonusy z ulepszeń), ile kosztuje ulepszenie z poprzedniego
+// i naprawa. „Dodaj” wrzuca broń na tym poziomie do Listy; Lista sama rozpisuje poprzednie poziomy.
+const MAX_DUR = (lv: number): number => lv >= 5 ? 200 : 100 + 10 * (lv - 1);
+function upgradePath(c: Ctx, levels: string[]): string {
+  const info = c.info!;
+  const cols = levels.map(name => ({ name, lv: levelOf(name), roman: name.slice(c.base.length + 1) }));
+  const res = cols.map(x => computeStats(info, x.lv, c.levels, []));
+  const pickKeys: StatKey[] = ["shotdamage", "damage", "dps", "firerate", "magsize", "reloadtime", "durability"];
+  const rowsHtml: string[] = [];
+  const seen = new Set<StatKey>();
+  for (const k of pickKeys) {
+    if (k === "damage" && seen.has("shotdamage")) continue;
+    const vals = res.map(r => r.rows.find(x => x.key === k));
+    if (!vals.some(v => v?.value != null)) continue;
+    // tylko to, co zmienia się między poziomami (reszta jest w panelu obok)
+    if (new Set(vals.map(v => v?.value ?? v?.text)).size < 2) continue;
+    seen.add(k);
+    const cells = vals.map((v, i) => {
+      if (!v || v.value == null) return `<td class="num gnone">${esc(v?.text || "—")}</td>`;
+      const prev = i ? vals[i - 1]?.value : null, up = prev != null && Math.abs(prev - v.value) > 1e-9;
+      const est = res[i].warns.some(w => w.key === k && (w.code === "durEstimate" || w.code === "levelV"));
+      return `<td class="num${cols[i].name === c.n ? " cur" : ""}"><span class="gv ${up ? tone(goodDelta(k, v.value - prev!)) : ""}">${fmtVal(v.value, unitOf(v))}</span>${est ? `<span class="lo-w" title="${esc(t(k === "durability" && cols[i].lv < 5 ? "warn.durEstimate" : "warn.levelV"))}">*</span>` : ""}</td>`;
+    });
+    rowsHtml.push(`<tr><th scope="row">${STAT_LABEL(k)}</th>${cells.join("")}</tr>`);
+  }
+  const perks = cols.map(x => x.lv === 1 ? `<span class="note">${t("gear.up.base")}</span>` : x.lv >= 5 ? `<span>${t("gear.up.v")}</span>` : fxList(info.perks?.[String(x.lv)] || []) || "—");
+  const costs = cols.map(x => {
+    const r = idx.byOut.get(x.name)?.[0];
+    if (!r) return `<span class="note">${t("gear.up.noRecipe")}</span>`;
+    const ins = r.in.filter(([n]) => weaponBase(n) !== c.base || n === x.name);
+    return `<ul class="gup-l">${ins.map(([n, q]) => `<li><span class="nw">${fmt(q)}× ${link(n)}</span></li>`).join("")}</ul><span class="m">${esc(r.stations.join(", "))}</span>`;
+  });
+  const repairs = cols.map(x => {
+    const rp = info.repair?.[x.roman || "I"];
+    if (!rp) return "—";
+    const pts = parseFloat(rp.dur.replace(/[^\d.]/g, ""));
+    const shots = res[cols.indexOf(x)].rows.find(r => r.key === "durability")?.value;
+    const approx = Number.isFinite(pts) && shots != null && x.lv < 5 ? ` <span class="m" title="${esc(t("gear.up.repairNote"))}">(≈${fmt(Math.round(pts / MAX_DUR(x.lv) * shots))} ${t("lo.shots")})</span>` : "";
+    return `<ul class="gup-l">${rp.in.map(([n, q]) => `<li><span class="nw">${fmt(q)}× ${link(n)}</span></li>`).join("")}</ul><span class="m">${esc(rp.dur)} ${t("gear.up.pts")}</span>${approx}`;
+  });
+  const adds = cols.map(x => idx.byOut.has(x.name) ? `<button type="button" class="btn sm" data-addlv="${esc(x.name)}">${icon("plus", 12)}<span>${t("gear.up.add")}</span></button>` : "");
+  const line = (label: string, cells: string[], cls = "") => `<tr class="${cls}"><th scope="row">${label}</th>${cells.map((h, i) => `<td class="${cols[i].name === c.n ? "cur" : ""}">${h}</td>`).join("")}</tr>`;
+  return `<section class="sec gsec" aria-labelledby="g-up"><h2 id="g-up">${t("gear.up")}</h2>
+    <p class="sub">${t("gear.up.sub")}</p>
+    <div class="tblwrap"><table class="gtiers gup"><thead><tr><th>${t("gear.up.level")}</th>${cols.map(x => `<th class="num${x.name === c.n ? " cur" : ""}"${x.name === c.n ? ` aria-current="true"` : ""}><a href="#${slug(x.name)}">${esc(x.roman || x.name)}</a></th>`).join("")}</tr></thead>
+    <tbody>${rowsHtml.join("")}${line(t("gear.up.perks"), perks, "gup-t")}${line(t("gear.up.cost"), costs, "gup-t")}${line(t("gear.up.repair"), repairs, "gup-t")}${line("", adds)}</tbody></table></div></section>`;
 }
 
 /** Zakładka po wstawieniu: klikanie „Załóż”/„Zdejmij” i podgląd po najechaniu (albo fokusie) na mod lub amplifikację. */
@@ -340,6 +427,10 @@ export function bindGear(panel: HTMLElement): void {
     });
     const clr = lp?.querySelector<HTMLElement>("#lo-clear");
     if (clr) clr.onclick = () => commit({ base: c!.base, mods: new Map(), amps: [] });
+    const add = lp?.querySelector<HTMLElement>("#lo-add");
+    if (add) add.onclick = () => { const items = loadoutItems(c!, loFor(c!.base)); addToList(items, items[0][0]); };
+    const lk = lp?.querySelector<HTMLElement>("#lo-link");
+    if (lk) lk.onclick = () => shareLink(lk, loUrl(c!.n, loFor(c!.base)));
     lp?.querySelectorAll<HTMLElement>("[data-mul]").forEach(b => b.onclick = () => {
       setMul(b.dataset.mul === "1");
       commit(loFor(c!.base), `#lo-panel [data-mul="${b.dataset.mul}"]`);
@@ -358,6 +449,7 @@ export function bindGear(panel: HTMLElement): void {
     el.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") paint({ kind: el.dataset.pv as "mod" | "amp", name: el.dataset.name! }); });
     el.addEventListener("pointerleave", e => { if (e.pointerType === "mouse") paint(); });
   });
+  panel.querySelectorAll<HTMLElement>("[data-addlv]").forEach(b => b.onclick = () => addToList([[b.dataset.addlv!, 1]], b.dataset.addlv!));
   // „Załóż na V” na niższym poziomie: zakłada amplifikację i przechodzi na broń V
   panel.querySelectorAll<HTMLElement>("[data-eqv]").forEach(a => a.addEventListener("click", () => {
     const name = a.dataset.eqv!, s = loFor(c.base), v = { ...c, isV: true };

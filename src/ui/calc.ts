@@ -61,8 +61,7 @@ export function importCalc(code: string): void {
 const calcUrl = () => location.href.split("#")[0] + "#calc=" + calcEncode(CALC);
 
 /** Kopiuje link do Listy; bez schowka pokazuje pole z linkiem do skopiowania obok przycisku. */
-export function shareLink(btn: HTMLElement): void {
-  const url = calcUrl();
+export function shareLink(btn: HTMLElement, url = calcUrl()): void {
   const label = btn.querySelector("span") || btn, orig = label.textContent;
   const fallback = () => {
     const ex = $opt<HTMLInputElement>("#clink");

@@ -283,6 +283,31 @@ def parse_weapon(text):
         perks = {k: v for k, v in perks.items() if v}
         if perks:
             out["perks"] = perks
+    rep = parse_repair(text)
+    if rep:
+        out["repair"] = rep
+    return out
+
+
+def parse_repair(text):
+    """Sekcja „Repairing” strony broni: koszt naprawy i ile przywraca, dla każdego poziomu.
+
+    {"I": {"in": [["Metal Parts", 3], ["Rubber Parts", 2]], "dur": "+50"}, …}. Wiersz tabeli to trzy komórki
+    po „|-”: nazwa z poziomem, koszt („3× [[Metal Parts]]<br>2× [[Rubber Parts]]”), przywracana wytrzymałość.
+    """
+    m = re.search(r"==\s*Repairing\s*==(.*?)(?:\n==[^=]|\Z)", text, re.S)
+    if not m:
+        return {}
+    out = {}
+    for row in re.split(r"\n\|-", m.group(1))[1:]:
+        cells = [c.strip() for ln in row.strip().splitlines() if ln.startswith("|") and not ln.startswith("|}")
+                 for c in ln[1:].split("||")]
+        if len(cells) < 3:
+            continue
+        lv = re.search(r"\s(I|II|III|IV|V)\s*$", clean_src(cells[0]))
+        cost = [[clean_src(n).strip(), int(q)] for q, n in re.findall(r"(\d+)\s*[×x]\s*\[\[([^\]|]+)", cells[1])]
+        if cost:
+            out[lv.group(1) if lv else "I"] = {"in": cost, "dur": clean_src(cells[2])}
     return out
 
 

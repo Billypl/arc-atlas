@@ -130,6 +130,30 @@ class WeaponsTable(unittest.TestCase):
         self.assertEqual(f.parse_weapons_table(self.TEXT), {"Ferro": "20 RPM", "Equalizer": "600 RPM"})
 
 
+class Repair(unittest.TestCase):
+    def test_repair_table_per_level(self):
+        text = """== Repairing ==
+{| class="wikitable"
+! Item !! Repair cost !! Durability
+|-
+| Kettle I
+| 3× [[Metal Parts]]<br>2× [[Rubber Parts]]
+| +50
+|-
+| Kettle IV
+| 2× [[Mechanical Components]]<br>2× [[Simple Gun Parts]]
+| +65
+|}
+
+== Recycling ==
+"""
+        self.assertEqual(f.parse_repair(text), {
+            "I": {"in": [["Metal Parts", 3], ["Rubber Parts", 2]], "dur": "+50"},
+            "IV": {"in": [["Mechanical Components", 2], ["Simple Gun Parts", 2]], "dur": "+65"},
+        })
+        self.assertEqual(f.parse_repair("no section"), {})
+
+
 class Amplified(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

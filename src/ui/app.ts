@@ -15,10 +15,10 @@ import { renderAmpPage } from "./amp";
 import { bindBasePanel, renderBase } from "./base";
 import { bindCalc, importCalc, renderCalc } from "./calc";
 import { $, $opt, esc } from "./common";
-import { renderDock, renderListCount } from "./dock";
+import { renderDock, renderListCount, toast } from "./dock";
 import { bindFilters, renderFilters } from "./filters";
 import { bindGraph, renderGraphShell } from "./graph";
-import { bindGear, gearKind, renderGear } from "./gear";
+import { applyLoadout, bindGear, gearKind, renderGear } from "./gear";
 import { renderHead } from "./head";
 import { bindHome, renderHome } from "./home";
 import { icon } from "./icons";
@@ -87,8 +87,12 @@ export function render(): void {
 // Mapa i Lista pokazują „bieżący” przedmiot: bez otwartego żadnego to ostatnio oglądany albo Chemicals.
 const ensureCur = () => { if (!V.cur) V.cur = RECENT.find(n => idx.SLUG.get(slug(n)) === n) || idx.SLUG.get("chemicals") || idx.NAMES[0]; };
 function route(): void {
-  const s = decodeURIComponent(location.hash.slice(1));
+  let s = decodeURIComponent(location.hash.slice(1));
   closeMenu();
+  // #kettle-v;lo=… : broń z dodatkami z linku (zakładka Uzbrojenie); po wczytaniu hash wraca do samej broni
+  let lo: string | null = null;
+  const li = s.indexOf(";lo=");
+  if (li > 0) { lo = s.slice(li + 4); s = s.slice(0, li); }
   if (s.startsWith("calc=")) { importCalc(s.slice(5)); V.view = "list"; }
   else if (s === "list") V.view = "list";
   else if (s === "map") V.view = "map";
@@ -97,6 +101,12 @@ function route(): void {
     V.view = "item"; V.ampCur = null;
     const n = idx.SLUG.get(s)!;
     if (n !== V.cur) { V.cur = n; V.uncap.clear(); V.treeFilter = ""; V.keepAll = false; }
+    if (lo != null && gearKind(n) === "weapon") {
+      const bad = applyLoadout(n, lo);
+      V.tab = "gear"; saveTab("gear");
+      try { history.replaceState(null, "", "#" + s); } catch { /* zostaje hash z linkiem */ }
+      if (bad) setTimeout(() => toast(t("lo.linkBad", { n: bad })), 0);
+    }
     noteRecent(n);
   } else V.view = "home";
   if (V.view !== "amp") V.ampCur = null;
