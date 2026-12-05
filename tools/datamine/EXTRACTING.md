@@ -128,6 +128,21 @@ Każdy JSON ma strukturę `{ "<namespace>": { "<key>": "<tekst>" } }`, np.:
 "ST_ItemNames_Firearms": { "ST_ITEMNAME_FIREARM_BATTLERIFLE_BREACHACTION_01": "Ferro" }
 ```
 
+### Podział na kategorie
+
+```bash
+python3 locres_split.py   # → out/i18n/<kategoria>.json + out/i18n/index.json
+```
+
+Łączy wszystkie języki (Game + Shared) i dzieli namespace'y wg reguł w `RULES` na: `items`, `quests`
+(questy, projekty, Trials, wydarzenia), `crafting` (stacje, warsztat, Outpost, schowek), `skills`, `maps`
+(lokacje, warunki map, ekstrakcje, wrogowie, tryby), `characters` (NPC, handlarze), `lore` (Codex), `cosmetics`,
+`store` (karnet, sklep), `dialogue` (kwestie głosowe, napisy), `tutorial`, `options`, `system`, a resztę do `ui`.
+Format: `{namespace: {key: {en, de, …, pl, …}}}`; `index.json` ma listę języków i liczby kluczy.
+
+**Nazw ani celów questów nie ma w `.locres`** — w `ST_Quests` jest tylko UI ekranu questów, a w `ST_CodexRecords`
+tytuły filmików questowych. Treść questów najpewniej przychodzi z serwera.
+
 ### Jak połączyć tekst z przedmiotem
 
 Każde pole tekstowe w zasobach (np. `ItemName` w `DA_UIMetaData_*`) wskazuje na wpis w `.locres`:
