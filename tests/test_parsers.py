@@ -348,7 +348,9 @@ class LiveWiki(unittest.TestCase):
 class GameData(unittest.TestCase):
     GAME = {"version": "2.6.0", "weapons": {
         "Ferro": {"shots": [152, 169, 190, 217], "burn": [0.0066, 0.006, 0.0053, 0.0046], "rpm": 50.0,
-                  "reloadLv": [2.875, 2.5, 2.125, 1.75], "loop": False, "falloff": [[0, 1.2], [200, 0.6]], "burst": 1},
+                  "lv": {"reload": [2.875, 2.5, 2.125, 1.75]}, "loop": False, "falloff": [[0, 1.2], [200, 0.6]], "burst": 1,
+                  "recoil": {"v": 8.0, "n": 1, "h": 3.0}},
+        "Hullcracker": {"rpm": 40.0, "lv": {"rpm": [34.0, 40.0, 46.0, 52.0]}},
         "Il Toro": {"shots": [136], "rpm": 45.0, "reload": 2.5, "loop": True},
         "Rascal": {"rpm": 40.0},
         "Nowa": {"shots": [1]},
@@ -357,7 +359,8 @@ class GameData(unittest.TestCase):
     def test_merge(self):
         w = {"Ferro": {"rpm": "20 RPM", "stats": {"durability": ["150", None]}},
              "Il Toro": {"stats": {"reloadtime": []}},
-             "Rascal": {"rpm": "13.7", "stats": {}}}
+             "Rascal": {"rpm": "13.7", "stats": {}},
+             "Hullcracker": {"rpm": "20.3", "stats": {"firerate": ["20.3"]}}}
         f.merge_gamedata(w, self.GAME)
         fe = w["Ferro"]
         # wytrzymałość z gry zastępuje wiki, RPM z wiki zostaje, brakujące przeładowanie z gry
@@ -373,6 +376,21 @@ class GameData(unittest.TestCase):
         self.assertEqual(w["Rascal"]["rpm"], "40 RPM")
         self.assertTrue(w["Rascal"]["game"]["rpmFill"])
         self.assertNotIn("Nowa", w)
+        self.assertEqual(fe["game"]["recoil"], {"v": 8.0, "n": 1, "h": 3.0})
+        # szybkostrzelność na poziomach z gry, gdy wiki ma tylko liczbę z paska
+        hc = w["Hullcracker"]
+        self.assertEqual(hc["stats"]["firerate"], ["34 RPM", "40 RPM", "46 RPM", "52 RPM"])
+        self.assertEqual(hc["rpm"], "34 RPM")
+        self.assertNotIn("rpmFill", hc["game"])
+
+    def test_mods(self):
+        game = {"mods": {"Muzzle Brake III": {"mods": {"HorizontalRecoil": {"AddMultiply": 0.75}, "VerticalRecoil": {"AddMultiply": 0.75}}}}}
+        mods = [{"name": "Muzzle Brake III", "fx": ["25% Reduced Horizontal Recoil Control", "25% Reduced Vertical Recoil Control", "20% Increased Durability Burn Rate"]},
+                {"name": "Inny", "fx": ["25% Reduced Horizontal Recoil Control"]}]
+        f.merge_gamedata_mods(mods, game)
+        self.assertEqual(mods[0]["fx"], ["25% Reduced Horizontal Recoil", "25% Reduced Vertical Recoil", "20% Increased Durability Burn Rate"])
+        # bez danych z gry opis zostaje
+        self.assertEqual(mods[1]["fx"], ["25% Reduced Horizontal Recoil Control"])
 
 
 if __name__ == "__main__":

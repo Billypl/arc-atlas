@@ -81,6 +81,92 @@ def curve(path: Path | None) -> list | None:
     return None
 
 
+def load_ref(ref) -> dict:
+    """Właściwości zasobu danych wskazanego przez ObjectPath (DA_RecoilProfile_*, DA_DispersionState_*)."""
+    path = game_path((ref or {}).get("ObjectPath", ""))
+    if not path or not path.exists():
+        return {}
+    return next((e.get("Properties") for e in load(path) if e.get("Properties")), {}) or {}
+
+
+def keys(c) -> list:
+    return ((c or {}).get("EditorCurveData") or {}).get("Keys") or []
+
+
+def recoil(prof: dict) -> dict | None:
+    """Krzywe odrzutu: czas = numer strzału, wartość = skumulowany kąt (°). Pionowo rośnie, poziomo się waha."""
+    p = prof.get("Profile") or {}
+    pitch, yaw = keys(p.get("RecoilCurvePitch")), keys(p.get("RecoilCurveYaw"))
+    if not pitch:
+        return None
+    last = pitch[-1]
+    out = {
+        "v": round(last["Value"], 2),
+        "n": max(1, round(last["Time"])),
+        "h": round(max((abs(k["Value"]) for k in yaw), default=0), 2),
+        "ads": r(p.get("AdsGainMultiplier"), 2),
+    }
+    return {k: v for k, v in out.items() if v is not None}
+
+
+def dispersion(prof: dict) -> dict | None:
+    """Rozrzut w stopniach: z biodra w różnych postawach, przyrost na strzał, maksimum, powrót (°/s)."""
+    s = prof.get("Settings") or {}
+    if not s:
+        return None
+    st = lambda k: r((s.get(k) or {}).get("Dispersion"), 2)
+    gain = [k["Value"] for k in keys(s.get("FireDispersionGainPattern"))]
+    out = {
+        "stand": st("Standing"), "crouch": st("Crouching"), "move": st("StandMoving"), "sprint": st("Sprinting"),
+        # celowanie: rozrzut × skala (ustawienie postawy nadpisuje ogólne)
+        "ads": r((s.get("Standing") or {}).get("ZoomDispersionScale", s.get("ZoomDispersionScale")), 2),
+        "gain": r(max(gain), 2) if gain else None,
+        "max": r(s.get("MaxDispersion"), 2),
+        "rec": r(s.get("RecoverySpeed"), 2),
+    }
+    return {k: v for k, v in out.items() if v is not None}
+
+
+# zestawy modyfikatorów jakości (poziomy I–IV); wartości bazowe w BP_Item to zwykle poziom II
+SETS = {
+    "Fire Rate Modifier Set": "rpm",
+    "Clip Size Modifier Set": "mag",
+    "Reload Time Modifier Set": "reload",
+    "Reload Speed Modifier Set": "reloadSpd",
+    "Horizontal Recoil Modifier Set": "hrecoil",
+    "Fire Dispersion Gain Modifier Set": "dispGain",
+    "Fire Dispersion Max Modifier Set": "dispMax",
+    "Dispersion Recovery Modifier Set": "dispRec",
+    "Cooldown Modifier Set": "cooldown",
+    "Cooldown Time Modifier Set": "cooldown",
+}
+
+
+def levels(p: dict, q: dict) -> dict | None:
+    """Wartości na poziomach I–IV z zestawów jakości.
+
+    Szybkostrzelność: liczby ≥ 1 to RPM do dodania (Renegade 60 ± 15 = 45/60/75/90 jak na wiki),
+    ułamki to procent (Il Toro 45 × 0,85…1,3 = 38/45/52/58). Magazynek i przeładowanie: dodawane.
+    Pozostałe to mnożniki: zestaw ze środkiem 1,0 podaje mnożnik wprost (Renegade odzysk rozrzutu
+    1,2/1/0,8/0,6 = wiki −16,6% na II), inny to przesunięcie od 1 (Bobcat odrzut poziomy +0,3…−0,15).
+    """
+    sets = {SETS[k]: v for k, v in q.items() if k in SETS and isinstance(v, list) and len(v) == 4}
+    out: dict = {}
+    rpm, mag, rl = p.get("BaseFireRate"), p.get("BaseClipSize"), p.get("BaseReloadTime")
+    if "rpm" in sets and rpm:
+        x = sets.pop("rpm")
+        out["rpm"] = [r(rpm + v, 2) for v in x] if any(abs(v) >= 1 for v in x) else [r(rpm * (1 + v), 2) for v in x]
+    if "mag" in sets and mag:
+        out["mag"] = [round(mag + v) for v in sets.pop("mag")]
+    spd = sets.pop("reloadSpd", None)
+    if rl is not None and ("reload" in sets or spd):
+        out["reload"] = [r(rl + v, 3) for v in sets.pop("reload", None) or spd]
+    sets.pop("reload", None)
+    for k, x in sets.items():
+        out[k] = [r(v if abs(x[1] - 1) < 1e-6 else 1 + v, 3) for v in x]
+    return out or None
+
+
 def r(x, n=4):
     return None if x is None else round(x, n)
 
@@ -97,9 +183,10 @@ def weapon(folder: Path) -> tuple[str, dict] | None:
     if not name:
         return None
     qs = folder / f"BP_WeaponQualitySet_{wid}.json"
+    if not qs.exists():
+        qs = game_path((p.get("FixedWeaponQuailitySet") or {}).get("ObjectPath", "")) or qs
     q = defaults(qs) if qs.exists() else {}
     burn_set = q.get("Durability Burn Rate Modifier Set") or [0.0]
-    reload_set = q.get("Reload Time Modifier Set")
     burn = p.get("BaseBurnRate")
     item = {}
     da = folder / f"DA_Item_{wid}.json"
@@ -113,7 +200,6 @@ def weapon(folder: Path) -> tuple[str, dict] | None:
         "reload": p.get("BaseReloadTime"),
         # przeładowanie nabój po naboju: BaseReloadTime to wtedy nie cały czas przeładowania
         "loop": bool(p.get("bLoopingReloads")),
-        "reloadLv": [r(p["BaseReloadTime"] + x, 3) for x in reload_set] if reload_set and p.get("BaseReloadTime") is not None else None,
         "headshot": p.get("CriticalDamageMultiplier"),
         "burst": p.get("BurstSize"),
         "pellets": (p.get("MultiShot") or {}).get("ProjectilesPerShot") if isinstance(p.get("MultiShot"), dict) else p.get("ProjectilesPerShot"),
@@ -125,6 +211,9 @@ def weapon(folder: Path) -> tuple[str, dict] | None:
         "equip": item.get("EquipTime"),
         "unequip": item.get("UnequipTime"),
         "weight": item.get("Weight"),
+        "lv": levels(p, q),
+        "recoil": recoil(load_ref(p.get("RecoilProfile"))),
+        "disp": dispersion(load_ref(p.get("DispersionProfile"))),
     }
     return name, {k: v for k, v in out.items() if v is not None}
 

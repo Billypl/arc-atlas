@@ -110,6 +110,26 @@ export interface AmpFx {
 }
 
 /** Strona broni na wiki (infobox i bonusy z ulepszeń), klucz: broń bez poziomu („Kettle”). */
+/** Dane z plików gry (tools/datamine → gamedata.json → fetch_data.py). Kąty w stopniach. */
+export interface GameInfo {
+  ver?: string;
+  /** zużycie paska wytrzymałości na strzał, poziomy I–IV */
+  burn?: number[];
+  /** [metry, mnożnik obrażeń] */
+  falloff?: [number, number][];
+  rpm?: number;
+  burst?: number;
+  rpmFill?: boolean;
+  reloadFill?: boolean;
+  /** wartości na poziomach I–IV: rpm, mag, reload (s) albo mnożniki (hrecoil, dispGain, dispMax, dispRec, cooldown) */
+  lv?: Partial<Record<GameLvKey, number[]>>;
+  /** odrzut: pionowo v° w n strzałach, poziomo do h°, celując × ads */
+  recoil?: { v: number; n: number; h: number; ads?: number };
+  /** rozrzut (°): z biodra w postawach, celując × ads, przyrost na strzał, maksimum, powrót °/s */
+  disp?: { stand?: number; crouch?: number; move?: number; sprint?: number; ads?: number; gain?: number; max?: number; rec?: number };
+}
+export type GameLvKey = "rpm" | "mag" | "reload" | "hrecoil" | "dispGain" | "dispMax" | "dispRec" | "cooldown";
+
 export interface WeaponInfo {
   type?: string;
   ammo?: string;
@@ -120,7 +140,7 @@ export interface WeaponInfo {
   /** szybkostrzelność z tabeli na stronie Weapons (poziom I), gdy infoboks nie podaje RPM */
   rpm?: string;
   /** wartości z plików gry (tools/datamine): wersja, zużycie paska na strzał na poziomach, spadek obrażeń [m, mnożnik] */
-  game?: { ver?: string; burn?: number[]; falloff?: [number, number][]; rpm?: number; burst?: number; rpmFill?: boolean; reloadFill?: boolean };
+  game?: GameInfo;
   /** naprawa na poziomie („I”…„IV”): koszt i ile przywraca („+50”, punkty paska wytrzymałości) */
   repair?: Record<string, { in: Qty[]; dur: string }>;
   /** statystyka -> wartości jak na wiki: jedna (wszystkie poziomy) albo po jednej na poziom (null: wiki nie podaje) */

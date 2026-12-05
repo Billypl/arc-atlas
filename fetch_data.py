@@ -624,8 +624,9 @@ def merge_gamedata(weapons: dict, game: dict) -> None:
     """Dokłada do statystyk z wiki wartości z plików gry (gamedata.json z tools/datamine).
 
     Wytrzymałość z gry zastępuje wiki: to dokładne zużycie na strzał dla każdego poziomu z bieżącej łatki.
-    Szybkostrzelność, magazynek i przeładowanie w plikach to wartości bazowe (zwykle poziomu II, poziomy
-    zmienia kod gry), więc z gry uzupełniamy tylko to, czego wiki nie podaje.
+    Szybkostrzelność, magazynek i przeładowanie na poziomach (g["lv"]) wyliczamy z zestawów jakości,
+    ale ich interpretacja jest nasza, więc z gry uzupełniamy tylko to, czego wiki nie podaje.
+    Odrzut, rozrzut i wartości na poziomach trafiają do w["game"] (sekcja „Z plików gry”).
     """
     ver = game.get("version")
     for name, g in (game.get("weapons") or {}).items():
@@ -633,21 +634,44 @@ def merge_gamedata(weapons: dict, game: dict) -> None:
         if not w:
             continue
         st = w.setdefault("stats", {})
+        lv = g.get("lv") or {}
         extra = {"ver": ver}
         if g.get("shots"):
             st["durability"] = [str(x) for x in g["shots"]]
             extra["burn"] = g.get("burn")
         # wiki bez RPM (Hullcracker „20.3”: liczba z paska w grze)
         if not re.search(r"rpm", w.get("rpm") or "", re.I) and g.get("rpm"):
-            w["rpm"] = f"{g['rpm']:g} RPM"
-            extra["rpmFill"] = True
-        if not st.get("reloadtime") and not g.get("loop") and (g.get("reloadLv") or g.get("reload")):
-            st["reloadtime"] = [f"{x:g}s" for x in (g.get("reloadLv") or [g["reload"]])]
+            if lv.get("rpm") and not any(re.search(r"rpm", x or "", re.I) for x in st.get("firerate") or []):
+                st["firerate"] = [f"{x:g} RPM" for x in lv["rpm"]]
+                w["rpm"] = st["firerate"][0]
+            else:
+                w["rpm"] = f"{g['rpm']:g} RPM"
+                extra["rpmFill"] = True
+        rl = lv.get("reload") or ([g["reload"]] if g.get("reload") else None)
+        if not st.get("reloadtime") and not g.get("loop") and rl:
+            st["reloadtime"] = [f"{x:g}s" for x in rl]
             extra["reloadFill"] = True
-        for k in ("falloff", "rpm", "burst"):
+        for k in ("falloff", "rpm", "burst", "lv", "recoil", "disp"):
             if g.get(k) is not None:
                 extra[k] = g[k]
         w["game"] = extra
+
+
+def merge_gamedata_mods(mods: list, game: dict) -> None:
+    """Poprawia opisy modów, które pliki gry rozstrzygają.
+
+    Muzzle Brake III na wiki: „25% Reduced Horizontal Recoil Control”. W grze to ten sam mnożnik
+    odrzutu co na niższych poziomach (×0,75), więc to zwykłe zmniejszenie odrzutu.
+    """
+    gm = game.get("mods") or {}
+    for m in mods:
+        delta = (gm.get(m.get("name")) or {}).get("mods") or {}
+        fx = []
+        for e in m.get("fx") or []:
+            k = re.match(r"(\d+(?:\.\d+)?)% Reduced (Horizontal|Vertical) Recoil Control$", e)
+            mul = (delta.get(f"{k.group(2)}Recoil") or {}).get("AddMultiply") if k else None
+            fx.append(e[: -len(" Control")] if mul is not None and abs((1 - mul) * 100 - float(k.group(1))) < 0.5 else e)
+        m["fx"] = fx
 
 
 def main():
@@ -751,12 +775,15 @@ def main():
         weapons = {}
     # Dane z plików gry (tools/datamine/extract.py); bez nich zostaje sama wiki.
     gpath = Path(__file__).with_name("gamedata.json")
-    if weapons and gpath.exists():
-        merge_gamedata(weapons, json.loads(gpath.read_text(encoding="utf-8")))
+    game = json.loads(gpath.read_text(encoding="utf-8")) if gpath.exists() else {}
+    if weapons and game:
+        merge_gamedata(weapons, game)
 
     # Mody broni: slot, efekty i bronie, do których pasują (nazwy broni bez poziomu, np. „Kettle”).
     print("weapon mods…")
     mods = parse_mods(cargo("weaponMods", "name,slot,function,compatible_weapons"))
+    if game:
+        merge_gamedata_mods(mods, game)
 
     # Strony przedmiotów: skąd wypadają (sekcja „Sources”) i, dla przedmiotów badawczych, ile dają punktów badań
     # ({{Price|1000|Research Points}} albo zwykły tekst „grants 150 Research Points”). Wszystkie strony idą

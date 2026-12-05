@@ -5,7 +5,7 @@
 // z oznaczeniem, czy to zaleta, czy wada.
 import { LOWER_FX, LOWER_KEYS, STAT_KEYS, computeStats, levelOf, type Modifier, type Source, type StatKey, type StatRow, type Warn } from "../calc/loadout";
 import { weaponBase } from "../data/index";
-import type { Amp, AmpFx, Mod, Qty, WeaponInfo } from "../data/types";
+import type { Amp, AmpFx, GameLvKey, Mod, Qty, WeaponInfo } from "../data/types";
 import { slug } from "../data/util";
 import { numLocale, t, tn } from "../i18n";
 import { ampLink } from "./amp";
@@ -364,21 +364,65 @@ function falloffText(f: [number, number][]): string {
   for (let i = j + 1; i < f.length; i++) if (!same(f[i - 1][1], f[i][1])) out.push(t("gear.game.from", { m: fmt(f[i][0]), x: x(f[i][1]) }));
   return out.join(" → ");
 }
+const deg = (x: number): string => `${fmt(x)}°`;
+// wiersze tabeli poziomów: klucz w game.lv, statystyka do porównania z wiki, format
+const GAME_LV: { k: GameLvKey; stat?: StatKey; f: (x: number) => string }[] = [
+  { k: "rpm", stat: "firerate", f: x => fmt(x) },
+  { k: "mag", stat: "magsize", f: x => fmt(x) },
+  { k: "reload", stat: "reloadtime", f: x => `${fmt(x)} s` },
+  ...(["hrecoil", "dispGain", "dispMax", "dispRec", "cooldown"] as const).map(k => ({ k, f: (x: number) => `×${fmt(x)}` })),
+];
 function gameSection(c: Ctx, levels: string[]): string {
   const g = c.info!.game!;
-  const rows: string[] = [];
-  if (g.falloff?.length) rows.push(`<tr><th scope="row">${t("gear.game.falloff")}</th><td>${falloffText(g.falloff)}</td></tr>`);
-  if (g.burn?.length) {
-    const romans = levels.length > 1 ? levels.map(n => n.slice(c.base.length + 1)) : [""];
-    rows.push(`<tr><th scope="row">${t("gear.game.burn")}</th><td>${g.burn.map((b, i) => `<span class="nw">${romans[i] ? `<span class="m">${esc(romans[i])}</span> ` : ""}${pct(b, 3)}</span>`).join(" · ")}</td></tr>`);
+  const kv: string[] = [];
+  const row = (label: string, html: string) => kv.push(`<tr><th scope="row">${label}</th><td>${html}</td></tr>`);
+  if (g.falloff?.length) row(t("gear.game.falloff"), falloffText(g.falloff));
+  if (g.burst && g.burst > 1 && g.rpm) row(t("gear.game.burst"), t("gear.game.burstV", { n: g.burst, rpm: fmt(g.rpm) }));
+  const r = g.recoil;
+  if (r) {
+    const parts = [t(r.n > 1 ? "gear.game.recoilV" : "gear.game.recoilV1", { v: deg(r.v), n: r.n }), t("gear.game.recoilH", { h: deg(r.h) })];
+    if (r.ads != null) parts.push(t("gear.game.ads", { x: fmt(r.ads) }));
+    row(t("gear.game.recoil"), parts.map(x => `<span class="nw">${x}</span>`).join(" · "));
   }
-  if (g.burst && g.burst > 1 && g.rpm) rows.push(`<tr><th scope="row">${t("gear.game.burst")}</th><td>${t("gear.game.burstV", { n: g.burst, rpm: fmt(g.rpm) })}</td></tr>`);
-  if (!rows.length) return "";
+  const d = g.disp;
+  if (d) {
+    const pose: [string, number | undefined][] = [["stand", d.stand], ["crouch", d.crouch], ["move", d.move !== d.stand ? d.move : undefined], ["sprint", d.sprint]];
+    const hip = pose.filter(([, v]) => v != null).map(([k, v]) => `<span class="nw">${t(`gear.game.pose.${k}` as "gear.game.pose.stand")} ${deg(v!)}</span>`);
+    if (hip.length) row(t("gear.game.hip"), hip.join(" · "));
+    const fire: string[] = [];
+    if (d.gain != null) fire.push(t("gear.game.gain", { x: deg(d.gain) }));
+    if (d.max != null) fire.push(t("gear.game.max", { x: deg(d.max) }));
+    if (d.rec != null) fire.push(t("gear.game.rec", { x: fmt(d.rec) }));
+    if (d.ads != null) fire.push(t("gear.game.ads", { x: fmt(d.ads) }));
+    if (fire.length) row(t("gear.game.fire"), fire.map(x => `<span class="nw">${x}</span>`).join(" · "));
+  }
+  // poziomy I–IV (V ma te same zestawy co IV, więc go nie powtarzamy)
+  const cols = levels.length > 1 ? levels.map(name => ({ name, lv: levelOf(name), roman: name.slice(c.base.length + 1) })).filter(x => x.lv >= 1 && x.lv <= 4) : [];
+  const lvRows: string[] = [];
+  if (cols.length) {
+    const res = cols.map(x => computeStats(c.info!, x.lv, c.levels, []));
+    const cell = (i: number, html: string) => `<td class="num${cols[i].name === c.n ? " cur" : ""}">${html}</td>`;
+    if (g.burn?.length) lvRows.push(`<tr><th scope="row">${t("gear.game.burn")}</th>${cols.map((x, i) => cell(i, g.burn![x.lv - 1] != null ? pct(g.burn![x.lv - 1], 3) : "—")).join("")}</tr>`);
+    for (const { k, stat, f } of GAME_LV) {
+      const vals = g.lv?.[k];
+      if (!vals?.length) continue;
+      lvRows.push(`<tr><th scope="row">${t(`gear.game.lv.${k}` as "gear.game.lv.rpm")}</th>${cols.map((x, i) => {
+        const v = vals[x.lv - 1];
+        if (v == null) return cell(i, "—");
+        // inna wartość na wiki (to, co liczy panel obok): gwiazdka z wartością wiki
+        const w = stat ? res[i].rows.find(rw => rw.key === stat)?.base : null;
+        const off = w != null && Math.abs(w - v) > Math.max(0.05, Math.abs(v) * 0.01);
+        return cell(i, `${f(v)}${off ? `<span class="lo-w" title="${esc(t("gear.game.wiki", { x: fmt(w) }))}">*</span>` : ""}`);
+      }).join("")}</tr>`);
+    }
+  } else if (g.burn?.length) row(t("gear.game.burn"), pct(g.burn[0], 3));
+  if (!kv.length && !lvRows.length) return "";
+  const lvTable = lvRows.length ? `<div class="tblwrap"><table class="gtiers"><thead><tr><th>${t("gear.up.level")}</th>${cols.map(x => `<th class="num${x.name === c.n ? " cur" : ""}">${esc(x.roman || x.name)}</th>`).join("")}</tr></thead><tbody>${lvRows.join("")}</tbody></table></div>
+    <p class="sub">${t("gear.game.lvNote")}</p>` : "";
   return `<section class="sec gsec" aria-labelledby="g-game"><h2 id="g-game">${t("gear.game")}</h2>
     <p class="sub">${t("gear.game.sub", { ver: esc(g.ver || "?") })}</p>
-    <div class="tblwrap"><table class="gtiers"><tbody>${rows.join("")}</tbody></table></div></section>`;
+    ${kv.length ? `<div class="tblwrap"><table class="gtiers"><tbody>${kv.join("")}</tbody></table></div>` : ""}${lvTable}</section>`;
 }
-
 // Co daje każdy poziom (statystyki z wiki i bonusy z ulepszeń), ile kosztuje ulepszenie z poprzedniego
 // i naprawa. „Dodaj” wrzuca broń na tym poziomie do Listy; Lista sama rozpisuje poprzednie poziomy.
 // pasek ma zawsze 100 pkt: ulepszenia zmniejszają zużycie na strzał (pliki gry), a nie wydłużają pasek
