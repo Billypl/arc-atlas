@@ -11,3 +11,16 @@ Czyta paczki gry z dysku przez CUE4Parse. Gra nie musi działać, więc anti-che
 4. `python3 ../../fetch_data.py` dołoży te dane do `data.json`.
 
 Inne tryby: `dotnet run -- list <regex>` wypisuje ścieżki, a `dotnet run -- raw <regex>` zapisuje pliki ini, json i podobne bez zmian.
+
+## Skąd biorą się liczby
+
+- **Bytecode blueprintów** (`provider.ReadScriptData = true`, dekompilacja w `kismet.py`) to źródło prawdy dla:
+  - zestawów jakości (`BP_WeaponQualitySet_*` → `ModifyAttributes`): która tablica idzie do której statystyki i jaką
+    operacją (`Add` / `AddMult` / `Multiply`). Zestaw nieużyty przez funkcję (Vulcano „Clip Size”) nic nie zmienia;
+  - modów i amplifikacji (`ModifyWeaponAttributes`). `BakedModifiersDelta` to zapisany wynik tej funkcji, ale przy
+    części amplifikacji nieaktualny (Bettina Bigger Mag: brak +15 magazynku).
+- **Opis w grze** amplifikacji: `DA_Upgrade_*` → `ItemEffectData` (to samo kopiuje wiki).
+- **Kombinacje amplifikacji** (`Ascended/Permutations/BP_Item_*`): mnożnik pancerza ARC, rozmiar serii, śrut, tryb
+  przeładowania – efekty, których nie ma w `ModifyWeaponAttributes`.
+- `PioneerGame/Script/PrecompiledScript.Cache` (AngelScript) jest zaszyfrowany osobnym kluczem: logika z klas
+  AngelScript (np. wytrzymałość Bantama i Stiletto, bonus wytrzymałości poziomu V) nie jest dostępna.

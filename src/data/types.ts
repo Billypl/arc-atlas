@@ -107,6 +107,9 @@ export interface AmpFx {
   fx: string[];
   /** amplifikacje albo sloty modów („Magazine Mod”), których nie da się z nią połączyć */
   conflicts: string[];
+  /** z kodu gry: linie opisu, które kod liczy inaczej ([opis w grze, wartość z kodu], fx ma już wartość z kodu)
+   *  i efekty, których opis nie wymienia (poza kalkulatorem) */
+  game?: { changed?: [string, string][]; hidden?: string[] };
 }
 
 /** Strona broni na wiki (infobox i bonusy z ulepszeń), klucz: broń bez poziomu („Kettle”). */
@@ -121,14 +124,15 @@ export interface GameInfo {
   burst?: number;
   rpmFill?: boolean;
   reloadFill?: boolean;
-  /** wartości na poziomach I–IV: rpm, mag, reload (s) albo mnożniki (hrecoil, dispGain, dispMax, dispRec, cooldown) */
+  /** wartości na poziomach I–IV tak, jak liczy je gra: rpm, mag, reload (s), dispRec; mnożniki (hrecoil, dispGain,
+   *  dispMax); przesunięcia względem bazy (cooldown w s, velocity w m/s) */
   lv?: Partial<Record<GameLvKey, number[]>>;
   /** odrzut: pionowo v° w n strzałach, poziomo do h°, celując × ads */
   recoil?: { v: number; n: number; h: number; ads?: number };
   /** rozrzut (°): z biodra w postawach, celując × ads, przyrost na strzał, maksimum, powrót °/s */
   disp?: { stand?: number; crouch?: number; move?: number; sprint?: number; ads?: number; gain?: number; max?: number; rec?: number };
 }
-export type GameLvKey = "rpm" | "mag" | "reload" | "hrecoil" | "dispGain" | "dispMax" | "dispRec" | "cooldown";
+export type GameLvKey = "rpm" | "mag" | "reload" | "hrecoil" | "dispGain" | "dispMax" | "dispRec" | "cooldown" | "velocity";
 
 export interface WeaponInfo {
   type?: string;

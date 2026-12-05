@@ -11,7 +11,7 @@ export type StatKey = (typeof STAT_KEYS)[number];
 /** Statystyki, w których mniej znaczy lepiej (kolor zmiany). */
 export const LOWER_KEYS = new Set<StatKey>(["reloadtime", "weight"]);
 /** Efekty w brzmieniu wiki, w których mniej znaczy lepiej (odrzut, rozrzut, hałas, czasy). */
-export const LOWER_FX = /recoil|dispersion|noise|burn rate|equip time|recovery|reload time|bolt action time/i;
+export const LOWER_FX = /recoil|dispersion|noise|burn rate|equip time|recovery|reload time|bolt action time|cooldown/i;
 
 // Które efekty zmieniają statystykę z infoboksu. Reszta (odrzut, prędkość pocisku…) to tylko modyfikatory:
 // wiki nie podaje ich wartości bazowych.

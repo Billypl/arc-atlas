@@ -38,11 +38,16 @@ export function parseFx(s: string): Fx {
 const fxItem = (f: Fx): string => f.good === null
   ? `<li class="fx">${esc(f.stat)}</li>`
   : `<li class="fx ${f.good ? "up" : "dn"}" title="${esc(f.good ? t("gear.fx.good") : t("gear.fx.bad"))}"><span class="fxm" aria-hidden="true"></span><b>${esc(f.val)}</b> ${esc(f.stat)}<span class="vh">, ${esc(f.good ? t("gear.fx.good") : t("gear.fx.bad"))}</span></li>`;
-/** Lista efektów: najpierw zalety, potem wady (kolejność z wiki w obrębie grupy). */
-export function fxList(fx: string[]): string {
+/** Lista efektów: najpierw zalety, potem wady (kolejność z wiki w obrębie grupy).
+ *  `shown`: efekt -> inny opis w grze (wartość pochodzi z kodu gry), dopisek z gwiazdką. */
+export function fxList(fx: string[], shown?: Map<string, string>): string {
   if (!fx.length) return "";
   const p = fx.map(parseFx), rank = (f: Fx) => f.good === true ? 0 : f.good === null ? 1 : 2;
-  return `<ul class="fxs">${p.map((f, i) => [f, i] as const).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([f]) => fxItem(f)).join("")}</ul>`;
+  const item = (f: Fx, i: number) => {
+    const s = shown?.get(fx[i]);
+    return s ? fxItem(f).replace(/<\/li>$/, `<span class="lo-w" title="${esc(t("gear.amp.shown", { x: s }))}">*</span></li>`) : fxItem(f);
+  };
+  return `<ul class="fxs">${p.map((f, i) => [f, i] as const).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([f, i]) => item(f, i)).join("")}</ul>`;
 }
 
 /* ---------- slots ---------- */
@@ -338,7 +343,8 @@ function renderWeapon(n: string): string {
       return `<li class="gamp${isV && isOn(s, "amp", a.amp) ? " on" : ""}"${isV ? ` data-pv="amp" data-name="${esc(a.amp)}"` : ""}>
         <div class="gamp-h"><h3><a class="wl" href="#amp-${slug(a.amp)}">${esc(a.amp)}</a></h3><div class="lo-act">${eqBtn(c, "amp", a.amp)}</div></div>
         ${a.desc ? `<p class="gdesc">${esc(a.desc)}</p>` : ""}
-        ${fxList(a.fx) || `<p class="note">${t("gear.noFxAmp")}</p>`}
+        ${fxList(a.fx, new Map((a.game?.changed || []).map(([shown, code]) => [code, shown]))) || `<p class="note">${t("gear.noFxAmp")}</p>`}
+        ${a.game?.hidden?.length ? `<p class="gcode">${t("gear.amp.hidden")}</p>${fxList(a.game.hidden)}` : ""}
         <p class="gmeta">${meta.join("")}</p></li>`;
     };
     main.push(`<section class="sec gsec" aria-labelledby="g-amps"><h2 id="g-amps">${t("gear.amps")}</h2>
@@ -370,7 +376,11 @@ const GAME_LV: { k: GameLvKey; stat?: StatKey; f: (x: number) => string }[] = [
   { k: "rpm", stat: "firerate", f: x => fmt(x) },
   { k: "mag", stat: "magsize", f: x => fmt(x) },
   { k: "reload", stat: "reloadtime", f: x => `${fmt(x)} s` },
-  ...(["hrecoil", "dispGain", "dispMax", "dispRec", "cooldown"] as const).map(k => ({ k, f: (x: number) => `×${fmt(x)}` })),
+  ...(["hrecoil", "dispGain", "dispMax"] as const).map(k => ({ k, f: (x: number) => `×${fmt(x)}` })),
+  { k: "dispRec", f: x => fmt(x) },
+  // przesunięcia względem wartości bazowej (poziom II), bez bazy w plikach
+  { k: "cooldown", f: x => x ? `${x > 0 ? "+" : "−"}${fmt(Math.abs(x))} s` : "0" },
+  { k: "velocity", f: x => x ? `${x > 0 ? "+" : "−"}${fmt(Math.abs(x))} m/s` : "0" },
 ];
 function gameSection(c: Ctx, levels: string[]): string {
   const g = c.info!.game!;

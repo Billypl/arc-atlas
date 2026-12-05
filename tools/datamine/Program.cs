@@ -20,6 +20,7 @@ await ZlibHelper.InitializeAsync(Root("keys/" + ZlibHelper.DllName));
 
 var provider = new TheiaFileProvider(paks, SearchOption.TopDirectoryOnly, new VersionContainer(EGame.GAME_ArcRaiders), StringComparer.OrdinalIgnoreCase);
 provider.MappingsContainer = new FileUsmapTypeMappingsProvider(Root("keys/ArcRaiders.usmap"));
+provider.ReadScriptData = true; // bytecode funkcji blueprintów (np. ModifyWeaponAttributes amplifikacji)
 provider.Initialize();
 var key = File.ReadAllText(Root("keys/aes.txt")).Trim();
 if (!key.StartsWith("0x")) key = "0x" + key;

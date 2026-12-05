@@ -536,6 +536,7 @@ svg.dim .me.hv { stroke: var(--ink); stroke-opacity: .8; stroke-width: 1.6; stro
 .gamp h3 { font-size: var(--fs-lg); font-weight: 900; font-stretch: var(--wd-cond); text-transform: uppercase; letter-spacing: .015em; line-height: 1.1; }
 .gamp h3 .wl { text-decoration-color: var(--line-strong); }
 .gdesc { color: var(--muted); font-size: var(--fs-sm); max-width: 60ch; }
+.gcode { color: var(--muted); font-size: var(--fs-sm); }
 .gmeta { display: grid; gap: 4px; font-size: var(--fs-sm); padding-top: var(--s-2); border-top: 1px solid var(--line); }
 .gmeta b { font-weight: 700; color: var(--muted); }
 .gmeta .gm-x .wl, .gslotc { font-weight: 700; }

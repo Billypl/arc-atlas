@@ -657,6 +657,28 @@ def merge_gamedata(weapons: dict, game: dict) -> None:
         w["game"] = extra
 
 
+def merge_gamedata_amps(ampfx: list, game: dict) -> None:
+    """Efekty amplifikacji według kodu gry (ModifyWeaponAttributes, tools/datamine).
+
+    Linia opisu, którą kod liczy inaczej (Rattler Drum Mag: opis +30% maks. rozrzutu, kod +50%), dostaje wartość
+    z kodu: kalkulator liczy to, co gra robi. a["game"]["changed"] trzyma pary [opis, kod] do pokazania w UI.
+    Efekty, których opis nie wymienia, idą do a["game"]["hidden"] i nie trafiają do kalkulatora.
+    """
+    gw = game.get("weapons") or {}
+    for a in ampfx:
+        base = re.sub(r"\s+V$", "", a.get("weapon") or "")
+        ga = ((gw.get(base) or {}).get("amps") or {}).get(a.get("amp"))
+        if not ga:
+            continue
+        changed = [c for c in ga.get("changed") or [] if c[0] in a["fx"] or c[1] in a["fx"]]
+        a["fx"] = [next((c[1] for c in changed if c[0] == x), x) for x in a["fx"]]
+        extra = {k: v for k, v in (("changed", changed), ("hidden", ga.get("hidden"))) if v}
+        if extra:
+            a["game"] = extra
+        else:
+            a.pop("game", None)
+
+
 def merge_gamedata_mods(mods: list, game: dict) -> None:
     """Poprawia opisy modów, które pliki gry rozstrzygają.
 
@@ -828,6 +850,8 @@ def main():
     if not ampfx:
         ampfx = prev.get("ampfx", [])
         print(f"UWAGA: nie znalazłem efektów amplifikacji, zostawiam poprzednie ({len(ampfx)}).")
+    if game:
+        merge_gamedata_amps(ampfx, game)
     if not amps:
         amps = prev.get("amps", [])
         levels = [[r["out"], r["in"][0][0]] for r in prev.get("recipes", []) if r.get("amplified")]

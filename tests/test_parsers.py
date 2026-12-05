@@ -383,6 +383,24 @@ class GameData(unittest.TestCase):
         self.assertEqual(hc["rpm"], "34 RPM")
         self.assertNotIn("rpmFill", hc["game"])
 
+    def test_amps(self):
+        game = {"weapons": {"Rattler": {"amps": {"Drum Mag": {
+            "changed": [["30% Increased Max Shot Dispersion", "50% Increased Max Shot Dispersion"]],
+            "hidden": ["+2s Reload Time"]}}}}}
+        ampfx = [{"weapon": "Rattler V", "amp": "Drum Mag", "fx": ["+40 Magazine Size", "30% Increased Max Shot Dispersion"]},
+                 {"weapon": "Rattler V", "amp": "Inna", "fx": ["+1 X"]}]
+        f.merge_gamedata_amps(ampfx, game)
+        a = ampfx[0]
+        # wartość z kodu zastępuje opis, para [opis, kod] i ukryte efekty idą do UI
+        self.assertEqual(a["fx"], ["+40 Magazine Size", "50% Increased Max Shot Dispersion"])
+        self.assertEqual(a["game"]["changed"], [["30% Increased Max Shot Dispersion", "50% Increased Max Shot Dispersion"]])
+        self.assertEqual(a["game"]["hidden"], ["+2s Reload Time"])
+        self.assertNotIn("game", ampfx[1])
+        # drugi raz (poprzednie data.json) nic nie psuje
+        f.merge_gamedata_amps(ampfx, game)
+        self.assertEqual(a["fx"], ["+40 Magazine Size", "50% Increased Max Shot Dispersion"])
+        self.assertEqual(len(a["game"]["changed"]), 1)
+
     def test_mods(self):
         game = {"mods": {"Muzzle Brake III": {"mods": {"HorizontalRecoil": {"AddMultiply": 0.75}, "VerticalRecoil": {"AddMultiply": 0.75}}}}}
         mods = [{"name": "Muzzle Brake III", "fx": ["25% Reduced Horizontal Recoil Control", "25% Reduced Vertical Recoil Control", "20% Increased Durability Burn Rate"]},

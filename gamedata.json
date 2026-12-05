@@ -48,20 +48,6 @@
    "equip": 1.2,
    "unequip": 0.52,
    "weight": 11.0,
-   "lv": {
-    "reload": [
-     3.75,
-     3.25,
-     2.75,
-     2.25
-    ],
-    "hrecoil": [
-     1.2,
-     1.0,
-     0.8,
-     0.6
-    ]
-   },
    "recoil": {
     "v": 10.0,
     "n": 28,
@@ -77,6 +63,20 @@
     "gain": 0.5,
     "max": 6.0,
     "rec": 3.12
+   },
+   "lv": {
+    "reload": [
+     3.75,
+     3.25,
+     2.75,
+     2.25
+    ],
+    "hrecoil": [
+     1.2,
+     1.0,
+     0.8,
+     0.6
+    ]
    }
   },
   "Arpeggio": {
@@ -121,20 +121,6 @@
    "equip": 1.0,
    "unequip": 0.48,
    "weight": 6.0,
-   "lv": {
-    "reload": [
-     4.0,
-     3.5,
-     3.0,
-     2.5
-    ],
-    "cooldown": [
-     1.1,
-     1.0,
-     0.9,
-     0.8
-    ]
-   },
    "recoil": {
     "v": 6.5,
     "n": 24,
@@ -149,6 +135,21 @@
     "gain": 0.6,
     "max": 6.0,
     "rec": 3.0
+   },
+   "lv": {
+    "cooldown": [
+     0.1,
+     0.0,
+     -0.1,
+     -0.2
+    ],
+    "cooldownAdd": true,
+    "reload": [
+     4.0,
+     3.5,
+     3.0,
+     2.5
+    ]
    }
   },
   "Bettina": {
@@ -194,20 +195,6 @@
    "equip": 1.2,
    "unequip": 0.52,
    "weight": 11.0,
-   "lv": {
-    "rpm": [
-     270.0,
-     285.0,
-     300.0,
-     315.0
-    ],
-    "reload": [
-     4.5,
-     4.0,
-     3.5,
-     3.0
-    ]
-   },
    "recoil": {
     "v": 10.0,
     "n": 20,
@@ -223,6 +210,67 @@
     "gain": 0.3,
     "max": 6.0,
     "rec": 2.5
+   },
+   "lv": {
+    "reload": [
+     4.5,
+     4.0,
+     3.5,
+     3.0
+    ],
+    "rpm": [
+     270.0,
+     285.0,
+     300.0,
+     315.0
+    ]
+   },
+   "amps": {
+    "Bigger Mag": {
+     "shown": [
+      "+15 Magazine Size"
+     ],
+     "code": [
+      "+15 Magazine Size"
+     ]
+    },
+    "Semi-Auto": {
+     "shown": [
+      "+3 Base Damage",
+      "20% Reduced Max Shot Dispersion",
+      "20% Reduced Fire Rate"
+     ],
+     "code": [
+      "+3 Base Damage",
+      "80% Increased Per-Shot Dispersion",
+      "20% Reduced Max Shot Dispersion",
+      "100% Increased Dispersion Recovery Time",
+      "20% Increased Recoil Recovery Duration",
+      "20% Reduced Fire Rate"
+     ],
+     "hidden": [
+      "80% Increased Per-Shot Dispersion",
+      "100% Increased Dispersion Recovery Time",
+      "20% Increased Recoil Recovery Duration"
+     ]
+    },
+    "X-Rounds": {
+     "shown": [
+      "+3 Base Damage",
+      "25% Increased Damage vs ARC Armor",
+      "20% Increased Vertical Recoil",
+      "20% Increased Horizontal Recoil",
+      "30% Reduced Bullet Velocity",
+      "-4 Magazine Size"
+     ],
+     "code": [
+      "+3 Base Damage",
+      "30% Reduced Bullet Velocity",
+      "20% Increased Vertical Recoil",
+      "20% Increased Horizontal Recoil",
+      "-4 Magazine Size"
+     ]
+    }
    }
   },
   "Rattler": {
@@ -267,14 +315,6 @@
    "equip": 1.0,
    "unequip": 0.44,
    "weight": 6.0,
-   "lv": {
-    "mag": [
-     12,
-     16,
-     20,
-     24
-    ]
-   },
    "recoil": {
     "v": 2.5,
     "n": 15,
@@ -290,6 +330,50 @@
     "gain": 0.6,
     "max": 6.0,
     "rec": 3.75
+   },
+   "lv": {
+    "mag": [
+     12,
+     16,
+     20,
+     24
+    ]
+   },
+   "amps": {
+    "Drum Mag": {
+     "shown": [
+      "+40 Magazine Size",
+      "50% Increased Vertical Recoil",
+      "50% Increased Horizontal Recoil",
+      "30% Increased Max Shot Dispersion",
+      "30% Increased Base Dispersion",
+      "30% Increased ADS Dispersion",
+      "10% Reduced ADS Speed"
+     ],
+     "code": [
+      "+40 Magazine Size",
+      "10% Reduced ADS Speed",
+      "30% Increased ADS Dispersion",
+      "30% Increased Base Dispersion",
+      "50% Increased Max Shot Dispersion",
+      "50% Increased Vertical Recoil",
+      "50% Increased Horizontal Recoil"
+     ],
+     "changed": [
+      [
+       "30% Increased Max Shot Dispersion",
+       "50% Increased Max Shot Dispersion"
+      ]
+     ]
+    },
+    "More Reload": {
+     "shown": [
+      "+2 Bullets Loaded at a time"
+     ],
+     "code": [
+      "+2 Bullets Loaded at a time"
+     ]
+    }
    }
   },
   "Kettle": {
@@ -339,14 +423,6 @@
    "equip": 1.0,
    "unequip": 0.4,
    "weight": 7.0,
-   "lv": {
-    "reload": [
-     5.0,
-     4.5,
-     4.0,
-     3.5
-    ]
-   },
    "recoil": {
     "v": 10.0,
     "n": 28,
@@ -362,6 +438,68 @@
     "gain": 0.8,
     "max": 6.0,
     "rec": 3.5
+   },
+   "lv": {
+    "reload": [
+     5.0,
+     4.5,
+     4.0,
+     3.5
+    ],
+    "velocity": [
+     -80.0,
+     0.0,
+     80.0,
+     160.0
+    ],
+    "velocityAdd": true
+   },
+   "amps": {
+    "Anti-Shield": {
+     "shown": [
+      "100% Increased Damage vs Raider Shields",
+      "-2 Base Damage"
+     ],
+     "code": [
+      "-2 Base Damage",
+      "+1.5 Damage vs Raider Shields"
+     ]
+    },
+    "Full-Auto": {
+     "shown": [
+      "15% Increased Fire Rate",
+      "20% Reduced Headshot Damage Multiplier",
+      "30% Increased Vertical Recoil",
+      "30% Increased Horizontal Recoil",
+      "30% Increased Max Shot Dispersion"
+     ],
+     "code": [
+      "20% Reduced Headshot Damage Multiplier",
+      "30% Increased Max Shot Dispersion",
+      "30% Increased Vertical Recoil",
+      "30% Increased Horizontal Recoil",
+      "15% Increased Fire Rate"
+     ]
+    },
+    "X-Rounds": {
+     "shown": [
+      "+6.5 Base Damage",
+      "400% Increased Damage vs ARC Armor",
+      "15% Increased Vertical Recoil",
+      "15% Increased Horizontal Recoil",
+      "30% Reduced Bullet Velocity",
+      "20% Reduced Fire Rate",
+      "-4 Magazine Size"
+     ],
+     "code": [
+      "+6.5 Base Damage",
+      "30% Reduced Bullet Velocity",
+      "15% Increased Vertical Recoil",
+      "15% Increased Horizontal Recoil",
+      "-4 Magazine Size",
+      "20% Reduced Fire Rate"
+     ]
+    }
    }
   },
   "Ferro": {
@@ -411,14 +549,6 @@
    "equip": 1.3,
    "unequip": 0.7,
    "weight": 8.0,
-   "lv": {
-    "reload": [
-     2.875,
-     2.5,
-     2.125,
-     1.75
-    ]
-   },
    "recoil": {
     "v": 8.0,
     "n": 1,
@@ -434,6 +564,14 @@
     "gain": 2.0,
     "max": 10.0,
     "rec": 4.0
+   },
+   "lv": {
+    "reload": [
+     2.875,
+     2.5,
+     2.125,
+     1.75
+    ]
    }
   },
   "Aphelion": {
@@ -488,6 +626,39 @@
     "gain": 0.35,
     "max": 8.0,
     "rec": 3.0
+   },
+   "amps": {
+    "Bigger Mag": {
+     "shown": [
+      "+6 Magazine Size"
+     ],
+     "code": [
+      "+6 Magazine Size"
+     ]
+    },
+    "Charged Burst": {
+     "shown": [
+      "+2 Max Projectiles in Burst",
+      "+2 Magazine Size",
+      "-2.5 Base Damage",
+      "60% Increased Vertical Recoil",
+      "60% Increased Horizontal Recoil"
+     ],
+     "code": [
+      "-2.5 Base Damage",
+      "60% Increased Vertical Recoil",
+      "60% Increased Horizontal Recoil",
+      "+2 Magazine Size"
+     ]
+    },
+    "Increased Burst": {
+     "shown": [
+      "+2 Max Projectiles in Burst"
+     ],
+     "code": [
+      "+2 Projectiles in Burst"
+     ]
+    }
    }
   },
   "Renegade": {
@@ -537,20 +708,6 @@
    "equip": 1.1,
    "unequip": 0.6,
    "weight": 10.0,
-   "lv": {
-    "rpm": [
-     45.0,
-     60.0,
-     75.0,
-     90.0
-    ],
-    "dispRec": [
-     1.2,
-     1.0,
-     0.8,
-     0.6
-    ]
-   },
    "recoil": {
     "v": 8.0,
     "n": 8,
@@ -566,6 +723,31 @@
     "gain": 2.0,
     "max": 10.0,
     "rec": 3.5
+   },
+   "lv": {
+    "dispRec": [
+     4.2,
+     3.5,
+     2.8,
+     2.1
+    ],
+    "rpm": [
+     45.0,
+     60.0,
+     75.0,
+     90.0
+    ]
+   },
+   "amps": {
+    "More Reload": {
+     "shown": [
+      "+1 Bullets Loaded at a time"
+     ],
+     "code": [
+      "+1 Bullets Loaded at a time"
+     ]
+    },
+    "Scoped": {}
    }
   },
   "Stiletto": {
@@ -595,26 +777,6 @@
    "equip": 0.65,
    "unequip": 0.55,
    "weight": 6.0,
-   "lv": {
-    "rpm": [
-     175.0,
-     190.0,
-     205.0,
-     220.0
-    ],
-    "mag": [
-     10,
-     12,
-     14,
-     16
-    ],
-    "reload": [
-     3.13,
-     2.8,
-     2.47,
-     2.14
-    ]
-   },
    "recoil": {
     "v": 6.0,
     "n": 1,
@@ -630,6 +792,26 @@
     "gain": 1.1,
     "max": 10.0,
     "rec": 2.0
+   },
+   "lv": {
+    "reload": [
+     3.13,
+     2.8,
+     2.47,
+     2.14
+    ],
+    "mag": [
+     10,
+     12,
+     14,
+     16
+    ],
+    "rpm": [
+     175.0,
+     190.0,
+     205.0,
+     220.0
+    ]
    }
   },
   "Bantam": {
@@ -659,38 +841,6 @@
    "equip": 0.65,
    "unequip": 0.4,
    "weight": 3.0,
-   "lv": {
-    "rpm": [
-     290.0,
-     300.0,
-     310.0,
-     320.0
-    ],
-    "reload": [
-     3.4,
-     2.9,
-     2.4,
-     1.9
-    ],
-    "dispRec": [
-     1.2,
-     1.0,
-     0.8,
-     0.6
-    ],
-    "dispGain": [
-     1.15,
-     1.0,
-     0.85,
-     0.7
-    ],
-    "dispMax": [
-     1.15,
-     1.0,
-     0.85,
-     0.7
-    ]
-   },
    "recoil": {
     "v": 6.5,
     "n": 8,
@@ -705,6 +855,26 @@
     "gain": 1.8,
     "max": 10.0,
     "rec": 3.0
+   },
+   "lv": {
+    "dispGain": [
+     1.15,
+     1.0,
+     0.85,
+     0.7
+    ],
+    "reload": [
+     3.4,
+     2.9,
+     2.4,
+     1.9
+    ],
+    "dispRec": [
+     3.2,
+     3.0,
+     2.8,
+     2.6
+    ]
    }
   },
   "Anvil": {
@@ -754,20 +924,6 @@
    "equip": 0.65,
    "unequip": 0.4,
    "weight": 5.0,
-   "lv": {
-    "rpm": [
-     40.0,
-     50.0,
-     60.0,
-     70.0
-    ],
-    "dispRec": [
-     1.25,
-     1.0,
-     0.75,
-     0.5
-    ]
-   },
    "recoil": {
     "v": 18.0,
     "n": 6,
@@ -783,6 +939,66 @@
     "gain": 4.0,
     "max": 10.0,
     "rec": 3.75
+   },
+   "lv": {
+    "rpm": [
+     40.0,
+     50.0,
+     60.0,
+     70.0
+    ],
+    "dispRec": [
+     4.0,
+     3.75,
+     3.5,
+     3.25
+    ]
+   },
+   "amps": {
+    "Anvil Splitter": {
+     "shown": [
+      "+3 Projectiles Per Shot",
+      "30% Reduced Base Dispersion",
+      "90% Reduced Dispersion Recovery Time",
+      "40% Increased ADS Dispersion",
+      "70% Reduced Projectile Damage",
+      "40% Reduced Headshot Damage Multiplier"
+     ],
+     "code": [
+      "70% Reduced Projectile Damage",
+      "200% Increased ADS Dispersion",
+      "100% Reduced Movement Dispersion",
+      "30% Reduced Base Dispersion",
+      "90% Reduced Dispersion Recovery Time",
+      "40% Reduced Headshot Damage Multiplier"
+     ],
+     "changed": [
+      [
+       "40% Increased ADS Dispersion",
+       "200% Increased ADS Dispersion"
+      ]
+     ],
+     "hidden": [
+      "100% Reduced Movement Dispersion"
+     ]
+    },
+    "X-Rounds": {
+     "shown": [
+      "+5 Base Damage",
+      "33% Increased Damage vs ARC Armor",
+      "10% Reduced Headshot Damage Multiplier",
+      "30% Increased Vertical Recoil",
+      "30% Increased Horizontal Recoil",
+      "50% Reduced Bullet Velocity"
+     ],
+     "code": [
+      "+5 Base Damage",
+      "50% Reduced Bullet Velocity",
+      "30% Increased Vertical Recoil",
+      "30% Increased Horizontal Recoil",
+      "10% Reduced Headshot Damage Multiplier"
+     ]
+    }
    }
   },
   "Torrente": {
@@ -827,20 +1043,6 @@
    "equip": 1.3,
    "unequip": 0.7,
    "weight": 12.0,
-   "lv": {
-    "mag": [
-     60,
-     70,
-     80,
-     90
-    ],
-    "reload": [
-     8.0,
-     7.0,
-     6.0,
-     5.0
-    ]
-   },
    "recoil": {
     "v": 2.5,
     "n": 1,
@@ -855,6 +1057,20 @@
     "gain": 0.05,
     "max": 8.0,
     "rec": 4.0
+   },
+   "lv": {
+    "reload": [
+     8.0,
+     7.0,
+     6.0,
+     5.0
+    ],
+    "mag": [
+     60,
+     70,
+     80,
+     90
+    ]
    }
   },
   "Burletta": {
@@ -902,14 +1118,6 @@
     ]
    ],
    "weight": 4.0,
-   "lv": {
-    "reload": [
-     3.0,
-     2.5,
-     2.0,
-     1.5
-    ]
-   },
    "recoil": {
     "v": 4.5,
     "n": 3,
@@ -923,6 +1131,85 @@
     "gain": 0.8,
     "max": 10.0,
     "rec": 2.0
+   },
+   "lv": {
+    "reload": [
+     3.0,
+     2.5,
+     2.0,
+     1.5
+    ]
+   },
+   "amps": {
+    "Burst Fire": {
+     "shown": [
+      "+2 Projectiles in Burst"
+     ],
+     "code": [
+      "80% Increased Fire Rate in Burst",
+      "+2 Projectiles in Burst",
+      "+0.25s Burst Cooldown"
+     ],
+     "hidden": [
+      "80% Increased Fire Rate in Burst",
+      "+0.25s Burst Cooldown"
+     ]
+    },
+    "Full-Auto": {
+     "shown": [
+      "60% Increased Fire Rate",
+      "-2 Base Damage",
+      "60% Reduced Headshot Damage Multiplier",
+      "50% Increased Vertical Recoil",
+      "50% Increased Horizontal Recoil",
+      "100% Increased Dispersion Recovery Time",
+      "50% Increased Base Dispersion",
+      "50% Increased ADS Dispersion"
+     ],
+     "code": [
+      "-2 Base Damage",
+      "50% Reduced ADS Dispersion",
+      "50% Increased Base Dispersion",
+      "200% Increased Max Shot Dispersion",
+      "200% Increased Dispersion Recovery Time",
+      "50% Increased Vertical Recoil",
+      "50% Increased Horizontal Recoil",
+      "60% Increased Fire Rate",
+      "40% Reduced Headshot Damage Multiplier"
+     ],
+     "changed": [
+      [
+       "50% Increased ADS Dispersion",
+       "50% Reduced ADS Dispersion"
+      ],
+      [
+       "100% Increased Dispersion Recovery Time",
+       "200% Increased Dispersion Recovery Time"
+      ],
+      [
+       "60% Reduced Headshot Damage Multiplier",
+       "40% Reduced Headshot Damage Multiplier"
+      ]
+     ],
+     "hidden": [
+      "200% Increased Max Shot Dispersion"
+     ]
+    },
+    "Increased Burst": {
+     "shown": [
+      "+2 Projectiles in Burst",
+      "+3 Magazine Size"
+     ],
+     "code": [
+      "40% Increased Fire Rate in Burst",
+      "+2 Projectiles in Burst",
+      "+3 Magazine Size"
+     ],
+     "hidden": [
+      "40% Increased Fire Rate in Burst"
+     ]
+    },
+    "Sprint Shooting": {}
    }
   },
   "Venator": {
@@ -971,20 +1258,6 @@
    "equip": 0.55,
    "unequip": 0.35,
    "weight": 5.0,
-   "lv": {
-    "rpm": [
-     225.0,
-     255.0,
-     285.0,
-     315.0
-    ],
-    "reload": [
-     3.5,
-     3.0,
-     2.5,
-     2.0
-    ]
-   },
    "recoil": {
     "v": 8.0,
     "n": 8,
@@ -999,6 +1272,20 @@
     "gain": 0.7,
     "max": 10.0,
     "rec": 2.0
+   },
+   "lv": {
+    "reload": [
+     3.5,
+     3.0,
+     2.5,
+     2.0
+    ],
+    "rpm": [
+     225.0,
+     255.0,
+     285.0,
+     315.0
+    ]
    }
   },
   "Hairpin": {
@@ -1048,20 +1335,6 @@
    "equip": 0.55,
    "unequip": 0.35,
    "weight": 3.0,
-   "lv": {
-    "rpm": [
-     55.5,
-     60.0,
-     64.5,
-     69.0
-    ],
-    "reload": [
-     3.0,
-     2.5,
-     2.0,
-     1.5
-    ]
-   },
    "recoil": {
     "v": 6.0,
     "n": 12,
@@ -1076,6 +1349,53 @@
     "gain": 2.0,
     "max": 10.0,
     "rec": 2.2
+   },
+   "lv": {
+    "reload": [
+     3.0,
+     2.5,
+     2.0,
+     1.5
+    ],
+    "rpm": [
+     55.5,
+     60.0,
+     64.5,
+     69.0
+    ]
+   },
+   "amps": {
+    "Semi-Auto": {
+     "shown": [
+      "150% Increased Fire Rate",
+      "20% Reduced Headshot Damage Multiplier",
+      "40% Increased Per-Shot Dispersion"
+     ],
+     "code": [
+      "20% Reduced Headshot Damage Multiplier",
+      "20% Increased Per-Shot Dispersion",
+      "100% Increased Max Shot Dispersion",
+      "150% Increased Fire Rate"
+     ],
+     "changed": [
+      [
+       "40% Increased Per-Shot Dispersion",
+       "20% Increased Per-Shot Dispersion"
+      ]
+     ],
+     "hidden": [
+      "100% Increased Max Shot Dispersion"
+     ]
+    },
+    "Sprint Shooting": {},
+    "Tracker Rounds": {
+     "shown": [
+      "+5s Tracking Duration"
+     ],
+     "code": [
+      "+5s Tracking Duration"
+     ]
+    }
    }
   },
   "Bobcat": {
@@ -1124,32 +1444,6 @@
    "equip": 0.65,
    "unequip": 0.5,
    "weight": 7.0,
-   "lv": {
-    "reload": [
-     3.5,
-     3.0,
-     2.5,
-     2.0
-    ],
-    "dispGain": [
-     1.2,
-     1.0,
-     0.8,
-     0.6
-    ],
-    "dispMax": [
-     1.15,
-     1.0,
-     0.85,
-     0.7
-    ],
-    "hrecoil": [
-     1.3,
-     1.15,
-     1.0,
-     0.85
-    ]
-   },
    "recoil": {
     "v": 5.0,
     "n": 16,
@@ -1165,6 +1459,26 @@
     "gain": 0.7,
     "max": 8.0,
     "rec": 3.2
+   },
+   "lv": {
+    "reload": [
+     3.5,
+     3.0,
+     2.5,
+     2.0
+    ],
+    "hrecoil": [
+     1.3,
+     1.15,
+     1.0,
+     0.85
+    ],
+    "dispMax": [
+     1.15,
+     1.0,
+     0.85,
+     0.7
+    ]
    }
   },
   "Stitcher": {
@@ -1214,20 +1528,6 @@
    "equip": 0.6,
    "unequip": 0.45,
    "weight": 5.0,
-   "lv": {
-    "reload": [
-     3.0,
-     2.5,
-     2.0,
-     1.5
-    ],
-    "hrecoil": [
-     1.2,
-     1.0,
-     0.8,
-     0.6
-    ]
-   },
    "recoil": {
     "v": 6.0,
     "n": 16,
@@ -1243,6 +1543,20 @@
     "gain": 0.4,
     "max": 7.0,
     "rec": 3.0
+   },
+   "lv": {
+    "reload": [
+     3.0,
+     2.5,
+     2.0,
+     1.5
+    ],
+    "hrecoil": [
+     1.2,
+     1.0,
+     0.8,
+     0.6
+    ]
    }
   },
   "Canto": {
@@ -1284,38 +1598,6 @@
    "equip": 0.6,
    "unequip": 0.45,
    "weight": 4.0,
-   "lv": {
-    "mag": [
-     18,
-     20,
-     22,
-     24
-    ],
-    "reload": [
-     4.0,
-     3.5,
-     3.0,
-     2.5
-    ],
-    "dispGain": [
-     1.2,
-     1.0,
-     0.8,
-     0.6
-    ],
-    "dispMax": [
-     1.15,
-     1.0,
-     0.85,
-     0.7
-    ],
-    "hrecoil": [
-     1.3,
-     1.15,
-     1.0,
-     0.85
-    ]
-   },
    "recoil": {
     "v": 8.0,
     "n": 16,
@@ -1330,6 +1612,59 @@
     "gain": 0.8,
     "max": 10.0,
     "rec": 2.8
+   },
+   "lv": {
+    "mag": [
+     18,
+     20,
+     22,
+     24
+    ],
+    "reload": [
+     4.0,
+     3.5,
+     3.0,
+     2.5
+    ],
+    "dispMax": [
+     1.15,
+     1.0,
+     0.85,
+     0.7
+    ]
+   },
+   "amps": {
+    "Carbine Conversion": {
+     "shown": [
+      "50% Reduced ADS Recoil",
+      "20% Reduced Max Shot Dispersion",
+      "20% Reduced Per-Shot Dispersion",
+      "20% Reduced Base Dispersion",
+      "10% Reduced Fire Rate",
+      "20% Increased Equip Time",
+      "20% Increased Unequip Time"
+     ],
+     "code": [
+      "10% Reduced Fire Rate",
+      "44.4% Increased Unequip Time",
+      "33.3% Increased Equip Time",
+      "20% Reduced Base Dispersion",
+      "20% Reduced Per-Shot Dispersion",
+      "20% Reduced Max Shot Dispersion",
+      "50% Reduced ADS Recoil"
+     ],
+     "changed": [
+      [
+       "20% Increased Unequip Time",
+       "44.4% Increased Unequip Time"
+      ],
+      [
+       "20% Increased Equip Time",
+       "33.3% Increased Equip Time"
+      ]
+     ]
+    },
+    "Sprint Shooting": {}
    }
   },
   "Dolabra": {
@@ -1421,20 +1756,6 @@
    "equip": 0.85,
    "unequip": 0.5,
    "weight": 8.0,
-   "lv": {
-    "rpm": [
-     38.25,
-     45.0,
-     51.75,
-     58.5
-    ],
-    "mag": [
-     5,
-     6,
-     7,
-     8
-    ]
-   },
    "recoil": {
     "v": 30.0,
     "n": 6,
@@ -1450,6 +1771,48 @@
     "gain": 1.0,
     "max": 7.5,
     "rec": 3.0
+   },
+   "lv": {
+    "rpm": [
+     38.25,
+     45.0,
+     51.75,
+     58.5
+    ],
+    "mag": [
+     5,
+     6,
+     7,
+     8
+    ]
+   },
+   "amps": {
+    "More Reload": {
+     "shown": [
+      "+1 Shells Loaded at a time"
+     ],
+     "code": [
+      "+1 Bullets Loaded at a time"
+     ]
+    },
+    "Slug Rounds": {
+     "shown": [
+      "-8 Projectiles Per Shot",
+      "900% Increased Projectile Damage",
+      "200% Increased Damage vs ARC Armor",
+      "40% Reduced Base Dispersion",
+      "50% Reduced Bullet Velocity"
+     ],
+     "code": [
+      "900% Increased Projectile Damage",
+      "20% Increased Distance Until Damage Falloff",
+      "50% Reduced Bullet Velocity",
+      "40% Reduced Base Dispersion"
+     ],
+     "hidden": [
+      "20% Increased Distance Until Damage Falloff"
+     ]
+    }
    }
   },
   "Vulcano": {
@@ -1491,26 +1854,6 @@
    "equip": 1.05,
    "unequip": 0.45,
    "weight": 8.0,
-   "lv": {
-    "rpm": [
-     126.0,
-     140.0,
-     154.0,
-     168.0
-    ],
-    "mag": [
-     4,
-     6,
-     8,
-     10
-    ],
-    "reload": [
-     3.5,
-     3.0,
-     2.5,
-     2.0
-    ]
-   },
    "recoil": {
     "v": 22.0,
     "n": 6,
@@ -1526,6 +1869,20 @@
     "gain": 0.5,
     "max": 6.0,
     "rec": 3.5
+   },
+   "lv": {
+    "reload": [
+     3.5,
+     3.0,
+     2.5,
+     2.0
+    ],
+    "rpm": [
+     126.0,
+     140.0,
+     154.0,
+     168.0
+    ]
    }
   },
   "Osprey": {
@@ -1571,20 +1928,6 @@
    "equip": 1.1,
    "unequip": 0.6,
    "weight": 7.0,
-   "lv": {
-    "reload": [
-     4.0,
-     3.5,
-     3.0,
-     2.5
-    ],
-    "cooldown": [
-     1.0,
-     0.9,
-     0.8,
-     0.7
-    ]
-   },
    "recoil": {
     "v": 10.0,
     "n": 1,
@@ -1600,6 +1943,42 @@
     "gain": 5.0,
     "max": 30.0,
     "rec": 0.8
+   },
+   "lv": {
+    "cooldown": [
+     0.0,
+     -0.1,
+     -0.2,
+     -0.3
+    ],
+    "cooldownAdd": true,
+    "reload": [
+     4.0,
+     3.5,
+     3.0,
+     2.5
+    ]
+   },
+   "amps": {
+    "Anti-Weak Point": {
+     "shown": [
+      "100% Increased Damage vs ARC Weak Points"
+     ],
+     "code": [
+      "+1 Damage vs ARC Weak Points"
+     ]
+    },
+    "Ergonomic Bolt": {},
+    "Tracker Rounds": {
+     "shown": [
+      "+5s Tracking Duration",
+      "60% Reduced Bullet Velocity"
+     ],
+     "code": [
+      "60% Reduced Bullet Velocity",
+      "+5s Tracking Duration"
+     ]
+    }
    }
   },
   "Equalizer": {
@@ -1660,6 +2039,25 @@
     "gain": 0.3,
     "max": 0.05,
     "rec": 2.5
+   },
+   "amps": {
+    "Anti-Weak Point": {
+     "shown": [
+      "67% Increased Damage vs ARC Weak Points",
+      "60% Reduced Damage vs ARC Armor"
+     ],
+     "code": [
+      "+1 Damage vs ARC Weak Points"
+     ]
+    },
+    "Bigger Mag": {
+     "shown": [
+      "+30 Magazine Size"
+     ],
+     "code": [
+      "+30 Magazine Size"
+     ]
+    }
    }
   },
   "Jupiter": {
@@ -1716,6 +2114,17 @@
     "gain": 5.0,
     "max": 0.5,
     "rec": 0.8
+   },
+   "amps": {
+    "Bigger Mag": {
+     "shown": [
+      "+5 Magazine Size"
+     ],
+     "code": [
+      "+5 Magazine Size"
+     ]
+    },
+    "Ergonomic Bolt": {}
    }
   },
   "Hullcracker": {
@@ -1741,14 +2150,6 @@
    "equip": 1.05,
    "unequip": 0.45,
    "weight": 7.0,
-   "lv": {
-    "rpm": [
-     34.0,
-     40.0,
-     46.0,
-     52.0
-    ]
-   },
    "recoil": {
     "v": 3.0,
     "n": 1,
@@ -1762,6 +2163,35 @@
     "gain": 0.5,
     "max": 3.0,
     "rec": 1.5
+   },
+   "lv": {
+    "rpm": [
+     34.0,
+     40.0,
+     46.0,
+     52.0
+    ]
+   },
+   "amps": {
+    "Incendiary Grenades": {
+     "shown": [
+      "+11.25/s Burn Damage",
+      "+5s Burn Duration",
+      "40% Reduced Projectile Damage",
+      "50% Reduced Projectile Velocity"
+     ],
+     "code": [
+      "50% Reduced Bullet Velocity"
+     ]
+    },
+    "Mag Reload": {
+     "code": [
+      "+2s Reload Time"
+     ],
+     "hidden": [
+      "+2s Reload Time"
+     ]
+    }
    }
   },
   "Rascal": {
@@ -1788,14 +2218,6 @@
    "equip": 0.65,
    "unequip": 0.4,
    "weight": 4.0,
-   "lv": {
-    "reload": [
-     3.75,
-     3.5,
-     3.25,
-     3.0
-    ]
-   },
    "recoil": {
     "v": 3.0,
     "n": 1,
@@ -1811,6 +2233,38 @@
     "gain": 0.5,
     "max": 4.0,
     "rec": 1.5
+   },
+   "lv": {
+    "reload": [
+     3.75,
+     3.5,
+     3.25,
+     3.0
+    ]
+   },
+   "amps": {
+    "High Velocity": {
+     "shown": [
+      "100% Increased Projectile Velocity",
+      "50% Reduced ADS Dispersion"
+     ],
+     "code": [
+      "50% Reduced ADS Dispersion",
+      "100% Increased Bullet Velocity"
+     ]
+    },
+    "Incendiary Grenades": {
+     "shown": [
+      "+11.25/s Burn Damage",
+      "+5s Burn Duration",
+      "40% Reduced Projectile Damage",
+      "15% Reduced Projectile Velocity"
+     ],
+     "code": [
+      "15% Reduced Bullet Velocity"
+     ]
+    },
+    "Sprint Shooting": {}
    }
   }
  },

@@ -10,6 +10,8 @@ import re
 import sys
 from pathlib import Path
 
+import kismet
+
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out"
 CONTENT = OUT / "PioneerGame" / "Content"
@@ -127,44 +129,190 @@ def dispersion(prof: dict) -> dict | None:
     return {k: v for k, v in out.items() if v is not None}
 
 
-# zestawy modyfikatorów jakości (poziomy I–IV); wartości bazowe w BP_Item to zwykle poziom II
-SETS = {
-    "Fire Rate Modifier Set": "rpm",
-    "Clip Size Modifier Set": "mag",
-    "Reload Time Modifier Set": "reload",
-    "Reload Speed Modifier Set": "reloadSpd",
-    "Horizontal Recoil Modifier Set": "hrecoil",
-    "Fire Dispersion Gain Modifier Set": "dispGain",
-    "Fire Dispersion Max Modifier Set": "dispMax",
-    "Dispersion Recovery Modifier Set": "dispRec",
-    "Cooldown Modifier Set": "cooldown",
-    "Cooldown Time Modifier Set": "cooldown",
+def bytecode_ops(path: Path | None, fn: str) -> list | None:
+    """Operacje na modyfikatorach broni z bytecode'u funkcji blueprintu.
+
+    Wynik: [(statystyka, "Add"|"AddMult"|"Multiply", wartość albo nazwa zestawu jakości), ...] oraz
+    ("Override", nazwa, argument). Przypisania pustego WeaponStatModifier(0, 1, 1) pomijamy: to nieustawione
+    pola węzła SetFieldsInStruct, funkcja dostaje pustą deltę („BakedModifiersDelta” to jej zapisany wynik,
+    tyle że nieaktualny przy części amplifikacji).
+    """
+    if not path or not path.exists():
+        return None
+    for e in load(path):
+        if e.get("Name") != fn or not e.get("ScriptBytecode"):
+            continue
+        cast, get, out = {}, {}, []
+        for line in kismet.lines(e["ScriptBytecode"]):
+            if m := re.match(r"(\S+) = ConvertArrayType\((.+)\)$", line):
+                cast[m.group(1)] = m.group(2)
+            elif m := re.match(r"(\S+) = GetModifierFromFloatArray\((\S+), .*\)$", line):
+                get[m.group(1)] = cast.get(m.group(2), m.group(2))
+            elif m := re.match(r"\S+ = Modifier(\w+)\(Stats\.(\w+), (.+)\)$", line):
+                v = get.get(m.group(3), m.group(3))
+                try:
+                    v = float(v)
+                except ValueError:
+                    pass
+                out.append((m.group(2), m.group(1), v))
+            elif m := re.match(r"(Override\w+)\(Stats, (.+)\)$", line):
+                out.append(("Override", m.group(1), m.group(2)))
+        return out
+    return []
+
+
+# statystyka modyfikatora -> klucz tabeli poziomów (wartości bezwzględne albo mnożniki)
+LV_KEY = {
+    "FireRate": "rpm", "ClipSize": "mag", "ReloadTime": "reload", "HorizontalRecoil": "hrecoil",
+    "FireDispersionGain": "dispGain", "FireDispersionMax": "dispMax", "DispersionRecoverySpeed": "dispRec",
+    "CooldownTime": "cooldown", "LaunchSpeed": "velocity",
 }
 
 
-def levels(p: dict, q: dict) -> dict | None:
-    """Wartości na poziomach I–IV z zestawów jakości.
+def apply(base, op: str, x: float):
+    if op == "Add":
+        return base + x
+    if op == "AddMult":
+        return base * (1 + x)
+    return base * x
 
-    Szybkostrzelność: liczby ≥ 1 to RPM do dodania (Renegade 60 ± 15 = 45/60/75/90 jak na wiki),
-    ułamki to procent (Il Toro 45 × 0,85…1,3 = 38/45/52/58). Magazynek i przeładowanie: dodawane.
-    Pozostałe to mnożniki: zestaw ze środkiem 1,0 podaje mnożnik wprost (Renegade odzysk rozrzutu
-    1,2/1/0,8/0,6 = wiki −16,6% na II), inny to przesunięcie od 1 (Bobcat odrzut poziomy +0,3…−0,15).
+
+def levels(p: dict, q_path: Path | None, q: dict, disp: dict | None) -> dict | None:
+    """Wartości na poziomach I–IV: zestawy jakości stosowane tak, jak robi to ModifyAttributes w grze.
+
+    Bez wartości bazowej (odrzut, rozrzut) zostaje mnożnik (AddMult: 1 + x, Multiply: x); przy Add
+    bez bazy (CooldownTime w s, LaunchSpeed w cm/s) zostaje przesunięcie względem bazy z plików.
+    Zestawy, których funkcja nie używa (Vulcano „Clip Size”, Bantam „Fire Rate”), pomijamy.
     """
-    sets = {SETS[k]: v for k, v in q.items() if k in SETS and isinstance(v, list) and len(v) == 4}
+    ops = bytecode_ops(q_path, "ModifyAttributes") or []
+    base = {"FireRate": p.get("BaseFireRate"), "ClipSize": p.get("BaseClipSize"), "ReloadTime": p.get("BaseReloadTime"),
+            "DispersionRecoverySpeed": (disp or {}).get("rec")}
     out: dict = {}
-    rpm, mag, rl = p.get("BaseFireRate"), p.get("BaseClipSize"), p.get("BaseReloadTime")
-    if "rpm" in sets and rpm:
-        x = sets.pop("rpm")
-        out["rpm"] = [r(rpm + v, 2) for v in x] if any(abs(v) >= 1 for v in x) else [r(rpm * (1 + v), 2) for v in x]
-    if "mag" in sets and mag:
-        out["mag"] = [round(mag + v) for v in sets.pop("mag")]
-    spd = sets.pop("reloadSpd", None)
-    if rl is not None and ("reload" in sets or spd):
-        out["reload"] = [r(rl + v, 3) for v in sets.pop("reload", None) or spd]
-    sets.pop("reload", None)
-    for k, x in sets.items():
-        out[k] = [r(v if abs(x[1] - 1) < 1e-6 else 1 + v, 3) for v in x]
+    for stat, op, src in ops:
+        key, vals = LV_KEY.get(stat), q.get(src) if isinstance(src, str) else None
+        if not key or not isinstance(vals, list) or len(vals) != 4:
+            continue
+        b = base.get(stat)
+        if b is not None:
+            res = [apply(b, op, x) for x in vals]
+            out[key] = [round(v) for v in res] if stat == "ClipSize" else [r(v, 3) for v in res]
+        elif op == "Add":
+            out[key] = [r(x / 100 if stat == "LaunchSpeed" else x, 3) for x in vals]
+            out[key + "Add"] = True
+        else:
+            out[key] = [r(apply(1, op, x), 3) for x in vals]
     return out or None
+
+
+# statystyka modyfikatora -> nazwa efektu jak w opisach gry (ST_ItemStats_Modifiers); „inv”: znak odwrócony
+FX_NAME = {
+    "PhysicalDamage": "Base Damage", "FireRate": "Fire Rate", "ClipSize": "Magazine Size",
+    "HorizontalRecoil": "Horizontal Recoil", "VerticalRecoil": "Vertical Recoil",
+    "FireDispersionMax": "Max Shot Dispersion", "FireDispersionGain": "Per-Shot Dispersion",
+    "BaseDispersion": "Base Dispersion", "ZoomDispersionScale": "ADS Dispersion", "ZoomSpeed": "ADS Speed",
+    "ZoomRecoilGainMultiplier": "ADS Recoil", "DispersionRecoverySpeed": "Dispersion Recovery Time",
+    "RecoilRecoveryTime": "Recoil Recovery Duration", "LaunchSpeed": "Bullet Velocity",
+    "CriticalDamageMultiplier": "Headshot Damage Multiplier", "EquipTime": "Equip Time", "UnequipTime": "Unequip Time",
+    "LoopingReloadAmount": "Bullets Loaded at a time", "TaggingTime": "Tracking Duration", "BurstSize": "Projectiles in Burst",
+    "CooldownTime": "Burst Cooldown", "ReloadTime": "Reload Time", "FalloffDistance": "Distance Until Damage Falloff",
+    "AIWeakSpotDamageMultiplier": "Damage vs ARC Weak Points", "PlayerArmorDamageBonus": "Damage vs Raider Shields",
+    "VelocityDispersionMax": "Movement Dispersion",
+}
+# FalloffDistance: mnożnik odległości w krzywej, mniejszy = spadek obrażeń dalej (Extended Barrel −5% = „5% Increased”)
+FX_INV = {"FalloffDistance"}
+FX_FLAT = {"ClipSize", "PhysicalDamage", "LoopingReloadAmount", "BurstSize"}
+FX_SEC = {"TaggingTime", "CooldownTime", "ReloadTime"}
+
+
+def norm_stat(s: str) -> str:
+    s = s.lower()
+    s = re.sub(r"\s*\(.*?\)", "", s)
+    s = s.replace("projectile velocity", "bullet velocity").replace("shells loaded", "bullets loaded")
+    s = s.replace("max projectiles in burst", "projectiles in burst").replace("projectile damage", "base damage")
+    return s.strip()
+
+
+def parse_line(line: str):
+    """(statystyka, wartość ze znakiem, jednostka „%”|„”|„s”) z linii opisu."""
+    m = re.match(r"^\+?([\d.]+)%\s+(Increased|Reduced)\s+(.+)$", line)
+    if m:
+        return norm_stat(m.group(3)), float(m.group(1)) * (1 if m.group(2) == "Increased" else -1), "%"
+    m = re.match(r"^([+-])\s?([\d.]+)(s|/s)?\s+(.+)$", line)
+    if m:
+        return norm_stat(m.group(4)), float(m.group(2)) * (1 if m.group(1) == "+" else -1), m.group(3) or ""
+    return None
+
+
+def fx_line(stat: str, op: str, x: float, base: dict) -> str | None:
+    """Operacja z kodu jako linia opisu w stylu gry (procent, gdy da się go policzyć)."""
+    name = FX_NAME.get(stat)
+    if not name:
+        return None
+    if op == "Multiply":
+        op, x = "AddMult", x - 1
+        name = "Projectile Damage" if stat == "PhysicalDamage" else name
+    if op == "AddMult":
+        if stat == "PhysicalDamage":
+            name = "Projectile Damage"
+        pct = -x * 100 if stat in FX_INV else x * 100
+        return f"{abs(pct):g}% {'Increased' if pct > 0 else 'Reduced'} {name}"
+    # Add: jednostki płaskie, sekundy albo procent względem bazy broni
+    if stat in FX_FLAT:
+        return f"{x:+g} {name}"
+    if stat in FX_SEC:
+        return f"{x:+g}s {name}"
+    b = base.get(stat)
+    if b:
+        pct = round(x / b * 100, 1)
+        return f"{abs(pct):g}% {'Increased' if pct > 0 else 'Reduced'} {name}"
+    return f"{x:+g} {name}"
+
+
+def amps(folder: Path, base: dict) -> dict:
+    """Amplifikacje broni V: opis z gry (ItemEffectData) a to, co robi ModifyWeaponAttributes.
+
+    „changed”: linie opisu, które kod liczy inaczej (linia opisu, linia z kodu); „hidden”: efekty z kodu, których
+    opis nie ma. Linie opisu bez odpowiednika w kodzie (pancerz ARC, śrut, podpalenie) działają przez inne
+    pliki (Permutations/BP_Item_*, pociski) i zostają bez zmian.
+    """
+    res = {}
+    for da in sorted((folder / "Ascended" / "Upgrades").glob("DA_Upgrade_*.json")):
+        props = next((e.get("Properties") for e in load(da) if e.get("Properties")), {}) or {}
+        name = (props.get("DisplayName") or {}).get("SourceString")
+        bp = game_path((props.get("WeaponMod") or {}).get("ObjectPath", ""))
+        if not name or not bp:
+            continue
+        shown = []
+        for e in props.get("ItemEffectData") or []:
+            f = (e.get("TextFormat") or {}).get("SourceString")
+            v = e.get("ModifierValue")
+            if f:
+                shown.append(f.replace("{0}", f"{v:g}" if isinstance(v, (int, float)) else str(v)))
+        ops = bytecode_ops(bp, "ModifyWeaponAttributes") or []
+        burst = any(st == "BurstSize" for st, _, _ in ops)
+        code = []
+        for st, op, x in ops:
+            if st == "Override" or not isinstance(x, float) or not (line := fx_line(st, op, x, base)):
+                continue
+            # RPM przy amplifikacjach serii to tempo strzałów w serii, nie średnia szybkostrzelność
+            code.append(line.replace("Fire Rate", "Fire Rate in Burst") if burst and st == "FireRate" else line)
+        sh = {}
+        for line in shown:
+            pl = parse_line(line)
+            if pl:
+                sh.setdefault(pl[0], (line, pl))
+        changed, hidden = [], []
+        for line in code:
+            pl = parse_line(line)
+            if not pl:
+                continue
+            hit = sh.get(pl[0])
+            if not hit:
+                hidden.append(line)
+            elif hit[1][2] == pl[2] and abs(hit[1][1] - pl[1]) > 0.6:
+                changed.append([hit[0], line])
+        res[name] = {k: v for k, v in {"shown": shown, "code": code, "changed": changed, "hidden": hidden}.items() if v}
+    return res
 
 
 def r(x, n=4):
@@ -192,6 +340,7 @@ def weapon(folder: Path) -> tuple[str, dict] | None:
     da = folder / f"DA_Item_{wid}.json"
     if da.exists():
         item = next((e.get("Properties") or {} for e in load(da) if e.get("Properties")), {})
+    disp = dispersion(load_ref(p.get("DispersionProfile")))
     out = {
         "id": wid,
         "damage": p.get("BasePhysicalDamage"),
@@ -211,10 +360,15 @@ def weapon(folder: Path) -> tuple[str, dict] | None:
         "equip": item.get("EquipTime"),
         "unequip": item.get("UnequipTime"),
         "weight": item.get("Weight"),
-        "lv": levels(p, q),
         "recoil": recoil(load_ref(p.get("RecoilProfile"))),
-        "disp": dispersion(load_ref(p.get("DispersionProfile"))),
+        "disp": disp,
     }
+    out["lv"] = levels(p, qs if qs.exists() else None, q, disp)
+    abase = {"FireRate": p.get("BaseFireRate"), "CriticalDamageMultiplier": p.get("CriticalDamageMultiplier"),
+             "ZoomDispersionScale": (disp or {}).get("ads"), "FireDispersionGain": (disp or {}).get("gain"),
+             "FireDispersionMax": (disp or {}).get("max"), "DispersionRecoverySpeed": (disp or {}).get("rec"),
+             "EquipTime": item.get("EquipTime"), "UnequipTime": item.get("UnequipTime")}
+    out["amps"] = amps(folder, abase) or None
     return name, {k: v for k, v in out.items() if v is not None}
 
 
