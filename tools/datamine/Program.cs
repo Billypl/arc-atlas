@@ -1,0 +1,48 @@
+﻿// Czyta paczki ARC Raiders z dysku (gra nie musi działać) przez CUE4Parse.
+//   dotnet run -- list [regex]          ścieżki plików pasujące do wzorca
+//   dotnet run -- json <regex> <outDir> eksport pasujących pakietów do JSON
+// Klucz AES i .usmap: keys/ (z github.com/ARC-Data-Raiders/DataRaiders, odświeżać po łatkach).
+using System.Text.RegularExpressions;
+using CUE4Parse.Compression;
+using CUE4Parse.Encryption.Aes;
+using CUE4Parse.GameTypes.Theia.FileProvider;
+using CUE4Parse.MappingsProvider.Usmap;
+using CUE4Parse.UE4.Objects.Core.Misc;
+using CUE4Parse.UE4.Versions;
+using Newtonsoft.Json;
+
+var here = AppContext.BaseDirectory;
+string Root(string p) => Path.GetFullPath(Path.Combine(here, "../../..", p));
+var paks = Environment.GetEnvironmentVariable("ARC_PAKS") ?? "/mnt/d/SteamLibrary/steamapps/common/Arc Raiders/PioneerGame/Content/Paks";
+
+await OodleHelper.InitializeAsync(Root("keys/" + OodleHelper.OodleFileName));
+await ZlibHelper.InitializeAsync(Root("keys/" + ZlibHelper.DllName));
+
+var provider = new TheiaFileProvider(paks, SearchOption.TopDirectoryOnly, new VersionContainer(EGame.GAME_ArcRaiders), StringComparer.OrdinalIgnoreCase);
+provider.MappingsContainer = new FileUsmapTypeMappingsProvider(Root("keys/ArcRaiders.usmap"));
+provider.Initialize();
+var key = File.ReadAllText(Root("keys/aes.txt")).Trim();
+if (!key.StartsWith("0x")) key = "0x" + key;
+var n = provider.SubmitKey(new FGuid(), new FAesKey(key));
+Console.Error.WriteLine($"mounted {n} archives, {provider.Files.Count} files");
+
+var mode = args.ElementAtOrDefault(0) ?? "list";
+var rx = new Regex(args.ElementAtOrDefault(1) ?? ".", RegexOptions.IgnoreCase);
+var hits = provider.Files.Keys.Where(k => rx.IsMatch(k)).OrderBy(k => k).ToList();
+if (mode == "list") { foreach (var k in hits) Console.WriteLine(k); return; }
+
+var outDir = args.ElementAtOrDefault(2) ?? Root("out");
+int ok = 0, bad = 0;
+foreach (var k in hits.Where(k => k.EndsWith(".uasset")))
+{
+    try
+    {
+        var pkg = provider.LoadPackage(k);
+        var json = JsonConvert.SerializeObject(pkg.GetExports(), Formatting.Indented);
+        var dst = Path.Combine(outDir, Path.ChangeExtension(k, ".json"));
+        Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
+        File.WriteAllText(dst, json); ok++;
+    }
+    catch (Exception e) { bad++; Console.Error.WriteLine($"{k}: {e.Message}"); }
+}
+Console.Error.WriteLine($"exported {ok}, failed {bad}");
