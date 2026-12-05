@@ -555,6 +555,8 @@ export const en = {
   "gear.game.at": "×{x} up to {m} m",
   "gear.game.from": "×{x} from {m} m",
   "gear.game.burn": "Bar used per shot",
+  "gear.game.missing": "missing",
+  "gear.game.burnMissing": "The game files don't contain this weapon's bar-wear (the logic lives in AngelScript, encrypted with a separate key). Durability in the panel comes from the wiki.",
   "gear.game.burst": "Burst",
   "gear.game.burstV": "{n} shots per burst, {rpm} RPM within the burst",
   "gear.game.recoil": "Recoil",

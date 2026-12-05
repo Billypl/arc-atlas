@@ -124,6 +124,8 @@ export interface GameInfo {
   burst?: number;
   rpmFill?: boolean;
   reloadFill?: boolean;
+  /** wytrzymałość (zużycie paska) jest w AngelScripcie, nie w plikach: oznaczamy jako brakującą */
+  burnMissing?: boolean;
   /** wartości na poziomach I–IV tak, jak liczy je gra: rpm, mag, reload (s), dispRec; mnożniki (hrecoil, dispGain,
    *  dispMax); przesunięcia względem bazy (cooldown w s, velocity w m/s) */
   lv?: Partial<Record<GameLvKey, number[]>>;

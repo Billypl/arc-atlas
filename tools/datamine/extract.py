@@ -356,6 +356,8 @@ def weapon(folder: Path) -> tuple[str, dict] | None:
         "burn": [r(burn * (1 + x), 6) for x in burn_set] if burn else None,
         # liczba strzałów do zepsucia: pełny pasek (1.0) / zużycie na strzał; wiki zaokrągla w górę
         "shots": [math.ceil(1 / (burn * (1 + x)) - 1e-9) for x in burn_set] if burn else None,
+        # brak BaseBurnRate: wytrzymałość liczy AngelScript (nieczytelny), więc z plików jej nie ma
+        "burnMissing": burn is None,
         "falloff": curve(game_path((p.get("DamageFalloff") or {}).get("ObjectPath", ""))),
         "equip": item.get("EquipTime"),
         "unequip": item.get("UnequipTime"),

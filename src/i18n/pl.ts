@@ -551,6 +551,8 @@ export const pl: Dict = {
   "gear.game.at": "×{x} do {m} m",
   "gear.game.from": "×{x} od {m} m",
   "gear.game.burn": "Zużycie paska na strzał",
+  "gear.game.missing": "brak",
+  "gear.game.burnMissing": "Tej broni pliki gry nie zawierają zużycia paska (logika jest w skryptach AngelScript, zaszyfrowanych osobnym kluczem). Wytrzymałość w panelu pochodzi z wiki.",
   "gear.game.burst": "Seria",
   "gear.game.burstV": "{n} strzały w serii, {rpm} RPM w serii",
   "gear.game.recoil": "Odrzut",

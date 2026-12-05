@@ -551,6 +551,7 @@ svg.dim .me.hv { stroke: var(--ink); stroke-opacity: .8; stroke-width: 1.6; stro
 .gv.up { color: var(--base); }
 .gv.dn { color: var(--raid); }
 .gnone { color: var(--muted); }
+.gmiss { color: var(--muted); font-style: italic; cursor: help; }
 .gws { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); column-gap: var(--s-6); }
 .gw { display: grid; gap: 2px; padding: 6px 0; border-bottom: 1px solid var(--line); }
 .gw .srow { border: 0; min-height: 40px; padding: 0; }
