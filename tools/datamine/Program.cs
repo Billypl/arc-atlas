@@ -1,13 +1,17 @@
 ﻿// Czyta paczki ARC Raiders z dysku (gra nie musi działać) przez CUE4Parse.
-//   dotnet run -- list [regex]          ścieżki plików pasujące do wzorca
-//   dotnet run -- json <regex> <outDir> eksport pasujących pakietów do JSON
+//   dotnet run -- list [regex]            ścieżki plików pasujące do wzorca
+//   dotnet run -- json <regex> <outDir>   eksport pasujących pakietów do JSON
+//   dotnet run -- raw  <regex> <outDir>   pliki nie-pakietowe (ini/json/csv) bajt w bajt
+//   dotnet run -- locres <regex> <outDir> tłumaczenia z .locres do JSON {namespace: {key: text}}
 // Klucz AES i .usmap: keys/ (z github.com/ARC-Data-Raiders/DataRaiders, odświeżać po łatkach).
 using System.Text.RegularExpressions;
 using CUE4Parse.Compression;
 using CUE4Parse.Encryption.Aes;
 using CUE4Parse.GameTypes.Theia.FileProvider;
 using CUE4Parse.MappingsProvider.Usmap;
+using CUE4Parse.UE4.Localization;
 using CUE4Parse.UE4.Objects.Core.Misc;
+using CUE4Parse.UE4.Readers;
 using CUE4Parse.UE4.Versions;
 using Newtonsoft.Json;
 
@@ -44,6 +48,27 @@ if (mode == "raw")
         File.WriteAllBytes(dst, provider.SaveAsset(k)); ok++;
     }
     Console.Error.WriteLine($"saved {ok}");
+    return;
+}
+if (mode == "locres")
+{
+    // .locres -> JSON {namespace: {key: localizedString}}; po jednym pliku na język
+    foreach (var k in hits.Where(k => k.EndsWith(".locres")))
+    {
+        try
+        {
+            var ar = new FByteArchive(k, provider.SaveAsset(k), provider.Versions);
+            var res = new FTextLocalizationResource(ar);
+            var map = res.Entries.ToDictionary(
+                e => e.Key.Str,
+                e => e.Value.ToDictionary(x => x.Key.Str, x => x.Value.LocalizedString));
+            var dst = Path.Combine(outDir, Path.ChangeExtension(k, ".json"));
+            Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
+            File.WriteAllText(dst, JsonConvert.SerializeObject(map, Formatting.Indented)); ok++;
+        }
+        catch (Exception e) { bad++; Console.Error.WriteLine($"{k}: {e.Message}"); }
+    }
+    Console.Error.WriteLine($"locres {ok}, failed {bad}");
     return;
 }
 foreach (var k in hits.Where(k => k.EndsWith(".uasset")))

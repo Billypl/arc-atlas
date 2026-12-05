@@ -10,7 +10,10 @@ Czyta paczki gry z dysku przez CUE4Parse. Gra nie musi działać, więc anti-che
 3. `python3 extract.py` zapisze `../../gamedata.json`.
 4. `python3 ../../fetch_data.py` dołoży te dane do `data.json`.
 
-Inne tryby: `dotnet run -- list <regex>` wypisuje ścieżki, a `dotnet run -- raw <regex>` zapisuje pliki ini, json i podobne bez zmian.
+Inne tryby: `dotnet run -- list <regex>` wypisuje ścieżki, `dotnet run -- raw <regex>` zapisuje pliki ini/json/csv
+bez zmian, a `dotnet run -- locres <regex>` wyciąga tłumaczenia z `.locres` do JSON.
+
+**Pełna instrukcja krok po kroku (z lokalizacjami): [EXTRACTING.md](EXTRACTING.md).**
 
 ## Skąd biorą się liczby
 
