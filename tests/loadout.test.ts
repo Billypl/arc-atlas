@@ -76,6 +76,8 @@ describe("computeStats", () => {
     const r = computeStats(w, 4, 5, []);
     expect(row(r, "firerate")).toMatchObject({ value: 454.4, unit: " RPM" });
     expect(r.warns).toContainEqual({ key: "firerate", code: "rpmTable", args: { game: "18.3" } });
+    const g = computeStats({ stats: { firerate: ["20.3"] }, rpm: "40 RPM", game: { rpmFill: true } }, 1, 1, []);
+    expect(g.warns.map(x => x.code)).toContain("rpmGame");
     const u = computeStats({ stats: { firerate: ["20.3"] }, rpm: "20.3" }, 1, 1, []);
     expect(u.warns.map(x => x.code)).toContain("unit");
   });

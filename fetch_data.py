@@ -620,6 +620,36 @@ def sync_icons(images, icons_dir):
     return ok
 
 
+def merge_gamedata(weapons: dict, game: dict) -> None:
+    """Dokłada do statystyk z wiki wartości z plików gry (gamedata.json z tools/datamine).
+
+    Wytrzymałość z gry zastępuje wiki: to dokładne zużycie na strzał dla każdego poziomu z bieżącej łatki.
+    Szybkostrzelność, magazynek i przeładowanie w plikach to wartości bazowe (zwykle poziomu II, poziomy
+    zmienia kod gry), więc z gry uzupełniamy tylko to, czego wiki nie podaje.
+    """
+    ver = game.get("version")
+    for name, g in (game.get("weapons") or {}).items():
+        w = weapons.get(name)
+        if not w:
+            continue
+        st = w.setdefault("stats", {})
+        extra = {"ver": ver}
+        if g.get("shots"):
+            st["durability"] = [str(x) for x in g["shots"]]
+            extra["burn"] = g.get("burn")
+        # wiki bez RPM (Hullcracker „20.3”: liczba z paska w grze)
+        if not re.search(r"rpm", w.get("rpm") or "", re.I) and g.get("rpm"):
+            w["rpm"] = f"{g['rpm']:g} RPM"
+            extra["rpmFill"] = True
+        if not st.get("reloadtime") and not g.get("loop") and (g.get("reloadLv") or g.get("reload")):
+            st["reloadtime"] = [f"{x:g}s" for x in (g.get("reloadLv") or [g["reload"]])]
+            extra["reloadFill"] = True
+        for k in ("falloff", "rpm", "burst"):
+            if g.get(k) is not None:
+                extra[k] = g[k]
+        w["game"] = extra
+
+
 def main():
     out_path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).with_name("data.json")
 
@@ -719,6 +749,10 @@ def main():
     except Exception as e:  # noqa: BLE001 – statystyki to dodatek, nie mogą zatrzymać pobierania
         print(f"UWAGA: strony broni: {e}; zostawiam poprzednie statystyki.")
         weapons = {}
+    # Dane z plików gry (tools/datamine/extract.py); bez nich zostaje sama wiki.
+    gpath = Path(__file__).with_name("gamedata.json")
+    if weapons and gpath.exists():
+        merge_gamedata(weapons, json.loads(gpath.read_text(encoding="utf-8")))
 
     # Mody broni: slot, efekty i bronie, do których pasują (nazwy broni bez poziomu, np. „Kettle”).
     print("weapon mods…")

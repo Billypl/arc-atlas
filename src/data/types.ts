@@ -119,6 +119,8 @@ export interface WeaponInfo {
   trait?: string;
   /** szybkostrzelność z tabeli na stronie Weapons (poziom I), gdy infoboks nie podaje RPM */
   rpm?: string;
+  /** wartości z plików gry (tools/datamine): wersja, zużycie paska na strzał na poziomach, spadek obrażeń [m, mnożnik] */
+  game?: { ver?: string; burn?: number[]; falloff?: [number, number][]; rpm?: number; burst?: number; rpmFill?: boolean; reloadFill?: boolean };
   /** naprawa na poziomie („I”…„IV”): koszt i ile przywraca („+50”, punkty paska wytrzymałości) */
   repair?: Record<string, { in: Qty[]; dur: string }>;
   /** statystyka -> wartości jak na wiki: jedna (wszystkie poziomy) albo po jednej na poziom (null: wiki nie podaje) */

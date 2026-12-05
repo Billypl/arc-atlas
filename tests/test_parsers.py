@@ -345,5 +345,35 @@ class LiveWiki(unittest.TestCase):
         self.assertIn(f"/{f.ICON_SIZES[0]}px-", info["ARC Alloy.png"]["thumb"])
 
 
+class GameData(unittest.TestCase):
+    GAME = {"version": "2.6.0", "weapons": {
+        "Ferro": {"shots": [152, 169, 190, 217], "burn": [0.0066, 0.006, 0.0053, 0.0046], "rpm": 50.0,
+                  "reloadLv": [2.875, 2.5, 2.125, 1.75], "loop": False, "falloff": [[0, 1.2], [200, 0.6]], "burst": 1},
+        "Il Toro": {"shots": [136], "rpm": 45.0, "reload": 2.5, "loop": True},
+        "Rascal": {"rpm": 40.0},
+        "Nowa": {"shots": [1]},
+    }}
+
+    def test_merge(self):
+        w = {"Ferro": {"rpm": "20 RPM", "stats": {"durability": ["150", None]}},
+             "Il Toro": {"stats": {"reloadtime": []}},
+             "Rascal": {"rpm": "13.7", "stats": {}}}
+        f.merge_gamedata(w, self.GAME)
+        fe = w["Ferro"]
+        # wytrzymałość z gry zastępuje wiki, RPM z wiki zostaje, brakujące przeładowanie z gry
+        self.assertEqual(fe["stats"]["durability"], ["152", "169", "190", "217"])
+        self.assertEqual(fe["rpm"], "20 RPM")
+        self.assertEqual(fe["stats"]["reloadtime"], ["2.875s", "2.5s", "2.125s", "1.75s"])
+        self.assertEqual(fe["game"]["falloff"], [[0, 1.2], [200, 0.6]])
+        self.assertTrue(fe["game"]["reloadFill"])
+        self.assertNotIn("rpmFill", fe["game"])
+        # przeładowanie nabój po naboju: BaseReloadTime to nie cały czas, więc nie uzupełniamy
+        self.assertEqual(w["Il Toro"]["stats"]["reloadtime"], [])
+        # wiki bez jednostki RPM: bazowa szybkostrzelność z gry
+        self.assertEqual(w["Rascal"]["rpm"], "40 RPM")
+        self.assertTrue(w["Rascal"]["game"]["rpmFill"])
+        self.assertNotIn("Nowa", w)
+
+
 if __name__ == "__main__":
     unittest.main()

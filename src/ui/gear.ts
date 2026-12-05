@@ -346,15 +346,43 @@ function renderWeapon(n: string): string {
       <ul class="gamps">${amps.map(ampCard).join("")}</ul></section>`);
   }
   if (levels.length > 1 && c.info) main.push(upgradePath(c, levels));
+  if (c.info?.game) main.push(gameSection(c, levels));
   return `<div class="lo-wrap"><div class="lo">
     <aside class="lo-side" aria-labelledby="lo-h"><div class="lo-card" id="lo-panel">${panelBody(c)}</div></aside>
     <div class="lo-main gear">${main.join("")}</div></div></div>`;
 }
 
 /* ---------- upgrade path I → IV (V) ---------- */
+// Wartości, których wiki nie podaje, z plików gry: spadek obrażeń z odległością i zużycie paska na strzał.
+const pct = (x: number, d = 2): string => fmt(Math.round(x * 100 * 10 ** d) / 10 ** d) + "%";
+function falloffText(f: [number, number][]): string {
+  // punkty zwrotne krzywej: odcinki stałe i przejścia (czas w metrach, wartość to mnożnik obrażeń)
+  const same = (a: number, b: number) => Math.abs(a - b) < 0.005, x = (v: number) => fmt(Math.round(v * 100) / 100);
+  // pierwszy odcinek: „×1,2 do 5 m”, kolejne: „×1 od 15 m” (między punktami obrażenia zmieniają się liniowo)
+  let j = 0; while (j + 1 < f.length && same(f[j + 1][1], f[0][1])) j++;
+  const out = [t("gear.game.at", { m: fmt(f[j][0]), x: x(f[0][1]) })];
+  for (let i = j + 1; i < f.length; i++) if (!same(f[i - 1][1], f[i][1])) out.push(t("gear.game.from", { m: fmt(f[i][0]), x: x(f[i][1]) }));
+  return out.join(" → ");
+}
+function gameSection(c: Ctx, levels: string[]): string {
+  const g = c.info!.game!;
+  const rows: string[] = [];
+  if (g.falloff?.length) rows.push(`<tr><th scope="row">${t("gear.game.falloff")}</th><td>${falloffText(g.falloff)}</td></tr>`);
+  if (g.burn?.length) {
+    const romans = levels.length > 1 ? levels.map(n => n.slice(c.base.length + 1)) : [""];
+    rows.push(`<tr><th scope="row">${t("gear.game.burn")}</th><td>${g.burn.map((b, i) => `<span class="nw">${romans[i] ? `<span class="m">${esc(romans[i])}</span> ` : ""}${pct(b, 3)}</span>`).join(" · ")}</td></tr>`);
+  }
+  if (g.burst && g.burst > 1 && g.rpm) rows.push(`<tr><th scope="row">${t("gear.game.burst")}</th><td>${t("gear.game.burstV", { n: g.burst, rpm: fmt(g.rpm) })}</td></tr>`);
+  if (!rows.length) return "";
+  return `<section class="sec gsec" aria-labelledby="g-game"><h2 id="g-game">${t("gear.game")}</h2>
+    <p class="sub">${t("gear.game.sub", { ver: esc(g.ver || "?") })}</p>
+    <div class="tblwrap"><table class="gtiers"><tbody>${rows.join("")}</tbody></table></div></section>`;
+}
+
 // Co daje każdy poziom (statystyki z wiki i bonusy z ulepszeń), ile kosztuje ulepszenie z poprzedniego
 // i naprawa. „Dodaj” wrzuca broń na tym poziomie do Listy; Lista sama rozpisuje poprzednie poziomy.
-const MAX_DUR = (lv: number): number => lv >= 5 ? 200 : 100 + 10 * (lv - 1);
+// pasek ma zawsze 100 pkt: ulepszenia zmniejszają zużycie na strzał (pliki gry), a nie wydłużają pasek
+const MAX_DUR = 100;
 function upgradePath(c: Ctx, levels: string[]): string {
   const info = c.info!;
   const cols = levels.map(name => ({ name, lv: levelOf(name), roman: name.slice(c.base.length + 1) }));
@@ -389,7 +417,7 @@ function upgradePath(c: Ctx, levels: string[]): string {
     if (!rp) return "—";
     const pts = parseFloat(rp.dur.replace(/[^\d.]/g, ""));
     const shots = res[cols.indexOf(x)].rows.find(r => r.key === "durability")?.value;
-    const approx = Number.isFinite(pts) && shots != null && x.lv < 5 ? ` <span class="m" title="${esc(t("gear.up.repairNote"))}">(≈${fmt(Math.round(pts / MAX_DUR(x.lv) * shots))} ${t("lo.shots")})</span>` : "";
+    const approx = Number.isFinite(pts) && shots != null && x.lv < 5 ? ` <span class="m" title="${esc(t("gear.up.repairNote"))}">(≈${fmt(Math.round(pts / MAX_DUR * shots))} ${t("lo.shots")})</span>` : "";
     return `<ul class="gup-l">${rp.in.map(([n, q]) => `<li><span class="nw">${fmt(q)}× ${link(n)}</span></li>`).join("")}</ul><span class="m">${esc(rp.dur)} ${t("gear.up.pts")}</span>${approx}`;
   });
   const adds = cols.map(x => idx.byOut.has(x.name) ? `<button type="button" class="btn sm" data-addlv="${esc(x.name)}">${icon("plus", 12)}<span>${t("gear.up.add")}</span></button>` : "");

@@ -1,0 +1,1730 @@
+{
+ "version": "2.6.0 · CL1458797",
+ "weapons": {
+  "Tempest": {
+   "id": "AssaultRifle_Bullpup_01",
+   "damage": 10.0,
+   "rpm": 550.0,
+   "mag": 25.0,
+   "reload": 2.75,
+   "loop": false,
+   "headshot": 1.5,
+   "burst": 1,
+   "arcArmor": 0.8,
+   "burn": [
+    0.001056,
+    0.00095,
+    0.000845,
+    0.000739
+   ],
+   "shots": [
+    947,
+    1053,
+    1184,
+    1353
+   ],
+   "falloff": [
+    [
+     0.0,
+     1.2
+    ],
+    [
+     5.0,
+     1.2
+    ],
+    [
+     15.0,
+     1.001
+    ],
+    [
+     150.0,
+     1.001
+    ],
+    [
+     170.0,
+     0.6
+    ]
+   ],
+   "equip": 1.2,
+   "unequip": 0.52,
+   "weight": 11.0
+  },
+  "Arpeggio": {
+   "id": "AssaultRifle_Burst_01",
+   "damage": 9.5,
+   "rpm": 1100.0,
+   "mag": 24.0,
+   "reload": 3.0,
+   "loop": false,
+   "reloadLv": [
+    4.0,
+    3.5,
+    3.0,
+    2.5
+   ],
+   "headshot": 2.0,
+   "burst": 3,
+   "burn": [
+    0.001378,
+    0.00124,
+    0.001102,
+    0.000965
+   ],
+   "shots": [
+    726,
+    807,
+    908,
+    1037
+   ],
+   "falloff": [
+    [
+     0.0,
+     1.001
+    ],
+    [
+     15.0,
+     1.001
+    ],
+    [
+     150.0,
+     1.001
+    ],
+    [
+     170.0,
+     0.6
+    ]
+   ],
+   "equip": 1.0,
+   "unequip": 0.48,
+   "weight": 6.0
+  },
+  "Bettina": {
+   "id": "AssaultRifle_Heavy_01",
+   "damage": 16.0,
+   "rpm": 285.0,
+   "mag": 22.0,
+   "reload": 4.0,
+   "loop": false,
+   "headshot": 2.0,
+   "burst": 1,
+   "arcArmor": 2.0,
+   "burn": [
+    0.001317,
+    0.001185,
+    0.001054,
+    0.000922
+   ],
+   "shots": [
+    760,
+    844,
+    950,
+    1085
+   ],
+   "falloff": [
+    [
+     0.0,
+     1.0
+    ],
+    [
+     15.0,
+     1.001
+    ],
+    [
+     180.0,
+     1.001
+    ],
+    [
+     200.0,
+     0.6
+    ]
+   ],
+   "equip": 1.2,
+   "unequip": 0.52,
+   "weight": 11.0
+  },
+  "Rattler": {
+   "id": "AssaultRifle_LowTier_01",
+   "damage": 9.0,
+   "rpm": 500.0,
+   "mag": 16.0,
+   "reload": 3.0,
+   "loop": true,
+   "headshot": 2.0,
+   "burst": 1,
+   "burn": [
+    0.001945,
+    0.00175,
+    0.001556,
+    0.001361
+   ],
+   "shots": [
+    515,
+    572,
+    643,
+    735
+   ],
+   "falloff": [
+    [
+     0.0,
+     1.001
+    ],
+    [
+     15.0,
+     1.001
+    ],
+    [
+     150.0,
+     1.001
+    ],
+    [
+     170.0,
+     0.6
+    ]
+   ],
+   "equip": 1.0,
+   "unequip": 0.44,
+   "weight": 6.0
+  },
+  "Kettle": {
+   "id": "AssaultRifle_Pneumatic_01",
+   "damage": 8.5,
+   "rpm": 450.0,
+   "mag": 20.0,
+   "reload": 4.5,
+   "loop": false,
+   "headshot": 2.5,
+   "burst": 1,
+   "arcArmor": 0.2,
+   "burn": [
+    0.001607,
+    0.001446,
+    0.001286,
+    0.001125
+   ],
+   "shots": [
+    623,
+    692,
+    778,
+    889
+   ],
+   "falloff": [
+    [
+     0.0,
+     1.2
+    ],
+    [
+     5.0,
+     1.2
+    ],
+    [
+     15.0,
+     1.001
+    ],
+    [
+     130.0,
+     1.001
+    ],
+    [
+     150.0,
+     0.6
+    ]
+   ],
+   "equip": 1.0,
+   "unequip": 0.4,
+   "weight": 7.0
+  },
+  "Ferro": {
+   "id": "BattleRifle_BreachAction_01",
+   "damage": 40.0,
+   "rpm": 50.0,
+   "mag": 1.0,
+   "reload": 2.5,
+   "loop": false,
+   "reloadLv": [
+    2.875,
+    2.5,
+    2.125,
+    1.75
+   ],
+   "headshot": 2.5,
+   "burst": 1,
+   "arcArmor": 1.5,
+   "burn": [
+    0.006611,
+    0.00595,
+    0.005289,
+    0.004628
+   ],
+   "shots": [
+    152,
+    169,
+    190,
+    217
+   ],
+   "falloff": [
+    [
+     0.0,
+     1.2
+    ],
+    [
+     5.0,
+     1.2
+    ],
+    [
+     15.0,
+     1.001
+    ],
+    [
+     180.0,
+     1.001
+    ],
+    [
+     200.0,
+     0.6
+    ]
+   ],
+   "equip": 1.3,
+   "unequip": 0.7,
+   "weight": 8.0
+  },
+  "Aphelion": {
+   "id": "BattleRifle_EnergyBurst_01",
+   "damage": 25.0,
+   "rpm": 700.0,
+   "mag": 10.0,
+   "reload": 3.5,
+   "loop": false,
+   "headshot": 2.0,
+   "burst": 2,
+   "arcArmor": 2.5,
+   "burn": [
+    0.0009
+   ],
+   "shots": [
+    1112
+   ],
+   "falloff": [
+    [
+     0.0,
+     1.001
+    ],
+    [
+     15.0,
+     1.001
+    ],
+    [
+     150.0,
+     1.001
+    ],
+    [
+     170.0,
+     0.6
+    ]
+   ],
+   "equip": 1.1,
+   "unequip": 0.6,
+   "weight": 10.0
+  },
+  "Renegade": {
+   "id": "BattleRifle_LeverAction_01",
+   "damage": 35.0,
+   "rpm": 60.0,
+   "mag": 8.0,
+   "reload": 3.5,
+   "loop": true,
+   "headshot": 2.25,
+   "burst": 1,
+   "arcArmor": 0.8,
+   "burn": [
+    0.003719,
+    0.003347,
+    0.002975,
+    0.002603
+   ],
+   "shots": [
+    269,
+    299,
+    337,
+    385
+   ],
+   "falloff": [
+    [
+     0.0,
+     1.2
+    ],
+    [
+     5.0,
+     1.2
+    ],
+    [
+     15.0,
+     1.001
+    ],
+    [
+     150.0,
+     1.001
+    ],
+    [
+     170.0,
+     0.6
+    ]
+   ],
+   "equip": 1.1,
+   "unequip": 0.6,
+   "weight": 10.0
+  },
+  "Stiletto": {
+   "id": "BattleRifle_SemiAuto_Light_01",
+   "damage": 19.0,
+   "rpm": 190.0,
+   "mag": 12.0,
+   "reload": 2.8,
+   "loop": false,
+   "reloadLv": [
+    3.13,
+    2.8,
+    2.47,
+    2.14
+   ],
+   "headshot": 1.8,
+   "burst": 1,
+   "arcArmor": 0.4,
+   "falloff": [
+    [
+     0.0,
+     1.0
+    ],
+    [
+     130.0,
+     1.001
+    ],
+    [
+     150.0,
+     0.6
+    ]
+   ],
+   "equip": 0.65,
+   "unequip": 0.55,
+   "weight": 6.0
+  },
+  "Bantam": {
+   "id": "HandCannon_DoubleAction_Snubnose_01",
+   "damage": 24.0,
+   "rpm": 300.0,
+   "mag": 8.0,
+   "reload": 2.9,
+   "loop": false,
+   "reloadLv": [
+    3.4,
+    2.9,
+    2.4,
+    1.9
+   ],
+   "headshot": 1.5,
+   "burst": 1,
+   "arcArmor": 1.5,
+   "falloff": [
+    [
+     0.0,
+     1.001
+    ],
+    [
+     180.0,
+     1.001
+    ],
+    [
+     200.0,
+     0.6
+    ]
+   ],
+   "equip": 0.65,
+   "unequip": 0.4,
+   "weight": 3.0
+  },
+  "Anvil": {
+   "id": "HandCannon_SingleAction_01",
+   "damage": 40.0,
+   "rpm": 50.0,
+   "mag": 6.0,
+   "reload": 2.5,
+   "loop": true,
+   "headshot": 2.5,
+   "burst": 1,
+   "arcArmor": 1.5,
+   "burn": [
+    0.005333,
+    0.0048,
+    0.004266,
+    0.003733
+   ],
+   "shots": [
+    188,
+    209,
+    235,
+    268
+   ],
+   "falloff": [
+    [
+     0.0,
+     1.2
+    ],
+    [
+     5.0,
+     1.2
+    ],
+    [
+     15.0,
+     1.001
+    ],
+    [
+     180.0,
+     1.001
+    ],
+    [
+     200.0,
+     0.6
+    ]
+   ],
+   "equip": 0.65,
+   "unequip": 0.4,
+   "weight": 5.0
+  },
+  "Torrente": {
+   "id": "LMG_Medium_01",
+   "damage": 8.0,
+   "rpm": 800.0,
+   "mag": 70.0,
+   "reload": 7.0,
+   "loop": false,
+   "headshot": 2.0,
+   "burst": 1,
+   "burn": [
+    0.000899,
+    0.000809,
+    0.000719,
+    0.000629
+   ],
+   "shots": [
+    1113,
+    1236,
+    1391,
+    1590
+   ],
+   "falloff": [
+    [
+     0.0,
+     1.001
+    ],
+    [
+     15.0,
+     1.001
+    ],
+    [
+     150.0,
+     1.001
+    ],
+    [
+     170.0,
+     0.6
+    ]
+   ],
+   "equip": 1.3,
+   "unequip": 0.7,
+   "weight": 12.0
+  },
+  "Burletta": {
+   "id": "Pistol_01",
+   "damage": 10.0,
+   "rpm": 500.0,
+   "mag": 12.0,
+   "reload": 2.5,
+   "loop": false,
+   "reloadLv": [
+    3.0,
+    2.5,
+    2.0,
+    1.5
+   ],
+   "headshot": 2.5,
+   "burst": 1,
+   "arcArmor": 0.2,
+   "burn": [
+    0.001531,
+    0.001378,
+    0.001225,
+    0.001072
+   ],
+   "shots": [
+    654,
+    726,
+    817,
+    934
+   ],
+   "falloff": [
+    [
+     0.0,
+     1.2
+    ],
+    [
+     5.0,
+     1.2
+    ],
+    [
+     15.0,
+     1.001
+    ],
+    [
+     130.0,
+     1.001
+    ],
+    [
+     150.0,
+     0.6
+    ]
+   ],
+   "weight": 4.0
+  },
+  "Venator": {
+   "id": "Pistol_HighPower_01",
+   "damage": 8.0,
+   "rpm": 255.0,
+   "mag": 10.0,
+   "reload": 3.0,
+   "loop": false,
+   "reloadLv": [
+    3.5,
+    3.0,
+    2.5,
+    2.0
+   ],
+   "burst": 1,
+   "arcArmor": 0.8,
+   "burn": [
+    0.001378,
+    0.00124,
+    0.001102,
+    0.000965
+   ],
+   "shots": [
+    726,
+    807,
+    908,
+    1037
+   ],
+   "falloff": [
+    [
+     0.0,
+     1.001
+    ],
+    [
+     5.0,
+     1.001
+    ],
+    [
+     15.0,
+     1.001
+    ],
+    [
+     150.0,
+     1.001
+    ],
+    [
+     170.0,
+     0.6
+    ]
+   ],
+   "equip": 0.55,
+   "unequip": 0.35,
+   "weight": 5.0
+  },
+  "Hairpin": {
+   "id": "Pistol_Silenced_01",
+   "damage": 20.0,
+   "rpm": 60.0,
+   "mag": 8.0,
+   "reload": 2.5,
+   "loop": false,
+   "reloadLv": [
+    3.0,
+    2.5,
+    2.0,
+    1.5
+   ],
+   "headshot": 2.5,
+   "burst": 1,
+   "arcArmor": 0.2,
+   "burn": [
+    0.003673,
+    0.003306,
+    0.002938,
+    0.002571
+   ],
+   "shots": [
+    273,
+    303,
+    341,
+    389
+   ],
+   "falloff": [
+    [
+     0.0,
+     1.2
+    ],
+    [
+     5.0,
+     1.2
+    ],
+    [
+     15.0,
+     1.001
+    ],
+    [
+     130.0,
+     1.001
+    ],
+    [
+     150.0,
+     0.6
+    ]
+   ],
+   "equip": 0.55,
+   "unequip": 0.35,
+   "weight": 3.0
+  },
+  "Bobcat": {
+   "id": "SMG_01",
+   "damage": 6.0,
+   "rpm": 1000.0,
+   "mag": 20.0,
+   "reload": 3.0,
+   "loop": false,
+   "reloadLv": [
+    3.5,
+    3.0,
+    2.5,
+    2.0
+   ],
+   "burst": 1,
+   "arcArmor": 0.2,
+   "burn": [
+    0.000671,
+    0.000604,
+    0.000537,
+    0.00047
+   ],
+   "shots": [
+    1491,
+    1656,
+    1863,
+    2130
+   ],
+   "falloff": [
+    [
+     0.0,
+     1.2
+    ],
+    [
+     5.0,
+     1.2
+    ],
+    [
+     15.0,
+     1.001
+    ],
+    [
+     130.0,
+     1.001
+    ],
+    [
+     150.0,
+     0.6
+    ]
+   ],
+   "equip": 0.65,
+   "unequip": 0.5,
+   "weight": 7.0
+  },
+  "Stitcher": {
+   "id": "SMG_LowTier_01",
+   "damage": 6.5,
+   "rpm": 680.0,
+   "mag": 20.0,
+   "reload": 2.5,
+   "loop": false,
+   "reloadLv": [
+    3.0,
+    2.5,
+    2.0,
+    1.5
+   ],
+   "headshot": 1.75,
+   "burst": 1,
+   "arcArmor": 0.2,
+   "burn": [
+    0.001414,
+    0.001273,
+    0.001131,
+    0.00099
+   ],
+   "shots": [
+    708,
+    786,
+    885,
+    1011
+   ],
+   "falloff": [
+    [
+     0.0,
+     1.2
+    ],
+    [
+     5.0,
+     1.2
+    ],
+    [
+     15.0,
+     1.001
+    ],
+    [
+     130.0,
+     1.001
+    ],
+    [
+     150.0,
+     0.6
+    ]
+   ],
+   "equip": 0.6,
+   "unequip": 0.45,
+   "weight": 5.0
+  },
+  "Canto": {
+   "id": "SMG_Medium_01",
+   "damage": 6.5,
+   "rpm": 850.0,
+   "mag": 20.0,
+   "reload": 3.5,
+   "loop": false,
+   "reloadLv": [
+    4.0,
+    3.5,
+    3.0,
+    2.5
+   ],
+   "headshot": 1.75,
+   "burst": 1,
+   "arcArmor": 0.8,
+   "burn": [
+    0.001275,
+    0.001148,
+    0.00102,
+    0.000892
+   ],
+   "shots": [
+    785,
+    872,
+    981,
+    1121
+   ],
+   "falloff": [
+    [
+     0.0,
+     1.001
+    ],
+    [
+     150.0,
+     1.001
+    ],
+    [
+     170.0,
+     0.6
+    ]
+   ],
+   "equip": 0.6,
+   "unequip": 0.45,
+   "weight": 4.0
+  },
+  "Dolabra": {
+   "id": "Shotgun_Energy_Adjustable_01",
+   "damage": 25.0,
+   "rpm": 55.0,
+   "mag": 8.0,
+   "reload": 3.25,
+   "loop": false,
+   "headshot": 1.0,
+   "burst": 1,
+   "arcArmor": 1.5,
+   "burn": [
+    0.003582
+   ],
+   "shots": [
+    280
+   ],
+   "falloff": [
+    [
+     0.0,
+     1.001
+    ],
+    [
+     20.0,
+     1.001
+    ],
+    [
+     100.0,
+     0.8
+    ]
+   ],
+   "equip": 1.0,
+   "unequip": 0.4,
+   "weight": 8.0
+  },
+  "Il Toro": {
+   "id": "Shotgun_PumpAction_01",
+   "damage": 7.0,
+   "rpm": 45.0,
+   "mag": 6.0,
+   "reload": 2.5,
+   "loop": true,
+   "headshot": 1.0,
+   "burst": 1,
+   "arcArmor": 0.5,
+   "burn": [
+    0.007378,
+    0.00664,
+    0.005902,
+    0.005165
+   ],
+   "shots": [
+    136,
+    151,
+    170,
+    194
+   ],
+   "falloff": [
+    [
+     0.0,
+     1.001
+    ],
+    [
+     20.0,
+     1.001
+    ],
+    [
+     50.0,
+     0.5
+    ]
+   ],
+   "equip": 0.85,
+   "unequip": 0.5,
+   "weight": 8.0
+  },
+  "Vulcano": {
+   "id": "Shotgun_SemiAuto_01",
+   "damage": 5.5,
+   "rpm": 140.0,
+   "mag": 6.0,
+   "reload": 3.0,
+   "loop": false,
+   "reloadLv": [
+    3.5,
+    3.0,
+    2.5,
+    2.0
+   ],
+   "headshot": 1.0,
+   "burst": 1,
+   "arcArmor": 0.5,
+   "burn": [
+    0.005563,
+    0.005007,
+    0.00445,
+    0.003894
+   ],
+   "shots": [
+    180,
+    200,
+    225,
+    257
+   ],
+   "falloff": [
+    [
+     0.0,
+     1.001
+    ],
+    [
+     20.0,
+     1.001
+    ],
+    [
+     50.0,
+     0.6
+    ]
+   ],
+   "equip": 1.05,
+   "unequip": 0.45,
+   "weight": 8.0
+  },
+  "Osprey": {
+   "id": "SniperRifle_BoltAction_Medium_01",
+   "damage": 45.0,
+   "rpm": 45.0,
+   "mag": 8.0,
+   "reload": 3.5,
+   "loop": false,
+   "reloadLv": [
+    4.0,
+    3.5,
+    3.0,
+    2.5
+   ],
+   "headshot": 2.0,
+   "burst": 1,
+   "arcArmor": 0.8,
+   "burn": [
+    0.008775,
+    0.00675,
+    0.004725,
+    0.0027
+   ],
+   "shots": [
+    114,
+    149,
+    212,
+    371
+   ],
+   "falloff": [
+    [
+     0.0,
+     1.001
+    ],
+    [
+     15.0,
+     1.001
+    ],
+    [
+     150.0,
+     1.001
+    ],
+    [
+     170.0,
+     0.6
+    ]
+   ],
+   "equip": 1.1,
+   "unequip": 0.6,
+   "weight": 7.0
+  },
+  "Equalizer": {
+   "id": "Special_BeamRifle_01",
+   "damage": 8.0,
+   "rpm": 500.0,
+   "mag": 50.0,
+   "reload": 3.0,
+   "loop": false,
+   "arcArmor": 2.5,
+   "burn": [
+    0.000299
+   ],
+   "shots": [
+    3345
+   ],
+   "falloff": [
+    [
+     0.0,
+     1.2
+    ],
+    [
+     0.02,
+     1.2
+    ],
+    [
+     5.0,
+     1.2
+    ],
+    [
+     15.0,
+     1.0
+    ],
+    [
+     100.0,
+     1.0
+    ],
+    [
+     200.0,
+     0.5
+    ]
+   ],
+   "equip": 1.3,
+   "unequip": 0.7,
+   "weight": 14.0
+  },
+  "Jupiter": {
+   "id": "Special_Railgun_01",
+   "damage": 60.0,
+   "rpm": 45.0,
+   "reload": 3.0,
+   "loop": false,
+   "burst": 1,
+   "arcArmor": 3.0,
+   "burn": [
+    0.0045
+   ],
+   "shots": [
+    223
+   ],
+   "falloff": [
+    [
+     0.0,
+     1.2
+    ],
+    [
+     5.0,
+     1.2
+    ],
+    [
+     15.0,
+     1.001
+    ],
+    [
+     180.0,
+     1.001
+    ],
+    [
+     200.0,
+     0.6
+    ]
+   ],
+   "equip": 1.05,
+   "unequip": 0.75,
+   "weight": 9.0
+  },
+  "Hullcracker": {
+   "id": "Launcher_AntiArc_Medium_01",
+   "damage": 0.0,
+   "rpm": 40.0,
+   "reload": 3.0,
+   "loop": true,
+   "burst": 1,
+   "arcArmor": 2.5,
+   "burn": [
+    0.004644,
+    0.00418,
+    0.003715,
+    0.003251
+   ],
+   "shots": [
+    216,
+    240,
+    270,
+    308
+   ],
+   "equip": 1.05,
+   "unequip": 0.45,
+   "weight": 7.0
+  },
+  "Rascal": {
+   "id": "Launcher_AntiArc_SingleShot_01",
+   "damage": 0.0,
+   "rpm": 40.0,
+   "mag": 1.0,
+   "reload": 3.5,
+   "loop": false,
+   "reloadLv": [
+    3.75,
+    3.5,
+    3.25,
+    3.0
+   ],
+   "burst": 1,
+   "arcArmor": 2.5,
+   "burn": [
+    0.007389,
+    0.00665,
+    0.005911,
+    0.005172
+   ],
+   "shots": [
+    136,
+    151,
+    170,
+    194
+   ],
+   "equip": 0.65,
+   "unequip": 0.4,
+   "weight": 4.0
+  }
+ },
+ "mods": {
+  "Extended Light Mag I": {
+   "id": "MagazineLight_Extended_01",
+   "mods": {
+    "ClipSize": {
+     "Add": 5.0
+    }
+   },
+   "visual": {}
+  },
+  "Extended Light Mag II": {
+   "id": "MagazineLight_Extended_02",
+   "mods": {
+    "ClipSize": {
+     "Add": 10.0
+    }
+   },
+   "visual": {}
+  },
+  "Extended Light Mag III": {
+   "id": "MagazineLight_Extended_03",
+   "mods": {
+    "ClipSize": {
+     "Add": 15.0
+    }
+   },
+   "visual": {}
+  },
+  "Extended Medium Mag I": {
+   "id": "MagazineMedium_Extended_01",
+   "mods": {
+    "ClipSize": {
+     "Add": 4.0
+    }
+   },
+   "visual": {}
+  },
+  "Extended Medium Mag II": {
+   "id": "MagazineMedium_Extended_02",
+   "mods": {
+    "ClipSize": {
+     "Add": 8.0
+    }
+   },
+   "visual": {}
+  },
+  "Extended Medium Mag III": {
+   "id": "MagazineMedium_Extended_03",
+   "mods": {
+    "ClipSize": {
+     "Add": 12.0
+    }
+   },
+   "visual": {}
+  },
+  "Extended Shotgun Mag I": {
+   "id": "MagazineShotgun_Extended_01",
+   "mods": {
+    "ClipSize": {
+     "Add": 2.0
+    }
+   },
+   "visual": {}
+  },
+  "Extended Shotgun Mag II": {
+   "id": "MagazineShotgun_Extended_02",
+   "mods": {
+    "ClipSize": {
+     "Add": 4.0
+    }
+   },
+   "visual": {}
+  },
+  "Extended Shotgun Mag III": {
+   "id": "MagazineShotgun_Extended_03",
+   "mods": {
+    "ClipSize": {
+     "Add": 6.0
+    }
+   },
+   "visual": {}
+  },
+  "Muzzle Brake I": {
+   "id": "Muzzle_Brake_01",
+   "mods": {
+    "HorizontalRecoil": {
+     "AddMultiply": 0.85
+    },
+    "VerticalRecoil": {
+     "AddMultiply": 0.85
+    }
+   },
+   "visual": {
+    "Stability": {
+     "Add": 4.0
+    }
+   }
+  },
+  "Muzzle Brake II": {
+   "id": "Muzzle_Brake_02",
+   "mods": {
+    "HorizontalRecoil": {
+     "AddMultiply": 0.8
+    },
+    "VerticalRecoil": {
+     "AddMultiply": 0.8
+    }
+   },
+   "visual": {
+    "Stability": {
+     "Add": 6.0
+    }
+   }
+  },
+  "Muzzle Brake III": {
+   "id": "Muzzle_Brake_03",
+   "mods": {
+    "BurnRate": {
+     "AddMultiply": 1.2
+    },
+    "HorizontalRecoil": {
+     "AddMultiply": 0.75
+    },
+    "VerticalRecoil": {
+     "AddMultiply": 0.75
+    }
+   },
+   "visual": {
+    "Stability": {
+     "Add": 8.0
+    }
+   }
+  },
+  "Compensator I": {
+   "id": "Muzzle_Compensator_01",
+   "mods": {
+    "FireDispersionMax": {
+     "AddMultiply": 0.9
+    },
+    "FireDispersionGain": {
+     "AddMultiply": 0.8
+    }
+   },
+   "visual": {
+    "Stability": {
+     "Add": 4.0
+    }
+   }
+  },
+  "Compensator II": {
+   "id": "Muzzle_Compensator_02",
+   "mods": {
+    "FireDispersionMax": {
+     "AddMultiply": 0.8
+    },
+    "FireDispersionGain": {
+     "AddMultiply": 0.6
+    }
+   },
+   "visual": {
+    "Stability": {
+     "Add": 6.0
+    }
+   }
+  },
+  "Compensator III": {
+   "id": "Muzzle_Compensator_03",
+   "mods": {
+    "BurnRate": {
+     "AddMultiply": 1.2
+    },
+    "FireDispersionMax": {
+     "AddMultiply": 0.7
+    },
+    "FireDispersionGain": {
+     "AddMultiply": 0.39999998
+    }
+   },
+   "visual": {
+    "Stability": {
+     "Add": 8.0
+    }
+   }
+  },
+  "Extended Barrel I": {
+   "id": "Muzzle_ExtendedBarrel_01",
+   "mods": {
+    "LaunchSpeed": {
+     "AddMultiply": 1.1
+    },
+    "FalloffDistance": {
+     "AddMultiply": 0.95
+    }
+   },
+   "visual": {
+    "Range": {
+     "Add": 4.0
+    }
+   }
+  },
+  "Extended Barrel II": {
+   "id": "Muzzle_ExtendedBarrel_02",
+   "mods": {
+    "LaunchSpeed": {
+     "AddMultiply": 1.2
+    },
+    "FalloffDistance": {
+     "AddMultiply": 0.9
+    }
+   },
+   "visual": {
+    "Range": {
+     "Add": 8.0
+    }
+   }
+  },
+  "Extended Barrel III": {
+   "id": "Muzzle_ExtendedBarrel_03",
+   "mods": {
+    "VerticalRecoil": {
+     "AddMultiply": 1.15
+    },
+    "LaunchSpeed": {
+     "AddMultiply": 1.3
+    },
+    "FalloffDistance": {
+     "AddMultiply": 0.85
+    }
+   },
+   "visual": {
+    "Range": {
+     "Add": 12.0
+    },
+    "Stability": {
+     "Add": -4.0
+    }
+   }
+  },
+  "Silencer I": {
+   "id": "Muzzle_Silencer_01",
+   "mods": {},
+   "visual": {
+    "Stealth": {
+     "Add": 30.0
+    }
+   }
+  },
+  "Silencer II": {
+   "id": "Muzzle_Silencer_02",
+   "mods": {},
+   "visual": {
+    "Stealth": {
+     "Add": 40.0
+    }
+   }
+  },
+  "Silencer III": {
+   "id": "Muzzle_Silencer_03",
+   "mods": {
+    "BurnRate": {
+     "AddMultiply": 1.2
+    }
+   },
+   "visual": {
+    "Stealth": {
+     "Add": 50.0
+    }
+   }
+  },
+  "Shotgun Choke I": {
+   "id": "ShotgunMuzzle_Choke_01",
+   "mods": {
+    "BaseDispersion": {
+     "AddMultiply": 0.9
+    }
+   },
+   "visual": {
+    "Range": {
+     "Add": 4.0
+    }
+   }
+  },
+  "Shotgun Choke II": {
+   "id": "ShotgunMuzzle_Choke_02",
+   "mods": {
+    "BaseDispersion": {
+     "AddMultiply": 0.8
+    }
+   },
+   "visual": {
+    "Range": {
+     "Add": 6.0
+    }
+   }
+  },
+  "Shotgun Choke III": {
+   "id": "ShotgunMuzzle_Choke_03",
+   "mods": {
+    "BurnRate": {
+     "AddMultiply": 1.2
+    },
+    "BaseDispersion": {
+     "AddMultiply": 0.7
+    }
+   },
+   "visual": {
+    "Range": {
+     "Add": 8.0
+    }
+   }
+  },
+  "Shotgun Silencer": {
+   "id": "ShotgunMuzzle_Silencer_01",
+   "mods": {},
+   "visual": {
+    "Stealth": {
+     "Add": 40.0
+    }
+   }
+  },
+  "Kinetic Converter": {
+   "id": "Stock_ActiveStabilizer_01",
+   "mods": {
+    "FireRate": {
+     "AddMultiply": 1.15
+    },
+    "HorizontalRecoil": {
+     "AddMultiply": 1.2
+    },
+    "VerticalRecoil": {
+     "AddMultiply": 1.2
+    }
+   },
+   "visual": {
+    "FireRate": {
+     "Add": 7.5
+    },
+    "Stability": {
+     "Add": -6.0
+    }
+   }
+  },
+  "Lightweight Stock": {
+   "id": "Stock_Lightweight_01",
+   "mods": {
+    "VerticalRecoil": {
+     "AddMultiply": 1.5
+    },
+    "RecoilRecoveryTime": {
+     "AddMultiply": 1.5
+    },
+    "ZoomSpeed": {
+     "AddMultiply": 3.0
+    },
+    "EquipTime": {
+     "AddMultiply": 0.7
+    },
+    "UnequipTime": {
+     "AddMultiply": 0.7
+    }
+   },
+   "visual": {
+    "Stability": {
+     "Add": -10.0
+    },
+    "Agility": {
+     "Add": 10.0
+    }
+   }
+  },
+  "Padded Stock": {
+   "id": "Stock_Padded_01",
+   "mods": {
+    "HorizontalRecoil": {
+     "AddMultiply": 0.85
+    },
+    "VerticalRecoil": {
+     "AddMultiply": 0.85
+    },
+    "FireDispersionGain": {
+     "AddMultiply": 0.8
+    },
+    "ZoomSpeed": {
+     "AddMultiply": 0.7
+    },
+    "EquipTime": {
+     "AddMultiply": 1.2
+    },
+    "UnequipTime": {
+     "AddMultiply": 1.2
+    }
+   },
+   "visual": {
+    "Stability": {
+     "Add": 10.0
+    },
+    "Agility": {
+     "Add": -10.0
+    }
+   }
+  },
+  "Stable Stock I": {
+   "id": "Stock_Stable_01",
+   "mods": {
+    "RecoilRecoveryTime": {
+     "AddMultiply": 0.8
+    },
+    "DispersionRecoverySpeed": {
+     "AddMultiply": 0.8
+    }
+   },
+   "visual": {
+    "Agility": {
+     "Add": 4.0
+    }
+   }
+  },
+  "Stable Stock II": {
+   "id": "Stock_Stable_02",
+   "mods": {
+    "RecoilRecoveryTime": {
+     "AddMultiply": 0.65
+    },
+    "DispersionRecoverySpeed": {
+     "AddMultiply": 0.65
+    }
+   },
+   "visual": {
+    "Agility": {
+     "Add": 6.0
+    }
+   }
+  },
+  "Stable Stock III": {
+   "id": "Stock_Stable_03",
+   "mods": {
+    "RecoilRecoveryTime": {
+     "AddMultiply": 0.5
+    },
+    "DispersionRecoverySpeed": {
+     "AddMultiply": 0.5
+    },
+    "EquipTime": {
+     "AddMultiply": 1.2
+    },
+    "UnequipTime": {
+     "AddMultiply": 1.2
+    }
+   },
+   "visual": {
+    "Agility": {
+     "Add": 9.0
+    }
+   }
+  },
+  "Deprecated Anvil Splitter": {
+   "id": "Tech_ProjectileSplitter",
+   "mods": {},
+   "visual": {}
+  },
+  "Angled Grip I": {
+   "id": "UnderBarrel_AngledGrip_01",
+   "mods": {
+    "HorizontalRecoil": {
+     "AddMultiply": 0.8
+    }
+   },
+   "visual": {
+    "Stability": {
+     "Add": 4.0
+    }
+   }
+  },
+  "Angled Grip II": {
+   "id": "UnderBarrel_AngledGrip_02",
+   "mods": {
+    "HorizontalRecoil": {
+     "AddMultiply": 0.7
+    }
+   },
+   "visual": {
+    "Stability": {
+     "Add": 6.0
+    }
+   }
+  },
+  "Angled Grip III": {
+   "id": "UnderBarrel_AngledGrip_03",
+   "mods": {
+    "HorizontalRecoil": {
+     "AddMultiply": 0.6
+    },
+    "ZoomSpeed": {
+     "AddMultiply": 0.7
+    }
+   },
+   "visual": {
+    "Stability": {
+     "Add": 8.0
+    },
+    "Agility": {
+     "Add": -4.0
+    }
+   }
+  },
+  "Horizontal Grip": {
+   "id": "UnderBarrel_FoldableGrip_01",
+   "mods": {
+    "HorizontalRecoil": {
+     "AddMultiply": 0.7
+    },
+    "VerticalRecoil": {
+     "AddMultiply": 0.7
+    },
+    "ZoomSpeed": {
+     "AddMultiply": 0.7
+    }
+   },
+   "visual": {
+    "Stability": {
+     "Add": 10.0
+    },
+    "Agility": {
+     "Add": -4.0
+    }
+   }
+  },
+  "Vertical Grip I": {
+   "id": "UnderBarrel_VerticalGrip_01",
+   "mods": {
+    "VerticalRecoil": {
+     "AddMultiply": 0.8
+    }
+   },
+   "visual": {
+    "Stability": {
+     "Add": 4.0
+    }
+   }
+  },
+  "Vertical Grip II": {
+   "id": "UnderBarrel_VerticalGrip_02",
+   "mods": {
+    "VerticalRecoil": {
+     "AddMultiply": 0.7
+    }
+   },
+   "visual": {
+    "Stability": {
+     "Add": 6.0
+    }
+   }
+  },
+  "Vertical Grip III": {
+   "id": "UnderBarrel_VerticalGrip_03",
+   "mods": {
+    "VerticalRecoil": {
+     "AddMultiply": 0.6
+    },
+    "ZoomSpeed": {
+     "AddMultiply": 0.7
+    }
+   },
+   "visual": {
+    "Stability": {
+     "Add": 8.0
+    },
+    "Agility": {
+     "Add": -4.0
+    }
+   }
+  }
+ }
+}

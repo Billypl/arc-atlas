@@ -33,6 +33,18 @@ if (mode == "list") { foreach (var k in hits) Console.WriteLine(k); return; }
 
 var outDir = args.ElementAtOrDefault(2) ?? Root("out");
 int ok = 0, bad = 0;
+if (mode == "raw")
+{
+    // pliki nie-pakietowe (ini, json, csv) zapisane bajt w bajt
+    foreach (var k in hits)
+    {
+        var dst = Path.Combine(outDir, k);
+        Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
+        File.WriteAllBytes(dst, provider.SaveAsset(k)); ok++;
+    }
+    Console.Error.WriteLine($"saved {ok}");
+    return;
+}
 foreach (var k in hits.Where(k => k.EndsWith(".uasset")))
 {
     try

@@ -76,7 +76,7 @@ export interface Source { name: string; kind: "level" | "mod" | "amp"; fx: strin
 
 /** Ostrzeżenie (albo, z `info`, dopisek) do statystyki `key` lub całości (key null). Tekst robi UI z `code`. */
 export interface Warn { key: StatKey | null; code: WarnCode; args?: Record<string, string | number>; info?: boolean }
-export type WarnCode = "levelV" | "unit" | "rpmTable" | "pellets" | "missingLevel" | "levelMismatch" | "perRound" | "loadedAssume"
+export type WarnCode = "levelV" | "unit" | "rpmTable" | "rpmGame" | "pellets" | "missingLevel" | "levelMismatch" | "perRound" | "loadedAssume"
   | "loadedNoModel" | "falloff" | "derived" | "control" | "pctOver" | "durEstimate" | "durV" | "burst" | "allHit";
 
 export interface Alt { note: string; base: number; value: number }
@@ -121,7 +121,7 @@ function levelPiece(info: WeaponInfo, key: StatKey, level: number, levels: numbe
     const first = p[0] ? parsePiece(p[0]).n : null;
     if (tbl?.n != null && tbl.unit === " RPM") {
       if (first === tbl.n) unit = " RPM";
-      else { warn.push({ key, code: "rpmTable", args: { game: p.filter(Boolean).join(", ") } }); p = [info.rpm!]; unit = " RPM"; }
+      else { warn.push({ key, code: info.game?.rpmFill ? "rpmGame" : "rpmTable", args: { game: p.filter(Boolean).join(", ") } }); p = [info.rpm!]; unit = " RPM"; }
     } else warn.push({ key, code: "unit", args: { x: p.filter(Boolean).join(", ") } });
   }
   const fix = (x: Piece): Piece => (x.n != null && !x.unit ? { ...x, unit } : x);
