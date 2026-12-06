@@ -217,6 +217,20 @@ Dodatkowo:
   (drzewa na horyzoncie) są odrzucane (`offmap`). Na teksturze: `u = (x − pos.x) / size.x`, `v = (y − pos.y) / size.y`.
 - Pozycje sprawdzone: obszar „Baron Husk” na Zaporze leży 9 m od wyliczonego wraku barona.
 
+Jak gra losuje spawnery (pola `pools` i `activities[].choices/p` w wyniku):
+
+1. **Wariant rundy** — `ContentTags` węzła wybiera gałąź (Standard, Coldsnap, CacheThemAll…); gałęzie się wykluczają.
+2. **Węzeł k z n** — `ActivityNode` uruchamia `SubnodesMin..Max` z `Subnodes`, równo albo wg `Weight`
+   (`bUseWeightingForChildNodeSelection`). Np. klastry Extractora: 7–8 z 13 (Zapora, Błękitna Brama), 5–6 z 9 (Port).
+   Klaster to 1–2 spawnery, które pojawiają się razem.
+3. **Pula** — kontener losuje `SpawnersMin..Max` ze swoich spawnerów. W danych nie ma wag ani odległości między nimi,
+   więc dla danych to równy los (sam algorytm jest w C++).
+4. **Punkt spawnera** — spawner z kilkoma `PlacementPointList` stawia obiekt w jednym z nich: to jedno miejsce
+   z wariantami (Zapora: 302 z 753 spawnerów).
+
+Sockety pojemników ogranicza z kolei `LootPlacementLimiter`: w obszarze POI (`Volumes`) najwyżej `Limit` socketów
+danego tagu (np. `Socket.Loot` ≤ 10). Na razie niemodelowane.
+
 Czego brak: sockety `ARC.Wreck03` i `Raider.Backpack` nie mają `DA_LootContainer` (gra nic tam nie tworzy);
 „Nomad Basket” z lokalizacji nie jest użyty w żadnym zasobie (pewnie AngelScript); zawartość łupu pojemników
 (tabele) też jest poza plikami danych.

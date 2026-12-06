@@ -159,7 +159,8 @@ def xform(t: dict):
 KEEP = {"RelativeLocation", "RelativeRotation", "RelativeScale3D", "AttachParent", "StaticMesh", "RootComponent",
         "WeightedActorTypes", "PlacementMethod", "PlacementPointList", "Title", "ContentTags", "Subnodes", "SubnodesMin",
         "SubnodesMax", "Activities", "SpawnerConfigs", "SpawnersMin", "SpawnersMax", "StaticSpawners", "StaticSpawnersMin",
-        "StaticSpawnersMax", "GameplayTags", "Volumes", "DataLayers", "DataLayerAsset", "CookedWorldAsset", "LevelInstance"}
+        "StaticSpawnersMax", "GameplayTags", "Volumes", "DataLayers", "DataLayerAsset", "CookedWorldAsset", "LevelInstance",
+        "bUseWeightingForChildNodeSelection", "Weight", "SpawnerMode", "RandomActorCount"}
 
 
 def map_files(mid: str) -> list[Path]:
@@ -346,7 +347,16 @@ def rnd(p):
 
 
 def activity_index(w: World) -> dict[str, list[dict]]:
-    """klucz spawnera → [{activity, rounds, min, max, of}]"""
+    """klucz spawnera → [{activity, rounds, min, max, of, pool, choices, p}]
+
+    Drzewo aktywności losuje na dwóch poziomach:
+      * ActivityNode wybiera SubnodesMin..Max z Subnodes (równo albo wg Weight,
+        gdy bUseWeightingForChildNodeSelection) — to są wzajemnie wykluczające się gałęzie;
+      * kontener (ActorSpawnerActivityContainer) wybiera SpawnersMin..Max ze swoich spawnerów
+        — to jest „pula”. Spawnery jednej puli nie mają wag ani reguł odległości w danych.
+    `choices` = gałęzie z częściowym wyborem nad pulą (od korzenia), `p` = szansa,
+    że dany spawner zadziała w rundzie, w której pula jest aktywna (średnia min/max, równy wybór).
+    """
     objs = w.objs
     parent = {}
     for k, r in objs.items():
@@ -372,6 +382,30 @@ def activity_index(w: World) -> dict[str, list[dict]]:
             parts = parts[2:]
         return " / ".join(parts), [t.removeprefix("RoundConfiguration.") for t in (tags or [])]
 
+    def choices(node):
+        """gałęzie z częściowym wyborem (k z n) na drodze od korzenia do `node`"""
+        out, prob, cur = [], 1.0, node
+        while cur in parent:
+            up = parent[cur]
+            p = objs[up]["p"]
+            subs = [okey(s["ObjectName"]) for s in p.get("Subnodes") or []]
+            lo, hi, n = p.get("SubnodesMin"), p.get("SubnodesMax"), len(subs)
+            if n and hi is not None and hi < n:
+                k = ((lo or 0) + hi) / 2
+                if p.get("bUseWeightingForChildNodeSelection"):
+                    ws = [objs.get(s, {}).get("p", {}).get("Weight", 1.0) for s in subs]
+                    share = min(1.0, k * objs.get(cur, {}).get("p", {}).get("Weight", 1.0) / (sum(ws) or 1))
+                else:
+                    share = k / n
+                title = objs[cur]["p"].get("Title")
+                out.append({"node": up, "title": p.get("Title"), "branch": cur,
+                            "branch_title": title if title and title != "None" else None,
+                            "min": lo, "max": hi, "of": n, "weighted": bool(p.get("bUseWeightingForChildNodeSelection")),
+                            "p": round(share, 4)})
+                prob *= share
+            cur = up
+        return list(reversed(out)), prob
+
     idx = defaultdict(list)
     for k, r in objs.items():
         p = r["p"]
@@ -385,8 +419,12 @@ def activity_index(w: World) -> dict[str, list[dict]]:
         if refs is None:
             continue
         act, rounds = path(r["o"])
+        ch, prob = choices(r["o"])
+        n = len(refs)
+        own = min(1.0, (((lo or 0) + (hi if hi is not None else n)) / 2) / n) if n else 0
         for ref in refs:
-            idx[okey(ref)].append({"activity": act, "rounds": rounds, "min": lo, "max": hi, "of": len(refs)})
+            idx[okey(ref)].append({"activity": act, "rounds": rounds, "min": lo, "max": hi, "of": n,
+                                   "pool": k, "choices": ch, "p": round(prob * own, 4)})
     return idx
 
 
@@ -516,8 +554,12 @@ def build_map(mid: str, data: dict, das: dict, i18n: dict, missing: set) -> dict
             root = w.actor_root(k)
             comp = next((c for c in children.get(k, []) if objs[c]["t"] == "ActorSpawnerComponent"), None)
             pts = [at(mul(root, xform(pp["Transform"]))) for pp in (objs[comp]["p"].get("PlacementPointList") or [])] if comp else []
-            sp = {"id": k, "pos": at(root), "points": pts, "types": [{"class": t["class"], "w": t["w"]} for t in types],
-                  "method": (r["p"].get("PlacementMethod") or "").split("::")[-1], "activities": acts.get(k, []),
+            sacts = [{**a, "pool": f"{src}:{a['pool']}" if src else a["pool"],
+                      "choices": [{**c, "node": f"{src}:{c['node']}" if src else c["node"]} for c in a["choices"]]}
+                     for a in acts.get(k, [])]
+            sp = {"id": f"{src}:{k}" if src else k, "pos": at(root), "points": pts,
+                  "types": [{"class": t["class"], "w": t["w"]} for t in types],
+                  "method": (r["p"].get("PlacementMethod") or "").split("::")[-1], "activities": sacts,
                   "layer": layer_of(k) or None, "source": src or None}
             if not on_map(sp["pos"]):
                 continue
@@ -526,7 +568,8 @@ def build_map(mid: str, data: dict, das: dict, i18n: dict, missing: set) -> dict
                 g = group(t["class"], "spawn", t["path"])
                 add(g, sp["pos"], sp["layer"], src)
                 for a in sp["activities"]:
-                    ag = g.setdefault("activities", {}).setdefault(a["activity"], {**a, "spawners": 0})
+                    ag = g.setdefault("activities", {}).setdefault(a["activity"], {
+                        **{x: a[x] for x in ("activity", "rounds", "min", "max", "of", "pool", "p")}, "spawners": 0})
                     ag["spawners"] += 1
                 if not sp["activities"]:
                     g["no_activity"] = g.get("no_activity", 0) + 1
@@ -556,10 +599,17 @@ def build_map(mid: str, data: dict, das: dict, i18n: dict, missing: set) -> dict
             g["activities"] = list(g["activities"].values())
         if g["count"]:
             out_groups.append(g)
+    # pule: kontener → spawnery, z których gra losuje min..max; gałęzie wyboru nad pulą
+    pools: dict[str, dict] = {}
+    for sp in spawners:
+        for a in sp["activities"]:
+            pl = pools.setdefault(a["pool"], {"id": a["pool"], **{x: a[x] for x in ("activity", "rounds", "min", "max", "of", "choices")},
+                                              "p_spawner": a["p"], "spawners": []})
+            pl["spawners"].append(sp["id"])
     ns, key = MAP_NAMES.get(mid, ("", ""))
     name = tr({"TableId": "." + ns, "Key": key, "SourceString": mid}, i18n)
     return {"map": mid, "name": name, "units": "cm (współrzędne świata UE)", "map_widget": widget,
-            "groups": out_groups, "spawners": spawners}
+            "groups": out_groups, "spawners": spawners, "pools": list(pools.values())}
 
 
 def map_widget(mid: str) -> dict | None:
