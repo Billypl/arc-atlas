@@ -172,12 +172,36 @@ def scan_map(mid: str) -> dict:
     return scan_files(map_files(mid))
 
 
+def _dup_actor_names(files: list[Path]) -> set[str]:
+    """top-level actor names used in more than one World Partition cell (e.g. MergedScatterActor_0)"""
+    seen: dict[str, str] = {}
+    dup = set()
+    rx = re.compile(r'"Name": "([^"]+)",\s*"Flags": "[^"]*",\s*"Class": "[^"]*",\s*"Outer": \{\s*"ObjectName": "Level\'[^\']*:PersistentLevel\'"')
+    for f in files:
+        if f.parent.name != "_Generated_":
+            continue
+        for name in set(rx.findall(f.read_text(encoding="utf-8"))):
+            if name in seen:
+                dup.add(name)
+            seen[name] = f.stem
+    return dup
+
+
 def scan_files(files: list[Path]) -> dict:
     objs: dict[str, dict] = {}
     cell_layers: dict[str, list[str]] = {}
+    # actors with the same name in several cells would overwrite each other (and their components' parents):
+    # key them as "<name>@<cell>" and rewrite references inside that cell
+    dups = _dup_actor_names(files)
     for f in files:
         cell = f.stem if f.parent.name == "_Generated_" else ""
-        for e in json.loads(f.read_text(encoding="utf-8")):
+        text = f.read_text(encoding="utf-8")
+        if cell and dups:
+            for name in dups:
+                text = text.replace(f"PersistentLevel.{name}.", f"PersistentLevel.{name}@{cell}.")
+                text = text.replace(f"PersistentLevel.{name}'", f"PersistentLevel.{name}@{cell}'")
+                text = text.replace(f'"Name": "{name}",', f'"Name": "{name}@{cell}",')
+        for e in json.loads(text):
             if not cell and e["Type"] == "WorldPartitionRuntimeLevelStreamingCell":
                 cell_layers[e["Name"]] = ((e.get("Properties") or {}).get("DataLayers") or {}).get("DataLayers", [])
             outer = e.get("Outer")
