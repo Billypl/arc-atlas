@@ -71,7 +71,7 @@ if (mode == "locres")
     Console.Error.WriteLine($"locres {ok}, failed {bad}");
     return;
 }
-foreach (var k in hits.Where(k => k.EndsWith(".uasset")))
+foreach (var k in hits.Where(k => k.EndsWith(".uasset") || k.EndsWith(".umap")))
 {
     try
     {
