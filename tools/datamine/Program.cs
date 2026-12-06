@@ -32,8 +32,19 @@ var n = provider.SubmitKey(new FGuid(), new FAesKey(key));
 Console.Error.WriteLine($"mounted {n} archives, {provider.Files.Count} files");
 
 var mode = args.ElementAtOrDefault(0) ?? "list";
-var rx = new Regex(args.ElementAtOrDefault(1) ?? ".", RegexOptions.IgnoreCase);
-var hits = provider.Files.Keys.Where(k => rx.IsMatch(k)).OrderBy(k => k).ToList();
+// "@plik" = lista dokładnych ścieżek (po jednej w linii) zamiast regexu
+var pat = args.ElementAtOrDefault(1) ?? ".";
+List<string> hits;
+if (pat.StartsWith("@"))
+{
+    var want = File.ReadAllLines(pat[1..]).Select(l => l.Trim()).Where(l => l.Length > 0).ToHashSet(StringComparer.OrdinalIgnoreCase);
+    hits = provider.Files.Keys.Where(want.Contains).OrderBy(k => k).ToList();
+}
+else
+{
+    var rx = new Regex(pat, RegexOptions.IgnoreCase);
+    hits = provider.Files.Keys.Where(k => rx.IsMatch(k)).OrderBy(k => k).ToList();
+}
 if (mode == "list") { foreach (var k in hits) Console.WriteLine(k); return; }
 
 var outDir = args.ElementAtOrDefault(2) ?? Root("out");

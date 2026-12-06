@@ -43,6 +43,9 @@ Tryby (`cd tools/datamine`, potem `~/.dotnet/dotnet run -- <tryb> <regex> [outDi
 | `raw <regex> [out]` | zapisuje pliki nie-pakietowe (ini, json, csv) bajt w bajt |
 | `locres <regex> [out]` | tłumaczenia z `.locres` → JSON `{namespace: {key: tekst}}` |
 
+Zamiast regexu można podać `@plik` z listą dokładnych ścieżek (po jednej w linii) — tak `map_loot.py`
+dociąga tysiące siatek i klas naraz. Tryb `json` eksportuje też mapy (`.umap`).
+
 Regex działa na pełnej ścieżce w paczce, bez rozróżniania wielkości liter.
 
 ## 2. Statystyki broni (pełny potok)
@@ -173,3 +176,48 @@ Przydatne przestrzenie nazw: `ST_ItemNames_Firearms`, `ST_ItemNames_*` (inne kat
 Nazwy wewnętrzne broni (`id` w `gamedata.json`, np. `BattleRifle_BreachAction_01`) łączą się z kluczem
 lokalizacji przez `DA_UIMetaData_*` tej broni — przy eksporcie statystyk warto od razu zapisać `TableId`+`Key`,
 żeby nie szukać ich drugi raz.
+
+## 6. Łup na mapach (pojemniki, wraki, skrytki — z pozycjami)
+
+```bash
+cd tools/datamine
+# a) mapy: główny .umap + komórki World Partition (~6,5 GB JSON, ~4 min) + kwadraty map z gry
+~/.dotnet/dotnet run -- json 'Pioneer/Maps/(BuriedCity_01|FrozenTrail_01|MountainCompound|RivenTides_01|Spaceport_01|TheBlueGate_01|TheDam_02)/[^/]+_P(/_Generated_/[^/]+)?\.umap$' out/maps
+~/.dotnet/dotnet run -- json 'Pioneer/Maps/[^/]+/DA_[^/]*MapWidgetMetaData[^/]*\.uasset$' out/maps
+# b) DA pojemników, ping info, aktywności łupu (punkt startowy dla zasobów)
+~/.dotnet/dotnet run -- json '/(DA_LootContainer|BP_SocketContainer|BP_SalvageContainer|DA_PingInfo)_[^/]*\.uasset$|Interactables/LootActivity/[^/]*\.uasset$' out/assets
+# c) skan → lista brakujących siatek/klas/instancji poziomów → eksport; powtarzać, aż refs.txt pusty (3–4 razy)
+python3 map_loot.py scan
+~/.dotnet/dotnet bin/Debug/net10.0/Datamine.dll json @out/maploot/refs.txt out/assets
+# d) wynik (potrzebuje też out/i18n z sekcji 5)
+python3 map_loot.py build    # → out/maploot/<Mapa>.json + out/maploot/summary.md
+```
+
+Skąd się biorą punkty (każda mapa ma trzy źródła, wszystkie z pozycją w cm, układ świata UE):
+
+- **socket** — zwykłe siatki (szafki, szuflady, auta, serwery, rośliny…) mają socket z tagiem
+  `Socket.LootContainer.<Kategoria>.<Obiekt>`; gra tworzy tam pojemnik wg `DA_LootContainer_*` (tag → klasa).
+  Siatki są też w instancjach HISM (`PerInstanceSMData`) i w komponentach blueprintów (wtedy siatka jest w
+  szablonie klasy, nie w poziomie). Kategoria łupu = trzeci człon tagu → `ST_ItemDisplayTags` (Przemysł, Medycyna…).
+  Tagi `Socket.Loot.*` (bez `Container`) to luźny łup — pominięte.
+- **placed** — aktorzy postawieni w poziomie z komponentem łupu (`LootInteractionComponent` itp.): sterty wraków,
+  głowy barona, szafki Kombajnu, kupy śniegu.
+- **spawn** — aktorzy z `WeightedActorTypes` (spawnery i `GameModeLocationMarker`): skrytki łupieżców, plecaki,
+  skrzynie, wraki ARC, kosze owoców. Aktywności (`ActivityNode` → `ActorSpawnerActivityContainer`) mówią, ile
+  spawnerów z puli rusza (`SpawnersMin/Max`) i w jakich wariantach rundy (`ContentTags` = `RoundConfiguration.*`).
+  Spawner bez aktywności uruchamia skrypt/quest (np. skrytki koczowników na Mroźnym szlaku).
+
+Dodatkowo:
+
+- **Warstwy danych** — komórka mapy należy do warstw (`DataLayers` w `WorldPartitionRuntimeLevelStreamingCell`);
+  `RoundConfiguration_Coldsnap` itd. = obiekt tylko w tym wariancie rundy (np. kupy śniegu na Zaporze).
+- **Instancje poziomów** — `LevelInstance` / `LevelInstanceSpawner` wskazują osobne `.umap` (wnętrze i trasy
+  Walkera, radiowozy, TubeDelivery); skrypt wczytuje je rekurencyjnie i przelicza na współrzędne mapy (`sources`).
+- **Kwadrat mapy** — `DA_*_MapWidgetMetaData` (`WorldPosition`, `WorldSize`, tekstura mapy z gry). Punkty poza nim
+  (drzewa na horyzoncie) są odrzucane (`offmap`). Na teksturze: `u = (x − pos.x) / size.x`, `v = (y − pos.y) / size.y`.
+- Pozycje sprawdzone: obszar „Baron Husk” na Zaporze leży 9 m od wyliczonego wraku barona.
+
+Czego brak: sockety `ARC.Wreck03` i `Raider.Backpack` nie mają `DA_LootContainer` (gra nic tam nie tworzy);
+„Nomad Basket” z lokalizacji nie jest użyty w żadnym zasobie (pewnie AngelScript); zawartość łupu pojemników
+(tabele) też jest poza plikami danych.
+
