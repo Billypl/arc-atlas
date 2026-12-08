@@ -3,7 +3,8 @@
 //   dotnet run -- json <regex> <outDir>   eksport pasujących pakietów do JSON
 //   dotnet run -- raw  <regex> <outDir>   pliki nie-pakietowe (ini/json/csv) bajt w bajt
 //   dotnet run -- locres <regex> <outDir> tłumaczenia z .locres do JSON {namespace: {key: text}}
-// Klucz AES i .usmap: keys/ (z github.com/ARC-Data-Raiders/DataRaiders, odświeżać po łatkach).
+// Klucz AES, .usmap i biblioteki Oodle/Zlib: ARC_KEYS, paczki: ARC_PAKS. Domyślnie zamrożona kopia buildu 26619995
+// (/mnt/d/ArcRaiders-backup/build-26619995); żeby czytać zainstalowaną grę, ustaw ARC_PAKS na jej Paks i ARC_KEYS=tools/datamine/keys z nowym kluczem.
 using System.Text.RegularExpressions;
 using CUE4Parse.Compression;
 using CUE4Parse.Encryption.Aes;
@@ -17,16 +18,18 @@ using Newtonsoft.Json;
 
 var here = AppContext.BaseDirectory;
 string Root(string p) => Path.GetFullPath(Path.Combine(here, "../../..", p));
-var paks = Environment.GetEnvironmentVariable("ARC_PAKS") ?? "/mnt/d/SteamLibrary/steamapps/common/Arc Raiders/PioneerGame/Content/Paks";
+var paks = Environment.GetEnvironmentVariable("ARC_PAKS") ?? "/mnt/d/ArcRaiders-backup/build-26619995/Paks";
+var keys = Environment.GetEnvironmentVariable("ARC_KEYS") ?? "/mnt/d/ArcRaiders-backup/build-26619995/keys";
+string Key(string f) => Path.Combine(Path.GetFullPath(keys), f);
 
-await OodleHelper.InitializeAsync(Root("keys/" + OodleHelper.OodleFileName));
-await ZlibHelper.InitializeAsync(Root("keys/" + ZlibHelper.DllName));
+await OodleHelper.InitializeAsync(Key(OodleHelper.OodleFileName));
+await ZlibHelper.InitializeAsync(Key(ZlibHelper.DllName));
 
 var provider = new TheiaFileProvider(paks, SearchOption.TopDirectoryOnly, new VersionContainer(EGame.GAME_ArcRaiders), StringComparer.OrdinalIgnoreCase);
-provider.MappingsContainer = new FileUsmapTypeMappingsProvider(Root("keys/ArcRaiders.usmap"));
+provider.MappingsContainer = new FileUsmapTypeMappingsProvider(Key("ArcRaiders.usmap"));
 provider.ReadScriptData = true; // bytecode funkcji blueprintów (np. ModifyWeaponAttributes amplifikacji)
 provider.Initialize();
-var key = File.ReadAllText(Root("keys/aes.txt")).Trim();
+var key = File.ReadAllText(Key("aes.txt")).Trim();
 if (!key.StartsWith("0x")) key = "0x" + key;
 var n = provider.SubmitKey(new FGuid(), new FAesKey(key));
 Console.Error.WriteLine($"mounted {n} archives, {provider.Files.Count} files");

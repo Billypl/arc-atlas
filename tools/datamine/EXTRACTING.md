@@ -12,12 +12,13 @@ i Stiletto — na stronie oznaczone jako „missing”.
 
 - **.NET 10 SDK** — u mnie `~/.dotnet/dotnet` (wersja 10.0.404). CUE4Parse 1.2.2.202612 wymaga `net10.0`.
 - **Python 3** (sama biblioteka standardowa).
-- **Paczki gry**: `D:\SteamLibrary\steamapps\common\Arc Raiders\PioneerGame\Content\Paks`
-  → w WSL `/mnt/d/SteamLibrary/steamapps/common/Arc Raiders/PioneerGame/Content/Paks`.
-  Inną ścieżkę podaje zmienna `ARC_PAKS`.
+- **Paczki gry i klucze**: domyślnie zamrożona kopia buildu 26619995 (wersja 2.6.0 · CL1458797)
+  w `D:\ArcRaiders-backup\build-26619995\` → w WSL `/mnt/d/ArcRaiders-backup/build-26619995/` (`Paks/` i `keys/`).
+  Inne ścieżki podają zmienne `ARC_PAKS` (katalog z paczkami) i `ARC_KEYS` (katalog z `aes.txt`, `.usmap`,
+  Oodle i zlib). Zainstalowana gra: `/mnt/d/SteamLibrary/steamapps/common/Arc Raiders/PioneerGame/Content/Paks`.
 - **Klucz i mapowania** z https://github.com/ARC-Data-Raiders/DataRaiders/tree/main/Unpacking:
-  - `aes.txt` → `tools/datamine/keys/aes.txt` (klucz do paczek; **musi mieć prefiks `0x`**, inaczej nie odszyfruje),
-  - `ArcRaiders_*.usmap` → `tools/datamine/keys/ArcRaiders.usmap`,
+  - `aes.txt` → `keys/aes.txt` w katalogu `ARC_KEYS` (klucz do paczek; **musi mieć prefiks `0x`**, inaczej nie odszyfruje),
+  - `ArcRaiders_*.usmap` → `keys/ArcRaiders.usmap`,
   - wersję wpisz do `keys/VERSION` (np. `2.6.0 · CL1458797`) — ląduje w polu `version` danych.
   Po każdej łatce bierz nowe pliki (DataRaiders je aktualizuje) i podmień.
 - Pierwsze uruchomienie `dotnet run` dociąga do `keys/` biblioteki Oodle i zlib (dekompresja paczek).
