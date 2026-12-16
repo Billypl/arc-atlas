@@ -651,7 +651,7 @@ def merge_gamedata(weapons: dict, game: dict) -> None:
         if not st.get("reloadtime") and not g.get("loop") and rl:
             st["reloadtime"] = [f"{x:g}s" for x in rl]
             extra["reloadFill"] = True
-        for k in ("falloff", "rpm", "burst", "lv", "recoil", "disp"):
+        for k in ("falloff", "rpm", "burst", "lv", "recoil", "disp", "arcArmor", "arcWeak"):
             if g.get(k) is not None:
                 extra[k] = g[k]
         # wytrzymałość liczy AngelScript (nieczytelny): oznacz jako brakującą w plikach
@@ -697,6 +697,60 @@ def merge_gamedata_mods(mods: list, game: dict) -> None:
             mul = (delta.get(f"{k.group(2)}Recoil") or {}).get("AddMultiply") if k else None
             fx.append(e[: -len(" Control")] if mul is not None and abs((1 - mul) * 100 - float(k.group(1))) < 0.5 else e)
         m["fx"] = fx
+
+
+def parse_arc_loot(text: str) -> list:
+    """Sekcja == Loot == ze strony przeciwnika: przedmioty ze wszystkich {{ItemGrid}}, bez powtórzeń
+    (wiki ma dwa zapisy: „| ARC Alloy” i „| name1 = ARC Alloy | image1 = …”)."""
+    m = re.search(r"^==\s*Loot\s*==\s*$(.*?)(?=^==[^=])", text + "\n==\x20", re.S | re.M)
+    out = []
+    for g in re.findall(r"\{\{\s*ItemGrid(.*?)\}\}", m.group(1) if m else "", re.S):
+        g = re.sub(r"<!--.*?-->|\[\[.*?\]\]", "", g, flags=re.S)
+        for a in g.split("|")[1:]:
+            k, eq, v = a.partition("=")
+            n = v.strip() if eq and re.fullmatch(r"\s*name\d*\s*", k) else "" if eq else a.strip()
+            if n and n not in out:
+                out.append(n)
+    return out
+
+
+def fetch_arcs(items: dict, prev: list) -> list:
+    """Przeciwnicy ARC (nazwy z enemies.json) i łup z ich stron na wiki; bez pliku albo wiki zostają poprzednie dane."""
+    try:
+        enemies = json.loads(Path(__file__).with_name("enemies.json").read_text(encoding="utf-8"))["enemies"]
+        pages = pages_wikitext([e["name"]["en"] for e in enemies])
+    except Exception as e:  # noqa: BLE001 – dodatek, nie może zatrzymać pobierania
+        print(f"UWAGA: przeciwnicy ARC: {e}; zostawiam poprzednie dane.")
+        return prev
+    out = []
+    for e in enemies:
+        loot = parse_arc_loot(pages.get(e["name"]["en"], ""))
+        miss = [n for n in loot if n not in items]
+        if miss:
+            print(f"UWAGA: {e['id']}: nieznane przedmioty w łupie: {miss}")
+        out.append({"id": e["id"], "name": e["name"], "loot": [n for n in loot if n in items]})
+    return out
+
+
+def dump(data: dict) -> str:
+    """Treść data.json."""
+    # Jeden rekord na linię: plik da się czytać i porównywać w diffie.
+    lines = ["{"]
+    keys = list(data)
+    for i, k in enumerate(keys):
+        v = data[k]
+        comma = "," if i < len(keys) - 1 else ""
+        if isinstance(v, list):
+            body = ",\n".join("  " + json.dumps(x, ensure_ascii=False) for x in v)
+            lines.append(f'"{k}": [\n{body}\n]{comma}')
+        elif isinstance(v, dict):
+            body = ",\n".join(f"  {json.dumps(n, ensure_ascii=False)}: {json.dumps(x, ensure_ascii=False)}"
+                              for n, x in sorted(v.items()))
+            lines.append(f'"{k}": {{\n{body}\n}}{comma}')
+        else:
+            lines.append(f'"{k}": {json.dumps(v, ensure_ascii=False)}{comma}')
+    lines.append("}")
+    return "\n".join(lines) + "\n"
 
 
 def main():
@@ -906,25 +960,10 @@ def main():
         "upgrades": upgrades, "projects": projects, "quests": quests,
         "amps": amps, "research": research, "rewards": rewards,
         "mods": mods, "ampfx": ampfx, "weapons": weapons,
+        "arcs": fetch_arcs(items, prev.get("arcs", [])),
     }
 
-    # Jeden rekord na linię: plik da się czytać i porównywać w diffie.
-    lines = ["{"]
-    keys = list(data)
-    for i, k in enumerate(keys):
-        v = data[k]
-        comma = "," if i < len(keys) - 1 else ""
-        if isinstance(v, list):
-            body = ",\n".join("  " + json.dumps(x, ensure_ascii=False) for x in v)
-            lines.append(f'"{k}": [\n{body}\n]{comma}')
-        elif isinstance(v, dict):
-            body = ",\n".join(f"  {json.dumps(n, ensure_ascii=False)}: {json.dumps(x, ensure_ascii=False)}"
-                              for n, x in sorted(v.items()))
-            lines.append(f'"{k}": {{\n{body}\n}}{comma}')
-        else:
-            lines.append(f'"{k}": {json.dumps(v, ensure_ascii=False)}{comma}')
-    lines.append("}")
-    out_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    out_path.write_text(dump(data), encoding="utf-8")
 
     print(f"Zapisano {out_path}: {len(items)} przedmiotów, {len(recipes)} przepisów, "
           f"{len(recycle)} rozbiórek, {len(upgrades)} ulepszeń, {len(projects)} projektów, {len(quests)} questów, "

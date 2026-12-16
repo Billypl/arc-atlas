@@ -353,6 +353,7 @@ def weapon(folder: Path) -> tuple[str, dict] | None:
         "burst": p.get("BurstSize"),
         "pellets": (p.get("MultiShot") or {}).get("ProjectilesPerShot") if isinstance(p.get("MultiShot"), dict) else p.get("ProjectilesPerShot"),
         "arcArmor": p.get("AiArmorDamageMultiplier"),
+        "arcWeak": p.get("AIWeakSpotDamageMultiplier"),
         "burn": [r(burn * (1 + x), 6) for x in burn_set] if burn else None,
         # liczba strzałów do zepsucia: pełny pasek (1.0) / zużycie na strzał; wiki zaokrągla w górę
         "shots": [math.ceil(1 / (burn * (1 + x)) - 1e-9) for x in burn_set] if burn else None,

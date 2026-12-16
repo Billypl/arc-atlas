@@ -1,5 +1,5 @@
 // Ustawienia widoków zapisane w localStorage: źródła i drzewo (arc-opt), ukryte kategorie (arc-hidden),
-// graf (arc-graph), mapa (arc-map), otwarta zakładka (arc-tab).
+// graf (arc-graph), mapa (arc-map), broń w widoku ARC (arc-gun), otwarta zakładka (arc-tab).
 import type { SortKey } from "../calc/sources";
 import { store } from "./store";
 
@@ -38,6 +38,11 @@ export const saveGraph = (): void => store.set("arc-graph", G);
 export interface MapOpts { recycle: boolean }
 export const M: MapOpts = Object.assign({ recycle: false }, store.get<Partial<MapOpts>>("arc-map", {}));
 export const saveMap = (): void => store.set("arc-map", M);
+
+/** Broń, dla której widok ARC liczy strzały na część. */
+export interface ArcGun { w: string; lv: number }
+export const ARCGUN: ArcGun = Object.assign({ w: "Ferro", lv: 1 }, store.get<Partial<ArcGun>>("arc-gun", {}));
+export const saveArcGun = (): void => store.set("arc-gun", ARCGUN);
 
 // Przegląd (skąd się bierze + do czego idzie) i graf. Dawne "uses" / "sources" (połączone w Przegląd) oraz
 // "map" / "calc" (dziś osobne widoki #map, #list) wracają do "overview".

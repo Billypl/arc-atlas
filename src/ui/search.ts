@@ -1,7 +1,7 @@
 /* ---------- search (combobox: role and aria-activedescendant on the input, listbox below) ---------- */
 // Jedna logika dla pola w pasku u góry i dużego pola na stronie głównej.
 import { slug } from "../data/util";
-import { t, tn } from "../i18n";
+import { getLang, t, tn } from "../i18n";
 import { showIcons } from "../state/display";
 import { go } from "./app";
 import { $, $opt, esc, markText, score, shown, stamp } from "./common";
@@ -9,7 +9,7 @@ import { allHidden, showAllCategories } from "./filters";
 import { icon } from "./icons";
 import { V, idx } from "./view";
 
-/** [etykieta, klucz (nazwa przedmiotu albo "amp:" + amplifikacja), rodzaj (dla amplifikacji), ocena] */
+/** [etykieta, klucz (nazwa przedmiotu, "amp:" + amplifikacja albo "arc:" + id przeciwnika), rodzaj (poza przedmiotami), ocena] */
 type Hit = [label: string, key: string, kind: string | null, score: number];
 /** Specjalna pozycja na końcu wyników: „Wszystkie kategorie ukryte · Pokaż wszystkie”. */
 const SHOW_ALL = "!showall";
@@ -18,13 +18,18 @@ function findHits(s: string): { hits: Hit[]; hiddenN: number } {
   // Amplifikacje i projekty badawcze nie są przedmiotami: trafiają do wyników jako "amp:" + nazwa amplifikacji.
   const amps: [string, string, string][] = [...idx.AMPS.keys()].map(a => [a, "amp:" + a, t("search.kind.amp")]);
   for (const [p, rs] of idx.resBy) if (!p.startsWith("→") && rs[0].unlocks) amps.push([p, "amp:" + rs[0].unlocks, t("search.kind.research", { amp: rs[0].unlocks })]);
+  // Przeciwnicy: nazwa w języku strony, ale angielska też trafia (tak mówi się o nich na wiki i w poradnikach).
+  const arcs = (idx.D.arcs || []).flatMap((a): Hit[] => {
+    const sc = [a.name[getLang()], a.name.en].map(n => score(n, s)).filter(x => x >= 0);
+    return sc.length ? [[a.name[getLang()], "arc:" + a.id, t("search.kind.arc"), Math.min(...sc)]] : [];
+  });
   let hiddenN = 0;
   const items: [string, string, null][] = [];
   for (const n of idx.NAMES) {
     if (score(n, s) < 0) continue;
     if (shown(n)) items.push([n, n, null]); else hiddenN++;
   }
-  const hits = [...items, ...amps].map((x): Hit => [...x, score(x[0], s)]).filter(x => x[3] >= 0)
+  const hits = [...[...items, ...amps].map((x): Hit => [...x, score(x[0], s)]).filter(x => x[3] >= 0), ...arcs]
     .sort((a, b) => a[3] - b[3] || a[0].localeCompare(b[0])).slice(0, 14);
   return { hits, hiddenN };
 }
@@ -51,7 +56,7 @@ function bindCombo(q: HTMLInputElement, sugg: HTMLElement, box: HTMLElement, pfx
     active = 0;
     const row = ([label, key, kind]: Hit, i: number) => key === SHOW_ALL
       ? `<li role="option" class="rec" id="${pfx}${i}" data-n="${SHOW_ALL}" aria-selected="${i === 0}">${icon("warn", 14)}<span>${esc(label)}</span><span class="sep" aria-hidden="true">·</span><span class="act">${t("filters.showAll")}</span></li>`
-      : `<li role="option" id="${pfx}${i}" data-n="${esc(key)}" aria-selected="${i === 0}">${kind ? `<span class="${showIcons() ? "itile row amp" : "ampmark"}" aria-hidden="true">${icon("bend", 16)}</span>` : stamp(key, "row")}<span class="nm">${markText(label, s)}</span><span class="t">${esc(kind || (idx.ITEMS[key] && idx.ITEMS[key].type) || (idx.byOut.has(key) ? t("search.kind.craftable") : ""))}</span></li>`;
+      : `<li role="option" id="${pfx}${i}" data-n="${esc(key)}" aria-selected="${i === 0}">${kind ? `<span class="${showIcons() ? "itile row amp" : "ampmark"}" aria-hidden="true">${icon(key.startsWith("arc:") ? "target" : "bend", 16)}</span>` : stamp(key, "row")}<span class="nm">${markText(label, s)}</span><span class="t">${esc(kind || (idx.ITEMS[key] && idx.ITEMS[key].type) || (idx.byOut.has(key) ? t("search.kind.craftable") : ""))}</span></li>`;
     const none = hits.length && hits[0][1] !== SHOW_ALL ? "" : `<li class="none" role="presentation"><b>${t("search.none", { q: esc(q.value) })}</b> ${t("search.none.hint")}</li>`;
     sugg.innerHTML = none + hits.map(row).join("");
     setOpen(true); paint();
@@ -59,7 +64,8 @@ function bindCombo(q: HTMLInputElement, sugg: HTMLElement, box: HTMLElement, pfx
   function pick(n: string) {
     if (n === SHOW_ALL) { showAllCategories(); showSugg(); q.focus(); return; }
     q.value = ""; setOpen(false); q.blur();
-    if (n.startsWith("amp:")) location.hash = "amp-" + slug(n.slice(4)); else go(n);
+    if (n.startsWith("arc:")) location.hash = "arc-" + n.slice(4);
+    else if (n.startsWith("amp:")) location.hash = "amp-" + slug(n.slice(4)); else go(n);
   }
   q.addEventListener("input", showSugg);
   q.addEventListener("focus", showSugg);

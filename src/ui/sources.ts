@@ -2,7 +2,7 @@
 import { SORT_KEYS, pathCmp, sourcePaths, type SortKey, type SourcePath } from "../calc/sources";
 import type { Qty, SrcNode } from "../data/types";
 import { slug } from "../data/util";
-import { t, tn } from "../i18n";
+import { getLang, t, tn } from "../i18n";
 import { opt, saveOpt, type Options } from "../state/options";
 import { renderPanel } from "./app";
 import { $opt, CAP, bp, capBar, capped, esc, fmt, help, link, moreOpts, needBadges, rarityText, recipe, stations, vis, wikiUrl } from "./common";
@@ -160,7 +160,9 @@ export function srcText(s: string): string {
   for (const m of s.matchAll(/\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|([^\]]*))?\]\]/g)) {
     out += esc(s.slice(last, m.index));
     const target = m[1].trim(), label = (m[2] || m[1]).trim();
+    const arc = idx.ARCSLUG.get(slug(target));
     out += idx.SLUG.get(slug(target)) === target ? link(target)
+      : arc ? `<a class="wl" href="#arc-${arc}">${esc(label)}</a>`
       : `<a class="wl" href="${wikiUrl(target)}" target="_blank" rel="noopener">${esc(label)}</a>`;
     last = m.index + m[0].length;
   }
@@ -169,12 +171,13 @@ export function srcText(s: string): string {
 const srcTree = (list: SrcNode[]): string => `<ul>${list.map(([x, kids]) => `<li>${srcText(x)}${kids.length ? srcTree(kids) : ""}</li>`).join("")}</ul>`;
 function lootSection(): { html: string; count: number } {
   const cur = V.cur;
-  const it = idx.ITEMS[cur] || {}, src = it.src || [], loc = it.loc || [], rw = idx.rewards.get(cur) || [];
-  if (!src.length && !loc.length && !rw.length) return { html: "", count: 0 };
+  const it = idx.ITEMS[cur] || {}, src = it.src || [], loc = it.loc || [], rw = idx.rewards.get(cur) || [], arcs = idx.arcsOf.get(cur) || [];
+  if (!src.length && !arcs.length && !loc.length && !rw.length) return { html: "", count: 0 };
   const cards: string[] = [];
-  if (src.length || loc.length) cards.push(`<section class="blk loot">
+  if (src.length || loc.length || arcs.length) cards.push(`<section class="blk loot">
     <h4>${t("loot.where")} <span class="note">${t("loot.where.note")}</span></h4>
     ${loc.length ? `<p class="zones"><span class="cap">${t("loot.zones")}</span><span>${loc.map(z => `<span class="z">${esc(z)}</span>`).join(", ")}</span></p>` : ""}
+    ${arcs.length ? `<p class="zones"><span class="cap">${t("loot.arcs")}</span><span>${arcs.map(a => `<a class="wl" href="#arc-${a.id}">${esc(a.name[getLang()])}</a>`).join(", ")}</span></p>` : ""}
     ${src.length ? `<div class="srclist">${srcTree(src)}</div>` : ""}</section>`);
   if (rw.length) {
     const nm = (r: typeof rw[number]) => r.quest || r.project || "";

@@ -263,5 +263,11 @@ python3 enemies.py      # potrzebuje też out/i18n z §5 (nazwy EN/PL)
 - **Wyjątki:** Tick to jedna część (bryła statyczna), a widoczny model ze szkieletem jest w `Client_Only_SkeletalMesh`.
   Frigate Cannon ma wszędzie 999999 HP, czyli jest nie do zniszczenia.
 
-Czego nie ma w paczkach: mnożników obrażeń dla klas odporności i tego, ile obrażeń w część przechodzi na kadłub
-(liczy to zaszyfrowany AngelScript).
+- **Mnożniki na klasy części** są po stronie broni (`BP_Item_*`), nie przeciwnika: `AiArmorDamageMultiplier` (pancerz) i
+  `AIWeakSpotDamageMultiplier` (słaby punkt) → `arcArmor`, `arcWeak` w `gamedata.json`. Brak wartości liczymy jako 1:
+  dla pancerza zgadza się to z wiki, dla słabych punktów to założenie. Strzały na część liczy z nich `src/calc/ttk.ts`.
+- **Łup** nie pochodzi z gry, tylko z sekcji „Loot” na wiki (`fetch_arcs` w `fetch_data.py` → `arcs` w `data.json`).
+
+Czego nie ma w paczkach: mnożników dla pozostałych klas (Critical, Fragile, Sturdy; liczymy ×1) i tego, ile obrażeń
+w część przechodzi na kadłub (liczy to zaszyfrowany AngelScript; `AiArmorPropagationMultiplier` broni jest pewnie częścią
+tego wzoru, nieużywany).

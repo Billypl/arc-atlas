@@ -123,6 +123,9 @@ export interface GameInfo {
   rpm?: number;
   burst?: number;
   rpmFill?: boolean;
+  /** mnożnik obrażeń na pancerz ARC i na słabe punkty ARC; brak: 1 */
+  arcArmor?: number;
+  arcWeak?: number;
   reloadFill?: boolean;
   /** wytrzymałość (zużycie paska) jest w AngelScripcie, nie w plikach: oznaczamy jako brakującą */
   burnMissing?: boolean;
@@ -170,7 +173,10 @@ export interface Data {
   mods?: Mod[];
   ampfx?: AmpFx[];
   weapons?: Record<string, WeaponInfo>;
+  arcs?: ArcLoot[];
 }
+/** Przeciwnik ARC: nazwy i łup ze strony wiki. Szczegóły (części, HP) są w enemies.json, ładowanym tylko w widoku ARC. */
+export interface ArcLoot { id: string; name: { en: string; pl: string }; loot: string[] }
 
 /* ---------- ARC: przeciwnicy (enemies.json z tools/datamine/enemies.py) ---------- */
 export interface EnemyPart {

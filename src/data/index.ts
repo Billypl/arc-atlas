@@ -1,5 +1,5 @@
 // Indeksy z data.json, bez dotykania strony (osobno, żeby testy mogły je zbudować bez DOM).
-import type { Amp, AmpFx, Data, Item, ProjectItem, QuestItem, Recipe, Recycle, RecycleType, Mod, Research, Reward, Upgrade } from "./types";
+import type { Amp, AmpFx, ArcLoot, Data, Item, ProjectItem, QuestItem, Recipe, Recycle, RecycleType, Mod, Research, Reward, Upgrade } from "./types";
 import { FREE_ST, push, slug, stParse } from "./util";
 
 /** Wpis „co daje X w recyklingu”: z jednej sztuki `src` wypada `qty` sztuk szukanego przedmiotu. */
@@ -38,6 +38,10 @@ export interface Index {
   AMPSLUG: Map<string, string>;
   /** mod -> jego wpis z weaponMods */
   MODS: Map<string, Mod>;
+  /** przedmiot -> przeciwnicy, z których wypada */
+  arcsOf: Map<string, ArcLoot[]>;
+  /** nazwa przeciwnika na wiki (slug, też bez „ARC ”) -> id */
+  ARCSLUG: Map<string, string>;
   /** broń bez poziomu („Kettle”) -> mody, które do niej pasują */
   modsFor: Map<string, Mod[]>;
   /** broń V -> efekty jej amplifikacji */
@@ -85,7 +89,13 @@ export function buildIndex(data: Data): Index {
   const bps = new Map<string, string[]>();
   for (const r of data.recipes) if (r.blueprint) push(bps, r.blueprint, r.out);
   const BLUEPRINTS = new Map([...bps].sort((a, b) => a[0].localeCompare(b[0])));
-  return { D: data, ITEMS: data.items, byOut, byIn, recTo, recFrom, ups, projs, quests, ampUse, ampOf, resUse, resBy, rewards, AMPS, AMPSLUG, MODS, modsFor, ampFx, LONE, NAMES, SLUG, STATIONS, BLUEPRINTS };
+  const arcsOf = new Map<string, ArcLoot[]>(), ARCSLUG = new Map<string, string>();
+  for (const a of data.arcs || []) {
+    for (const n of a.loot) push(arcsOf, n, a);
+    ARCSLUG.set(slug(a.name.en), a.id);
+    ARCSLUG.set(slug(a.name.en.replace(/^ARC /, "")), a.id);
+  }
+  return { arcsOf, ARCSLUG, D: data, ITEMS: data.items, byOut, byIn, recTo, recFrom, ups, projs, quests, ampUse, ampOf, resUse, resBy, rewards, AMPS, AMPSLUG, MODS, modsFor, ampFx, LONE, NAMES, SLUG, STATIONS, BLUEPRINTS };
 }
 
 export const typeOf = (idx: Index, n: string): string => (idx.ITEMS[n] && idx.ITEMS[n].type) || "Other";
