@@ -12,6 +12,8 @@ Czyta paczki gry z dysku przez CUE4Parse. Gra nie musi działać, więc anti-che
 
 Inne tryby: `dotnet run -- list <regex>` wypisuje ścieżki, `dotnet run -- raw <regex>` zapisuje pliki ini/json/csv
 bez zmian, a `dotnet run -- locres <regex>` wyciąga tłumaczenia z `.locres` do JSON.
+`dotnet run -- skel <regex>` zapisuje geometrię modeli ze szkieletem, a `python3 enemies.py` robi z niej i z danych
+balansu `../../enemies.json` i `../../models/` (przeciwnicy ARC, EXTRACTING.md §7).
 
 **Pełna instrukcja krok po kroku (z lokalizacjami): [EXTRACTING.md](EXTRACTING.md).**
 

@@ -236,3 +236,32 @@ Czego brak: sockety `ARC.Wreck03` i `Raider.Backpack` nie mają `DA_LootContaine
 „Nomad Basket” z lokalizacji nie jest użyty w żadnym zasobie (pewnie AngelScript); zawartość łupu pojemników
 (tabele) też jest poza plikami danych.
 
+## 7. Przeciwnicy ARC (HP części, słabe punkty, modele 3D)
+
+Wynik: `enemies.json` (w repo, dane widoku `#arcs`) i `models/<id>.bin` (poza repo, jak `icons/`).
+
+```sh
+cd tools/datamine
+D=~/.dotnet/dotnet
+$D run -c Release -- json 'Content/Pioneer/Enemies/.*/(DA_Balancing_C_|DA_EnemyMetaData_|DA_EnemyType_|C_|CS_|CSSC_|CSSM_)[^/]*\.uasset$' out/enemies
+$D run -c Release -- skel 'Content/Pioneer/Enemies/(?!.*Enemies_Archive).*/SK_[^/]*(?<!_Skeleton|_PhysicsAsset)\.uasset$' out/skel
+python3 enemies.py      # potrzebuje też out/i18n z §5 (nazwy EN/PL)
+```
+
+- **Lista przeciwników:** `DA_EnemyType_*` z `DevelopmentAvailability = UserFacing`. Nazwa idzie przez wspólny
+  `PersistenceDataAsset` do `DA_EnemyMetaData_*` (klucz `ID_ENEMY_*`), więc nie trzeba zgadywać, że np. Meerkat to
+  Skulker, Runner to Shredder, a Tarragon to Bully. Metadane Wieżyczki leżą w `Enemies_Archive`,
+  dlatego eksport JSON nie pomija tego folderu (balans stamtąd `enemies.py` ignoruje).
+- **HP:** `DA_Balancing_C_*` → `AttributeData[]`: zapytanie o tagi części (`FGameplayTagQuery`) → `Health`.
+  Żadna część w buildzie 26619995 nie pasuje do dwóch reguł o różnym HP; gdyby zaczęła, `enemies.py` przerwie z błędem.
+- **Część → kość:** `C_*` → `CS_*` → `CSSC_File` (`CSSC_*` albo `CSSM_*`): `MergedBoneNameToPartTagsMap` (tagi) i
+  `BoneNameToPartResistanceGroup` (klasa: Armor, WeakPoint, Critical, Fragile, Sturdy, Normal). Trójkąt modelu należy do części,
+  której kość ma największą wagę; kość bez tagów bierze je od rodzica.
+- **Co odpada:** `C_*.HealthService.ChainDestructionEventDefinitions` (np. zniszczony przegub Bastiona urywa dolną część nogi).
+- **Model:** gra ma gotowe LOD-y; `SkelExport.cs` bierze najdokładniejszy do 23 000 trójkątów (`SKEL_TRIS`), bez tekstur.
+  `enemies.py` pomija naklejki i ekrany, skleja wierzchołki i zapisuje pozycje w 16 bitach: 30–220 KB na model.
+- **Wyjątki:** Tick to jedna część (bryła statyczna), a widoczny model ze szkieletem jest w `Client_Only_SkeletalMesh`.
+  Frigate Cannon ma wszędzie 999999 HP, czyli jest nie do zniszczenia.
+
+Czego nie ma w paczkach: mnożników obrażeń dla klas odporności i tego, ile obrażeń w część przechodzi na kadłub
+(liczy to zaszyfrowany AngelScript).

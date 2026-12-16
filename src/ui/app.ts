@@ -1,7 +1,7 @@
 /* ---------- render, routing, header controls ---------- */
 // Trasy: bez hasha albo nieznany hash: strona główna; #<przedmiot> (strona przedmiotu z zakładkami),
 // #amp-<amplifikacja>, #map (mapa wszystkiego), #list (pełna Lista), #calc=… (Lista z linku; po wczytaniu hash
-// przechodzi na #list).
+// przechodzi na #list), #arcs i #arc-<id> (przeciwnicy).
 import { buildIndex } from "../data/index";
 import type { Data } from "../data/types";
 import { slug } from "../data/util";
@@ -12,6 +12,7 @@ import { TABS, saveTab, type Tab } from "../state/options";
 import { RECENT, noteRecent } from "../state/recent";
 import { isLight, toggleTheme } from "../state/theme";
 import { renderAmpPage } from "./amp";
+import { bindArcs, renderArcs, repaintArc } from "./arcs";
 import { bindBasePanel, renderBase } from "./base";
 import { bindCalc, importCalc, renderCalc } from "./calc";
 import { $, $opt, esc } from "./common";
@@ -33,6 +34,7 @@ export function renderPanel(mode?: PanelMode): void {
   if (V.view === "home") { panel.innerHTML = renderHome(); bindHome(); return; }
   if (V.view === "map") { panel.innerHTML = renderMapShell(); bindMap(); return; }
   if (V.view === "list") { panel.innerHTML = renderCalc(); bindCalc(); return; }
+  if (V.view === "arcs") { panel.innerHTML = renderArcs(); bindArcs(() => renderPanel()); return; }
   if (V.view === "amp") { renderAmpPage(); return; }
   const tab = curTab();
   if (tab === "graph") { panel.innerHTML = renderGraphShell(); bindGraph(); }
@@ -62,14 +64,16 @@ export function render(): void {
   const view = V.view, panel = $("#panel"), head = $("#head");
   document.body.dataset.view = view;
   // Strona główna i pełna Lista mają Listę w treści: dok znika, przycisk „Lista” wraca do paska.
-  document.body.dataset.dock = view === "home" || view === "list" ? "off" : "on";
+  document.body.dataset.dock = view === "home" || view === "list" || view === "arcs" ? "off" : "on";
   panel.removeAttribute("aria-busy");
   const item = view === "item";
   $("#tabs").hidden = !item;
   if (item) panel.setAttribute("role", "tabpanel"); else { panel.removeAttribute("role"); panel.removeAttribute("aria-labelledby"); }
-  head.hidden = view === "map" || view === "list" || view === "home";
+  head.hidden = view === "arcs" || view === "map" || view === "list" || view === "home";
   if (view === "home") document.title = "ARC Raiders Crafting Atlas";
   $opt("#nav-map")?.toggleAttribute("aria-current", false);
+  if (view === "arcs") { $("#nav-arcs").setAttribute("aria-current", "page"); document.title = `${t("arc.title")} · ARC Raiders Crafting Atlas`; }
+  else $("#nav-arcs").removeAttribute("aria-current");
   if (view === "map") $("#nav-map").setAttribute("aria-current", "page");
   for (const id of ["#listbtn", "#nav-list"]) if (view === "list") $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current");
   if (view === "map") document.title = `${t("map.title")} · ARC Raiders Crafting Atlas`;
@@ -96,6 +100,7 @@ function route(): void {
   if (s.startsWith("calc=")) { importCalc(s.slice(5)); V.view = "list"; }
   else if (s === "list") V.view = "list";
   else if (s === "map") V.view = "map";
+  else if (s === "arcs" || (s.startsWith("arc-") && !idx.SLUG.has(s))) { V.view = "arcs"; V.arc = s === "arcs" ? "" : s.slice(4); }
   else if (idx.AMPSLUG.has(s)) { V.view = "amp"; V.ampCur = idx.AMPSLUG.get(s)!; }
   else if (idx.SLUG.has(s)) {
     V.view = "item"; V.ampCur = null;
@@ -220,6 +225,7 @@ export function start(): void {
   $("#thm").onclick = () => {
     toggleTheme(); paintTheme();
     if (idx && ((V.view === "item" && V.tab === "graph") || V.view === "map")) renderPanel();
+    repaintArc();
   };
   document.querySelectorAll<HTMLElement>("[data-lang]").forEach(b => b.onclick = () => {
     const l = b.dataset.lang as Lang;

@@ -30,6 +30,9 @@ npm run preview    # podgląd dist/
 npm run typecheck  # tsc --noEmit
 ```
 
+Widok ARC (`#arcs`, `#arc-bastion`): HP i słabe punkty części są w `enemies.json`, a modele 3D w `models/` (poza repo,
+`tools/datamine/EXTRACTING.md` §7). Bez `models/` strona pokazuje same dane. `build_site.py` nie publikuje modeli.
+
 ## Testy
 
 ```sh

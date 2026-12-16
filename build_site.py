@@ -8,6 +8,7 @@ dist/ trafia do web/ (web/assets/ jest najpierw czyszczony, bo pliki tam mają w
 i stare by się zbierały). Do index.html dokładamy og:url wersji publicznej (opis, og:*, ikonę ma już sam index.html).
 data.json i icons/ z dist/ nie są kopiowane: na Pi pisze je kontener (data/data.json i data/icons/, caddy podaje
 je pod /data.json i /icons/).
+models/ (geometria ARC z plików gry) też nie: strona pokazuje wtedy same dane, bez modelu 3D.
 fetch_data.py trafia do app/, skąd kontener odświeża data.json.
 --no-build: użyj istniejącego dist/ bez uruchamiania `npm run build`.
 """
@@ -57,7 +58,7 @@ def main():
     web = app / "web"
     # Tylko to, co sami tu wkładamy: stare assets/ (nazwy ze skrótem treści) by się zbierały.
     shutil.rmtree(web / "assets", ignore_errors=True)
-    shutil.copytree(DIST, web, ignore=shutil.ignore_patterns("data.json", "icons"), dirs_exist_ok=True)
+    shutil.copytree(DIST, web, ignore=shutil.ignore_patterns("data.json", "icons", "models"), dirs_exist_ok=True)
     index = web / "index.html"
     index.write_text(page_with_meta(index.read_text(encoding="utf-8")), encoding="utf-8")
     (app / "app").mkdir(parents=True, exist_ok=True)

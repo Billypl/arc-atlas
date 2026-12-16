@@ -12,8 +12,8 @@ export interface CalcNotice {
   prev: boolean;
 }
 
-/** home: strona główna (pusty albo nieznany hash), item: strona przedmiotu, amp: amplifikacja (#amp-…), map: mapa wszystkiego (#map), list: pełna Lista (#list). */
-export type View = "home" | "item" | "amp" | "map" | "list";
+/** home: strona główna (pusty albo nieznany hash), item: strona przedmiotu, amp: amplifikacja (#amp-…), map: mapa wszystkiego (#map), list: pełna Lista (#list), arcs: przeciwnicy (#arcs, #arc-…). */
+export type View = "home" | "item" | "amp" | "map" | "list" | "arcs";
 
 export const V = {
   view: "home" as View,
@@ -21,6 +21,8 @@ export const V = {
   cur: "",
   /** otwarta karta amplifikacji (zamiast przedmiotu) */
   ampCur: null as string | null,
+  /** otwarty przeciwnik (id z enemies.json) */
+  arc: "",
   tab: loadTab() as Tab,
   /** długie listy rozwinięte ponad limit (klucze list: src, rw, uses, ampw, ampr) */
   uncap: new Set<string>(),

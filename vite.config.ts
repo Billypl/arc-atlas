@@ -8,8 +8,9 @@ import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
 const DATA = fileURLToPath(new URL("./data.json", import.meta.url));
+const MODELS = fileURLToPath(new URL("./models", import.meta.url));
 const ICONS = fileURLToPath(new URL("./icons", import.meta.url));
-const TYPES: Record<string, string> = { ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".json": "application/json; charset=utf-8" };
+const TYPES: Record<string, string> = { ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".json": "application/json; charset=utf-8", ".bin": "application/octet-stream" };
 
 /** Wszystkie pliki w icons/ jako ścieżki względne („48/arc-alloy.webp”); bez katalogu: pusto. */
 function iconFiles(dir = ICONS, pre = ""): string[] {
@@ -29,10 +30,10 @@ function dataJson(): Plugin {
         res.setHeader("Cache-Control", "no-cache");
         res.end(readFileSync(DATA));
       });
-      server.middlewares.use("/icons", (req, res, next) => {
+      for (const [url, root] of [["/icons", ICONS], ["/models", MODELS]]) server.middlewares.use(url, (req, res, next) => {
         const rel = decodeURIComponent((req.url || "/").split("?")[0]);
-        const file = normalize(join(ICONS, rel));
-        if (!file.startsWith(ICONS + sep) || !existsSync(file) || !statSync(file).isFile()) { res.statusCode = 404; res.end(); return; }
+        const file = normalize(join(root, rel));
+        if (!file.startsWith(root + sep) || !existsSync(file) || !statSync(file).isFile()) { res.statusCode = 404; res.end(); return; }
         const ext = file.slice(file.lastIndexOf(".")).toLowerCase();
         if (!TYPES[ext]) { next(); return; }
         res.setHeader("Content-Type", TYPES[ext]);
@@ -43,6 +44,8 @@ function dataJson(): Plugin {
     generateBundle() {
       this.emitFile({ type: "asset", fileName: "data.json", source: readFileSync(DATA) });
       for (const f of iconFiles()) this.emitFile({ type: "asset", fileName: "icons/" + f, source: readFileSync(join(ICONS, f)) });
+      // modele ARC: tylko lokalny podgląd; build_site.py ich nie publikuje
+      for (const f of iconFiles(MODELS)) this.emitFile({ type: "asset", fileName: "models/" + f, source: readFileSync(join(MODELS, f)) });
     },
   };
 }
