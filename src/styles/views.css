@@ -670,6 +670,9 @@ body[data-view="arcs"] .page { max-width: 1440px; }
 .arc-stage canvas:active { cursor: grabbing; }
 .arc-stage canvas:focus-visible { outline-offset: -2px; }
 .arc-msg { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--s-4); pointer-events: none; text-align: center; }
+.arc-tip { position: absolute; left: var(--s-3); top: var(--s-3); max-width: calc(100% - 2 * var(--s-3)); display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s-2); padding: 6px var(--s-3); background: var(--raised); border: 1px solid var(--line-strong); border-radius: var(--rad); font-weight: 650; pointer-events: none; }
+.arc-tip b { font-size: var(--fs-lg); font-weight: 900; font-stretch: var(--wd-cond); }
+.arc-tip .m { color: var(--muted); }
 .arc-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2); }
 .arc-bar .btn[aria-pressed="true"] { background: var(--amber); color: var(--on-amber); border-color: var(--amber); }
 .arc-leg > span { display: inline-flex; align-items: center; gap: 6px; }

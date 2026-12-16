@@ -58,7 +58,7 @@ export function renderArcs(): string {
       <header class="arc-h"><h1>${esc(name(e))}</h1>${e.hp === undefined ? "" : `<p class="arc-hp"><b>${hpText(e)}</b> <span>${unbreakable(e) ? t("arc.hp.never") : t("arc.hp")}</span></p>`}</header>
       <div class="arc-cols">
         <div class="arc-view">
-          <div class="arc-stage" id="arc-stage"><p class="arc-msg note" id="arc-msg" role="status">${t("arc.model.loading")}</p></div>
+          <div class="arc-stage" id="arc-stage"><p class="arc-msg note" id="arc-msg" role="status">${t("arc.model.loading")}</p><p class="arc-tip" id="arc-tip" hidden></p></div>
           <div class="arc-bar">
             ${weak.size ? `<button class="btn sm" id="arc-weak" aria-pressed="false">${t("arc.onlyWeak")}</button>` : `<span class="note">${t("arc.noWeak")}</span>`}
             <button class="btn sm ghost" id="arc-reset">${t("arc.reset")}</button>
@@ -74,8 +74,19 @@ export function renderArcs(): string {
     </div></div>`;
 }
 
+/** Etykieta na modelu: wskazana część, a bez wskazania wybrana (na telefonie: dotknięta). */
+function tip(part: number | null): void {
+  const el = $opt("#arc-tip"), e = current(), i = part ?? (typeof sel === "number" ? sel : null);
+  if (!el) return;
+  el.hidden = i === null;
+  if (i === null) return;
+  const p = e.parts[i], r = roleOf(e, p);
+  const hp = p.hp === undefined ? t("arc.tip.noHp") : `<b>${p.hp >= 999999 ? "∞" : fmt(p.hp)}</b> HP`;
+  el.innerHTML = `<span class="arc-sw ${tone(r)}" aria-hidden="true"></span><span>${esc(partName(p))}</span><span>${hp}</span>${p.n > 1 ? `<span class="m">${p.n}×</span>` : ""}`;
+}
 function mark(part: number | null): void {
   viewer?.highlight(part);
+  tip(part);
   for (const tr of document.querySelectorAll<HTMLElement>(".arc-t tr[data-part]")) tr.classList.toggle("hot", tr.dataset.part === String(part));
 }
 function choose(e: Enemy, next: typeof sel): void {
@@ -83,6 +94,7 @@ function choose(e: Enemy, next: typeof sel): void {
   viewer?.focus(sel === null ? null : sel === "weak" ? weakSet(e) : new Set([sel]));
   for (const b of document.querySelectorAll<HTMLElement>("[data-pick]")) b.setAttribute("aria-pressed", String(b.dataset.pick === String(sel)));
   $opt("#arc-weak")?.setAttribute("aria-pressed", String(sel === "weak"));
+  tip(null);
 }
 
 async function showModel(e: Enemy): Promise<void> {

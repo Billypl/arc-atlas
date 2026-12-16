@@ -638,6 +638,7 @@ export const pl: Dict = {
   "arc.attacks.note": "Wartości bazowe, przed twoją tarczą. Małe liczby są najpewniej na pocisk albo na tyknięcie.",
   "arc.line": "Z plików gry, build {v}.",
   "arc.how": "<p>Każda część ma własne HP. Słabe punkty, części krytyczne i pancerz to klasy nadane przez samą grę; słaby punkt dostaje większe obrażenia, ale pliki gry nie mówią, o ile większe.</p><p>Część, która ma więcej HP niż kadłub, nie pęknie przed całą maszyną. Wskaż wiersz, żeby znaleźć część na modelu; kliknij, żeby zobaczyć tylko ją.</p><p>Modele to uproszczone bryły z samej gry, bez tekstur.</p>",
+  "arc.tip.noHp": "bez własnego HP",
   "arc.kSub": "{k}: {sub}",
   "arc.d.Blunt": "fizyczne",
   "arc.d.Explosive": "wybuchowe",

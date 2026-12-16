@@ -642,6 +642,7 @@ export const en = {
   "arc.attacks.note": "Base values, before your shield. Small numbers are most likely per bullet or per tick.",
   "arc.line": "From the game files, build {v}.",
   "arc.how": "<p>Each part has its own HP. Weak points, critical parts and armor are classes the game itself assigns; a weak point takes more damage, but the game files don't say how much more.</p><p>A part with more HP than the body won't break before the machine does. Point at a row to find the part on the model; click it to see only that part.</p><p>The models are the game's own simplified shapes, without textures.</p>",
+  "arc.tip.noHp": "no HP of its own",
   "arc.kSub": "{k}, {sub}",
   "arc.d.Blunt": "physical",
   "arc.d.Explosive": "explosive",
