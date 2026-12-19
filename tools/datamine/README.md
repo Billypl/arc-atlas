@@ -14,7 +14,8 @@ Inne tryby: `dotnet run -- list <regex>` wypisuje ścieżki, `dotnet run -- raw 
 bez zmian, a `dotnet run -- locres <regex>` wyciąga tłumaczenia z `.locres` do JSON.
 `dotnet run -- skel <regex>` zapisuje geometrię modeli ze szkieletem, a `python3 enemies.py` robi z niej i z danych
 balansu `../../enemies.json` i `../../models/` (przeciwnicy ARC, EXTRACTING.md §7).
-`python3 places.py` robi `../../places.json` (fregata, cesarz, kombajn, wraki; EXTRACTING.md §8).
+`python3 places.py` robi `../../places.json` (fregata, cesarz, kombajn, wraki; EXTRACTING.md §8),
+a `python3 place_models.py` ich modele 3D (§9).
 
 **Pełna instrukcja krok po kroku (z lokalizacjami): [EXTRACTING.md](EXTRACTING.md).**
 

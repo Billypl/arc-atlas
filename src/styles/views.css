@@ -683,6 +683,8 @@ body[data-view="arcs"] .page { max-width: 1440px; }
 .arc-sw.weak { background: var(--arc-weak); }
 .arc-sw.crit { background: var(--arc-crit); }
 .arc-sw.armor { background: var(--arc-armor); }
+.arc-sw.loot { background: var(--arc-loot); }
+.arc-sw.use { background: var(--arc-use); }
 .arc-data { display: grid; gap: var(--s-6); min-width: 0; }
 .arc-t td { padding: 6px var(--s-3) 6px 0; }
 .arc-t td:last-child { padding-right: 0; }
@@ -717,6 +719,11 @@ body[data-view="arcs"] .page { max-width: 1440px; }
 .arc-atk ul.pl-steps { list-style: disc; }
 .pl-t th:first-child { padding-left: 0; }
 .arc-t.pl-t td.num { padding-top: 6px; }
+.pl-view { display: grid; gap: var(--s-3); min-width: 0; }
+.pl-view .arc-bar { flex-wrap: wrap; justify-content: flex-start; gap: var(--s-2); }
+.pl-view .arc-bar .btn { gap: var(--s-2); }
+.pl-view [aria-pressed="true"] .arc-x { color: inherit; }
+.pl-view #arc-reset { margin-left: auto; }
 .pl-steps li::marker { color: var(--muted); font-weight: 650; }
 .pl-wave { display: grid; gap: 4px; margin-top: var(--s-2); }
 .pl-wave h3 { font-size: var(--fs-md); font-weight: 650; }

@@ -4,6 +4,7 @@
 //   dotnet run -- raw  <regex> <outDir>   pliki nie-pakietowe (ini/json/csv) bajt w bajt
 //   dotnet run -- locres <regex> <outDir> tłumaczenia z .locres do JSON {namespace: {key: text}}
 //   dotnet run -- skel <regex> <outDir>   geometria modeli ze szkieletem, bez tekstur (SkelExport.cs)
+//   dotnet run -- scene <regex> <outDir>  bryły całego poziomu albo blueprintu złożone jak w grze (SceneExport.cs)
 // Klucz AES, .usmap i biblioteki Oodle/Zlib: ARC_KEYS, paczki: ARC_PAKS. Domyślnie zamrożona kopia buildu 26619995
 // (/mnt/d/ArcRaiders-backup/build-26619995); żeby czytać zainstalowaną grę, ustaw ARC_PAKS na jej Paks i ARC_KEYS=tools/datamine/keys z nowym kluczem.
 using System.Text.RegularExpressions;
@@ -53,6 +54,7 @@ if (mode == "list") { foreach (var k in hits) Console.WriteLine(k); return; }
 
 var outDir = args.ElementAtOrDefault(2) ?? Root("out");
 int ok = 0, bad = 0;
+if (mode == "scene") { SceneExport.Run(provider, hits, outDir); return; }
 if (mode == "skel") { SkelExport.Run(provider, hits, outDir); return; }
 if (mode == "raw")
 {

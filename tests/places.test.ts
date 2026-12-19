@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { buildIndex } from "../src/data/index";
-import type { Data, Enemies, Places } from "../src/data/types";
+import type { Data, Enemies, PlaceModel, Places } from "../src/data/types";
 import { slug } from "../src/data/util";
 import { en } from "../src/i18n/en";
 import { pl } from "../src/i18n/pl";
 import rawData from "../data.json";
 import rawEnemies from "../enemies.json";
 import rawPlaces from "../places.json";
+import rawModels from "../place-models.json";
+import { TONE } from "../src/ui/places";
 
 const { places, maps } = rawPlaces as unknown as Places;
 const idx = buildIndex(rawData as unknown as Data);
@@ -44,5 +46,20 @@ describe("places", () => {
     expect(idx.PLACESLUG.get("fallen-emporer")).toBe("emperor");
     expect(idx.PLACESLUG.get("courier")).toBe("courier");
     expect(idx.placesOf.get("Pneumatic Actuator")!.map(p => p.id)).toEqual(["frigate", "emperor"]);
+  });
+  it("has a 3D model of every place, with named parts and the counts from places.json", () => {
+    const models = rawModels as unknown as PlaceModel[];
+    expect(models.map(m => m.id)).toEqual(places.map(p => p.id));
+    for (const { id, parts, model } of models) {
+      expect(parts[0].k).toBe("hull");
+      expect(model.groups.reduce((n, g) => n + g[2], 0), id).toBe(model.i);
+      expect(model.groups.map(g => g[0]), id).toEqual(parts.map((_, i) => i));
+      parts.forEach((x, i) => {
+        expect(TONE, id).toHaveProperty(x.k);
+        if (i) expect(en).toHaveProperty([["shield", "yellow"].includes(x.k) ? `place.t.${x.k}` : `place.p.${x.k}`]);
+        if (x.at) expect(x.at, `${id} ${x.k}`).toHaveLength(x.n);
+      });
+      for (const g of get(id).targets || []) expect(parts.find(x => x.k === g.k)?.n, id).toBe(g.n);
+    }
   });
 });

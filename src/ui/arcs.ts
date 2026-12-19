@@ -8,12 +8,12 @@ import { getLang, t, tn } from "../i18n";
 import { ARCGUN } from "../state/options";
 import { $, $opt, esc, fmt, help, link } from "./common";
 import { bindGun, gun, gunPicker, killCells, secs } from "./gun";
-import type { Tone, Viewer } from "./arc3d";
+import type { Tone } from "./arc3d";
+import { showModel, stageHtml, viewer } from "./stage";
 import { V, idx } from "./view";
 
 type Key = Parameters<typeof t>[0];
 let data: Enemies | null = null;
-let viewer: Viewer | null = null;
 /** wybrana część (numer), "weak": tylko słabe punkty */
 let sel: number | "weak" | null = null;
 
@@ -96,7 +96,7 @@ export function renderArcs(): string {
       <header class="arc-h"><h1>${esc(name(e))}</h1>${e.hp === undefined ? "" : `<p class="arc-hp"><b>${hpText(e)}</b> <span>${unbreakable(e) ? t("arc.hp.never") : t("arc.hp")}</span></p>`}</header>
       <div class="arc-cols">
         <div class="arc-view">
-          <div class="arc-stage" id="arc-stage"><p class="arc-msg note" id="arc-msg" role="status">${t("arc.model.loading")}</p><p class="arc-tip" id="arc-tip" hidden></p></div>
+          ${stageHtml()}
           <div class="arc-bar">
             ${weak.size ? `<button class="btn sm" id="arc-weak" aria-pressed="false">${t("arc.onlyWeak")}</button>` : `<span class="note">${t("arc.noWeak")}</span>`}
             <button class="btn sm ghost" id="arc-reset">${t("arc.reset")}</button>
@@ -138,25 +138,6 @@ function choose(e: Enemy, next: typeof sel): void {
   tip(null);
 }
 
-async function showModel(e: Enemy): Promise<void> {
-  const stage = $("#arc-stage"), msg = $("#arc-msg");
-  try {
-    if (!viewer) { const { Viewer } = await import("./arc3d"); viewer ??= new Viewer(); }
-    if (!stage.isConnected) return;
-    const c = viewer.canvas;
-    c.tabIndex = 0; c.setAttribute("role", "img"); c.setAttribute("aria-label", t("arc.model.aria", { n: name(e) }));
-    viewer.mount(stage, { hover: mark, pick: p => choose(e, p) });
-    if (await viewer.load(e, e.parts.map(p => tone(roleOf(e, p)))) && stage.isConnected) msg.hidden = true;
-  } catch (err) {
-    console.warn(err);
-    if (!stage.isConnected) return;
-    viewer?.canvas.remove();
-    msg.textContent = t("arc.model.missing");
-    $opt("#arc-weak")?.setAttribute("disabled", "");
-    $("#arc-reset").setAttribute("disabled", "");
-  }
-}
-
 export const loadFailed = (err: Error): void => { $("#panel").innerHTML = `<p class="empty" role="alert">${t("load.error")} (${esc(err.message)})</p>`; };
 
 export function bindArcs(redraw: () => void): void {
@@ -178,7 +159,5 @@ export function bindArcs(redraw: () => void): void {
   const w = $opt<HTMLElement>("#arc-weak");
   if (w) w.onclick = () => choose(e, "weak");
   $("#arc-reset").onclick = () => { if (sel !== null) choose(e, sel); viewer?.reset(); };
-  void showModel(e);
+  void showModel({ file: e.id, name: name(e), model: e.model, tones: e.parts.map(p => tone(roleOf(e, p))), off: ["#arc-weak", "#arc-reset"] }, { hover: mark, pick: p => choose(e, p) });
 }
-/** Po zmianie motywu: model bierze kolory ze zmiennych CSS. */
-export const repaintArc = (): void => viewer?.paint();

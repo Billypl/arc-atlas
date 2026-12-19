@@ -1,12 +1,13 @@
 /* ---------- 3D model of an ARC: plain geometry, no textures ---------- */
 // Osobny plik, ładowany dopiero po otwarciu widoku ARC (three.js nie obciąża reszty strony). Jeden kontekst WebGL na
 // całą wizytę. Klatka rysuje się tylko po zmianie (obrót, wskazanie części, rozmiar), więc bezczynny model nic nie kosztuje.
-// Plik modelu: tools/datamine/enemies.py (u16 x,y,z na wierzchołek, potem u16 indeksy; trójkąty pogrupowane po częściach).
-import { AmbientLight, BufferAttribute, BufferGeometry, Color, DirectionalLight, DoubleSide, Group, Mesh, MeshLambertMaterial, PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, WebGLRenderer } from "three";
+// Plik modelu: tools/datamine/enemies.py i place_models.py (u16 x,y,z na wierzchołek, potem indeksy u16, a przy ponad
+// 65535 wierzchołkach u32; trójkąty pogrupowane po częściach).
+import { AmbientLight, BufferAttribute, BufferGeometry, Color, DirectionalLight, DoubleSide, Group, Mesh, MeshLambertMaterial, PerspectiveCamera, Points, PointsMaterial, Raycaster, Scene, Vector2, Vector3, WebGLRenderer } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import type { Enemy } from "../data/types";
+import type { Model3D } from "../data/types";
 
-export type Tone = "weak" | "crit" | "armor" | "body";
+export type Tone = "weak" | "crit" | "armor" | "body" | "loot" | "use";
 export interface ViewerEvents { hover(part: number | null): void; pick(part: number | null): void }
 
 const FRONT = new Vector3(1, .42, .85).normalize();
@@ -18,6 +19,7 @@ export class Viewer {
   private controls: OrbitControls;
   private model = new Group();
   private meshes = new Map<number, Mesh<BufferGeometry, MeshLambertMaterial>>();
+  private dots = new Map<number, Points<BufferGeometry, PointsMaterial>>();
   private tones: Tone[] = [];
   private shown: ReadonlySet<number> | null = null;
   private hot: number | null = null;
@@ -77,20 +79,21 @@ export class Viewer {
     this.resize();
   }
 
-  /** false, gdy w międzyczasie otwarto innego przeciwnika. */
-  async load(e: Enemy, tones: Tone[]): Promise<boolean> {
+  /** false, gdy w międzyczasie otwarto inny model. */
+  async load(file: string, model: Model3D, tones: Tone[], dots: (number[][] | undefined)[] = []): Promise<boolean> {
     const turn = ++this.loading;
     this.clear();
-    const r = await fetch(`models/${e.id}.bin`);
+    const r = await fetch(`models/${file}.bin`);
     const buf = r.ok ? await r.arrayBuffer() : null;
     if (turn !== this.loading) return false;
     // brakujący plik bywa odpowiedzią 200 z index.html: rozstrzyga długość
-    if (!buf || buf.byteLength !== e.model.v * 6 + e.model.i * 2) throw new Error(`models/${e.id}.bin: ${r.status}`);
+    const wide = model.v > 65535;
+    if (!buf || buf.byteLength !== model.v * 6 + model.i * (wide ? 4 : 2)) throw new Error(`models/${file}.bin: ${r.status}`);
     this.tones = tones;
-    const pos = new BufferAttribute(new Uint16Array(buf, 0, e.model.v * 3), 3, true);
-    const idx = new Uint16Array(buf, e.model.v * 6);
-    const [w, h, d] = e.model.size.map(s => s / e.model.cm);
-    for (const [part, start, count] of e.model.groups) {
+    const pos = new BufferAttribute(new Uint16Array(buf, 0, model.v * 3), 3, true);
+    const idx = new (wide ? Uint32Array : Uint16Array)(buf, model.v * 6);
+    const [w, h, d] = model.size.map(s => s / model.cm);
+    for (const [part, start, count] of model.groups) {
       const g = new BufferGeometry();
       g.setAttribute("position", pos);
       g.setIndex(new BufferAttribute(idx.subarray(start, start + count), 1));
@@ -100,8 +103,19 @@ export class Viewer {
       this.meshes.set(part, m);
       this.model.add(m);
     }
+    dots.forEach((at, part) => {
+      if (!at) return;
+      const g = new BufferGeometry();
+      g.setAttribute("position", new BufferAttribute(new Float32Array(at.flat().map(v => v / 65535)), 3));
+      const p = new Points(g, new PointsMaterial({ size: 9, sizeAttenuation: false, depthTest: false, transparent: true }));
+      p.material.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace("#include <clipping_planes_fragment>", "if (length(gl_PointCoord - .5) > .5) discard;"); };
+      p.position.set(-w / 2, -h / 2, -d / 2);
+      p.renderOrder = 3;
+      this.dots.set(part, p);
+      this.model.add(p);
+    });
     this.radius = Math.hypot(w, h, d) / 2;
-    this.controls.minDistance = this.radius * .8;
+    this.controls.minDistance = this.radius * (this.dots.size ? .25 : .8); // do wielkiego miejsca można podejść bliżej
     this.controls.maxDistance = this.radius * 6;
     this.paint();
     this.reset();
@@ -138,16 +152,23 @@ export class Viewer {
   paint(): void {
     const css = getComputedStyle(document.documentElement);
     const col = (n: string) => new Color(css.getPropertyValue(n).trim());
-    const tone: Record<Tone, Color> = { weak: col("--arc-weak"), crit: col("--arc-crit"), armor: col("--arc-armor"), body: col("--arc-body") };
+    const tone: Record<Tone, Color> = { weak: col("--arc-weak"), crit: col("--arc-crit"), armor: col("--arc-armor"), body: col("--arc-body"), loot: col("--arc-loot"), use: col("--arc-use") };
     const ink = col("--ink");
     for (const [part, m] of this.meshes) {
       const ghost = !!this.shown && !this.shown.has(part) && part !== this.hot;
       m.material.color.copy(tone[this.tones[part]]);
       if (part === this.hot) m.material.color.lerp(ink, .45);
-      if (m.material.transparent !== ghost) { m.material.transparent = ghost; m.material.needsUpdate = true; }
-      m.material.opacity = ghost ? .07 : 1;
+      // przy prześwietleniu pełne części rysują się po duchach (stąd też „transparent”), żeby kadłub ich nie rozmywał
+      const xray = !!this.shown;
+      if (m.material.transparent !== xray) { m.material.transparent = xray; m.material.needsUpdate = true; }
+      m.material.opacity = ghost ? (this.dots.size ? .035 : .06) : 1;
       m.material.depthWrite = !ghost;
-      m.renderOrder = ghost ? 1 : 0;
+      m.renderOrder = ghost ? 1 : 2;
+    }
+    for (const [part, p] of this.dots) {
+      p.visible = part === this.hot || !!this.shown?.has(part);
+      p.material.color.copy(tone[this.tones[part]]);
+      if (part === this.hot) p.material.color.lerp(ink, .45);
     }
     this.draw();
   }
@@ -165,7 +186,8 @@ export class Viewer {
 
   private clear(): void {
     for (const m of this.meshes.values()) { m.geometry.dispose(); m.material.dispose(); }
-    this.meshes.clear(); this.model.clear();
+    for (const p of this.dots.values()) { p.geometry.dispose(); p.material.dispose(); }
+    this.meshes.clear(); this.dots.clear(); this.model.clear();
     this.shown = null; this.hot = null;
     this.draw();
   }

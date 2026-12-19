@@ -215,6 +215,10 @@ export interface EnemyPart {
   breaks?: number[];
 }
 export interface EnemyAttack { dmg: number; type: "Blunt" | "Explosive" | "Thermal" | "Shock"; parts: number[] }
+/** v: wierzchołki, i: indeksy, cm: ile cm to pełny zakres u16, size: wymiary w cm, groups: [część, początek, liczba indeksów] */
+export interface Model3D { v: number; i: number; cm: number; size: number[]; groups: [number, number, number][] }
+/** place-models.json: k to rodzaj części (place.p.*), n liczba sztuk, at ich położenia (u16, jak wierzchołki); pierwsza część to kadłub. */
+export interface PlaceModel { id: string; parts: { k: string; n: number; at?: number[][] }[]; model: Model3D }
 export interface Enemy {
   id: string;
   code: string;
@@ -223,7 +227,6 @@ export interface Enemy {
   hp?: number;
   parts: EnemyPart[];
   attacks: EnemyAttack[];
-  /** v: wierzchołki, i: indeksy, cm: ile cm to pełny zakres u16, size: wymiary w cm, groups: [część, początek, liczba indeksów] */
-  model: { v: number; i: number; cm: number; size: number[]; groups: [number, number, number][] };
+  model: Model3D;
 }
 export interface Enemies { version: string; enemies: Enemy[] }

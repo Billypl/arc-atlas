@@ -295,3 +295,25 @@ python3 places.py
 - **Cesarz:** `LI_Walker_Route_{1,2,3}{A,B}` to po dwie wersje trzech odcinków. Niestabilny pojemnik: `GE_WalkerPayload_Explosive` (60 obrażeń, 3 m).
 - **Czego nie ma:** HP żółtych celów kombajnu i słabych punktów w cesarzu (wartość domyślna z AngelScriptu) oraz zawartości pojemników.
   Łup jest z wiki (`fetch_places` w `fetch_data.py` → `places` w `data.json`).
+
+## 9. Modele 3D miejsc
+
+Wynik: `models/place-<id>.bin` (poza repo, jak modele ARC) i `place-models.json` (w repo: części, liczby sztuk, opis pliku).
+
+```sh
+cd tools/datamine
+D=~/.dotnet/dotnet
+$D run -c Release -- scene '/(LI_FrigateBlockout_Packed|LI_Walker_01_Int_04|11X09U0CD11KIH9CBHFDHDU9U|C48LQWXF8WBMY4V0K37ZMQD94)\.umap$|/(BP_CollectorTransmitterPanel|BP_ARC_CargoShip|BP_ProbeCrashed_02|BP_Husk_BaronHead_WA|BP_DeforesterHusk|BP_ARCHusk_Medium_WA|BP_ARCHusk_Small_WA)\.uasset$' out/scene
+$D run -c Release -- skel '/SK_Probe_02\.uasset$' out/scene/skel
+python3 place_models.py            # albo z id, np. python3 place_models.py frigate
+```
+
+- **`scene`** (`SceneExport.cs`) składa bryły statyczne poziomu albo blueprintu: wartości z szablonów, instancje, zagnieżdżone poziomy
+  i gniazda. Biblioteka pomija `AttachSocketName`, a wiszą na nim m.in. cele kombajnu: bez tego wszystkie leżą w jednym punkcie.
+- **Skąd co jest:** kombajn to komórka Zapory `11X0…`, kadłub i nogi cesarza to komórka Przełęczy `C48L…` (nazwy komórek zmieniają się
+  z buildem: szukaj `BP_HarvesterHull_C` i `SM_FZT_Walker_01_Ext_Body_A` w `out/maps`), wnętrze cesarza to `LI_Walker_01_Int_04`.
+  Asesor to szkielet `SK_Probe_02`.
+- **Części** wybiera tabela `PLACES` w `place_models.py` po klasie aktora albo nazwie bryły; reszta to kadłub. Efekty, światła, naklejki
+  i śnieg są pomijane. Budżet trójkątów dzieli się według rozmiaru bryły.
+- **Uproszczenia:** cesarz bez wylosowanych odcinków (`LI_Walker_Route_*`, `LI_Walker_Maze_*`); przy ładunku kombajnu model pokazuje
+  przekaźnik (`BP_CollectorTransmitterPanel`), a przy sondzie wersję rozbitą.
