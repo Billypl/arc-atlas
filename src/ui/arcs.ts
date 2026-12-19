@@ -2,12 +2,12 @@
 // enemies.json i three.js ładują się dopiero tutaj. Wiersz tabeli i część modelu to jedno: wskazanie jednego podświetla
 // drugie, a wybranie zostawia na modelu tylko tę część (reszta przezroczysta).
 import { outlasts, roleOf, rows, unbreakable, type PartRole } from "../calc/enemies";
-import { gunAt, killPart, type Gun } from "../calc/ttk";
+import { killPart, type Gun } from "../calc/ttk";
 import type { Enemies, Enemy, EnemyPart } from "../data/types";
 import { getLang, t, tn } from "../i18n";
-import { ARCGUN, saveArcGun } from "../state/options";
+import { ARCGUN } from "../state/options";
 import { $, $opt, esc, fmt, help, link } from "./common";
-import { icon } from "./icons";
+import { bindGun, gun, gunPicker, killCells, secs } from "./gun";
 import type { Tone, Viewer } from "./arc3d";
 import { V, idx } from "./view";
 
@@ -30,29 +30,6 @@ function partName(p: EnemyPart): string {
 }
 const hpText = (e: Enemy): string => e.hp === undefined ? "–" : unbreakable(e) ? "∞" : fmt(e.hp);
 
-/* ---------- strzały i czas wybraną bronią ---------- */
-const ROMAN = ["I", "II", "III", "IV"];
-const levelsOf = (w: string): number => ROMAN.filter(l => idx.ITEMS[`${w} ${l}`]).length || 1;
-function gun(): Gun | null {
-  const ws = idx.D.weapons || {}, w = ws[ARCGUN.w] ? ARCGUN.w : Object.keys(ws)[0];
-  if (!w) return null;
-  const n = levelsOf(w);
-  return gunAt(ws[w], Math.min(ARCGUN.lv, n), n);
-}
-const secs = (s: number | null): string => s === null ? "–" : t("arc.secs", { n: fmt(s >= 20 ? Math.round(s) : Math.round(s * 10) / 10) });
-function killCells(p: EnemyPart, g: Gun | null): [string, string] {
-  const k = g && killPart(g, p);
-  return k ? [fmt(k.shots), secs(k.secs)] : ["–", "–"];
-}
-const gunLine = (g: Gun | null): string => g ? t("arc.gun.line", { d: fmt(g.shot), a: fmt(g.armor), w: fmt(g.weak) }) : "";
-const levelOpts = (): string => { const n = levelsOf(ARCGUN.w), cur = Math.min(ARCGUN.lv, n); return n === 1 ? "<option>–</option>" : ROMAN.slice(0, n).map((l, i) => `<option value="${i + 1}"${i + 1 === cur ? " selected" : ""}>${l}</option>`).join(""); };
-function gunPicker(): string {
-  const ws = Object.keys(idx.D.weapons || {}).filter(w => gunAt(idx.D.weapons![w], 1, levelsOf(w))).sort((a, b) => a.localeCompare(b));
-  if (!ws.length) return "";
-  const box = (id: string, label: string, opts: string, off = false) => `<label class="ctl" for="${id}">${label} <span class="selw"><select class="field" id="${id}"${off ? " disabled" : ""}>${opts}</select>${icon("chevron", 12, "cv")}</span></label>`;
-  return `<div class="arc-gun">${box("arc-w", t("arc.gun"), ws.map(w => `<option${w === ARCGUN.w ? " selected" : ""}>${esc(w)}</option>`).join(""))}${box("arc-lv", t("arc.lvl"), levelOpts(), levelsOf(ARCGUN.w) === 1)}
-    <p class="note"><span id="arc-gun-line">${gunLine(gun())}</span><br>${t("arc.gun.est")}</p></div>`;
-}
 /** Po zmianie broni: tylko komórki, żeby nie ruszać modelu. */
 function paintGun(e: Enemy): void {
   const g = gun();
@@ -61,12 +38,10 @@ function paintGun(e: Enemy): void {
     tr.querySelector(".k-n")!.textContent = a;
     tr.querySelector(".k-s")!.textContent = b;
   }
-  $("#arc-gun-line").textContent = gunLine(g);
   tip(null);
 }
 
-function loot(e: Enemy): string {
-  const l = idx.D.arcs?.find(a => a.id === e.id)?.loot || [];
+export function lootList(l: string[]): string {
   return l.length ? `<section class="arc-atk" aria-labelledby="arc-loot-h"><h2 id="arc-loot-h">${t("arc.loot")}</h2><ul class="arc-loot">${l.map(n => `<li>${link(n)}</li>`).join("")}</ul><p class="note">${t("arc.loot.note")}</p></section>` : "";
 }
 
@@ -91,11 +66,32 @@ function attacks(e: Enemy): string {
   return seen.size ? `<section class="arc-atk" aria-labelledby="arc-atk-h"><h2 id="arc-atk-h">${t("arc.attacks")}</h2><ul>${[...seen.values()].join("")}</ul><p class="note">${t("arc.attacks.note")}</p></section>` : "";
 }
 
+export const loading = (): string => `<div class="state"><p class="state-h">${t("load.loading")}</p><span class="state-bar" aria-hidden="true"></span></div>`;
+/** Lista po lewej: najpierw miejsca (od największych, jak w places.json), bo pod 26 maszynami nikt by ich nie znalazł. */
+export function sideList(cur: string): string {
+  const row = (hash: string, label: string, on: boolean, hp = "") => `<li><a href="#${hash}"${on ? ' aria-current="page"' : ""}><span>${esc(label)}</span>${hp ? `<span class="hp">${hp}</span>` : ""}</a></li>`;
+  const places = idx.D.places || [];
+  return `<nav class="arc-list" aria-label="${esc(t("arc.list"))}"><div class="arc-scroll">
+    ${places.length ? `<h2 id="arc-l-p">${t("place.title")}</h2><ul aria-labelledby="arc-l-p">${places.map(p => row(`place-${p.id}`, p.name[getLang()], p.id === cur)).join("")}</ul>` : ""}
+    <h2 id="arc-l-m">${t("arc.title")}</h2><ul aria-labelledby="arc-l-m">${list().map(x => row(`arc-${x.id}`, name(x), x.id === cur, hpText(x))).join("")}</ul></div></nav>`;
+}
+/** Przewija listę do otwartej pozycji: w bok na telefonie, w dół na komputerze. */
+export function scrollSide(): void {
+  const here = $opt('.arc-list [aria-current="page"]'), ul = here?.closest("ul"), box = $opt(".arc-scroll");
+  if (!here || !ul || !box) return;
+  ul.scrollLeft = here.offsetLeft - ul.clientWidth / 2 + here.offsetWidth / 2;
+  box.scrollTop = here.offsetTop - box.clientHeight / 2;
+}
+/** enemies.json: potrzebuje go też strona miejsca (lista po lewej pokazuje HP maszyn). */
+export async function loadEnemies(): Promise<void> {
+  data ??= (await import("../../enemies.json")).default as unknown as Enemies;
+}
+
 export function renderArcs(): string {
-  if (!data) return `<div class="state"><p class="state-h">${t("load.loading")}</p><span class="state-bar" aria-hidden="true"></span></div>`;
+  if (!data) return loading();
   const e = current(), weak = weakSet(e), g = gun();
   return `<div class="arcs">
-    <nav class="arc-list" aria-label="${esc(t("arc.list"))}"><ul>${list().map(x => `<li><a href="#arc-${x.id}"${x === e ? ' aria-current="page"' : ""}><span>${esc(name(x))}</span><span class="hp">${hpText(x)}</span></a></li>`).join("")}</ul></nav>
+    ${sideList(e.id)}
     <div class="arc-main">
       <header class="arc-h"><h1>${esc(name(e))}</h1>${e.hp === undefined ? "" : `<p class="arc-hp"><b>${hpText(e)}</b> <span>${unbreakable(e) ? t("arc.hp.never") : t("arc.hp")}</span></p>`}</header>
       <div class="arc-cols">
@@ -111,7 +107,7 @@ export function renderArcs(): string {
           ${gunPicker()}
           <div class="tblwrap"><table class="arc-t"><thead><tr><th>${t("arc.th.part")}</th><th class="num">${t("arc.th.hp")}</th><th class="num">${t("arc.th.shots")}</th><th class="num">${t("arc.th.time")}</th></tr></thead><tbody>${rows(e).map(i => row(e, i, g)).join("")}</tbody></table></div>
           ${attacks(e)}
-          ${loot(e)}
+          ${lootList(idx.D.arcs?.find(a => a.id === e.id)?.loot || [])}
           ${help("arcs", t("arc.line", { v: esc(data.version) }), t("arc.how"))}
         </div>
       </div>
@@ -161,28 +157,24 @@ async function showModel(e: Enemy): Promise<void> {
   }
 }
 
+export const loadFailed = (err: Error): void => { $("#panel").innerHTML = `<p class="empty" role="alert">${t("load.error")} (${esc(err.message)})</p>`; };
+
 export function bindArcs(redraw: () => void): void {
   if (!data) {
-    import("../../enemies.json").then(m => { data = m.default as unknown as Enemies; if (V.view === "arcs") redraw(); })
-      .catch((err: Error) => { $("#panel").innerHTML = `<p class="empty" role="alert">${t("load.error")} (${esc(err.message)})</p>`; });
+    loadEnemies().then(() => { if (V.view === "arcs") redraw(); }).catch(loadFailed);
     return;
   }
   const e = current();
   sel = null;
   document.title = `${name(e)} · ${t("arc.title")} · ARC Raiders Crafting Atlas`;
-  const here = $opt('.arc-list [aria-current="page"]'), box = $opt(".arc-list ul");
-  if (here && box) { box.scrollLeft = here.offsetLeft - box.clientWidth / 2 + here.offsetWidth / 2; box.scrollTop = here.offsetTop - box.clientHeight / 2; }
+  scrollSide();
   for (const tr of document.querySelectorAll<HTMLElement>(".arc-t tr[data-part]")) {
     const i = Number(tr.dataset.part);
     tr.onpointerenter = () => mark(i);
     tr.onpointerleave = () => mark(null);
   }
   for (const b of document.querySelectorAll<HTMLElement>("[data-pick]")) b.onclick = () => choose(e, Number(b.dataset.pick));
-  const sw = $opt<HTMLSelectElement>("#arc-w"), sl = $opt<HTMLSelectElement>("#arc-lv");
-  if (sw && sl) {
-    sw.onchange = () => { ARCGUN.w = sw.value; saveArcGun(); sl.innerHTML = levelOpts(); sl.disabled = levelsOf(ARCGUN.w) === 1; paintGun(e); };
-    sl.onchange = () => { ARCGUN.lv = Number(sl.value); saveArcGun(); paintGun(e); };
-  }
+  bindGun(() => paintGun(e));
   const w = $opt<HTMLElement>("#arc-weak");
   if (w) w.onclick = () => choose(e, "weak");
   $("#arc-reset").onclick = () => { if (sel !== null) choose(e, sel); viewer?.reset(); };

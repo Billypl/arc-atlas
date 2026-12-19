@@ -9,7 +9,7 @@ import { allHidden, showAllCategories } from "./filters";
 import { icon } from "./icons";
 import { V, idx } from "./view";
 
-/** [etykieta, klucz (nazwa przedmiotu, "amp:" + amplifikacja albo "arc:" + id przeciwnika), rodzaj (poza przedmiotami), ocena] */
+/** [etykieta, klucz (nazwa przedmiotu, "amp:" + amplifikacja albo "arc:" + id przeciwnika, "place:" + id miejsca), rodzaj (poza przedmiotami), ocena] */
 type Hit = [label: string, key: string, kind: string | null, score: number];
 /** Specjalna pozycja na końcu wyników: „Wszystkie kategorie ukryte · Pokaż wszystkie”. */
 const SHOW_ALL = "!showall";
@@ -23,13 +23,17 @@ function findHits(s: string): { hits: Hit[]; hiddenN: number } {
     const sc = [a.name[getLang()], a.name.en].map(n => score(n, s)).filter(x => x >= 0);
     return sc.length ? [[a.name[getLang()], "arc:" + a.id, t("search.kind.arc"), Math.min(...sc)]] : [];
   });
+  const places = (idx.D.places || []).flatMap((p): Hit[] => {
+    const sc = [p.name[getLang()], p.name.en, ...p.alias].map(n => score(n, s)).filter(x => x >= 0);
+    return sc.length ? [[p.name[getLang()], "place:" + p.id, t("search.kind.place"), Math.min(...sc)]] : [];
+  });
   let hiddenN = 0;
   const items: [string, string, null][] = [];
   for (const n of idx.NAMES) {
     if (score(n, s) < 0) continue;
     if (shown(n)) items.push([n, n, null]); else hiddenN++;
   }
-  const hits = [...[...items, ...amps].map((x): Hit => [...x, score(x[0], s)]).filter(x => x[3] >= 0), ...arcs]
+  const hits = [...[...items, ...amps].map((x): Hit => [...x, score(x[0], s)]).filter(x => x[3] >= 0), ...arcs, ...places]
     .sort((a, b) => a[3] - b[3] || a[0].localeCompare(b[0])).slice(0, 14);
   return { hits, hiddenN };
 }
@@ -56,7 +60,7 @@ function bindCombo(q: HTMLInputElement, sugg: HTMLElement, box: HTMLElement, pfx
     active = 0;
     const row = ([label, key, kind]: Hit, i: number) => key === SHOW_ALL
       ? `<li role="option" class="rec" id="${pfx}${i}" data-n="${SHOW_ALL}" aria-selected="${i === 0}">${icon("warn", 14)}<span>${esc(label)}</span><span class="sep" aria-hidden="true">·</span><span class="act">${t("filters.showAll")}</span></li>`
-      : `<li role="option" id="${pfx}${i}" data-n="${esc(key)}" aria-selected="${i === 0}">${kind ? `<span class="${showIcons() ? "itile row amp" : "ampmark"}" aria-hidden="true">${icon(key.startsWith("arc:") ? "target" : "bend", 16)}</span>` : stamp(key, "row")}<span class="nm">${markText(label, s)}</span><span class="t">${esc(kind || (idx.ITEMS[key] && idx.ITEMS[key].type) || (idx.byOut.has(key) ? t("search.kind.craftable") : ""))}</span></li>`;
+      : `<li role="option" id="${pfx}${i}" data-n="${esc(key)}" aria-selected="${i === 0}">${kind ? `<span class="${showIcons() ? "itile row amp" : "ampmark"}" aria-hidden="true">${icon(/^(arc|place):/.test(key) ? "target" : "bend", 16)}</span>` : stamp(key, "row")}<span class="nm">${markText(label, s)}</span><span class="t">${esc(kind || (idx.ITEMS[key] && idx.ITEMS[key].type) || (idx.byOut.has(key) ? t("search.kind.craftable") : ""))}</span></li>`;
     const none = hits.length && hits[0][1] !== SHOW_ALL ? "" : `<li class="none" role="presentation"><b>${t("search.none", { q: esc(q.value) })}</b> ${t("search.none.hint")}</li>`;
     sugg.innerHTML = none + hits.map(row).join("");
     setOpen(true); paint();
@@ -65,6 +69,7 @@ function bindCombo(q: HTMLInputElement, sugg: HTMLElement, box: HTMLElement, pfx
     if (n === SHOW_ALL) { showAllCategories(); showSugg(); q.focus(); return; }
     q.value = ""; setOpen(false); q.blur();
     if (n.startsWith("arc:")) location.hash = "arc-" + n.slice(4);
+    else if (n.startsWith("place:")) location.hash = "place-" + n.slice(6);
     else if (n.startsWith("amp:")) location.hash = "amp-" + slug(n.slice(4)); else go(n);
   }
   q.addEventListener("input", showSugg);

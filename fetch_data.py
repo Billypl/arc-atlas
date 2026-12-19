@@ -732,6 +732,64 @@ def fetch_arcs(items: dict, prev: list) -> list:
     return out
 
 
+# Nazwa miejsca na wiki, gdy jest inna niż w grze: strony i zapisy w sekcjach „Sources” (razem z literówką „Emporer”).
+PLACE_ALIASES = {
+    "emperor": ["Fallen Emporer"],
+    "harvester": ["ARC Harvester"],
+    "harvester-payload": ["Emperor Payload"],
+    "assessor": ["Assessor"],
+    "courier": ["Courier"],
+    "probe": ["Probe", "Crashed ARC Probe"],
+    "deforester-husk": ["Deforester Husk"],
+}
+
+
+def parse_place_loot(text: str, items: dict) -> list:
+    """Łup ze strony miejsca: sekcja Loot / Loot pool, a bez niej tabela „|+ Loot pool” gdziekolwiek na stronie.
+    Trzy zapisy naraz: {{ItemGrid}} (też z zagnieżdżonym {{ItemCard | disp = …}}), {{ILink|…}} w tabeli i zwykłe zdania."""
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    secs = re.findall(r"^==\s*Loot(?:\s+pool)?\s*==\s*$(.*?)(?=^==[^=])", text + "\n==\x20", re.S | re.M | re.I)
+    body = "\n".join(secs) or "\n".join(re.findall(r"\{\|[^\n]*\n\|\+\s*Loot pool.*?^\|\}", text, re.S | re.M | re.I))
+    out = re.findall(r"\{\{\s*ILink\s*\|\s*([^|}]+)", body)
+    out += re.findall(r"\|\s*(?:disp|name\d+)\s*=\s*([^|}\n]+)", body)
+    out += re.findall(r"^\|\s*([^|={}\n]+?)\s*$", body, re.M)
+    # Zdania: tylko pełne nazwy z kilku słów, najdłuższe najpierw („Frigate Diagnostic Nodes”).
+    prose = re.sub(r"\{\{.*?\}\}", " ", re.sub(r"\{\|.*?^\|\}", " ", body, flags=re.S | re.M), flags=re.S)
+    for n in sorted((n for n in items if " " in n), key=len, reverse=True):
+        if re.search(rf"(?<!\w){re.escape(n)}s?(?!\w)", prose):
+            out.append(n)
+            prose = prose.replace(n, " ")
+    return [n for n in dict.fromkeys(x.strip() for x in out) if n in items]
+
+
+def place_sources(items: dict, names: set) -> list:
+    """Przedmioty, których sekcja „Sources” (gałąź Scavenging) wymienia miejsce: [[Link]] albo cały wpis tekstem."""
+    def hit(nodes: list) -> bool:
+        return any({t.strip() for t in re.findall(r"\[\[([^\]|#]+)", text)} & names or text.strip() in names or hit(kids)
+                   for text, kids in nodes)
+    return [n for n, it in items.items() if any(t == "Scavenging" and hit(kids) for t, kids in it.get("src") or [])]
+
+
+def fetch_places(items: dict, prev: list) -> list:
+    """Miejsca (places.json) i ich łup: strona miejsca na wiki + źródła przedmiotów; bez pliku albo wiki zostają poprzednie dane."""
+    try:
+        places = json.loads(Path(__file__).with_name("places.json").read_text(encoding="utf-8"))["places"]
+        names = {p["id"]: [p["name"]["en"], *PLACE_ALIASES.get(p["id"], [])] for p in places}
+        pages = pages_wikitext([n for ns in names.values() for n in ns])
+    except Exception as e:  # noqa: BLE001 – dodatek, nie może zatrzymać pobierania
+        print(f"UWAGA: miejsca: {e}; zostawiam poprzednie dane.")
+        return prev
+    out = []
+    for p in places:
+        ns = names[p["id"]]
+        loot = [n for t in ns for n in parse_place_loot(pages.get(t, ""), items)] + place_sources(items, set(ns))
+        if not loot:
+            print(f"UWAGA: {p['id']}: brak łupu na wiki")
+        wiki = next((n for n in ns if n in pages), None)
+        out.append({"id": p["id"], "name": p["name"], "alias": ns[1:], "loot": sorted(set(loot)), **({"wiki": wiki} if wiki else {})})
+    return out
+
+
 def dump(data: dict) -> str:
     """Treść data.json."""
     # Jeden rekord na linię: plik da się czytać i porównywać w diffie.
@@ -961,6 +1019,7 @@ def main():
         "amps": amps, "research": research, "rewards": rewards,
         "mods": mods, "ampfx": ampfx, "weapons": weapons,
         "arcs": fetch_arcs(items, prev.get("arcs", [])),
+        "places": fetch_places(items, prev.get("places", [])),
     }
 
     out_path.write_text(dump(data), encoding="utf-8")

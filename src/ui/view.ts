@@ -12,7 +12,7 @@ export interface CalcNotice {
   prev: boolean;
 }
 
-/** home: strona główna (pusty albo nieznany hash), item: strona przedmiotu, amp: amplifikacja (#amp-…), map: mapa wszystkiego (#map), list: pełna Lista (#list), arcs: przeciwnicy (#arcs, #arc-…). */
+/** home: strona główna (pusty albo nieznany hash), item: strona przedmiotu, amp: amplifikacja (#amp-…), map: mapa wszystkiego (#map), list: pełna Lista (#list), arcs: przeciwnicy i miejsca (#arcs, #arc-…, #place-…). */
 export type View = "home" | "item" | "amp" | "map" | "list" | "arcs";
 
 export const V = {
@@ -23,6 +23,8 @@ export const V = {
   ampCur: null as string | null,
   /** otwarty przeciwnik (id z enemies.json) */
   arc: "",
+  /** otwarte miejsce (id z places.json) zamiast przeciwnika */
+  place: "",
   tab: loadTab() as Tab,
   /** długie listy rozwinięte ponad limit (klucze list: src, rw, uses, ampw, ampr) */
   uncap: new Set<string>(),

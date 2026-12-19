@@ -27,12 +27,14 @@ export function gunAt(info: WeaponInfo, level: number, levels: number): Gun | nu
   return { shot, armor: info.game?.arcArmor ?? 1, weak: info.game?.arcWeak ?? 1, rpm: fr?.unit === " RPM" ? fr.value : null, mag: val("magsize"), reload: val("reloadtime") };
 }
 
-export const multOf = (g: Gun, p: EnemyPart): number => p.cls === "Armor" ? g.armor : p.cls === "WeakPoint" ? g.weak : 1;
+/** Część maszyny albo cel w miejscu (osłona rdzenia fregaty). */
+export type Target = Pick<EnemyPart, "cls" | "hp" | "ind">;
+export const multOf = (g: Gun, p: Target): number => p.cls === "Armor" ? g.armor : p.cls === "WeakPoint" ? g.weak : 1;
 
 export interface Kill { shots: number; /** null: brak danych o tempie albo przeładowaniu */ secs: number | null }
 
 /** Pierwszy strzał pada w chwili 0. Przeładowanie biegnie razem z odstępem między strzałami, więc liczy się dłuższe z nich. */
-export function killPart(g: Gun, p: EnemyPart): Kill | null {
+export function killPart(g: Gun, p: Target): Kill | null {
   if (p.hp === undefined || p.hp >= 999999 || p.ind) return null;
   const hit = g.shot * multOf(g, p);
   if (!(hit > 0)) return null;

@@ -9,7 +9,7 @@ i stare by się zbierały). Do index.html dokładamy og:url wersji publicznej (o
 data.json i icons/ z dist/ nie są kopiowane: na Pi pisze je kontener (data/data.json i data/icons/, caddy podaje
 je pod /data.json i /icons/).
 models/ (geometria ARC z plików gry) też nie: strona pokazuje wtedy same dane, bez modelu 3D.
-fetch_data.py trafia do app/, skąd kontener odświeża data.json.
+fetch_data.py i pliki z gry, które czyta (FETCH), trafiają do app/, skąd kontener odświeża data.json.
 --no-build: użyj istniejącego dist/ bez uruchamiania `npm run build`.
 """
 import html
@@ -28,6 +28,8 @@ DEFAULT = Path.home() / "dev/private-homelab/services/games/arc-atlas"
 META = {
     'property="og:url"': '<meta property="og:url" content="URL">',
 }
+# Skrypt i dane z plików gry, których szuka obok siebie: bez nich odświeżenie na Pi zgubiłoby statystyki, maszyny i miejsca.
+FETCH = ("fetch_data.py", "gamedata.json", "enemies.json", "places.json")
 GENERATED = "<!-- Wygenerowane przez build_site.py z projektu arc-crafting: nie edytuj tutaj. -->\n"
 
 
@@ -62,9 +64,10 @@ def main():
     index = web / "index.html"
     index.write_text(page_with_meta(index.read_text(encoding="utf-8")), encoding="utf-8")
     (app / "app").mkdir(parents=True, exist_ok=True)
-    shutil.copy2(HERE / "fetch_data.py", app / "app/fetch_data.py")
+    for f in FETCH:
+        shutil.copy2(HERE / f, app / "app" / f)
     files = sorted(str(p.relative_to(app)) for p in web.rglob("*") if p.is_file())
-    print(f"Zapisano {web} ({', '.join(files)}) i {app / 'app/fetch_data.py'}")
+    print(f"Zapisano {web} ({', '.join(files)}) i {app / 'app'} ({', '.join(FETCH)})")
 
 
 if __name__ == "__main__":

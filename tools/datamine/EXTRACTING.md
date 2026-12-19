@@ -271,3 +271,27 @@ python3 enemies.py      # potrzebuje też out/i18n z §5 (nazwy EN/PL)
 Czego nie ma w paczkach: mnożników dla pozostałych klas (Critical, Fragile, Sturdy; liczymy ×1) i tego, ile obrażeń
 w część przechodzi na kadłub (liczy to zaszyfrowany AngelScript; `AiArmorPropagationMultiplier` broni jest pewnie częścią
 tego wzoru, nieużywany).
+
+## 8. Miejsca z łupem ARC (fregata, upadły cesarz, kombajn, wraki)
+
+Wynik: `places.json` (w repo, dane stron `#place-<id>`). Potrzebuje też wyników §5 (nazwy), §6 (mapy) i §7 (id przeciwników).
+
+```sh
+cd tools/datamine
+D=~/.dotnet/dotnet
+$D run -c Release -- json 'Interactables/(Frigate|FlyingPlatforms|CollectorTransmitterPanel)/(.*/)?(BP|DA|LI)_[^/]*\.(uasset|umap)$|Interactables/(Harvester_01|Extractor)/BP_[^/]*\.uasset$|Session/BP_WaveSpawnSequence_[^/]*\.uasset$|EnemyGroupTables/.*EGT_[^/]*\.uasset$|MapConditions/.*DA_[^/]*\.uasset$|POI/FrozenTrail/Walker_01/.*(LI_Walker|BP_|GE_)[^/]*\.(uasset|umap)$' out/places
+python3 places.py
+```
+
+- **Kryptonimy:** cesarz to `Collector` (elementy) i `Walker` (wnętrze), asesor `Extractor`, kombajn też `Peppermint` (jak królowa), Hydra `Kebab`,
+  Działo fregaty `Rose`, kurier `ARC_CargoShip`. Odzyskiwacz ARC to w kodzie `Courier`, więc to nie to samo co kurier na stronie.
+- **Fregata:** cały statek to jeden poziom `LI_FrigateBlockout_Packed`, wstawiony na pięciu mapach. Liczby sztuk pochodzą z niego: 26 osłon
+  `BP_FrigatePowerCoreShield` (850 HP) i 32 `BP_FrigateWeakPoint` (200 HP). Osłony to „Power Cores” z wiki: po 2–4 siedzą na 10
+  aktorach `BP_FrigatePowerCore`, które własnego HP nie mają. Podział na sekcje wynika z pozycji: 6 w dolnym atrium, 12 na
+  pokładzie, 8 we wnętrzu. Wiki raz podaje 18, raz 20 rdzeni przed ładownią; w plikach jest 18.
+- **Hydry na fregacie:** punkty `Spawn_Kebab*` w `BP_FrigateBlockout`: 14 stałych, 2 przy rdzeniach na trzy przyciski, 4 + 2 przy zatrzaskach.
+- **Fale:** `BP_WaveSpawnSequence_*` wskazuje tabelę `EGT_*`, a gra losuje z niej jedną grupę. Posiłki fregaty: `DA_FrigateAIManager`,
+  fale przy ładunku: `BP_PreciousCargo`, ostatnia sala cesarza: `BP_CarrierCoupler`, asesor: `BP_Extractor`.
+- **Cesarz:** `LI_Walker_Route_{1,2,3}{A,B}` to po dwie wersje trzech odcinków. Niestabilny pojemnik: `GE_WalkerPayload_Explosive` (60 obrażeń, 3 m).
+- **Czego nie ma:** HP żółtych celów kombajnu i słabych punktów w cesarzu (wartość domyślna z AngelScriptu) oraz zawartości pojemników.
+  Łup jest z wiki (`fetch_places` w `fetch_data.py` → `places` w `data.json`).

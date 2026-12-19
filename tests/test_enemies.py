@@ -56,6 +56,30 @@ Turret Debris
         self.assertEqual(f.parse_arc_loot("no loot"), [])
 
 
+class PlaceLoot(unittest.TestCase):
+    items = {n: {} for n in ("ARC Alloy", "Equalizer Blueprint", "Frigate Inductor", "Damaged Wasp Driver", "Wasp Driver", "ARC Coolant")}
+
+    def test_grid_with_nested_card(self):
+        text = "== Loot pool ==\n{{ItemGrid\n| ARC Alloy <!-- ? -->\n| {{ItemCard\n  | name    = Equalizer\n  | disp    = Equalizer Blueprint\n  }}\n}}\n== Schedule ==\n| ARC Coolant\n"
+        self.assertCountEqual(f.parse_place_loot(text, self.items), ["ARC Alloy", "Equalizer Blueprint"])
+
+    def test_table_without_section(self):
+        text = "Intro\n{| class=\"wikitable\"\n|+ Loot pool\n|-\n| {{ILink|Damaged Wasp Driver||50}}\n| 1-x\n<!--| {{ILink|ARC Coolant||50}}-->\n|}\n"
+        self.assertEqual(f.parse_place_loot(text, self.items), ["Damaged Wasp Driver"])
+
+    def test_prose(self):
+        text = "== Loot ==\n=== Containers ===\nA small chance for Frigate Inductors and a Damaged Wasp Driver.\n"
+        self.assertEqual(f.parse_place_loot(text, self.items), ["Damaged Wasp Driver", "Frigate Inductor"])
+
+    def test_sources(self):
+        items = {"A": {"src": [["Scavenging", [["ARC", [["Fallen Emporer", []]]]]]]},
+                 "B": {"src": [["Scavenging", [["Found inside the [[Harvester]]", []]]]]},
+                 "C": {"src": [["Harvesting", [["Near [[Harvester]]", []]]]]},
+                 "D": {"src": [["Scavenging", [["[[Harvester Payload]]", []]]]]}, "E": {}}
+        self.assertEqual(f.place_sources(items, {"Harvester"}), ["B"])
+        self.assertEqual(f.place_sources(items, {"Fallen Emperor", "Fallen Emporer"}), ["A"])
+
+
 class Data(unittest.TestCase):
     def setUp(self):
         self.enemies = {e["id"]: e for e in json.loads((ROOT / "enemies.json").read_text(encoding="utf-8"))["enemies"]}

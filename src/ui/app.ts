@@ -1,7 +1,7 @@
 /* ---------- render, routing, header controls ---------- */
 // Trasy: bez hasha albo nieznany hash: strona główna; #<przedmiot> (strona przedmiotu z zakładkami),
 // #amp-<amplifikacja>, #map (mapa wszystkiego), #list (pełna Lista), #calc=… (Lista z linku; po wczytaniu hash
-// przechodzi na #list), #arcs i #arc-<id> (przeciwnicy).
+// przechodzi na #list), #arcs i #arc-<id> (przeciwnicy), #place-<id> (miejsca z łupem).
 import { buildIndex } from "../data/index";
 import type { Data } from "../data/types";
 import { slug } from "../data/util";
@@ -13,6 +13,7 @@ import { RECENT, noteRecent } from "../state/recent";
 import { isLight, toggleTheme } from "../state/theme";
 import { renderAmpPage } from "./amp";
 import { bindArcs, renderArcs, repaintArc } from "./arcs";
+import { bindPlace, renderPlace } from "./places";
 import { bindBasePanel, renderBase } from "./base";
 import { bindCalc, importCalc, renderCalc } from "./calc";
 import { $, $opt, esc } from "./common";
@@ -34,6 +35,7 @@ export function renderPanel(mode?: PanelMode): void {
   if (V.view === "home") { panel.innerHTML = renderHome(); bindHome(); return; }
   if (V.view === "map") { panel.innerHTML = renderMapShell(); bindMap(); return; }
   if (V.view === "list") { panel.innerHTML = renderCalc(); bindCalc(); return; }
+  if (V.view === "arcs" && V.place) { panel.innerHTML = renderPlace(); bindPlace(() => renderPanel()); return; }
   if (V.view === "arcs") { panel.innerHTML = renderArcs(); bindArcs(() => renderPanel()); return; }
   if (V.view === "amp") { renderAmpPage(); return; }
   const tab = curTab();
@@ -100,7 +102,8 @@ function route(): void {
   if (s.startsWith("calc=")) { importCalc(s.slice(5)); V.view = "list"; }
   else if (s === "list") V.view = "list";
   else if (s === "map") V.view = "map";
-  else if (s === "arcs" || (s.startsWith("arc-") && !idx.SLUG.has(s))) { V.view = "arcs"; V.arc = s === "arcs" ? "" : s.slice(4); }
+  else if (s === "arcs" || (s.startsWith("arc-") && !idx.SLUG.has(s))) { V.view = "arcs"; V.place = ""; V.arc = s === "arcs" ? "" : s.slice(4); }
+  else if (s.startsWith("place-") && idx.D.places?.some(p => p.id === s.slice(6))) { V.view = "arcs"; V.place = s.slice(6); }
   else if (idx.AMPSLUG.has(s)) { V.view = "amp"; V.ampCur = idx.AMPSLUG.get(s)!; }
   else if (idx.SLUG.has(s)) {
     V.view = "item"; V.ampCur = null;

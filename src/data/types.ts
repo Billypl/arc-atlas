@@ -174,9 +174,26 @@ export interface Data {
   ampfx?: AmpFx[];
   weapons?: Record<string, WeaponInfo>;
   arcs?: ArcLoot[];
+  places?: PlaceLoot[];
 }
 /** Przeciwnik ARC: nazwy i łup ze strony wiki. Szczegóły (części, HP) są w enemies.json, ładowanym tylko w widoku ARC. */
 export interface ArcLoot { id: string; name: { en: string; pl: string }; loot: string[] }
+/** Miejsce z łupem (fregata, kombajn, wraki…): alias = inne nazwy z wiki, wiki = tytuł strony. Reszta jest w places.json. */
+export interface PlaceLoot extends ArcLoot { alias: string[]; wiki?: string }
+
+/* ---------- miejsca (places.json z tools/datamine/places.py), ładowane tylko na stronie miejsca ---------- */
+export interface Place {
+  id: string;
+  name: { en: string; pl: string };
+  maps: string[];
+  /** stali obrońcy (id z enemies.json) */
+  guards?: string[];
+  /** co trzeba rozbić: n sztuk po hp (brak hp: gra trzyma je w zaszyfrowanym kodzie) */
+  targets?: { k: "shield" | "yellow"; n: number; hp?: number }[];
+  /** gra losuje jedną grupę: [id przeciwnika, min, max] */
+  waves?: { k: string; groups: [string, number, number][][] }[];
+}
+export interface Places { version: string; maps: Record<string, { en: string; pl: string }>; places: Place[] }
 
 /* ---------- ARC: przeciwnicy (enemies.json z tools/datamine/enemies.py) ---------- */
 export interface EnemyPart {
