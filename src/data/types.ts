@@ -216,9 +216,17 @@ export interface EnemyPart {
 }
 export interface EnemyAttack { dmg: number; type: "Blunt" | "Explosive" | "Thermal" | "Shock"; parts: number[] }
 /** v: wierzchołki, i: indeksy, cm: ile cm to pełny zakres u16, size: wymiary w cm, groups: [część, początek, liczba indeksów] */
-export interface Model3D { v: number; i: number; cm: number; size: number[]; groups: [number, number, number][] }
-/** place-models.json: k to rodzaj części (place.p.*), n liczba sztuk, at ich położenia (u16, jak wierzchołki); pierwsza część to kadłub. */
-export interface PlaceModel { id: string; parts: { k: string; n: number; at?: number[][] }[]; model: Model3D }
+/** Kawałek geometrii: liczba wierzchołków i indeksów, grupy [część, początek, liczba indeksów]. */
+export interface ModelChunk { v: number; i: number; groups: [number, number, number][] }
+export interface Model3D extends ModelChunk { cm: number; size: number[] }
+/** place-models.json: k to rodzaj części (place.p.*), n liczba sztuk, at ich położenia (u16, jak wierzchołki); pierwsza część to kadłub.
+ *  vars: wymienne kawałki miejsca ("route:1A", "maze:2"), każdy we własnym pliku; by: sztuki części w wariancie (klucz: numer w vars od 1). */
+export interface PlaceModel {
+  id: string;
+  parts: { k: string; n: number; at?: number[][]; by?: Record<string, { n: number; at?: number[][] }> }[];
+  model: Model3D;
+  vars?: (ModelChunk & { k: string })[];
+}
 export interface Enemy {
   id: string;
   code: string;

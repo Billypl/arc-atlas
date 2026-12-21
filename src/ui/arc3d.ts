@@ -2,10 +2,11 @@
 // Osobny plik, ładowany dopiero po otwarciu widoku ARC (three.js nie obciąża reszty strony). Jeden kontekst WebGL na
 // całą wizytę. Klatka rysuje się tylko po zmianie (obrót, wskazanie części, rozmiar), więc bezczynny model nic nie kosztuje.
 // Plik modelu: tools/datamine/enemies.py i place_models.py (u16 x,y,z na wierzchołek, potem indeksy u16, a przy ponad
-// 65535 wierzchołkach u32; trójkąty pogrupowane po częściach).
+// 65535 wierzchołkach u32; trójkąty pogrupowane po częściach). Warstwy to wymienne kawałki miejsca (trasy cesarza): osobne
+// pliki w skali modelu głównego, pobierane przy pierwszym pokazaniu i potem tylko chowane.
 import { AmbientLight, BufferAttribute, BufferGeometry, Color, DirectionalLight, DoubleSide, Group, Mesh, MeshLambertMaterial, PerspectiveCamera, Points, PointsMaterial, Raycaster, Scene, Vector2, Vector3, WebGLRenderer } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import type { Model3D } from "../data/types";
+import type { Model3D, ModelChunk } from "../data/types";
 
 export type Tone = "weak" | "crit" | "armor" | "body" | "loot" | "use";
 export interface ViewerEvents { hover(part: number | null): void; pick(part: number | null): void }
@@ -18,8 +19,13 @@ export class Viewer {
   private camera = new PerspectiveCamera(32, 1, .01, 100);
   private controls: OrbitControls;
   private model = new Group();
-  private meshes = new Map<number, Mesh<BufferGeometry, MeshLambertMaterial>>();
-  private dots = new Map<number, Points<BufferGeometry, PointsMaterial>>();
+  /** Bryły i kropki: userData.part to numer części, userData.layer warstwa ("" to model główny). */
+  private meshes: Mesh<BufferGeometry, MeshLambertMaterial>[] = [];
+  private dots: Points<BufferGeometry, PointsMaterial>[] = [];
+  private big = false;
+  private layers = new Set<string>();
+  private on: ReadonlySet<string> = new Set();
+  private origin = new Vector3();
   private tones: Tone[] = [];
   private shown: ReadonlySet<number> | null = null;
   private hot: number | null = null;
@@ -83,24 +89,58 @@ export class Viewer {
   async load(file: string, model: Model3D, tones: Tone[], dots: (number[][] | undefined)[] = []): Promise<boolean> {
     const turn = ++this.loading;
     this.clear();
+    const buf = await this.fetch(file, model);
+    if (turn !== this.loading) return false;
+    this.tones = tones;
+    const [w, h, d] = model.size.map(s => s / model.cm);
+    this.origin.set(-w / 2, -h / 2, -d / 2);
+    this.big = dots.some(Boolean);
+    this.build(buf, model, "", dots);
+    this.radius = Math.hypot(w, h, d) / 2;
+    this.controls.minDistance = this.radius * (this.big ? .25 : .8); // do wielkiego miejsca można podejść bliżej
+    this.controls.maxDistance = this.radius * 6;
+    this.paint();
+    this.reset();
+    return true;
+  }
+
+  /** Pokazuje te warstwy, chowa pozostałe; brakujące pobiera. Wołać po load(). */
+  async show(on: ReadonlySet<string>, files: Map<string, { file: string; chunk: ModelChunk; dots: (number[][] | undefined)[] }>): Promise<void> {
+    this.on = on;
+    this.paint();
+    const turn = this.loading;
+    for (const key of on) {
+      const f = files.get(key);
+      if (!f || this.layers.has(key)) continue;
+      this.layers.add(key);
+      try {
+        const buf = await this.fetch(f.file, f.chunk);
+        if (turn !== this.loading) return;
+        this.build(buf, f.chunk, key, f.dots);
+        this.paint();
+      } catch (err) { console.warn(err); this.layers.delete(key); }
+    }
+  }
+
+  private async fetch(file: string, c: ModelChunk): Promise<ArrayBuffer> {
     const r = await fetch(`models/${file}.bin`);
     const buf = r.ok ? await r.arrayBuffer() : null;
-    if (turn !== this.loading) return false;
     // brakujący plik bywa odpowiedzią 200 z index.html: rozstrzyga długość
-    const wide = model.v > 65535;
-    if (!buf || buf.byteLength !== model.v * 6 + model.i * (wide ? 4 : 2)) throw new Error(`models/${file}.bin: ${r.status}`);
-    this.tones = tones;
-    const pos = new BufferAttribute(new Uint16Array(buf, 0, model.v * 3), 3, true);
-    const idx = new (wide ? Uint32Array : Uint16Array)(buf, model.v * 6);
-    const [w, h, d] = model.size.map(s => s / model.cm);
-    for (const [part, start, count] of model.groups) {
+    if (!buf || buf.byteLength !== c.v * 6 + c.i * (c.v > 65535 ? 4 : 2)) throw new Error(`models/${file}.bin: ${r.status}`);
+    return buf;
+  }
+
+  private build(buf: ArrayBuffer, c: ModelChunk, layer: string, dots: (number[][] | undefined)[]): void {
+    const pos = new BufferAttribute(new Uint16Array(buf, 0, c.v * 3), 3, true);
+    const idx = new (c.v > 65535 ? Uint32Array : Uint16Array)(buf, c.v * 6);
+    for (const [part, start, count] of c.groups) {
       const g = new BufferGeometry();
       g.setAttribute("position", pos);
       g.setIndex(new BufferAttribute(idx.subarray(start, start + count), 1));
       const m = new Mesh(g, new MeshLambertMaterial({ flatShading: true, side: DoubleSide }));
-      m.position.set(-w / 2, -h / 2, -d / 2);
-      m.userData.part = part;
-      this.meshes.set(part, m);
+      m.position.copy(this.origin);
+      m.userData = { part, layer };
+      this.meshes.push(m);
       this.model.add(m);
     }
     dots.forEach((at, part) => {
@@ -109,18 +149,15 @@ export class Viewer {
       g.setAttribute("position", new BufferAttribute(new Float32Array(at.flat().map(v => v / 65535)), 3));
       const p = new Points(g, new PointsMaterial({ size: 9, sizeAttenuation: false, depthTest: false, transparent: true }));
       p.material.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace("#include <clipping_planes_fragment>", "if (length(gl_PointCoord - .5) > .5) discard;"); };
-      p.position.set(-w / 2, -h / 2, -d / 2);
+      p.position.copy(this.origin);
       p.renderOrder = 3;
-      this.dots.set(part, p);
+      p.userData = { part, layer };
+      this.dots.push(p);
       this.model.add(p);
     });
-    this.radius = Math.hypot(w, h, d) / 2;
-    this.controls.minDistance = this.radius * (this.dots.size ? .25 : .8); // do wielkiego miejsca można podejść bliżej
-    this.controls.maxDistance = this.radius * 6;
-    this.paint();
-    this.reset();
-    return true;
   }
+
+  private live(o: Mesh | Points): boolean { return !o.userData.layer || this.on.has(o.userData.layer as string); }
 
   reset(): void {
     this.controls.target.set(0, 0, 0);
@@ -154,19 +191,22 @@ export class Viewer {
     const col = (n: string) => new Color(css.getPropertyValue(n).trim());
     const tone: Record<Tone, Color> = { weak: col("--arc-weak"), crit: col("--arc-crit"), armor: col("--arc-armor"), body: col("--arc-body"), loot: col("--arc-loot"), use: col("--arc-use") };
     const ink = col("--ink");
-    for (const [part, m] of this.meshes) {
+    for (const m of this.meshes) {
+      const part = m.userData.part as number;
+      m.visible = this.live(m);
       const ghost = !!this.shown && !this.shown.has(part) && part !== this.hot;
       m.material.color.copy(tone[this.tones[part]]);
       if (part === this.hot) m.material.color.lerp(ink, .45);
       // przy prześwietleniu pełne części rysują się po duchach (stąd też „transparent”), żeby kadłub ich nie rozmywał
       const xray = !!this.shown;
       if (m.material.transparent !== xray) { m.material.transparent = xray; m.material.needsUpdate = true; }
-      m.material.opacity = ghost ? (this.dots.size ? .035 : .06) : 1;
+      m.material.opacity = ghost ? (this.big ? .035 : .06) : 1;
       m.material.depthWrite = !ghost;
       m.renderOrder = ghost ? 1 : 2;
     }
-    for (const [part, p] of this.dots) {
-      p.visible = part === this.hot || !!this.shown?.has(part);
+    for (const p of this.dots) {
+      const part = p.userData.part as number;
+      p.visible = this.live(p) && (part === this.hot || !!this.shown?.has(part));
       p.material.color.copy(tone[this.tones[part]]);
       if (part === this.hot) p.material.color.lerp(ink, .45);
     }
@@ -179,16 +219,17 @@ export class Viewer {
     const ray = new Raycaster();
     ray.setFromCamera(at, this.camera);
     // w trybie prześwietlenia liczą się tylko widoczne części
-    const solid = [...this.meshes].filter(([p]) => !this.shown || this.shown.has(p)).map(x => x[1]);
-    const hit = ray.intersectObjects(solid, false)[0] ?? ray.intersectObjects([...this.meshes.values()], false)[0];
+    const seen = this.meshes.filter(m => m.visible);
+    const solid = seen.filter(m => !this.shown || this.shown.has(m.userData.part as number));
+    const hit = ray.intersectObjects(solid, false)[0] ?? ray.intersectObjects(seen, false)[0];
     return hit ? hit.object.userData.part as number : null;
   }
 
   private clear(): void {
-    for (const m of this.meshes.values()) { m.geometry.dispose(); m.material.dispose(); }
-    for (const p of this.dots.values()) { p.geometry.dispose(); p.material.dispose(); }
-    this.meshes.clear(); this.dots.clear(); this.model.clear();
-    this.shown = null; this.hot = null;
+    for (const m of this.meshes) { m.geometry.dispose(); m.material.dispose(); }
+    for (const p of this.dots) { p.geometry.dispose(); p.material.dispose(); }
+    this.meshes = []; this.dots = []; this.model.clear(); this.layers.clear();
+    this.on = new Set(); this.shown = null; this.hot = null;
     this.draw();
   }
   private resize(): void {

@@ -15,6 +15,8 @@ let data: Places | null = null;
 let models: PlaceModel[] = [];
 /** Co świeci na modelu: numer części, "xray" (wszystko poza kadłubem) albo nic. */
 let sel: number | "xray" | null = null;
+/** Wybrane warianty (cesarz): rodzaj → "route:1A". Zostają przy przejściu między miejscami. */
+const pick: Record<string, string> = {};
 
 const arcLink = (id: string, label?: string): string => `<a class="wl" href="#arc-${id}">${esc(label ?? idx.D.arcs?.find(a => a.id === id)?.name[getLang()] ?? id)}</a>`;
 /** [[Przedmiot]], [[arc:id|odmieniona nazwa]] i [[place:id|…]] w tekstach i18n. Teksty są nasze, więc HTML zostaje. */
@@ -61,19 +63,46 @@ function targets(p: Place): string {
       : `<ul>${p.targets.map(x => `<li><b>${x.n}×</b> ${t(`place.t.${x.k}`)} <span class="m">· ${t("place.noHp")}</span></li>`).join("")}</ul>`}</section>`;
 }
 
-export const TONE: Record<string, Tone> = { hull: "body", shield: "crit", yellow: "weak", loot: "loot", breach: "loot", latch: "use", button: "use", slot: "use", entrance: "use", trap: "crit", final: "weak", cargo: "armor", inside: "armor", pillar: "armor", lift: "armor" };
+export const TONE: Record<string, Tone> = { hull: "body", shield: "crit", yellow: "weak", signal: "weak", unstable: "crit", loot: "loot", breach: "loot", latch: "use", button: "use", slot: "use", entrance: "use", trap: "crit", final: "weak", cargo: "armor", inside: "armor", pillar: "armor", lift: "armor" };
 /** Gdy model pokazuje coś innego, niż sugeruje nazwa miejsca. */
 const NOTE: Record<string, Key> = { "harvester-payload": "place.model.relay", emperor: "place.model.emperor", probe: "place.model.probe" };
 const modelOf = (p: Place): PlaceModel | undefined => models.find(m => m.id === p.id);
 const partName = (k: string): string => k === "shield" || k === "yellow" ? t(`place.t.${k}`) : t(`place.p.${k}` as Key);
+
+/** Rodzaje wariantów w kolejności z pliku: [["route", ["route:1A", …]], …]. */
+export function slots(m: PlaceModel): [string, string[]][] {
+  const out = new Map<string, string[]>();
+  for (const v of m.vars || []) { const s = v.k.split(":")[0]; out.set(s, [...out.get(s) || [], v.k]); }
+  return [...out];
+}
+/** Numery wybranych wariantów (od 1, jak klucze `by`); bez wyboru pierwszy z rodzaju. */
+export function chosen(m: PlaceModel, picked: Record<string, string> = pick): number[] {
+  return slots(m).map(([s, ks]) => (m.vars || []).findIndex(v => v.k === (ks.includes(picked[s]) ? picked[s] : ks[0])) + 1);
+}
+/** Sztuki części przy wybranych wariantach; 0: części teraz nie ma na modelu. */
+export function countOf(m: PlaceModel, i: number, on: number[] = chosen(m)): number {
+  const x = m.parts[i], extra = on.reduce((n, v) => n + (x.by?.[v]?.n ?? 0), 0);
+  const there = m.model.groups.some(g => g[0] === i) || on.some(v => m.vars![v - 1].groups.some(g => g[0] === i));
+  return there ? Math.max(x.n + extra, 1) : 0;
+}
+const chip = (m: PlaceModel, i: number): string => {
+  const x = m.parts[i], n = countOf(m, i);
+  return `<span class="arc-sw ${TONE[x.k]}" aria-hidden="true"></span>${partName(x.k)}${n > 1 ? ` <span class="arc-x">${n}×</span>` : ""}`;
+};
+function varBar(m: PlaceModel): string {
+  const on = chosen(m).map(v => m.vars![v - 1].k);
+  return slots(m).map(([s, ks]) => `<div class="pl-var" role="group" aria-labelledby="pl-var-${s}"><span id="pl-var-${s}">${t(`place.var.${s}` as Key)}</span>${
+    ks.map(k => `<button class="btn sm" data-var="${k}" aria-pressed="${on.includes(k)}">${esc(k.split(":")[1])}</button>`).join("")}</div>`).join("");
+}
 function modelView(p: Place): string {
   const m = modelOf(p);
   if (!m) return "";
   const [w, , d] = m.model.size.map(s => s / 100), size = Math.max(w, d);
   return `<div class="pl-view">${stageHtml()}
+    ${m.vars ? `<div class="arc-bar pl-vars">${varBar(m)}</div>` : ""}
     <div class="arc-bar">
       ${m.parts.length > 2 ? `<button class="btn sm" id="pl-xray" aria-pressed="false">${t("place.xray")}</button>` : ""}
-      ${m.parts.map((x, i) => i ? `<button class="btn sm" data-part="${i}" aria-pressed="false"><span class="arc-sw ${TONE[x.k]}" aria-hidden="true"></span>${partName(x.k)}${x.n > 1 ? ` <span class="arc-x">${x.n}×</span>` : ""}</button>` : "").join("")}
+      ${m.parts.map((_, i) => i ? `<button class="btn sm" data-part="${i}" aria-pressed="false"${countOf(m, i) ? "" : " hidden"}>${chip(m, i)}</button>` : "").join("")}
       <button class="btn sm ghost" id="arc-reset">${t("arc.reset")}</button>
     </div>
     <p class="note">${t("place.model.size", { n: fmt(size < 10 ? Math.round(size * 10) / 10 : Math.round(size)) })}${m.parts.length > 1 ? ` ${t("place.model.pick")}` : ""}${NOTE[p.id] ? ` ${t(NOTE[p.id])}` : ""}</p></div>`;
@@ -84,8 +113,8 @@ function tip(p: Place, part: number | null): void {
   if (!el) return;
   el.hidden = !i;
   if (!i) return;
-  const x = modelOf(p)!.parts[i], hp = p.targets?.find(y => y.k === x.k)?.hp;
-  el.innerHTML = `<span class="arc-sw ${TONE[x.k]}" aria-hidden="true"></span><span>${partName(x.k)}</span>${hp ? `<span><b>${fmt(hp)}</b> HP</span>` : ""}${x.n > 1 ? `<span class="m">${x.n}×</span>` : ""}`;
+  const m = modelOf(p)!, x = m.parts[i], hp = p.targets?.find(y => y.k === x.k)?.hp, n = countOf(m, i);
+  el.innerHTML = `<span class="arc-sw ${TONE[x.k]}" aria-hidden="true"></span><span>${partName(x.k)}</span>${hp ? `<span><b>${fmt(hp)}</b> HP</span>` : ""}${n > 1 ? `<span class="m">${n}×</span>` : ""}`;
 }
 function choose(p: Place, next: typeof sel): void {
   sel = next === sel ? null : next;
@@ -94,10 +123,27 @@ function choose(p: Place, next: typeof sel): void {
   $opt("#pl-xray")?.setAttribute("aria-pressed", String(sel === "xray"));
   tip(p, null);
 }
+/** Wybrane warianty na model; przyciski części pokazują, ile sztuk jest teraz. */
+function applyVars(p: Place): void {
+  const m = modelOf(p)!, on = chosen(m);
+  if (!m.vars) return;
+  for (const b of document.querySelectorAll<HTMLElement>(".pl-view [data-var]")) b.setAttribute("aria-pressed", String(on.some(v => m.vars![v - 1].k === b.dataset.var)));
+  for (const b of document.querySelectorAll<HTMLElement>(".pl-view [data-part]")) {
+    const i = Number(b.dataset.part);
+    b.innerHTML = chip(m, i);
+    b.hidden = !countOf(m, i);
+  }
+  if (typeof sel === "number" && !countOf(m, sel)) choose(p, sel);
+  const files = new Map(m.vars.map((v, j) => [v.k, { file: `place-${p.id}-${v.k.replace(":", "-")}`, chunk: v, dots: m.parts.map(x => x.by?.[j + 1]?.at) }]));
+  void viewer?.show(new Set(on.map(v => m.vars![v - 1].k)), files);
+  tip(p, null);
+}
 function bindModel(p: Place): void {
   const m = modelOf(p);
   if (!m) return;
   sel = null;
+  const vbtns = [...document.querySelectorAll<HTMLElement>(".pl-view [data-var]")];
+  for (const b of vbtns) b.onclick = () => { pick[b.dataset.var!.split(":")[0]] = b.dataset.var!; applyVars(p); };
   const mark = (i: number | null): void => { viewer?.highlight(i || null); tip(p, i); };
   const btns = [...document.querySelectorAll<HTMLElement>(".pl-view [data-part]")];
   for (const b of btns) {
@@ -109,7 +155,8 @@ function bindModel(p: Place): void {
   const x = $opt("#pl-xray"), r = $opt("#arc-reset");
   if (x) x.onclick = () => choose(p, "xray");
   if (r) r.onclick = () => { if (sel !== null) choose(p, sel); viewer?.reset(); };
-  void showModel({ file: `place-${p.id}`, name: p.name[getLang()], model: m.model, tones: m.parts.map(y => TONE[y.k]), dots: m.parts.map(y => y.at), off: ["#pl-xray", "#arc-reset", ...btns.map(b => `.pl-view [data-part="${b.dataset.part}"]`)] },
+  void showModel({ file: `place-${p.id}`, name: p.name[getLang()], model: m.model, tones: m.parts.map(y => TONE[y.k]), dots: m.parts.map(y => y.at), ready: () => applyVars(p),
+    off: ["#pl-xray", "#arc-reset", ...btns.map(b => `.pl-view [data-part="${b.dataset.part}"]`), ...vbtns.map(b => `.pl-view [data-var="${b.dataset.var}"]`)] },
     { hover: mark, pick: i => { if (i) choose(p, i); else if (sel !== null) choose(p, sel); } });
 }
 

@@ -292,7 +292,10 @@ python3 places.py
 - **Hydry na fregacie:** punkty `Spawn_Kebab*` w `BP_FrigateBlockout`: 14 stałych, 2 przy rdzeniach na trzy przyciski, 4 + 2 przy zatrzaskach.
 - **Fale:** `BP_WaveSpawnSequence_*` wskazuje tabelę `EGT_*`, a gra losuje z niej jedną grupę. Posiłki fregaty: `DA_FrigateAIManager`,
   fale przy ładunku: `BP_PreciousCargo`, ostatnia sala cesarza: `BP_CarrierCoupler`, asesor: `BP_Extractor`.
-- **Cesarz:** `LI_Walker_Route_{1,2,3}{A,B}` to po dwie wersje trzech odcinków. Niestabilny pojemnik: `GE_WalkerPayload_Explosive` (60 obrażeń, 3 m).
+- **Cesarz:** wnętrze to część stała `LI_Walker_01_Int_04` i poziomy wymienne, wczytywane przez `LevelInstanceSpawner` w tym samym
+  miejscu: sześć tras `LI_Walker_Route_{1,2,3}{A,B}` (zajmują tę samą przestrzeń, więc w rajdzie jest jedna), trzy labirynty
+  `LI_Walker_Maze_0{1,2,3}` piętro niżej i niewidzialna ściana `LI_Walker_RouteBlocked`. Regułę wyboru ma kod gry, nie dane mapy.
+  W trasach 1A i 2B `BP_CoolingApparatusPlatform_01` losuje 4 z 35 `BP_SignalWeakPoint` (grupy 3, 9, 9 i 14, po jednym z grupy). Niestabilny pojemnik: `GE_WalkerPayload_Explosive` (60 obrażeń, 3 m).
 - **Czego nie ma:** HP żółtych celów kombajnu i słabych punktów w cesarzu (wartość domyślna z AngelScriptu) oraz zawartości pojemników.
   Łup jest z wiki (`fetch_places` w `fetch_data.py` → `places` w `data.json`).
 
@@ -303,7 +306,7 @@ Wynik: `models/place-<id>.bin` (poza repo, jak modele ARC) i `place-models.json`
 ```sh
 cd tools/datamine
 D=~/.dotnet/dotnet
-$D run -c Release -- scene '/(LI_FrigateBlockout_Packed|LI_Walker_01_Int_04|11X09U0CD11KIH9CBHFDHDU9U|C48LQWXF8WBMY4V0K37ZMQD94)\.umap$|/(BP_CollectorTransmitterPanel|BP_ARC_CargoShip|BP_ProbeCrashed_02|BP_Husk_BaronHead_WA|BP_DeforesterHusk|BP_ARCHusk_Medium_WA|BP_ARCHusk_Small_WA)\.uasset$' out/scene
+$D run -c Release -- scene '/(LI_FrigateBlockout_Packed|LI_Walker_01_Int_04|LI_Walker_(Route_[123][AB]|Maze_0[123])|11X09U0CD11KIH9CBHFDHDU9U|C48LQWXF8WBMY4V0K37ZMQD94)\.umap$|/(BP_CollectorTransmitterPanel|BP_ARC_CargoShip|BP_ProbeCrashed_02|BP_Husk_BaronHead_WA|BP_DeforesterHusk|BP_ARCHusk_Medium_WA|BP_ARCHusk_Small_WA)\.uasset$' out/scene
 $D run -c Release -- skel '/SK_Probe_02\.uasset$' out/scene/skel
 python3 place_models.py            # albo z id, np. python3 place_models.py frigate
 ```
@@ -315,5 +318,7 @@ python3 place_models.py            # albo z id, np. python3 place_models.py frig
   Asesor to szkielet `SK_Probe_02`.
 - **Części** wybiera tabela `PLACES` w `place_models.py` po klasie aktora albo nazwie bryły; reszta to kadłub. Efekty, światła, naklejki
   i śnieg są pomijane. Budżet trójkątów dzieli się według rozmiaru bryły.
-- **Uproszczenia:** cesarz bez wylosowanych odcinków (`LI_Walker_Route_*`, `LI_Walker_Maze_*`); przy ładunku kombajnu model pokazuje
+- **Warianty:** trasy i labirynty cesarza to osobne pliki `models/place-emperor-<route|maze>-<nazwa>.bin`, w skali modelu głównego.
+  Strona pobiera tylko wybrane (przyciski „Trasa” i „Labirynt” nad modelem). W budżecie trójkątów wariant liczy się ułamkiem.
+- **Uproszczenia:** przy ładunku kombajnu model pokazuje
   przekaźnik (`BP_CollectorTransmitterPanel`), a przy sondzie wersję rozbitą.

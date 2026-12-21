@@ -26,11 +26,26 @@ class PlaceModels(unittest.TestCase):
 
     def test_pack(self):
         a, b, c, d = (0., 0., 0.), (100., 0., 0.), (0., 50., 0.), (0., 0., 10.)
-        raw, model, at = pm.pack({0: [(a, b, c), (a, c, d)], 1: [(a, b, d)]}, {1: [[100., 50., 10.]]})
+        raws, model, chunks, at = pm.pack({(0, 0): [(a, b, c), (a, c, d)], (1, 0): [(a, b, d)]}, {(1, 0): [[100., 50., 10.]]})
         self.assertEqual((model["v"], model["i"], model["size"], model["groups"]), (7, 9, [100, 10, 50], [[0, 0, 6], [1, 6, 3]]))
-        self.assertEqual(len(raw), 7 * 6 + 9 * 2)
-        self.assertEqual(struct.unpack_from("<3H", raw, 6), (65535, 0, 0))
-        self.assertEqual(at, {1: [[65535, 6554, 32768]]})
+        self.assertEqual((list(raws), chunks), ([0], {}))
+        self.assertEqual(len(raws[0]), 7 * 6 + 9 * 2)
+        self.assertEqual(struct.unpack_from("<3H", raws[0], 6), (65535, 0, 0))
+        self.assertEqual(at, {(1, 0): [[65535, 6554, 32768]]})
+
+    def test_pack_variants_share_the_scale(self):
+        """Wariant ma własny plik, ale ten sam układ: jego punkt (100, 0, 0) to ten sam u16 co w modelu głównym."""
+        a, b, c = (0., 0., 0.), (100., 0., 0.), (0., 50., 0.)
+        raws, model, chunks, _ = pm.pack({(0, 0): [(a, c, (0., 0., 10.))], (2, 1): [(a, b, c)]})
+        self.assertEqual(model["size"], [100, 10, 50])
+        self.assertEqual(chunks, {1: {"v": 3, "i": 3, "groups": [[2, 0, 3]]}})
+        self.assertEqual(struct.unpack_from("<3H", raws[1], 6), (65535, 0, 0))
+
+    def test_emperor_variants(self):
+        names = pm.variants(pm.PLACES["emperor"][1])
+        self.assertEqual(names, ["route:1A", "route:1B", "route:2A", "route:2B", "route:3A", "route:3B", "maze:1", "maze:2", "maze:3"])
+        self.assertEqual(pm.var_file("emperor", "route:1A"), "place-emperor-route-1A")
+        self.assertEqual(pm.variants(pm.PLACES["assessor"][1]), [])
 
     def test_mirrored(self):
         self.assertGreater(pm.det(TURN), 0)

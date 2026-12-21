@@ -8,7 +8,7 @@ import rawData from "../data.json";
 import rawEnemies from "../enemies.json";
 import rawPlaces from "../places.json";
 import rawModels from "../place-models.json";
-import { TONE } from "../src/ui/places";
+import { TONE, chosen, countOf, slots } from "../src/ui/places";
 
 const { places, maps } = rawPlaces as unknown as Places;
 const idx = buildIndex(rawData as unknown as Data);
@@ -61,5 +61,21 @@ describe("places", () => {
       });
       for (const g of get(id).targets || []) expect(parts.find(x => x.k === g.k)?.n, id).toBe(g.n);
     }
+  });
+  it("lets the Emperor's route and maze be picked, one of each, with counts for the picked ones", () => {
+    const m = (rawModels as unknown as PlaceModel[]).find(x => x.id === "emperor")!;
+    expect(slots(m)).toEqual([["route", ["route:1A", "route:1B", "route:2A", "route:2B", "route:3A", "route:3B"]], ["maze", ["maze:1", "maze:2", "maze:3"]]]);
+    for (const v of m.vars!) {
+      expect(v.groups.reduce((n, g) => n + g[2], 0), v.k).toBe(v.i);
+      for (const g of v.groups) expect(m.parts[g[0]], v.k).toBeDefined();
+    }
+    for (const x of m.parts) for (const [v, b] of Object.entries(x.by || {})) if (b.at) expect(b.at, `${x.k} ${v}`).toHaveLength(b.n);
+    expect(chosen(m, {})).toEqual([1, 7]);
+    expect(chosen(m, { route: "route:2B", maze: "maze:3" })).toEqual([4, 9]);
+    expect(chosen(m, { route: "maze:2" })).toEqual([1, 7]); // wariant z innego rodzaju się nie liczy
+    const signal = m.parts.findIndex(x => x.k === "signal");
+    expect(countOf(m, signal, [1, 7])).toBe(m.parts[signal].n + 35);
+    expect(countOf(m, signal, [2, 7])).toBe(m.parts[signal].n);
+    for (const k of ["var.route", "var.maze", "p.signal", "p.unstable"]) { expect(en).toHaveProperty([`place.${k}`]); expect(pl).toHaveProperty([`place.${k}`]); }
   });
 });
