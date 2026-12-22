@@ -73,6 +73,14 @@ describe("places", () => {
     expect(chosen(m, {})).toEqual([1, 7]);
     expect(chosen(m, { route: "route:2B", maze: "maze:3" })).toEqual([4, 9]);
     expect(chosen(m, { route: "maze:2" })).toEqual([1, 7]); // wariant z innego rodzaju się nie liczy
+    for (const r of m.rooms!) {
+      for (const l of [en, pl]) expect(l).toHaveProperty([`place.room.${r.k}`]);
+      for (const a of [0, 1, 2]) {
+        expect(r.box[a], r.k).toBeLessThan(r.box[a + 3]);
+        expect(r.eye[a], r.k).toBeGreaterThan(r.box[a]); // kamera startuje w swoim pokoju
+        expect(r.eye[a], r.k).toBeLessThan(r.box[a + 3]);
+      }
+    }
     const signal = m.parts.findIndex(x => x.k === "signal");
     expect(countOf(m, signal, [1, 7])).toBe(m.parts[signal].n + 35);
     expect(countOf(m, signal, [2, 7])).toBe(m.parts[signal].n);

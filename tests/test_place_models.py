@@ -26,7 +26,7 @@ class PlaceModels(unittest.TestCase):
 
     def test_pack(self):
         a, b, c, d = (0., 0., 0.), (100., 0., 0.), (0., 50., 0.), (0., 0., 10.)
-        raws, model, chunks, at = pm.pack({(0, 0): [(a, b, c), (a, c, d)], (1, 0): [(a, b, d)]}, {(1, 0): [[100., 50., 10.]]})
+        raws, model, chunks, at, _ = pm.pack({(0, 0): [(a, b, c), (a, c, d)], (1, 0): [(a, b, d)]}, {(1, 0): [[100., 50., 10.]]})
         self.assertEqual((model["v"], model["i"], model["size"], model["groups"]), (7, 9, [100, 10, 50], [[0, 0, 6], [1, 6, 3]]))
         self.assertEqual((list(raws), chunks), ([0], {}))
         self.assertEqual(len(raws[0]), 7 * 6 + 9 * 2)
@@ -36,7 +36,7 @@ class PlaceModels(unittest.TestCase):
     def test_pack_variants_share_the_scale(self):
         """Wariant ma własny plik, ale ten sam układ: jego punkt (100, 0, 0) to ten sam u16 co w modelu głównym."""
         a, b, c = (0., 0., 0.), (100., 0., 0.), (0., 50., 0.)
-        raws, model, chunks, _ = pm.pack({(0, 0): [(a, c, (0., 0., 10.))], (2, 1): [(a, b, c)]})
+        raws, model, chunks, _, _ = pm.pack({(0, 0): [(a, c, (0., 0., 10.))], (2, 1): [(a, b, c)]})
         self.assertEqual(model["size"], [100, 10, 50])
         self.assertEqual(chunks, {1: {"v": 3, "i": 3, "groups": [[2, 0, 3]]}})
         self.assertEqual(struct.unpack_from("<3H", raws[1], 6), (65535, 0, 0))

@@ -4,14 +4,23 @@
 // Plik modelu: tools/datamine/enemies.py i place_models.py (u16 x,y,z na wierzchołek, potem indeksy u16, a przy ponad
 // 65535 wierzchołkach u32; trójkąty pogrupowane po częściach). Warstwy to wymienne kawałki miejsca (trasy cesarza): osobne
 // pliki w skali modelu głównego, pobierane przy pierwszym pokazaniu i potem tylko chowane.
-import { AmbientLight, BufferAttribute, BufferGeometry, Color, DirectionalLight, DoubleSide, Group, Mesh, MeshLambertMaterial, PerspectiveCamera, Points, PointsMaterial, Raycaster, Scene, Vector2, Vector3, WebGLRenderer } from "three";
+// Pokój (room) wycina z modelu pudełko: ściany rysują się tylko od wewnętrznej strony, więc z zewnątrz widać środek jak
+// w domku dla lalek. „Od środka” kamera stoi w pokoju: przeciąganie rozgląda, klik przenosi w to miejsce.
+import { AmbientLight, Box3, BufferAttribute, BufferGeometry, Color, DirectionalLight, DoubleSide, Fog, FrontSide, Group, Mesh, MeshLambertMaterial, PerspectiveCamera, Plane, Points, PointsMaterial, Raycaster, Scene, Vector2, Vector3, WebGLRenderer, type Intersection } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import type { Model3D, ModelChunk } from "../data/types";
+import type { Model3D, ModelChunk, Room } from "../data/types";
 
 export type Tone = "weak" | "crit" | "armor" | "body" | "loot" | "use";
-export interface ViewerEvents { hover(part: number | null): void; pick(part: number | null): void }
+export interface ViewerEvents { hover(part: number | null): void; pick(part: number | null): void; /** Kamera weszła do pokoju albo z niego wyszła (dwuklik, Esc). */ inside?(on: boolean): void }
 
-const FRONT = new Vector3(1, .42, .85).normalize();
+const FRONT = new Vector3(1, .42, .85).normalize(), ABOVE = new Vector3(.75, 1.15, .65).normalize();
+const EYE = 1.7, STEP = 2.5; // m: wysokość oczu i odstęp od klikniętej ściany
+
+/** Klawisze ruchu od środka: wektor w układzie kamery (x w prawo, y w górę, z do tyłu). */
+const MOVES: Record<string, [number, number, number]> = {
+  KeyW: [0, 0, -1], ArrowUp: [0, 0, -1], KeyS: [0, 0, 1], ArrowDown: [0, 0, 1], KeyA: [-1, 0, 0], ArrowLeft: [-1, 0, 0],
+  KeyD: [1, 0, 0], ArrowRight: [1, 0, 0], KeyE: [0, 1, 0], KeyQ: [0, -1, 0],
+};
 
 export class Viewer {
   private renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
@@ -26,7 +35,16 @@ export class Viewer {
   private layers = new Set<string>();
   private on: ReadonlySet<string> = new Set();
   private origin = new Vector3();
+  private room: { box: Box3; full: Box3; eye: Vector3; look: Vector3 } | null = null;
+  private within = false;
+  private yaw = 0;
+  private pitch = 0;
+  private metre = 1;
+  private keys = new Set<string>();
+  private moving = 0;
   private tones: Tone[] = [];
+  /** Części, które w pokoju są tłem: mają kolor kadłuba, żeby wyróżniało się to, co ważne. */
+  walls: ReadonlySet<number> = new Set();
   private shown: ReadonlySet<number> | null = null;
   private hot: number | null = null;
   private queued = false;
@@ -51,25 +69,63 @@ export class Viewer {
     this.controls.enableDamping = false;
     this.controls.addEventListener("change", () => this.draw());
     el.style.touchAction = "pan-y"; // na telefonie pionowy ruch przewija stronę, poziomy obraca model
-    let down: [number, number] | null = null, move: PointerEvent | null = null;
-    el.addEventListener("pointerdown", e => { down = [e.clientX, e.clientY]; });
+    let down: [number, number] | null = null, move: PointerEvent | null = null, last: [number, number] | null = null;
+    el.addEventListener("pointerdown", e => {
+      down = [e.clientX, e.clientY];
+      if (this.within && e.isPrimary) { last = down; el.setPointerCapture(e.pointerId); el.focus({ preventScroll: true }); }
+    });
     el.addEventListener("pointermove", e => {
+      if (last && this.within && e.isPrimary) {
+        const k = this.camera.fov * Math.PI / 180 / el.clientHeight * 1.4; // obraz jedzie za palcem, trochę szybciej
+        this.turn((e.clientX - last[0]) * k, (e.clientY - last[1]) * k);
+        last = [e.clientX, e.clientY];
+        return;
+      }
       if (e.buttons || e.pointerType === "touch") return;
       if (!move) requestAnimationFrame(() => { const m = move; move = null; if (m) this.ev.hover(this.partAt(m)); });
       move = e;
     });
     el.addEventListener("pointerleave", () => { move = null; this.ev.hover(null); });
+    el.addEventListener("pointercancel", () => { down = last = null; });
     el.addEventListener("pointerup", e => {
-      if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) this.ev.pick(this.partAt(e));
+      last = null;
+      if (down && e.button === 0 && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) {
+        if (this.within) this.walk(e); else this.ev.pick(this.partAt(e));
+      }
       down = null;
     });
+    el.addEventListener("dblclick", e => {
+      if (!this.big || this.within) return;
+      const hit = this.hitAt(e);
+      if (!hit) return;
+      if (this.room) { this.enter(this.stand(hit)); return; }
+      const off = this.camera.position.clone().sub(this.controls.target);
+      this.glide(hit.point.clone().add(off.setLength(Math.max(off.length() * .4, 12 * this.metre))), hit.point);
+    });
+    el.addEventListener("wheel", e => {
+      if (!this.within) return;
+      e.preventDefault();
+      this.step(new Vector3(0, 0, Math.sign(e.deltaY) * 1.5));
+    }, { passive: false });
+    el.addEventListener("keyup", e => this.keys.delete(e.code));
+    el.addEventListener("blur", () => this.keys.clear());
     el.addEventListener("keydown", e => {
+      if (this.within) {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.code === "Escape") { this.leave(); return; }
+        if (!(e.code in MOVES)) return;
+        e.preventDefault();
+        if (!this.keys.size) this.run();
+        this.keys.add(e.code);
+        return;
+      }
       const turn = e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0;
       const zoom = e.key === "+" || e.key === "=" ? .85 : e.key === "-" ? 1 / .85 : 1;
       if (!turn && zoom === 1) return;
       e.preventDefault();
-      this.camera.position.applyAxisAngle(new Vector3(0, 1, 0), turn * Math.PI / 12).multiplyScalar(zoom)
-        .clampLength(this.controls.minDistance, this.controls.maxDistance);
+      const to = this.controls.target;
+      this.camera.position.sub(to).applyAxisAngle(new Vector3(0, 1, 0), turn * Math.PI / 12).multiplyScalar(zoom)
+        .clampLength(this.controls.minDistance, this.controls.maxDistance).add(to);
       this.controls.update();
       this.draw();
     });
@@ -97,7 +153,9 @@ export class Viewer {
     this.big = dots.some(Boolean);
     this.build(buf, model, "", dots);
     this.radius = Math.hypot(w, h, d) / 2;
-    this.controls.minDistance = this.radius * (this.big ? .25 : .8); // do wielkiego miejsca można podejść bliżej
+    this.metre = 100 / model.cm;
+    this.controls.minDistance = this.big ? 3 * this.metre : this.radius * .8; // do wielkiego miejsca można podejść blisko
+    this.controls.enablePan = this.controls.zoomToCursor = this.big;
     this.controls.maxDistance = this.radius * 6;
     this.paint();
     this.reset();
@@ -148,7 +206,7 @@ export class Viewer {
       const g = new BufferGeometry();
       g.setAttribute("position", new BufferAttribute(new Float32Array(at.flat().map(v => v / 65535)), 3));
       const p = new Points(g, new PointsMaterial({ size: 9, sizeAttenuation: false, depthTest: false, transparent: true }));
-      p.material.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace("#include <clipping_planes_fragment>", "if (length(gl_PointCoord - .5) > .5) discard;"); };
+      p.material.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif (length(gl_PointCoord - .5) > .5) discard;"); };
       p.position.copy(this.origin);
       p.renderOrder = 3;
       p.userData = { part, layer };
@@ -160,10 +218,130 @@ export class Viewer {
   private live(o: Mesh | Points): boolean { return !o.userData.layer || this.on.has(o.userData.layer as string); }
 
   reset(): void {
-    this.controls.target.set(0, 0, 0);
-    this.camera.position.copy(FRONT).multiplyScalar(this.fit());
+    this.moving++;
+    if (this.within && this.room) { this.aim(this.room.eye, this.room.look); return; }
+    const box = this.room?.full;
+    if (box) {
+      box.getCenter(this.controls.target);
+      this.camera.position.copy(ABOVE).multiplyScalar(this.fitBox(box)).add(this.controls.target);
+    } else {
+      this.controls.target.set(0, 0, 0);
+      this.camera.position.copy(FRONT).multiplyScalar(this.fit());
+    }
     this.controls.update();
     this.draw();
+  }
+
+  /** Pokazuje sam pokój (null: cały model), z góry albo od środka. */
+  enterRoom(r: Room | null, within: boolean): void {
+    const at = (v: number[], i = 0) => new Vector3(v[i], v[i + 1], v[i + 2]).divideScalar(65535).add(this.origin);
+    this.room = r && { box: new Box3(at(r.box), at(r.box, 3)), full: new Box3(at(r.box), at(r.box, 3)), eye: at(r.eye), look: at(r.look) };
+    this.mode(within && !!r);
+    this.paint();
+    this.reset();
+  }
+  /** Ucina pokój od góry: 1 to cały, 0 sama podłoga. */
+  cut(k: number): void {
+    if (!this.room) return;
+    const { box, full } = this.room;
+    box.max.y = full.min.y + (full.max.y - full.min.y) * k;
+    this.clip();
+    this.draw();
+  }
+  private clip(): void {
+    this.renderer.clippingPlanes = [];
+    if (this.room && !this.within) { // od środka widać też sąsiednie pokoje i da się do nich przejść
+      const { min, max } = this.room.box.clone().expandByScalar(.3 * this.metre);
+      this.renderer.clippingPlanes = [new Plane(new Vector3(1, 0, 0), -min.x), new Plane(new Vector3(-1, 0, 0), max.x), new Plane(new Vector3(0, 1, 0), -min.y),
+        new Plane(new Vector3(0, -1, 0), max.y), new Plane(new Vector3(0, 0, 1), -min.z), new Plane(new Vector3(0, 0, -1), max.z)];
+    }
+  }
+
+  private mode(within: boolean): void {
+    this.within = within;
+    this.keys.clear();
+    this.controls.enabled = !within;
+    this.camera.fov = within ? 65 : 32;
+    this.camera.updateProjectionMatrix();
+    this.canvas.style.touchAction = within ? "none" : "pan-y";
+    this.clip();
+  }
+  private enter(eye: Vector3): void {
+    if (!this.room) return;
+    this.cut(1);
+    const look = this.controls.target.clone().setY(eye.y);
+    if (look.distanceTo(eye) < this.metre) look.x += this.metre;
+    this.mode(true);
+    this.aim(eye, look);
+    this.ev.inside?.(true);
+  }
+  private leave(): void { this.mode(false); this.reset(); this.ev.inside?.(false); }
+
+  private aim(eye: Vector3, look: Vector3): void {
+    const d = look.clone().sub(eye).normalize();
+    this.camera.position.copy(eye);
+    this.yaw = Math.atan2(-d.x, -d.z);
+    this.pitch = Math.asin(d.y);
+    this.turn(0, 0);
+  }
+  private turn(yaw: number, pitch: number): void {
+    this.yaw += yaw;
+    this.pitch = Math.max(-1.5, Math.min(1.5, this.pitch + pitch));
+    this.camera.rotation.set(this.pitch, this.yaw, 0, "YXZ");
+    this.draw();
+  }
+  /** Krok w metrach w układzie kamery; ściany nie zatrzymują. */
+  private step(v: Vector3): void {
+    this.moving++;
+    this.camera.position.add(v.multiplyScalar(this.metre).applyQuaternion(this.camera.quaternion)).clampLength(0, this.radius);
+    this.draw();
+  }
+  private run(): void {
+    let before = performance.now();
+    const tick = (now: number): void => {
+      if (!this.keys.size || !this.within || !this.canvas.isConnected) { this.keys.clear(); return; }
+      const v = new Vector3();
+      for (const k of this.keys) v.add(new Vector3(...MOVES[k]));
+      this.step(v.multiplyScalar(9 * Math.min(now - before, 100) / 1000)); // 9 m/s
+      before = now;
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  /** Miejsce dla oczu przy trafionym punkcie: nad podłogą albo przed ścianą. */
+  private stand(hit: Intersection): Vector3 {
+    const n = hit.face!.normal.clone();
+    if (n.dot(this.camera.position.clone().sub(hit.point)) < 0) n.negate();
+    const p = hit.point.clone();
+    if (n.y > .6) p.y += EYE * this.metre;
+    else p.addScaledVector(n, Math.min(STEP * this.metre, hit.distance / 2));
+    return p;
+  }
+  private walk(e: MouseEvent): void { const hit = this.hitAt(e); if (hit) this.glide(this.stand(hit)); }
+  /** Płynny przejazd kamery (i środka obrotu); bez animacji, gdy system prosi o ograniczenie ruchu. */
+  private glide(to: Vector3, target?: Vector3): void {
+    const turn = ++this.moving, from = this.camera.position.clone(), aim = this.controls.target.clone(), start = performance.now();
+    const ms = matchMedia("(prefers-reduced-motion: reduce)").matches ? 1 : 380;
+    const tick = (now: number): void => {
+      if (turn !== this.moving) return;
+      const k = Math.min(Math.max(now - start, 0) / ms, 1), s = 1 - (1 - k) ** 3;
+      this.camera.position.lerpVectors(from, to, s);
+      if (target) { this.controls.target.lerpVectors(aim, target, s); this.controls.update(); }
+      this.draw();
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  private fitBox(b: Box3): number {
+    const c = b.getCenter(new Vector3()), right = new Vector3(0, 1, 0).cross(ABOVE).normalize(), up = ABOVE.clone().cross(right);
+    const ty = Math.tan(this.camera.fov * Math.PI / 360), tx = ty * this.camera.aspect;
+    let dist = 0;
+    for (let i = 0; i < 8; i++) {
+      const v = new Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z).sub(c);
+      dist = Math.max(dist, v.dot(ABOVE) + Math.max(Math.abs(v.dot(right)) / tx, Math.abs(v.dot(up)) / ty));
+    }
+    return dist * 1.05;
   }
 
   /** Odległość kamery, z której cały model wypełnia kadr z marginesem (liczona z wierzchołków, nie z pudełka). */
@@ -191,16 +369,19 @@ export class Viewer {
     const col = (n: string) => new Color(css.getPropertyValue(n).trim());
     const tone: Record<Tone, Color> = { weak: col("--arc-weak"), crit: col("--arc-crit"), armor: col("--arc-armor"), body: col("--arc-body"), loot: col("--arc-loot"), use: col("--arc-use") };
     const ink = col("--ink");
+    this.scene.fog = this.room ? new Fog(col("--arc-stage"), 0, 1) : null;
     for (const m of this.meshes) {
       const part = m.userData.part as number;
-      m.visible = this.live(m);
+      m.visible = this.live(m) && !(this.room && !part); // pokój bez kadłuba
+      const side = this.room ? FrontSide : DoubleSide;
+      if (m.material.side !== side) { m.material.side = side; m.material.needsUpdate = true; }
       const ghost = !!this.shown && !this.shown.has(part) && part !== this.hot;
-      m.material.color.copy(tone[this.tones[part]]);
+      m.material.color.copy(tone[this.room && this.walls.has(part) ? "body" : this.tones[part]]);
       if (part === this.hot) m.material.color.lerp(ink, .45);
       // przy prześwietleniu pełne części rysują się po duchach (stąd też „transparent”), żeby kadłub ich nie rozmywał
       const xray = !!this.shown;
       if (m.material.transparent !== xray) { m.material.transparent = xray; m.material.needsUpdate = true; }
-      m.material.opacity = ghost ? (this.big ? .035 : .06) : 1;
+      m.material.opacity = ghost ? (this.room ? .12 : this.big ? .035 : .06) : 1;
       m.material.depthWrite = !ghost;
       m.renderOrder = ghost ? 1 : 2;
     }
@@ -213,7 +394,11 @@ export class Viewer {
     this.draw();
   }
 
-  private partAt(e: PointerEvent): number | null {
+  private partAt(e: MouseEvent): number | null {
+    const part = this.hitAt(e)?.object.userData.part as number | undefined;
+    return part === undefined || this.room && this.walls.has(part) ? null : part; // ściany pokoju to tło
+  }
+  private hitAt(e: MouseEvent): Intersection | null {
     const r = this.canvas.getBoundingClientRect();
     const at = new Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2);
     const ray = new Raycaster();
@@ -221,8 +406,8 @@ export class Viewer {
     // w trybie prześwietlenia liczą się tylko widoczne części
     const seen = this.meshes.filter(m => m.visible);
     const solid = seen.filter(m => !this.shown || this.shown.has(m.userData.part as number));
-    const hit = ray.intersectObjects(solid, false)[0] ?? ray.intersectObjects(seen, false)[0];
-    return hit ? hit.object.userData.part as number : null;
+    const first = (l: Mesh[]) => ray.intersectObjects(l, false).find(h => !this.room || this.within || this.room.box.containsPoint(h.point));
+    return first(solid) ?? (this.shown ? first(seen) : undefined) ?? null;
   }
 
   private clear(): void {
@@ -230,6 +415,8 @@ export class Viewer {
     for (const p of this.dots) { p.geometry.dispose(); p.material.dispose(); }
     this.meshes = []; this.dots = []; this.model.clear(); this.layers.clear();
     this.on = new Set(); this.shown = null; this.hot = null;
+    this.room = null; this.moving++;
+    this.mode(false);
     this.draw();
   }
   private resize(): void {
@@ -238,11 +425,24 @@ export class Viewer {
     this.renderer.setSize(box.clientWidth, box.clientHeight);
     this.camera.aspect = box.clientWidth / box.clientHeight;
     this.camera.updateProjectionMatrix();
-    this.renderer.render(this.scene, this.camera);
+    this.render();
+  }
+  private render(): void {
+    // blisko trzeba ciąć bliżej kamery, z daleka dalej: inaczej dalekie ściany migoczą
+    const c = this.camera, d = c.position.distanceTo(this.controls.target);
+    if (this.room && this.scene.fog) { // im dalej, tym ciemniej: bez tekstur to jedyna wskazówka głębi
+      const f = this.scene.fog as Fog, size = this.room.box.getSize(new Vector3()).length();
+      f.near = this.within ? 0 : d - size * .4;
+      f.far = this.within ? size : d + size * .75;
+    }
+    c.near = this.within ? .1 * this.metre : Math.min(.01, Math.max(d * .03, .3 * this.metre));
+    c.far = this.within ? 3 : 100;
+    c.updateProjectionMatrix();
+    this.renderer.render(this.scene, c);
   }
   private draw(): void {
     if (this.queued) return;
     this.queued = true;
-    requestAnimationFrame(() => { this.queued = false; if (this.canvas.isConnected) this.renderer.render(this.scene, this.camera); });
+    requestAnimationFrame(() => { this.queued = false; if (this.canvas.isConnected) this.render(); });
   }
 }

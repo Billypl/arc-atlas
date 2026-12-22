@@ -3,13 +3,16 @@
 
 Użycie (po `scene` i `skel` z EXTRACTING.md §9):  python3 place_models.py [id …]
 Zapisuje:  ../../models/place-<id>.bin   geometria (poza repo, jak modele ARC)
-           ../../place-models.json       opis modeli (w repo): [{id, parts:[{k,n,at?,by?}], model:{v,i,cm,size,groups}, vars?}]
+           ../../place-models.json       opis modeli (w repo): [{id, parts:[{k,n,at?,by?}], model:{v,i,cm,size,groups}, vars?, rooms?}]
 Format jak w enemies.py, ale indeksy są 32-bitowe, gdy wierzchołków jest ponad 65535.
 
 Warianty: wnętrze cesarza gra składa z poziomów wymiennych (jedna z sześciu tras, jeden z trzech labiryntów). Każdy ma własny
 plik models/place-<id>-<rodzaj>-<nazwa>.bin (np. place-emperor-route-1A.bin), w tym samym układzie i skali co model główny, a
 `vars` to ich opis: [{k: "route:1A", v, i, groups}]. Strona pobiera tylko wybrane. `by` części to liczba sztuk i położenia
 w danym wariancie (klucz: numer w `vars` od 1); `n` i `at` liczą tylko część stałą.
+
+Pomieszczenia (ROOMS): `rooms` to [{k, box: [x0,y0,z0,x1,y1,z1], eye: [x,y,z], look: [x,y,z]}] w jednostkach modelu. Pudełko to
+obrys brył pokoju, strona wycina nim resztę modelu; `eye` i `look` to miejsce i cel wzroku w widoku od środka.
 
 `at` to położenia sztuk (jednostki modelu): na wielkich miejscach strona rysuje tam kropki, bo 2-metrowy rdzeń ginie na 400 metrach.
 
@@ -21,6 +24,7 @@ import re
 import struct
 import sys
 from array import array
+from collections.abc import Callable
 from pathlib import Path
 
 HERE = Path(__file__).parent
@@ -52,7 +56,7 @@ PLACES = {
         ("unstable", r"^BP_WalkerPayload_Unstable_C", "SM_Arc_Payload_02_A"),
         ("loot", r"^BP_CarrierLootHatch_C", "SM_FZT_WalkerInterior_CarrierCoupler_01_Hatch_B"),
         ("final", r"\|SM_FZT_WalkerInterior_CarrierCoupler", None),
-        ("inside", r"\|SM_(FZT_WalkerInterior|Arc_Walker)", None)]),
+        ("inside", r"\|(?!SM_FZT_Walker_01_)", None)]),
     "harvester": (60000, [("11X09U0CD11KIH9CBHFDHDU9U", r"Harvester|\|SM_CoreBase_01_A", "SM_Harvester_01_A")], [
         ("yellow", r"^BP_HarvesterWeakPoint_C", "SM_Harvester_01_Weakpoint_01"),
         ("loot", r"^BP_HarvesterLocker", "SM_Harvester_01_Hatch"),
@@ -68,6 +72,20 @@ PLACES = {
     "rocketeer-husk": (12000, [("BP_ARCHusk_Medium_WA", r"", None)], [("breach", r"_Lid_", "SM_EnemyWreck_Lid_02")]),
     "wasp-husk": (10000, [("BP_ARCHusk_Small_WA", r"", None)], [("breach", r"_Lid_", "SM_EnemyWreck_Lid_03_A")]),
 }
+
+SMALL = {"inside": 150}  # cm: części, z których drobiazgi odpadają (oglądane z bliska, więc próg jest niski)
+IN = "SM_FZT_WalkerInterior_"
+# id → [(pokój, wzorzec brył wyznaczających obrys, oko, cel wzroku[, najniższe z])], metry w układzie wspólnym (UE: z w górę)
+ROOMS = {"emperor": [
+    ("corridor", IN + "TransmissionAnnex_01_A$", (-4.6, -1.1, -63.1), (5.4, -1.1, -64.1)),
+    ("piston", IN + "ProcessingCenter_01$", (-33.3, -9.7, -65.1), (-33.3, 0.3, -66.1)),
+    ("maze", IN + "SortingMatrix_01_Trims$", (-70, 12.1, -45), (-60, 12.1, -46)),
+    ("right", IN + "RightWing_01_A$", (-32.4, 31.5, -3), (-22.4, 31.5, -4)),
+    ("left", IN + "LeftWing_01_A$", (-36.5, -31.1, 4.5), (-26.5, -31.1, 3.5)),
+    ("storage", IN + "(PayloadStorage|Press)_01_A$", (-91.8, -3.2, -0.9), (-83.1, 1.8, -1.9)),
+    ("tunnels", IN + "Tunnels_01_A$", (-31.9, -33.4, 43.2), (-40.6, -38.4, 42.2), 22),  # niżej to już lewe skrzydło
+    ("lasers", IN + "UvIrradiation_01_A$", (-77.7, -61.1, 43.2), (-69, -66.1, 42.2)),
+    ("final", IN + "CarrierCoupler_01_A$", (-11.2, 3.5, -16.5), (-19.8, -1.5, -17.5))]}
 
 
 class Mesh:
@@ -141,7 +159,8 @@ def assemble(sources: list, rules: list, budget: int) -> tuple[dict[tuple, list]
     whole = max(size)
     # budżet dzielony według rozmiaru: kadłub dostaje dokładny LOD, drobiazgi najlżejszy; co mniejsze niż 0,8% całości i nieważne, odpada
     kinds = [kind_of(f"{p['cls']}|{p['mesh']}", rules) for p in parts]
-    keep = [i for i in range(len(parts)) if kinds[i] or size[i] > .008 * whole]
+    least = [.008 * whole] + [SMALL.get(r[0], 0) for r in rules]
+    keep = [i for i in range(len(parts)) if size[i] > least[kinds[i]]]
     # na ekranie jest naraz jeden wariant z rodzaju, więc tyle waży w budżecie
     names = variants(sources)
     share = [1.0] + [1 / sum(n.split(":")[0] == v.split(":")[0] for n in names) for v in names]
@@ -184,9 +203,9 @@ def skeletal(name: str, rules: list) -> tuple[dict[tuple, list], dict[tuple, int
     return tris, {(i, 0): 1 if not i else sum(k == i for k in kind) for i in range(len(rules) + 1)}
 
 
-def pack(tris: dict[tuple, list], at: dict[tuple, list] | None = None) -> tuple[dict[int, bytes], dict, dict[int, dict], dict[tuple, list]]:
+def pack(tris: dict[tuple, list], at: dict[tuple, list] | None = None) -> tuple[dict[int, bytes], dict, dict[int, dict], dict[tuple, list], Callable]:
     """Skleja wierzchołki w obrębie części i kwantuje do 16 bitów, wspólnie dla wszystkich wariantów. Osie three.js: UE (x, y, z) → (x, z, y).
-    Wynik: plik na wariant (0: model główny), opis modelu głównego, opisy wariantów {v, i, groups} i położenia sztuk."""
+    Wynik: plik na wariant (0: model główny), opis modelu głównego, opisy wariantów {v, i, groups}, położenia sztuk i przelicznik punktu (cm) na jednostki."""
     flat = [p for ts in tris.values() for t in ts for p in t]
     lo, hi = ([f(p[a] for p in flat) for a in range(3)] for f in (min, max))
     q = 65535 / max(hi[a] - lo[a] for a in range(3))
@@ -212,8 +231,26 @@ def pack(tris: dict[tuple, list], at: dict[tuple, list] | None = None) -> tuple[
         raws[var] = struct.pack(f"<{len(verts) * 3}H", *(c for v in verts for c in v)) + array("I" if len(verts) > 65535 else "H", index).tobytes()
         chunks[var] = {"v": len(verts), "i": len(index), "groups": groups}
     model = {**chunks.pop(0), "cm": round(65535 / q, 1), "size": [round(hi[a] - lo[a]) for a in (0, 2, 1)]}
-    return raws, {k: model[k] for k in ("v", "i", "cm", "size", "groups")}, chunks, \
-        {k: [[round((p[a] - lo[a]) * q) for a in (0, 2, 1)] for p in ps] for k, ps in (at or {}).items()}
+    to_model = lambda p: [round((p[a] - lo[a]) * q) for a in (0, 2, 1)]
+    return raws, {k: model[k] for k in ("v", "i", "cm", "size", "groups")}, chunks, {k: [to_model(p) for p in ps] for k, ps in (at or {}).items()}, to_model
+
+
+def rooms(pid: str, sources: list | str, to_model) -> list[dict]:
+    """Obrysy pokoi z najlżejszych LOD-ów ich brył; to_model przelicza punkt (cm) na jednostki modelu."""
+    out, parts = [], scene_parts(sources) if pid in ROOMS else []
+    for k, want, eye, look, *floor in ROOMS.get(pid, []):
+        pts = []
+        for p in parts:
+            if re.search(want, p["mesh"]) and not p["v"]:
+                mesh, m = Mesh(p["mesh"]), p["m"]
+                pos, _ = mesh.read(min(range(len(mesh.lods)), key=lambda i: mesh.lods[i]["tris"]))
+                pts += [[pos[v] * m[c] + pos[v + 1] * m[4 + c] + pos[v + 2] * m[8 + c] + m[12 + c] for c in range(3)] for v in range(0, len(pos), 3)]
+        if not pts:
+            raise ValueError(f"{pid}: no meshes for room {k}")
+        lo, hi = ([f(q[a] for q in pts) for a in range(3)] for f in (min, max))
+        lo[2] = max(lo[2], floor[0] * 100) if floor else lo[2]
+        out.append({"k": k, "box": to_model(lo) + to_model(hi), "eye": to_model([v * 100 for v in eye]), "look": to_model([v * 100 for v in look])})
+    return out
 
 
 def var_file(pid: str, name: str) -> str:
@@ -235,14 +272,14 @@ def main(only: list[str]) -> None:
         missing = [r[0] for i, r in enumerate(rules) if not any(k == i + 1 for k, _ in tris)]
         if missing:
             raise ValueError(f"{pid}: no geometry for {missing}")
-        raws, model, chunks, at = pack(tris, at)
+        raws, model, chunks, at, to_model = pack(tris, at)
         if max(model["size"]) < DOTS_FROM:
             at = {}
         names = variants(src)
         for v, raw in raws.items():
             (ROOT / f"models/{var_file(pid, names[v - 1]) if v else f'place-{pid}'}.bin").write_bytes(raw)
         old[pid] = {"id": pid, "parts": [part(i, k, count, at, len(names)) for i, k in enumerate(["hull", *(r[0] for r in rules)])], "model": model,
-                    **({"vars": [{"k": n, **chunks[v + 1]} for v, n in enumerate(names)]} if names else {})}
+                    **({"vars": [{"k": n, **chunks[v + 1]} for v, n in enumerate(names)]} if names else {}), **({"rooms": rooms(pid, src, to_model)} if pid in ROOMS else {})}
         for v, n in enumerate(names):
             print(f"  {n:16} {chunks[v + 1]['i'] // 3:7} tris {len(raws[v + 1]) // 1024:5} KB")
         print(f"{pid:18} {model['i'] // 3:7} tris {len(raws[0]) // 1024:5} KB  {[round(s / 100, 1) for s in model['size']]} m  "

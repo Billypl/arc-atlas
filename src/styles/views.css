@@ -725,6 +725,10 @@ body[data-view="arcs"] .page { max-width: 1440px; }
 .pl-vars { gap: var(--s-2) var(--s-4); }
 .pl-var { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); }
 .pl-var > span { margin-right: var(--s-1); color: var(--muted); font-size: var(--fs-sm); }
+.pl-rooms .btn.btn { min-width: 0; }
+.pl-cut { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 28px; color: var(--muted); font-size: var(--fs-sm); }
+.pl-cut[hidden] { display: none; }
+.pl-cut input { width: 140px; accent-color: var(--amber); }
 .pl-var .btn { min-width: 2.75em; justify-content: center; font-variant-numeric: tabular-nums; }
 .pl-view [aria-pressed="true"] .arc-x { color: inherit; }
 .pl-view #arc-reset { margin-left: auto; }

@@ -17,6 +17,8 @@ let models: PlaceModel[] = [];
 let sel: number | "xray" | null = null;
 /** Wybrane warianty (cesarz): rodzaj → "route:1A". Zostają przy przejściu między miejscami. */
 const pick: Record<string, string> = {};
+/** Oglądane pomieszczenie (indeks w rooms, null: cały model) i czy kamera stoi w środku. */
+let room: number | null = null, inside = false;
 
 const arcLink = (id: string, label?: string): string => `<a class="wl" href="#arc-${id}">${esc(label ?? idx.D.arcs?.find(a => a.id === id)?.name[getLang()] ?? id)}</a>`;
 /** [[Przedmiot]], [[arc:id|odmieniona nazwa]] i [[place:id|…]] w tekstach i18n. Teksty są nasze, więc HTML zostaje. */
@@ -94,11 +96,18 @@ function varBar(m: PlaceModel): string {
   return slots(m).map(([s, ks]) => `<div class="pl-var" role="group" aria-labelledby="pl-var-${s}"><span id="pl-var-${s}">${t(`place.var.${s}` as Key)}</span>${
     ks.map(k => `<button class="btn sm" data-var="${k}" aria-pressed="${on.includes(k)}">${esc(k.split(":")[1])}</button>`).join("")}</div>`).join("");
 }
+function roomBar(m: PlaceModel): string {
+  const b = (i: string, label: string, on: boolean) => `<button class="btn sm" data-room="${i}" aria-pressed="${on}">${label}</button>`;
+  return `<div class="pl-var pl-rooms" role="group" aria-labelledby="pl-rooms"><span id="pl-rooms">${t("place.rooms")}</span>${b("", t("place.room.all"), true)}${m.rooms!.map((r, i) => b(String(i), t(`place.room.${r.k}` as Key), false)).join("")}</div>`;
+}
+const hint = (): string => t(inside ? "place.hint.inside" : room !== null ? "place.hint.room" : "place.hint.all");
 function modelView(p: Place): string {
   const m = modelOf(p);
   if (!m) return "";
   const [w, , d] = m.model.size.map(s => s / 100), size = Math.max(w, d);
   return `<div class="pl-view">${stageHtml()}
+    ${m.rooms ? `<p class="note" id="pl-hint">${hint()}</p><div class="arc-bar pl-vars">${roomBar(m)}<button class="btn sm" id="pl-inside" aria-pressed="false">${t("place.inside")}</button>
+      <label class="pl-cut" hidden>${t("place.cut")} <input type="range" id="pl-cut" min="5" max="100" value="100"></label></div>` : ""}
     ${m.vars ? `<div class="arc-bar pl-vars">${varBar(m)}</div>` : ""}
     <div class="arc-bar">
       ${m.parts.length > 2 ? `<button class="btn sm" id="pl-xray" aria-pressed="false">${t("place.xray")}</button>` : ""}
@@ -138,10 +147,33 @@ function applyVars(p: Place): void {
   void viewer?.show(new Set(on.map(v => m.vars![v - 1].k)), files);
   tip(p, null);
 }
+/** Stan przycisków pomieszczeń; kamerę ustawia goTo. */
+function markRoom(): void {
+  for (const b of document.querySelectorAll<HTMLElement>(".pl-view [data-room]")) b.setAttribute("aria-pressed", String(b.dataset.room === String(room ?? "")));
+  $opt("#pl-inside")?.setAttribute("aria-pressed", String(inside));
+  const h = $opt("#pl-hint"), x = $opt("#pl-xray");
+  const c = $opt("#pl-cut") as HTMLInputElement | null;
+  if (c) { c.closest("label")!.hidden = room === null || inside; c.value = "100"; } // nowy pokój i wejście do środka zaczynają od całości
+  if (h) h.textContent = hint();
+  if (x) x.hidden = room !== null; // w pokoju kadłuba nie ma
+}
+function goTo(p: Place, next: number | null, within: boolean): void {
+  const rooms = modelOf(p)!.rooms!;
+  room = within ? next ?? 0 : next;
+  inside = within;
+  if (sel === "xray" && room !== null) choose(p, "xray");
+  viewer?.enterRoom(room === null ? null : rooms[room], inside);
+  markRoom();
+}
 function bindModel(p: Place): void {
   const m = modelOf(p);
   if (!m) return;
-  sel = null;
+  sel = null; room = null; inside = false;
+  const rbtns = [...document.querySelectorAll<HTMLElement>(".pl-view [data-room]")], ins = $opt("#pl-inside");
+  for (const b of rbtns) b.onclick = () => goTo(p, b.dataset.room ? Number(b.dataset.room) : null, inside && !!b.dataset.room);
+  const cut = $opt("#pl-cut") as HTMLInputElement | null;
+  if (cut) cut.oninput = () => viewer?.cut(Number(cut.value) / 100);
+  if (ins) ins.onclick = () => { goTo(p, room, !inside); if (inside) viewer?.canvas.focus({ preventScroll: true }); };
   const vbtns = [...document.querySelectorAll<HTMLElement>(".pl-view [data-var]")];
   for (const b of vbtns) b.onclick = () => { pick[b.dataset.var!.split(":")[0]] = b.dataset.var!; applyVars(p); };
   const mark = (i: number | null): void => { viewer?.highlight(i || null); tip(p, i); };
@@ -155,9 +187,9 @@ function bindModel(p: Place): void {
   const x = $opt("#pl-xray"), r = $opt("#arc-reset");
   if (x) x.onclick = () => choose(p, "xray");
   if (r) r.onclick = () => { if (sel !== null) choose(p, sel); viewer?.reset(); };
-  void showModel({ file: `place-${p.id}`, name: p.name[getLang()], model: m.model, tones: m.parts.map(y => TONE[y.k]), dots: m.parts.map(y => y.at), ready: () => applyVars(p),
-    off: ["#pl-xray", "#arc-reset", ...btns.map(b => `.pl-view [data-part="${b.dataset.part}"]`), ...vbtns.map(b => `.pl-view [data-var="${b.dataset.var}"]`)] },
-    { hover: mark, pick: i => { if (i) choose(p, i); else if (sel !== null) choose(p, sel); } });
+  void showModel({ file: `place-${p.id}`, name: p.name[getLang()], model: m.model, tones: m.parts.map(y => TONE[y.k]), dots: m.parts.map(y => y.at), ready: () => { if (viewer) viewer.walls = new Set(m.parts.flatMap((y, i) => y.k === "inside" || y.k === "final" ? [i] : [])); applyVars(p); },
+    off: ["#pl-xray", "#arc-reset", ...btns.map(b => `.pl-view [data-part="${b.dataset.part}"]`), ...vbtns.map(b => `.pl-view [data-var="${b.dataset.var}"]`), ...rbtns.map(b => `.pl-view [data-room="${b.dataset.room}"]`), "#pl-inside"] },
+    { hover: mark, inside: on => { inside = on; markRoom(); }, pick: i => { if (i) choose(p, i); else if (sel !== null) choose(p, sel); } });
 }
 
 const current = (): Place => data!.places.find(p => p.id === V.place) ?? data!.places[0];

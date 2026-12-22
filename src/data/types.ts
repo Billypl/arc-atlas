@@ -226,7 +226,10 @@ export interface PlaceModel {
   parts: { k: string; n: number; at?: number[][]; by?: Record<string, { n: number; at?: number[][] }> }[];
   model: Model3D;
   vars?: (ModelChunk & { k: string })[];
+  rooms?: Room[];
 }
+/** Pomieszczenie (place.room.*) w jednostkach modelu: pudełko [min, max], oko i cel wzroku w widoku od środka. */
+export interface Room { k: string; box: number[]; eye: number[]; look: number[] }
 export interface Enemy {
   id: string;
   code: string;

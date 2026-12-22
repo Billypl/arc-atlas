@@ -320,5 +320,7 @@ python3 place_models.py            # albo z id, np. python3 place_models.py frig
   i śnieg są pomijane. Budżet trójkątów dzieli się według rozmiaru bryły.
 - **Warianty:** trasy i labirynty cesarza to osobne pliki `models/place-emperor-<route|maze>-<nazwa>.bin`, w skali modelu głównego.
   Strona pobiera tylko wybrane (przyciski „Trasa” i „Labirynt” nad modelem). W budżecie trójkątów wariant liczy się ułamkiem.
+- **Pomieszczenia:** tabela `ROOMS` w `place_models.py`. Obrys pokoju liczy się z jego brył (`SM_FZT_WalkerInterior_*`), a miejsce
+  startu kamery „od środka” jest wpisane ręcznie w metrach: po zmianie poziomu w grze trzeba je obejrzeć. Nazwy pokoi są nasze.
 - **Uproszczenia:** przy ładunku kombajnu model pokazuje
   przekaźnik (`BP_CollectorTransmitterPanel`), a przy sondzie wersję rozbitą.
