@@ -110,9 +110,10 @@ function raid(m: PlaceModel): string {
   return `<section class="pl-raid" aria-labelledby="pl-raid"><h2 id="pl-raid">${t("place.raid")}</h2><p class="note">${t("place.raid.note")}</p>${
     slots(m).map(([s, ks]) => picker(`pl-var-${s}`, t(`place.var.${s}` as Key), ks.map(k => [k, k.split(":")[1], on.includes(k)]), ` data-var="${s}"`)).join("")}</section>`;
 }
-/** Dwa sposoby patrzenia: na cały model z kadłubem albo bez, na pokój z góry albo od środka. */
-const looks = (): [string, boolean][] => room === null ? [[t("place.look.out"), !xray], [t("place.look.xray"), xray]] : [[t("place.look.top"), !inside], [t("place.look.inside"), inside]];
-const lookSeg = (): string => looks().map(([l, on], i) => `<button data-look="${i}" aria-pressed="${on}">${l}</button>`).join("");
+type Look = "out" | "xray" | "top" | "inside";
+/** Sposoby patrzenia: na cały model z kadłubem albo bez, na pokój z góry; „od środka” jest zawsze, gdy są pokoje. */
+const looks = (m: PlaceModel): [Look, boolean][] => room === null ? [["out", !xray], ["xray", xray], ...(m.rooms ? [["inside", false] as [Look, boolean]] : [])] : [["top", !inside], ["inside", inside]];
+const lookSeg = (m: PlaceModel): string => looks(m).map(([k, on]) => `<button data-look="${k}" aria-pressed="${on}">${t(`place.look.${k}`)}</button>`).join("");
 const hint = (big = true): string => t(inside ? "place.hint.inside" : room !== null ? "place.hint.room" : big ? "place.hint.all" : "place.hint.small");
 function modelView(p: Place): string {
   const m = modelOf(p);
@@ -124,7 +125,7 @@ function modelView(p: Place): string {
       ${look ? `<div class="pl-head">
         ${m.rooms ? `<strong class="pl-where" id="pl-where">${t("place.room.all")}</strong>${picker("pl-room", t("place.rooms"), roomNames(m).map(([v, l]) => [v, l, !v]))}` : ""}
         <label class="pl-cut" hidden>${t("place.cut")} <input type="range" id="pl-cut" min="5" max="100" value="100"></label>
-        <div class="pl-look" role="group" aria-labelledby="pl-look"><span id="pl-look">${t("place.look")}</span><div class="seg" id="pl-seg">${lookSeg()}</div></div>
+        <div class="pl-look" role="group" aria-labelledby="pl-look"><span id="pl-look">${t("place.look")}</span><div class="seg" id="pl-seg">${lookSeg(m)}</div></div>
       </div>` : ""}
       ${stageHtml()}
       <div class="pl-foot"><p class="note" id="pl-hint">${hint(m.parts.some(x => x.at))}</p><button class="btn sm ghost" id="arc-reset">${t("arc.reset")}</button></div>
@@ -175,7 +176,9 @@ function markRoom(p: Place): void {
   const s = $opt("#pl-room") as HTMLSelectElement | null, w = $opt("#pl-where");
   if (s) s.value = at;
   if (w) w.textContent = roomNames(m).find(([v]) => v === at)![1];
-  each("[data-look]", b => { const [l, on] = looks()[Number(b.dataset.look)]; b.textContent = l; b.setAttribute("aria-pressed", String(on)); });
+  const seg = $opt("#pl-seg"), had = seg?.contains(document.activeElement);
+  if (seg) seg.innerHTML = lookSeg(m);
+  if (had) seg?.querySelector<HTMLElement>("[aria-pressed=true]")?.focus({ preventScroll: true });
   if (c) { c.closest("label")!.hidden = room === null || inside; c.value = "100"; } // nowy pokój i wejście do środka zaczynają od całości
   if (h) h.textContent = hint();
   $opt(".pl-view")?.classList.toggle("in-room", room !== null); // liczby sztuk są dla całego modelu
@@ -194,15 +197,15 @@ function bindModel(p: Place): void {
   const to = (v: string): void => goTo(p, v ? Number(v) : null, inside);
   each("[data-room]", b => { b.onclick = () => to(b.dataset.room!); });
   if (rs) rs.onchange = () => to(rs.value);
-  each("[data-look]", b => {
-    b.onclick = () => {
-      const second = b.dataset.look === "1";
-      if (room === null) { xray = second; mark(p); markRoom(p); return; }
-      if (second === inside) return;
-      goTo(p, room, second);
-      if (inside) viewer?.canvas.focus({ preventScroll: true });
-    };
-  });
+  const seg = $opt("#pl-seg");
+  if (seg) seg.onclick = e => {
+    const k = (e.target as HTMLElement).closest<HTMLElement>("[data-look]")?.dataset.look as Look | undefined;
+    if (!k) return;
+    if (k === "out" || k === "xray") { xray = k === "xray"; mark(p); markRoom(p); return; }
+    if ((k === "inside") === inside) return;
+    goTo(p, room ?? 0, k === "inside"); // z całego modelu wchodzi się przez pierwszy pokój, korytarz wejściowy
+    if (inside) viewer?.canvas.focus({ preventScroll: true });
+  };
   if (cut) cut.oninput = () => viewer?.cut(Number(cut.value) / 100);
   each("select[data-var]", b => { b.onchange = () => { pick[b.dataset.var!] = (b as HTMLSelectElement).value; applyVars(p); }; });
   const hover = (i: number | null): void => { viewer?.highlight(i || null); tip(p, i); };
