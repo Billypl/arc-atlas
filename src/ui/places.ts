@@ -7,7 +7,7 @@ import { $opt, esc, fmt, help, link, wikiUrl } from "./common";
 import { bindGun, gun, gunPicker, killCells } from "./gun";
 import { icon } from "./icons";
 import { showModel, stageHtml, viewer } from "./stage";
-import type { Tone } from "./arc3d";
+import type { LaserView, Tone } from "./arc3d";
 import { CAM, type Cam, cam, saveCam } from "../state/options";
 import { V, idx } from "./view";
 
@@ -24,6 +24,8 @@ let xray = false;
 const pick: Record<string, string> = {};
 /** Oglądane pomieszczenie (indeks w rooms, null: cały model) i czy kamera stoi w środku. */
 let room: number | null = null, inside = false;
+/** Lasery: promienie, tor i ruch; ruch startuje wyłączony, gdy system prosi o jego ograniczenie. */
+const laser: LaserView = { beams: true, path: true, move: typeof matchMedia === "undefined" || !matchMedia("(prefers-reduced-motion: reduce)").matches };
 
 const arcLink = (id: string, label?: string): string => `<a class="wl" href="#arc-${id}">${esc(label ?? idx.D.arcs?.find(a => a.id === id)?.name[getLang()] ?? id)}</a>`;
 /** [[Przedmiot]], [[arc:id|odmieniona nazwa]] i [[place:id|…]] w tekstach i18n. Teksty są nasze, więc HTML zostaje. */
@@ -70,7 +72,7 @@ function targets(p: Place): string {
       : `<ul>${p.targets.map(x => `<li><b>${x.n}×</b> ${t(`place.t.${x.k}`)} <span class="m">· ${t("place.noHp")}</span></li>`).join("")}</ul>`}</section>`;
 }
 
-export const TONE: Record<string, Tone> = { hull: "body", shield: "crit", yellow: "weak", signal: "weak", unstable: "crit", loot: "loot", breach: "loot", latch: "use", button: "use", slot: "use", entrance: "use", trap: "crit", final: "weak", cargo: "armor", inside: "armor", pillar: "armor", lift: "armor" };
+export const TONE: Record<string, Tone> = { hull: "body", shield: "crit", yellow: "weak", signal: "weak", unstable: "crit", loot: "loot", breach: "loot", latch: "use", button: "use", slot: "use", entrance: "use", trap: "crit", cover: "use", turret: "crit", final: "weak", cargo: "armor", inside: "armor", pillar: "armor", lift: "armor" };
 /** Gdy model pokazuje coś innego, niż sugeruje nazwa miejsca. */
 const NOTE: Record<string, Key> = { "harvester-payload": "place.model.relay", emperor: "place.model.emperor", probe: "place.model.probe" };
 const modelOf = (p: Place): PlaceModel | undefined => models.find(m => m.id === p.id);
@@ -82,15 +84,25 @@ export function slots(m: PlaceModel): [string, string[]][] {
   for (const v of m.vars || []) { const s = v.k.split(":")[0]; out.set(s, [...out.get(s) || [], v.k]); }
   return [...out];
 }
-/** Trasa z salą celów: jej cele stoją tam, gdzie ściany labiryntu, więc labiryntu w niej nie ma. */
-export const hasTargets = (m: PlaceModel, k: string): boolean => {
-  const v = (m.vars || []).findIndex(x => x.k === k) + 1;
-  return m.parts.some(x => x.k === "signal" && !!x.by?.[v]);
-};
-/** Numery wybranych wariantów (od 1, jak klucze `by`); bez wyboru pierwszy z rodzaju. */
+/** Zasady wybranej trasy (labirynty, maszyny, kolejność sal). */
+export function ruleOf(m: PlaceModel, picked: Record<string, string> = pick): NonNullable<PlaceModel["routes"]>[string] | undefined {
+  const all = slots(m).find(([s]) => s === "route")?.[1] || [];
+  return m.routes?.[all.includes(picked.route) ? picked.route : all[0]];
+}
+/** Warianty rodzaju dostępne przy wybranej trasie: sala z celami (1A, 2B) nie ma labiryntu, 2A losuje tylko 2 i 3. */
+const allowed = (m: PlaceModel, s: string, ks: string[], picked: Record<string, string>): string[] => s === "maze" ? ruleOf(m, picked)?.mazes ?? ks : ks;
+/** Numery wybranych wariantów (od 1, jak klucze `by`); bez wyboru pierwszy dostępny z rodzaju. */
 export function chosen(m: PlaceModel, picked: Record<string, string> = pick): number[] {
-  const ks = slots(m).map(([s, all]) => all.includes(picked[s]) ? picked[s] : all[0]);
-  return ks.filter(k => !k.startsWith("maze:") || !ks.some(r => hasTargets(m, r))).map(k => m.vars!.findIndex(v => v.k === k) + 1);
+  return slots(m).map(([s, all]) => allowed(m, s, all, picked)).filter(ks => ks.length)
+    .map(ks => m.vars!.findIndex(v => v.k === (ks.find(k => Object.values(picked).includes(k)) ?? ks[0])) + 1);
+}
+/** Pokoje po kolei: wspólny początek, środek trasy, ostatnia sala; na końcu te, do których ta trasa nie wpuszcza. */
+const START = ["corridor", "piston", "shaft"];
+export function roomOrder(m: PlaceModel, picked: Record<string, string> = pick): { on: number[]; off: number[] } {
+  const all = m.rooms!.map((_, i) => i), rule = ruleOf(m, picked);
+  if (!rule) return { on: all, off: [] };
+  const on = [...START, ...rule.path, "final"].map(k => m.rooms!.findIndex(r => r.k === k));
+  return { on, off: all.filter(i => !on.includes(i)) };
 }
 /** Sztuki części przy wybranych wariantach; 0: części teraz nie ma na modelu. */
 export function countOf(m: PlaceModel, i: number, on: number[] = chosen(m)): number {
@@ -109,19 +121,39 @@ const chip = (m: PlaceModel, i: number): string => {
 };
 const picker = (id: string, label: string, opts: [string, string, boolean][], attr = ""): string =>
   `<label class="ctl" for="${id}">${label} <span class="selw"><select class="field" id="${id}"${attr}>${opts.map(([v, l, on]) => `<option value="${v}"${on ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>${icon("chevron", 12, "cv")}</span></label>`;
-const targetsRoom = (m: PlaceModel): boolean => chosen(m).some(v => hasTargets(m, m.vars![v - 1].k));
-const roomNames = (m: PlaceModel): [string, string][] => [["", t("place.room.all")], ...m.rooms!.map((r, i): [string, string] => [String(i), t(`place.room.${r.k === "maze" && targetsRoom(m) ? "targets" : r.k}` as Key)])];
-const roomList = (m: PlaceModel): string => `<nav class="pl-rooms" aria-labelledby="pl-rooms"><h2 id="pl-rooms">${t("place.rooms")}</h2><ul>${
-  roomNames(m).map(([v, l]) => `<li><button data-room="${v}"${v ? "" : ` aria-current="true"`}>${l}</button></li>`).join("")}</ul></nav>`;
-/** W trasie z salą celów wybór labiryntu nic nie zmienia, więc jest wyłączony. */
+const roomName = (k: string, mazes?: string[]): string => t(`place.room.${k === "maze" && mazes && !mazes.length ? "targets" : k}` as Key);
+const nameAt = (m: PlaceModel, i: number | null): string => i === null ? t("place.room.all") : roomName(m.rooms![i].k, ruleOf(m)?.mazes);
+function roomList(m: PlaceModel): string {
+  const { on, off } = roomOrder(m), b = (i: number | null) => `<li><button data-room="${i ?? ""}"${i === room ? ` aria-current="true"` : ""}>${nameAt(m, i)}</button></li>`;
+  return `<ul>${b(null)}</ul><ol>${on.map(b).join("")}</ol>${off.length ? `<h3>${t("place.rooms.off")}</h3><ul>${off.map(b).join("")}</ul>` : ""}`;
+}
+function roomPick(m: PlaceModel): string {
+  const { on, off } = roomOrder(m), o = (i: number): string => `<option value="${i}"${i === room ? " selected" : ""}>${esc(nameAt(m, i))}</option>`;
+  return `<option value="">${t("place.room.all")}</option>${on.map(o).join("")}${off.length ? `<optgroup label="${esc(t("place.rooms.off"))}">${off.map(o).join("")}</optgroup>` : ""}`;
+}
+/** Wybór układu i to, co z niego wynika. Labirynty tylko te, które ta trasa losuje. */
 function raidPicks(m: PlaceModel): string {
-  const on = chosen(m).map(v => m.vars![v - 1].k), none = targetsRoom(m);
-  return slots(m).map(([s, ks]) => {
-    const off = s === "maze" && none;
-    return picker(`pl-var-${s}`, t(`place.var.${s}` as Key), off ? [["", t("place.var.none"), true]] : ks.map(k => [k, k.split(":")[1], on.includes(k)]), ` data-var="${s}"${off ? " disabled" : ""}`);
-  }).join("");
+  const on = chosen(m).map(v => m.vars![v - 1].k), rule = ruleOf(m);
+  return slots(m).map(([s, all]) => {
+    const ks = allowed(m, s, all, pick);
+    return picker(`pl-var-${s}`, t(`place.var.${s}` as Key), ks.length ? ks.map(k => [k, k.split(":")[1], on.includes(k)]) : [["", t("place.var.none"), true]], ` data-var="${s}"${ks.length > 1 ? "" : " disabled"}`);
+  }).join("") + (rule ? `<dl class="pl-facts"><div><dt>${arcLink("hydra")}</dt><dd>${rule.hydra}</dd></div><div><dt>${t("place.raid.other")}</dt><dd>${rule.other}</dd></div></dl>` : "");
 }
 const raid = (m: PlaceModel): string => `<section class="pl-raid" aria-labelledby="pl-raid"><h2 id="pl-raid">${t("place.raid")}</h2><p class="note">${t("place.raid.note")}</p><div id="pl-picks">${raidPicks(m)}</div></section>`;
+/** Graf tras: wspólny początek, tor na trasę, wspólny koniec. */
+function routeMap(m: PlaceModel): string {
+  const cur = chosen(m)[0], node = (k: string, sub = "", route = "", mazes?: string[]): string => {
+    const i = m.rooms!.findIndex(r => r.k === k);
+    return `<button class="pl-node" data-k="${k}" data-go="${i}" data-route="${route}"${i === room && (!route || route === m.vars![cur - 1].k) ? ` aria-current="true"` : ""}><b>${roomName(k, mazes)}</b>${sub ? `<small>${sub}</small>` : ""}</button>`;
+  };
+  const lanes = Object.entries(m.routes!).map(([key, r]) => {
+    const sub = (k: string): string => k === "maze" ? r.mazes.length ? t("place.map.mazes", { v: r.mazes.map(x => x.split(":")[1]).join(", ") }) : t("place.map.targets") : k === "lasers" ? t("place.map.cover", { n: r.cover }) : "";
+    const name = key.split(":")[1], on = m.vars![cur - 1].k === key;
+    return `<li class="pl-lane${on ? " on" : ""}"><button class="pl-lane-n" data-route="${key}" aria-pressed="${on}" aria-label="${t("place.var.route")} ${name}">${name}</button><ol>${r.path.filter(k => k !== "tunnels").map(k => `<li>${node(k, sub(k), key, r.mazes)}</li>`).join("")}</ol></li>`;
+  }).join("");
+  return `<div class="pl-map-in"><ol class="pl-ends">${START.map(k => `<li>${node(k)}</li>`).join("")}</ol><ul class="pl-lanes">${lanes}</ul><div class="pl-ends">${node("final")}</div></div>`;
+}
+const laserBar = (): string => (["beams", "move", "path"] as const).map(k => `<li><button class="chip" data-laser="${k}" aria-pressed="${laser[k]}"><span class="box" aria-hidden="true">${laser[k] ? icon("check", 12) : ""}</span><span class="cn">${t(`place.laser.${k}`)}</span></button></li>`).join("");
 type Look = "out" | "xray" | "top" | "inside";
 /** Sposoby patrzenia. Zawsze te same: „przekrój” i „od środka” z całego modelu wchodzą do pierwszego pokoju. */
 const looks = (m: PlaceModel): [Look, boolean][] => [["out", room === null && !xray], ["xray", room === null && xray],
@@ -140,7 +172,7 @@ function modelView(p: Place): string {
   return `<div class="pl-view${m.rooms ? " has-rooms" : ""}">
     <div class="pl-frame">
       ${look ? `<div class="pl-head">
-        ${m.rooms ? `<strong class="pl-where" id="pl-where">${t("place.room.all")}</strong>${picker("pl-room", t("place.rooms"), roomNames(m).map(([v, l]) => [v, l, !v]))}` : ""}
+        ${m.rooms ? `<strong class="pl-where" id="pl-where">${t("place.room.all")}</strong><label class="ctl" for="pl-room">${t("place.rooms")} <span class="selw"><select class="field" id="pl-room">${roomPick(m)}</select>${icon("chevron", 12, "cv")}</span></label>` : ""}
         <label class="pl-cut" hidden>${t("place.cut")} <input type="range" id="pl-cut" min="5" max="100" value="100"></label>
         <div class="pl-look" role="group" aria-labelledby="pl-look"><span id="pl-look">${t("place.look")}</span><div class="seg" id="pl-seg">${lookSeg(m)}</div></div>
       </div>` : ""}
@@ -148,11 +180,13 @@ function modelView(p: Place): string {
       <div class="pl-foot"><p class="note" id="pl-hint">${hint(m.parts.some(x => x.at))}</p><button class="btn sm ghost" id="arc-reset">${t("arc.reset")}</button></div>
       ${camSet(m)}
     </div>
-    ${m.rooms || m.vars ? `<div class="pl-side">${m.rooms ? roomList(m) : ""}${m.vars ? raid(m) : ""}</div>` : ""}
+    ${m.rooms || m.vars ? `<div class="pl-side">${m.rooms ? `<nav class="pl-rooms" aria-labelledby="pl-rooms"><h2 id="pl-rooms">${t("place.rooms")}</h2><div id="pl-roomlist">${roomList(m)}</div></nav>` : ""}${m.vars ? raid(m) : ""}</div>` : ""}
+    ${m.lasers ? `<section class="pl-marks" id="pl-lasers" aria-labelledby="pl-lasers-h" hidden><h2 id="pl-lasers-h">${t("place.laser")}</h2><ul class="chips">${laserBar()}</ul><p class="note">${t("place.laser.note")}</p></section>` : ""}
     <div class="pl-marks">
       ${ms.length ? `<h2 id="pl-marks">${t("place.marks")}</h2><ul class="chips" aria-labelledby="pl-marks">${ms.map(i => `<li${countOf(m, i) ? "" : " hidden"}><button class="chip" data-part="${i}" aria-pressed="false">${chip(m, i)}</button></li>`).join("")}</ul>` : ""}
       <p class="note">${t("place.model.size", { n: fmt(size < 10 ? Math.round(size * 10) / 10 : Math.round(size)) })}${NOTE[p.id] ? ` ${t(NOTE[p.id])}` : ""}</p>
-    </div></div>`;
+    </div>
+    ${m.routes ? `<section class="pl-map" aria-labelledby="pl-map"><h2 id="pl-map">${t("place.map")}</h2><p class="note">${t("place.map.note")}</p><div class="pl-map-s" id="pl-mapbox">${routeMap(m)}</div></section>` : ""}</div>`;
 }
 /** Etykieta na modelu: wskazana część, a bez wskazania wybrana. */
 function tip(p: Place, part: number | null): void {
@@ -184,25 +218,40 @@ function applyVars(p: Place): void {
   const m = modelOf(p)!, on = chosen(m), picks = $opt("#pl-picks"), had = document.activeElement?.id;
   if (!m.vars) return;
   if (picks) { picks.innerHTML = raidPicks(m); if (had) picks.querySelector<HTMLElement>(`#${CSS.escape(had)}`)?.focus({ preventScroll: true }); }
-  if (m.rooms) for (const [v, l] of roomNames(m)) {
-    each(`[data-room="${v}"], #pl-room option[value="${v}"]`, b => { b.textContent = l; });
-    if (v === String(room ?? "")) each("#pl-where", b => { b.textContent = l; });
-  }
+  redrawRooms(m);
   const files = new Map(m.vars.map((v, j) => [v.k, { file: `place-${p.id}-${v.k.replace(":", "-")}`, chunk: v, dots: m.parts.map(x => x.by?.[j + 1]?.at) }]));
   void viewer?.show(new Set(on.map(v => m.vars![v - 1].k)), files).then(() => { if (V.place === p.id && $opt("#pl-marks")) mark(p); }); // nowy układ mógł dołożyć coś do pokoju
   mark(p);
 }
+/** Lista pokoi, lista rozwijana i graf po zmianie pokoju albo trasy; fokus wraca na ten sam przycisk. */
+function redrawRooms(m: PlaceModel): void {
+  if (!m.rooms) return;
+  const a = document.activeElement as HTMLElement | null, box = a?.closest<HTMLElement>("#pl-roomlist, #pl-mapbox")?.id, d = a?.dataset;
+  const l = $opt("#pl-roomlist"), s = $opt("#pl-room") as HTMLSelectElement | null, g = $opt("#pl-mapbox"), w = $opt("#pl-where");
+  if (l) l.innerHTML = roomList(m);
+  if (s) { s.innerHTML = roomPick(m); s.value = String(room ?? ""); }
+  if (g && m.routes) g.innerHTML = routeMap(m);
+  if (w) w.textContent = nameAt(m, room);
+  if (box && d) document.querySelector<HTMLElement>(d.room !== undefined ? `#${box} [data-room="${d.room}"]` : `#${box} [data-route="${d.route}"]${d.go ? `[data-go="${d.go}"]` : ".pl-lane-n"}`)?.focus({ preventScroll: true });
+}
+/** Lasery widać tylko w ich pokoju. */
+function markLasers(m: PlaceModel): void {
+  const on = !!m.lasers && room !== null && m.rooms![room].k === m.lasers.room;
+  $opt("#pl-lasers")?.toggleAttribute("hidden", !on);
+  each("[data-laser]", b => { const k = b.dataset.laser as keyof LaserView; b.setAttribute("aria-pressed", String(laser[k])); b.querySelector(".box")!.innerHTML = laser[k] ? icon("check", 12) : ""; });
+  viewer?.showLasers(on ? { ...laser } : null);
+}
+/** Sala laserów to zamknięta rura, więc przekrój zaczyna się od połowy. */
+const startCut = (m: PlaceModel): number => m.lasers && room !== null && m.rooms![room].k === m.lasers.room ? .5 : 1;
 /** Gdzie jesteś i jak patrzysz; kamerę ustawia goTo. */
 function markRoom(p: Place): void {
-  const m = modelOf(p)!, h = $opt("#pl-hint"), c = $opt("#pl-cut") as HTMLInputElement | null, at = String(room ?? "");
-  each("[data-room]", b => { if (b.dataset.room === at) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
-  const s = $opt("#pl-room") as HTMLSelectElement | null, w = $opt("#pl-where");
-  if (s) s.value = at;
-  if (w) w.textContent = roomNames(m).find(([v]) => v === at)![1];
+  const m = modelOf(p)!, h = $opt("#pl-hint"), c = $opt("#pl-cut") as HTMLInputElement | null;
+  redrawRooms(m);
+  markLasers(m);
   const seg = $opt("#pl-seg"), had = seg?.contains(document.activeElement);
   if (seg) seg.innerHTML = lookSeg(m);
   if (had) seg?.querySelector<HTMLElement>("[aria-pressed=true]")?.focus({ preventScroll: true });
-  if (c) { c.closest("label")!.hidden = room === null || inside; c.value = "100"; } // nowy pokój i wejście do środka zaczynają od całości
+  if (c) { c.closest("label")!.hidden = room === null || inside; c.value = String(startCut(m) * 100); } // nowy pokój i wejście do środka zaczynają od całości
   if (h) h.textContent = hint();
   $opt(".pl-view")?.classList.toggle("in-room", room !== null); // liczby sztuk są dla całego modelu
 }
@@ -210,6 +259,7 @@ function goTo(p: Place, next: number | null, within: boolean): void {
   room = next;
   inside = within && next !== null;
   viewer?.enterRoom(room === null ? null : modelOf(p)!.rooms![room], inside);
+  if (room !== null && !inside) viewer?.cut(startCut(modelOf(p)!));
   mark(p);
   markRoom(p);
 }
@@ -218,7 +268,26 @@ function bindModel(p: Place): void {
   if (!m) return;
   const ms = marks(m), rs = $opt("#pl-room") as HTMLSelectElement | null, cut = $opt("#pl-cut") as HTMLInputElement | null, r = $opt("#arc-reset");
   const to = (v: string): void => goTo(p, v ? Number(v) : null, inside);
-  each("[data-room]", b => { b.onclick = () => to(b.dataset.room!); });
+  const list = $opt("#pl-roomlist"), graph = $opt("#pl-mapbox"), lz = $opt("#pl-lasers");
+  if (list) list.onclick = e => { const b = (e.target as HTMLElement).closest<HTMLElement>("[data-room]"); if (b) to(b.dataset.room!); };
+  if (graph) {
+    graph.onclick = e => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>("[data-route]");
+      if (!b) return;
+      if (b.dataset.route && b.dataset.route !== m.vars![chosen(m)[0] - 1].k) { pick.route = b.dataset.route; applyVars(p); }
+      if (!b.dataset.go) return;
+      to(b.dataset.go);
+      $opt(".pl-frame")?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    };
+    // ta sama sala we wszystkich trasach
+    const same = (e: Event, on: boolean): void => { const k = (e.target as HTMLElement).closest<HTMLElement>("[data-k]")?.dataset.k; each(".pl-node", n => n.classList.toggle("same", on && n.dataset.k === k)); };
+    graph.onpointerover = e => same(e, true);
+    graph.onpointerleave = e => same(e, false);
+  }
+  if (lz) lz.onclick = e => {
+    const k = (e.target as HTMLElement).closest<HTMLElement>("[data-laser]")?.dataset.laser as keyof LaserView | undefined;
+    if (k) { laser[k] = !laser[k]; markLasers(m); }
+  };
   if (rs) rs.onchange = () => to(rs.value);
   const seg = $opt("#pl-seg");
   if (seg) seg.onclick = e => {
@@ -254,9 +323,9 @@ function bindModel(p: Place): void {
     b.onpointerleave = () => hover(null);
   });
   if (r) r.onclick = () => viewer?.reset();
-  void showModel({ file: `place-${p.id}`, name: p.name[getLang()], model: m.model, tones: m.parts.map(y => TONE[y.k]), dots: m.parts.map(y => y.at), ready: () => { if (viewer) viewer.walls = new Set(m.parts.flatMap((y, i) => y.k === "inside" || y.k === "final" ? [i] : [])); applyVars(p); if (room !== null) goTo(p, room, inside); },
+  void showModel({ file: `place-${p.id}`, name: p.name[getLang()], model: m.model, tones: m.parts.map(y => TONE[y.k]), dots: m.parts.map(y => y.at), ready: () => { if (viewer) viewer.walls = new Set(m.parts.flatMap((y, i) => y.k === "inside" || y.k === "final" ? [i] : [])); applyVars(p); if (m.lasers) void viewer?.loadLasers(m.lasers, `place-${p.id}-lasers`); if (room !== null) goTo(p, room, inside); },
     off: [".pl-view button", ".pl-view select"] },
-    { hover, inside: on => { inside = on; markRoom(p); },
+    { hover, inside: on => { inside = on; if (!on) viewer?.cut(startCut(m)); markRoom(p); },
       // klik w część na modelu wyróżnia tylko ją, drugi klik albo klik w tło pokazuje wszystko
       pick: i => { sel = i && ms.includes(i) && !(lit.size === 1 && lit.has(i)) ? new Set([i]) : new Set(); mark(p); } });
 }

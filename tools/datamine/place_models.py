@@ -31,7 +31,7 @@ HERE = Path(__file__).parent
 ROOT = HERE.parent.parent
 SCENE = HERE / "out/scene"
 # efekty, światła, naklejki, śnieg i bryły pomocnicze: w grze przezroczyste albo niewidoczne
-SKIP = re.compile(r"^(Plane|Cube|1M_Cube|Cylinder|Sphere)$|Decal|LightBlock|Volume|Emissive|Beam$|HeatZone|Danger|TopSnow|Icicles|CableSims|_Light_|Lamp|VFX")
+SKIP = re.compile(r"^(Plane|Cube|1M_Cube|Cylinder|Sphere)$|Decal|LightBlock|Volume|Emissive|Beam$|HeatZone|Danger|TopSnow|Icicles|CableSims|_Light_|Lamp|VFX|(Outer|Inner)Laser_A$")
 SKIP_MAT = re.compile(r"decal|emissive|glass|light", re.I)
 DOTS_FROM = 10000  # cm: od takiego rozmiaru miejsca zapisywane są położenia sztuk
 # id → (budżet trójkątów, [(scena, co z niej brać, układ odniesienia[, wariant[, przesunięcie w pionie, cm]])],
@@ -51,7 +51,9 @@ PLACES = {
                          *((f"LI_Walker_Route_{r}", r"", None, f"route:{r}") for r in ("1A", "1B", "2A", "2B", "3A", "3B")),
                          *((f"LI_Walker_Maze_0{i}", r"", None, f"maze:{i}", 5) for i in "123")], [
         ("entrance", r"^BP_InteractiveDoor_Walker_02_C", "SM_FZT_WalkerInterior_Entrance_01_A"),
-        ("trap", r"^BP_(Collector_(Laser|Compactor|Electrofield)|LaserBlocker_C)", None),
+        ("trap", r"^BP_Collector_(Compactor|Electrofield)", None),
+        ("cover", r"^BP_LaserBlocker_C", None),
+        ("turret", r"\|SM_Turret_01_Platform_A", "SM_Turret_01_Platform_A"),
         ("signal", r"^BP_SignalWeakPoint_C", "SM_Harvester_01_Weakpoint_01"),
         ("unstable", r"^BP_WalkerPayload_Unstable_C", "SM_Arc_Payload_02_A"),
         ("loot", r"^BP_CarrierLootHatch_C", "SM_FZT_WalkerInterior_CarrierCoupler_01_Hatch_B"),
@@ -79,6 +81,7 @@ IN = "SM_FZT_WalkerInterior_"
 ROOMS = {"emperor": [
     ("corridor", IN + "TransmissionAnnex_01_A$", (-4.6, -1.1, -63.1), (5.4, -1.1, -64.1)),
     ("piston", IN + "ProcessingCenter_01$", (-33.3, -9.7, -65.1), (-33.3, 0.3, -66.1)),
+    ("shaft", IN + "ProcessingCenter_02$", (-35, 6.5, -26), (-35, -3, -31)),
     ("maze", IN + "SortingMatrix_01_Trims$", (-70, 12.1, -45), (-60, 12.1, -46)),
     ("right", IN + "RightWing_01_A$", (-32.4, 31.5, -3), (-22.4, 31.5, -4)),
     ("left", IN + "LeftWing_01_A$", (-36.5, -31.1, 4.5), (-26.5, -31.1, 3.5)),
@@ -86,6 +89,20 @@ ROOMS = {"emperor": [
     ("tunnels", IN + "Tunnels_01_A$", (-31.9, -33.4, 43.2), (-40.6, -38.4, 42.2), 22),  # niżej to już lewe skrzydło
     ("lasers", IN + "UvIrradiation_01_A$", (-77.7, -61.1, 43.2), (-69, -66.1, 42.2)),
     ("final", IN + "CarrierCoupler_01_A$", (-11.2, 3.5, -16.5), (-19.8, -1.5, -17.5))]}
+
+# Trasy cesarza z drzewa ActivityArea_FrozenTrail → CollectorRoutes (StaticSpawnActivityContainer i LevelInstanceSpawnerActivityContainer):
+# labirynty do wylosowania, liczba hydr, liczba pozostałych stałych maszyn (rodzaju pliki klienta nie podają), układ osłon w sali laserów.
+# path: pokoje między szybem a ostatnią salą, z drzwi (bAllowTriggerFromSideA/B) i przejść zastawionych ładunkami; opis w EXTRACTING.md.
+ROUTES = {"emperor": {
+    "route:1A": {"mazes": [], "hydra": 3, "other": 10, "cover": 1, "path": "left tunnels lasers maze storage right".split()},
+    "route:1B": {"mazes": ["maze:1", "maze:2", "maze:3"], "hydra": 4, "other": 10, "cover": 1, "path": "left tunnels lasers storage maze".split()},
+    "route:2A": {"mazes": ["maze:2", "maze:3"], "hydra": 4, "other": 10, "cover": 1, "path": "maze left tunnels lasers storage".split()},
+    "route:2B": {"mazes": [], "hydra": 3, "other": 9, "cover": 2, "path": "maze storage lasers tunnels left".split()},
+    "route:3A": {"mazes": ["maze:1", "maze:2", "maze:3"], "hydra": 3, "other": 8, "cover": 2, "path": "storage lasers tunnels left maze right".split()},
+    "route:3B": {"mazes": ["maze:1", "maze:2", "maze:3"], "hydra": 3, "other": 9, "cover": 2, "path": "storage maze lasers tunnels left".split()}}}
+# Lasery: id → (scena, pokój). Ruch z C_Collector_Laser_02 (zewnętrzne: 360° w 25 s) i C_Collector_Laser_01 (wewnętrzne: 5,8 m w 3 s, powrót do 8 s).
+LASERS = {"emperor": ("LI_Walker_01_Int_04", "lasers")}
+SPIN, SLIDE, SLIDE_AT = 25, 580, [0, 3, 8]
 
 
 class Mesh:
@@ -253,6 +270,52 @@ def rooms(pid: str, sources: list | str, to_model) -> list[dict]:
     return out
 
 
+def lasers(pid: str, to_model) -> tuple[dict, bytes]:
+    """Lasery jako ruchome zespoły: 0 to obracany pierścień, dalej po jednym na promień wewnętrzny. Promień to odcinek, tor liczy strona."""
+    scene, room = LASERS[pid]
+    parts = [p for p in json.loads((SCENE / f"{scene}.json").read_text())["parts"] if p["cls"].startswith("BP_Collector_Laser_0")]
+    ring = [p for p in parts if p["cls"] == "BP_Collector_Laser_01_C"]
+    inner = [p for p in parts if p["cls"] == "BP_Collector_Laser_02_C"]
+    is_beam = lambda p: p["mesh"] == "SM_FZT_CollectorBeam"  # walec 1 m wzdłuż własnej osi z
+    ends = lambda m: [[m[12 + c] + s * 50 * m[8 + c] for c in range(3)] for s in (-1, 1)]
+    unit = lambda v: [x / sum(y * y for y in v) ** .5 for x in v]
+    delta = lambda v: [b - a for a, b in zip(to_model([0, 0, 0]), to_model(v))]
+    rays = [p for p in ring if is_beam(p)]
+    axis = unit(rays[0]["m"][8:11])
+    movers = [{"spin": SPIN, "at": to_model([sum(p["m"][12 + c] for p in rays) / len(rays) for c in range(3)]), "axis": [round(axis[a], 4) for a in (0, 2, 1)]}]
+    beams = [[0, *(to_model(e) for e in ends(p["m"]))] for p in rays]
+    groups = [[p for p in ring if not is_beam(p)]]
+    for p in (p for p in inner if is_beam(p)):
+        # obudowy na obu końcach leżą na tej samej osi co promień
+        ax, o = unit(p["m"][8:11]), p["m"][12:15]
+        def off(q):
+            d = [q["m"][12 + c] - o[c] for c in range(3)]
+            along = sum(d[c] * ax[c] for c in range(3))
+            return sum((d[c] - along * ax[c]) ** 2 for c in range(3)) ** .5
+        rig = [q for q in inner if not is_beam(q) and off(q) < 1]
+        if len(rig) != 2:
+            raise ValueError(f"{pid}: {len(rig)} housings on a laser, expected 2")
+        beams.append([len(movers), *(to_model(e) for e in ends(p["m"]))])
+        movers.append({"slide": delta([v * SLIDE for v in unit(p["m"][0:3])]), "keys": SLIDE_AT})
+        groups.append(rig)
+    verts, index, out = [], [], []
+    for i, rig in enumerate(groups):
+        start, seen = len(index), {}
+        for p in rig:
+            mesh, m = Mesh(p["mesh"]), p["m"]
+            pos, idx = mesh.read(pick_lod([x["tris"] for x in mesh.lods], 600))
+            pts = [tuple(to_model([pos[v] * m[c] + pos[v + 1] * m[4 + c] + pos[v + 2] * m[8 + c] + m[12 + c] for c in range(3)])) for v in range(0, len(pos), 3)]
+            for a, b, c in idx:
+                for q in ((pts[a], pts[c], pts[b]) if det(m) < 0 else (pts[a], pts[b], pts[c])):
+                    if q not in seen:
+                        seen[q] = len(verts)
+                        verts.append(q)
+                    index.append(seen[q])
+        out.append([i, start, len(index) - start])
+    raw = struct.pack(f"<{len(verts) * 3}H", *(c for v in verts for c in v)) + array("H", index).tobytes()
+    return {"room": room, "v": len(verts), "i": len(index), "groups": out, "movers": movers, "beams": beams}, raw
+
+
 def var_file(pid: str, name: str) -> str:
     return f"place-{pid}-{name.replace(':', '-')}"
 
@@ -280,6 +343,11 @@ def main(only: list[str]) -> None:
             (ROOT / f"models/{var_file(pid, names[v - 1]) if v else f'place-{pid}'}.bin").write_bytes(raw)
         old[pid] = {"id": pid, "parts": [part(i, k, count, at, len(names)) for i, k in enumerate(["hull", *(r[0] for r in rules)])], "model": model,
                     **({"vars": [{"k": n, **chunks[v + 1]} for v, n in enumerate(names)]} if names else {}), **({"rooms": rooms(pid, src, to_model)} if pid in ROOMS else {})}
+        if pid in ROUTES:
+            old[pid]["routes"] = ROUTES[pid]
+        if pid in LASERS:
+            old[pid]["lasers"], raw = lasers(pid, to_model)
+            (ROOT / f"models/place-{pid}-lasers.bin").write_bytes(raw)
         for v, n in enumerate(names):
             print(f"  {n:16} {chunks[v + 1]['i'] // 3:7} tris {len(raws[v + 1]) // 1024:5} KB")
         print(f"{pid:18} {model['i'] // 3:7} tris {len(raws[0]) // 1024:5} KB  {[round(s / 100, 1) for s in model['size']]} m  "

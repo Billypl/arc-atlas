@@ -227,7 +227,13 @@ export interface PlaceModel {
   model: Model3D;
   vars?: (ModelChunk & { k: string })[];
   rooms?: Room[];
+  /** Zasady tras ("route:1A"): labirynty do wylosowania, stałe maszyny, układ osłon przed laserami, pokoje od szybu do ostatniej sali. */
+  routes?: Record<string, { mazes: string[]; hydra: number; other: number; cover: number; path: string[] }>;
+  lasers?: Lasers;
 }
+/** Lasery (models/place-<id>-lasers.bin): groups to obudowy zespołów, beams to [zespół, początek, koniec], w jednostkach modelu.
+ *  Zespół albo się obraca (spin: sekundy na obrót), albo wysuwa i wraca (keys: start, koniec wysuwania, koniec powrotu w s). */
+export interface Lasers extends ModelChunk { room: string; movers: ({ spin: number; at: number[]; axis: number[] } | { slide: number[]; keys: number[] })[]; beams: [number, number[], number[]][] }
 /** Pomieszczenie (place.room.*) w jednostkach modelu: pudełko [min, max], oko i cel wzroku w widoku od środka. */
 export interface Room { k: string; box: number[]; eye: number[]; look: number[] }
 export interface Enemy {

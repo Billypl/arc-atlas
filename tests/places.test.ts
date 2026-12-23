@@ -8,7 +8,7 @@ import rawData from "../data.json";
 import rawEnemies from "../enemies.json";
 import rawPlaces from "../places.json";
 import rawModels from "../place-models.json";
-import { TONE, chosen, countOf, marks, slots } from "../src/ui/places";
+import { TONE, chosen, countOf, marks, roomOrder, slots } from "../src/ui/places";
 
 const { places, maps } = rawPlaces as unknown as Places;
 const idx = buildIndex(rawData as unknown as Data);
@@ -50,10 +50,10 @@ describe("places", () => {
   it("has a 3D model of every place, with named parts and the counts from places.json", () => {
     const models = rawModels as unknown as PlaceModel[];
     expect(models.map(m => m.id)).toEqual(places.map(p => p.id));
-    for (const { id, parts, model } of models) {
+    for (const { id, parts, model, vars } of models) {
       expect(parts[0].k).toBe("hull");
       expect(model.groups.reduce((n, g) => n + g[2], 0), id).toBe(model.i);
-      expect(model.groups.map(g => g[0]), id).toEqual(parts.map((_, i) => i));
+      expect([...new Set([model, ...vars || []].flatMap(c => c.groups.map(g => g[0])))].sort((a, b) => a - b), id).toEqual(parts.map((_, i) => i));
       parts.forEach((x, i) => {
         expect(TONE, id).toHaveProperty(x.k);
         if (i) expect(en).toHaveProperty([["shield", "yellow"].includes(x.k) ? `place.t.${x.k}` : `place.p.${x.k}`]);
@@ -74,6 +74,15 @@ describe("places", () => {
     expect(chosen(m, { route: "route:2B", maze: "maze:3" })).toEqual([4]);
     expect(chosen(m, { route: "route:1B", maze: "maze:3" })).toEqual([2, 9]);
     expect(chosen(m, { route: "maze:2" })).toEqual([1]); // wariant z innego rodzaju się nie liczy
+    expect(chosen(m, { route: "route:2A", maze: "maze:1" })).toEqual([3, 8]); // 2A losuje tylko labirynty 2 i 3
+    for (const [k, r] of Object.entries(m.routes!)) {
+      const { on, off } = roomOrder(m, { route: k });
+      expect(on, k).not.toContain(-1);
+      expect([...on, ...off].sort((a, b) => a - b), k).toEqual(m.rooms!.map((_, i) => i));
+      expect(r.path.includes("right"), k).toBe(["route:1A", "route:3A"].includes(k)); // tylko tam wchodzi się prawym skrzydłem
+    }
+    expect(m.lasers!.beams).toHaveLength(24);
+    expect(m.lasers!.groups).toHaveLength(m.lasers!.movers.length);
     const names = marks(m).map(i => m.parts[i].k); // pomieszczenia i widoki nie są wyróżnieniami
     expect(names).toContain("trap");
     for (const k of ["hull", "inside", "final"]) expect(names).not.toContain(k);

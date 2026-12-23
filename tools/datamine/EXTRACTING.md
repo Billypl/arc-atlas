@@ -294,9 +294,18 @@ python3 places.py
   fale przy ładunku: `BP_PreciousCargo`, ostatnia sala cesarza: `BP_CarrierCoupler`, asesor: `BP_Extractor`.
 - **Cesarz:** wnętrze to część stała `LI_Walker_01_Int_04` i poziomy wymienne, wczytywane przez `LevelInstanceSpawner` w tym samym
   miejscu: sześć tras `LI_Walker_Route_{1,2,3}{A,B}` (zajmują tę samą przestrzeń, więc w rajdzie jest jedna), trzy labirynty
-  `LI_Walker_Maze_0{1,2,3}` piętro niżej i niewidzialna ściana `LI_Walker_RouteBlocked`. Regułę wyboru ma kod gry, nie dane mapy.
-  Trasy 1A i 2B mają w sali labiryntu 35 celów `BP_SignalWeakPoint` i ruchomą platformę zamiast ścian: w każdym z trzech labiryntów 6–10 z tych
-  celów wypadałoby w ścianie, więc te poziomy się wykluczają (to wniosek z położeń, nie zapis w plikach).
+  `LI_Walker_Maze_0{1,2,3}` piętro niżej i niewidzialna ściana `LI_Walker_RouteBlocked`.
+- **Trasy cesarza (reguła losowania):** jest w danych mapy, w `ActivityArea_FrozenTrail` (dziś komórka `9OG3…`; szukaj węzła `CollectorRoutes`).
+  Każdy z sześciu węzłów `1A`–`3B` ma `LevelInstanceSpawnerActivityContainer` z trasą i z listą labiryntów (1A i 2B: żadnego, 2A: tylko 2 i 3)
+  oraz węzeł `Enemies` ze `StaticSpawnActivityContainer`: hydra to `BP_SnapStaticSpawner_Kebab`, 1 stała plus 2 z 6 miejsc albo 3 z 3 (1B, 2A).
+  Samych spawnerów w paczkach klienta nie ma (są tylko odwołania po nazwie), więc pozycji hydr ani rodzaju pozostałych maszyn nie znamy.
+- **Kolejność sal:** z drzwi `BP_InteractiveDoor_Walker_01` w poziomach tras. `bAllowTriggerFromSideA/B` mówi, z której strony się otwierają
+  (A to strona +X drzwi), `bIsExitDoor` to wyjście do szybu, a drzwi bez flagi są zamknięte. Co jest po obu stronach, sprawdziło wypełnianie
+  wokselowe brył: w 1A i 3A do ostatniej sali wchodzi się prawym skrzydłem, w 2B i 3B lewym, a przejście lasery–magazyn w 1A i 3B
+  zastawia ściana ładunków. Wynik to `path` w `ROUTES` (`place_models.py`); po zmianie poziomów trzeba go sprawdzić od nowa.
+- **Lasery:** `BP_Collector_Laser_01` (12 promieni na pierścieniu) i `_02` (12 pojedynczych). Ruch jest w krzywych `C_Collector_Laser_02` (obrót 360°/25 s)
+  i `C_Collector_Laser_01` (5,8 m w 3 s, powrót do 8 s), numery są zamienione. Osłony to `BP_LaserBlocker`: jeden układ w 1A/1B/2A, drugi w 2B/3A/3B.
+- **Sala z celami:**
   W trasach 1A i 2B `BP_CoolingApparatusPlatform_01` losuje 4 z 35 `BP_SignalWeakPoint` (grupy 3, 9, 9 i 14, po jednym z grupy). Niestabilny pojemnik: `GE_WalkerPayload_Explosive` (60 obrażeń, 3 m).
 - **Czego nie ma:** HP żółtych celów kombajnu i słabych punktów w cesarzu (wartość domyślna z AngelScriptu) oraz zawartości pojemników.
   Łup jest z wiki (`fetch_places` w `fetch_data.py` → `places` w `data.json`).
@@ -322,6 +331,7 @@ python3 place_models.py            # albo z id, np. python3 place_models.py frig
   i śnieg są pomijane. Budżet trójkątów dzieli się według rozmiaru bryły.
 - **Warianty:** trasy i labirynty cesarza to osobne pliki `models/place-emperor-<route|maze>-<nazwa>.bin`, w skali modelu głównego.
   Strona pobiera tylko wybrane (listy „Trasa” i „Labirynt” obok modelu). W budżecie trójkątów wariant liczy się ułamkiem.
+- **Lasery:** osobny plik `models/place-emperor-lasers.bin` (obudowy, które się ruszają), a promienie i ruch są w `lasers` w JSON-ie.
 - **Pomieszczenia:** tabela `ROOMS` w `place_models.py`. Obrys pokoju liczy się z jego brył (`SM_FZT_WalkerInterior_*`), a miejsce
   startu kamery „od środka” jest wpisane ręcznie w metrach: po zmianie poziomu w grze trzeba je obejrzeć. Nazwy pokoi są nasze.
 - **Uproszczenia:** przy ładunku kombajnu model pokazuje

@@ -47,6 +47,14 @@ class PlaceModels(unittest.TestCase):
         self.assertEqual(pm.var_file("emperor", "route:1A"), "place-emperor-route-1A")
         self.assertEqual(pm.variants(pm.PLACES["assessor"][1]), [])
 
+    def test_routes_name_real_variants_and_rooms(self):
+        names, rooms = pm.variants(pm.PLACES["emperor"][1]), {r[0] for r in pm.ROOMS["emperor"]}
+        self.assertEqual(list(pm.ROUTES["emperor"]), [n for n in names if n.startswith("route:")])
+        for k, r in pm.ROUTES["emperor"].items():
+            self.assertLessEqual(set(r["mazes"]), set(names), k)
+            self.assertLessEqual(set(r["path"]), rooms, k)
+            self.assertEqual(len(r["path"]), len(set(r["path"])), k)
+
     def test_mirrored(self):
         self.assertGreater(pm.det(TURN), 0)
         self.assertLess(pm.det([-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]), 0)

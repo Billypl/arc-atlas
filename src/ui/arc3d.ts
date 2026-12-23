@@ -6,9 +6,9 @@
 // pliki w skali modelu głównego, pobierane przy pierwszym pokazaniu i potem tylko chowane.
 // Pokój (room) wycina z modelu pudełko: ściany rysują się tylko od wewnętrznej strony, więc z zewnątrz widać środek jak
 // w domku dla lalek. „Od środka” kamera stoi w pokoju: przeciąganie rozgląda, klik przenosi w to miejsce.
-import { AmbientLight, Box3, BufferAttribute, BufferGeometry, Color, DirectionalLight, DoubleSide, Fog, FrontSide, Group, Mesh, MeshLambertMaterial, PerspectiveCamera, Plane, Points, PointsMaterial, Raycaster, Scene, Vector2, Vector3, WebGLRenderer, type Intersection } from "three";
+import { AmbientLight, Box3, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide, Fog, FrontSide, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, PerspectiveCamera, Plane, Points, PointsMaterial, Raycaster, Scene, Vector2, Vector3, WebGLRenderer, type Intersection } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import type { Model3D, ModelChunk, Room } from "../data/types";
+import type { Lasers, Model3D, ModelChunk, Room } from "../data/types";
 import { cam } from "../state/options";
 
 export type Tone = "weak" | "crit" | "armor" | "body" | "loot" | "use";
@@ -23,6 +23,8 @@ const MOVES: Record<string, [number, number, number]> = {
   KeyD: [1, 0, 0], ArrowRight: [1, 0, 0], KeyE: [0, 1, 0], KeyQ: [0, -1, 0],
 };
 
+/** Promienie, ich tor i ruch (sala laserów). */
+export interface LaserView { beams: boolean; path: boolean; move: boolean }
 export class Viewer {
   private renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
   private scene = new Scene();
@@ -33,6 +35,11 @@ export class Viewer {
   private meshes: Mesh<BufferGeometry, MeshLambertMaterial>[] = [];
   private dots: Points<BufferGeometry, PointsMaterial>[] = [];
   private big = false;
+  private lasers: { movers: { m: Lasers["movers"][number]; g: Group; pivot: Vector3 }[]; beams: Mesh[]; paths: Mesh[]; rig: MeshLambertMaterial; beam: MeshBasicMaterial; path: MeshBasicMaterial } | null = null;
+  private laserView: LaserView | null = null;
+  private laserTime = 0;
+  private ticking = false;
+  private planes: Plane[] = [];
   private layers = new Set<string>();
   private on: ReadonlySet<string> = new Set();
   private origin = new Vector3();
@@ -67,6 +74,7 @@ export class Viewer {
     const el = this.canvas;
     this.controls = new OrbitControls(this.camera, el);
     this.controls.enablePan = false;
+    this.renderer.localClippingEnabled = true;
     this.controls.enableDamping = false;
     this.speed();
     this.controls.addEventListener("change", () => this.draw());
@@ -178,6 +186,7 @@ export class Viewer {
         const buf = await this.fetch(f.file, f.chunk);
         if (turn !== this.loading) return;
         this.build(buf, f.chunk, key, f.dots);
+        this.clip();
         this.paint();
       } catch (err) { console.warn(err); this.layers.delete(key); }
     }
@@ -216,6 +225,88 @@ export class Viewer {
       this.dots.push(p);
       this.model.add(p);
     });
+  }
+
+  /** Lasery miejsca: obudowy są częścią modelu, promienie i ich tor widać tylko w pokoju z laserami. */
+  async loadLasers(l: Lasers, file: string): Promise<void> {
+    const turn = this.loading;
+    let buf: ArrayBuffer;
+    try { buf = await this.fetch(file, l); } catch (err) { console.warn(err); return; }
+    if (turn !== this.loading) return;
+    const at = (v: number[]) => new Vector3(v[0], v[1], v[2]).divideScalar(65535).add(this.origin);
+    const pos = new BufferAttribute(new Uint16Array(buf, 0, l.v * 3), 3, true), idx = new Uint16Array(buf, l.v * 6);
+    const rig = new MeshLambertMaterial({ flatShading: true, side: DoubleSide }), beam = new MeshBasicMaterial({ fog: false });
+    const path = new MeshBasicMaterial({ transparent: true, opacity: .13, side: DoubleSide, depthWrite: false, fog: false });
+    const movers = l.movers.map((m, i) => {
+      const g = new Group(), pivot = "spin" in m ? at(m.at) : new Vector3();
+      g.position.copy(pivot);
+      const [, start, count] = l.groups[i], geo = new BufferGeometry();
+      geo.setAttribute("position", pos);
+      geo.setIndex(new BufferAttribute(idx.subarray(start, start + count), 1));
+      const h = new Mesh(geo, rig);
+      h.position.copy(this.origin).sub(pivot);
+      g.add(h);
+      return { m, g, pivot };
+    });
+    const paths: Mesh[] = [], beams: Mesh[] = [];
+    const rod = (a: Vector3, b: Vector3, r: number, mat: MeshBasicMaterial, sides: number, open: boolean): Mesh => {
+      const d = b.clone().sub(a), o = new Mesh(new CylinderGeometry(r, r, d.length(), sides, 1, open), mat);
+      o.position.copy(a).add(b).multiplyScalar(.5);
+      o.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), d.normalize());
+      return o;
+    };
+    const spun = new Set<number>();
+    for (const [i, a, b] of l.beams) {
+      const { m, g, pivot } = movers[i], p = at(a), q = at(b), ray = rod(p.clone().sub(pivot), q.clone().sub(pivot), .13 * this.metre, beam, 8, false);
+      beams.push(ray);
+      g.add(ray);
+      if ("spin" in m) { // wszystkie promienie pierścienia krążą po jednym walcu
+        if (spun.has(i)) continue;
+        spun.add(i);
+        const ax = new Vector3(...m.axis as [number, number, number]), on = (v: Vector3) => pivot.clone().addScaledVector(ax, v.clone().sub(pivot).dot(ax));
+        paths.push(rod(on(p), on(q), p.distanceTo(on(p)), path, 72, true));
+      } else {
+        const d = new Vector3(...m.slide as [number, number, number]).divideScalar(65535), p2 = p.clone().add(d), q2 = q.clone().add(d), geo = new BufferGeometry();
+        geo.setAttribute("position", new BufferAttribute(new Float32Array([p, q, q2, p, q2, p2].flatMap(v => v.toArray())), 3));
+        paths.push(new Mesh(geo, path));
+      }
+    }
+    for (const o of paths) o.renderOrder = 4;
+    this.model.add(...movers.map(x => x.g), ...paths);
+    this.lasers = { movers, beams, paths, rig, beam, path };
+    this.laserTime = 0;
+    this.clip();
+    this.paint();
+    this.showLasers(this.laserView);
+  }
+  /** Co widać i czy się rusza; null: jesteśmy poza pokojem z laserami. */
+  showLasers(v: LaserView | null): void {
+    this.laserView = v;
+    if (!this.lasers) return;
+    for (const o of this.lasers.beams) o.visible = !!v?.beams;
+    for (const o of this.lasers.paths) o.visible = !!v?.path;
+    this.poseLasers();
+    this.draw();
+    if (v?.move && !this.ticking) {
+      this.ticking = true;
+      let before = performance.now();
+      const tick = (now: number): void => {
+        if (!this.laserView?.move || !this.lasers || !this.canvas.isConnected) { this.ticking = false; return; }
+        const r = this.canvas.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < innerHeight) { this.laserTime += Math.min(now - before, 100) / 1000; this.poseLasers(); this.draw(); }
+        before = now;
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+  private poseLasers(): void {
+    const smooth = (k: number) => k * k * (3 - 2 * k); // krzywa z gry: sześcienna, z zerową prędkością na końcach
+    for (const { m, g } of this.lasers?.movers || []) {
+      if ("spin" in m) { g.quaternion.setFromAxisAngle(new Vector3(...m.axis as [number, number, number]), -this.laserTime / m.spin * Math.PI * 2); continue; } // zamiana osi odwraca kierunek
+      const [, out, back] = m.keys, t = this.laserTime % back;
+      g.position.set(...m.slide as [number, number, number]).multiplyScalar((t < out ? smooth(t / out) : 1 - smooth((t - out) / (back - out))) / 65535);
+    }
   }
 
   private live(o: Mesh | Points): boolean { return !o.userData.layer || this.on.has(o.userData.layer as string); }
@@ -267,12 +358,15 @@ export class Viewer {
     this.draw();
   }
   private clip(): void {
-    this.renderer.clippingPlanes = [];
+    this.planes = [];
     if (this.room && !this.within) { // od środka widać też sąsiednie pokoje i da się do nich przejść
       const { min, max } = this.room.box.clone().expandByScalar(.3 * this.metre);
-      this.renderer.clippingPlanes = [new Plane(new Vector3(1, 0, 0), -min.x), new Plane(new Vector3(-1, 0, 0), max.x), new Plane(new Vector3(0, 1, 0), -min.y),
+      this.planes = [new Plane(new Vector3(1, 0, 0), -min.x), new Plane(new Vector3(-1, 0, 0), max.x), new Plane(new Vector3(0, 1, 0), -min.y),
         new Plane(new Vector3(0, -1, 0), max.y), new Plane(new Vector3(0, 0, 1), -min.z), new Plane(new Vector3(0, 0, -1), max.z)];
     }
+    // promienie laserów zostają całe, choć pokój jest ucięty
+    for (const m of [...this.meshes, ...this.dots]) m.material.clippingPlanes = this.planes;
+    if (this.lasers) this.lasers.rig.clippingPlanes = this.planes;
   }
 
   private mode(within: boolean): void {
@@ -403,6 +497,14 @@ export class Viewer {
       m.material.depthWrite = !ghost;
       m.renderOrder = ghost ? 1 : 2;
     }
+    if (this.lasers) {
+      const { rig, beam, path } = this.lasers, ghost = !!this.shown;
+      rig.color.copy(tone.body); beam.color.copy(tone.crit); path.color.copy(tone.crit);
+      path.opacity = this.within ? .05 : .13; // od środka tor otacza kamerę z każdej strony
+      rig.side = this.room ? FrontSide : DoubleSide;
+      rig.transparent = ghost; rig.opacity = ghost ? .12 : 1; rig.depthWrite = !ghost;
+      rig.needsUpdate = true;
+    }
     for (const p of this.dots) {
       const part = p.userData.part as number;
       p.visible = this.live(p) && (part === this.hot || !!this.shown?.has(part));
@@ -431,6 +533,12 @@ export class Viewer {
   private clear(): void {
     for (const m of this.meshes) { m.geometry.dispose(); m.material.dispose(); }
     for (const p of this.dots) { p.geometry.dispose(); p.material.dispose(); }
+    if (this.lasers) {
+      for (const o of [...this.lasers.movers.flatMap(x => x.g.children as Mesh[]), ...this.lasers.paths]) o.geometry.dispose();
+      this.lasers.rig.dispose(); this.lasers.beam.dispose(); this.lasers.path.dispose();
+      this.lasers = null;
+    }
+    this.laserView = null;
     this.meshes = []; this.dots = []; this.model.clear(); this.layers.clear();
     this.on = new Set(); this.shown = null; this.hot = null;
     this.room = null; this.moving++;
