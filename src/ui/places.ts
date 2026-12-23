@@ -13,8 +13,12 @@ import { V, idx } from "./view";
 type Key = Parameters<typeof t>[0];
 let data: Places | null = null;
 let models: PlaceModel[] = [];
-/** Co świeci na modelu: numer części, "xray" (wszystko poza kadłubem) albo nic. */
-let sel: number | "xray" | null = null;
+/** Części wyróżnione na modelu (puste: wszystkie zwyczajnie). */
+let sel = new Set<number>();
+/** Te z nich, które są w oglądanym pokoju i układzie. */
+let lit = new Set<number>();
+/** Cały model bez kadłuba. */
+let xray = false;
 /** Wybrane warianty (cesarz): rodzaj → "route:1A". Zostają przy przejściu między miejscami. */
 const pick: Record<string, string> = {};
 /** Oglądane pomieszczenie (indeks w rooms, null: cały model) i czy kamera stoi w środku. */
@@ -87,109 +91,133 @@ export function countOf(m: PlaceModel, i: number, on: number[] = chosen(m)): num
   const there = m.model.groups.some(g => g[0] === i) || on.some(v => m.vars![v - 1].groups.some(g => g[0] === i));
   return there ? Math.max(x.n + extra, 1) : 0;
 }
+/** Części do wyróżnienia. Wnętrze to widok „Bez kadłuba”, a ostatnia sala jest na liście pomieszczeń, więc tu ich nie ma. */
+export const marks = (m: PlaceModel): number[] => m.parts.flatMap((x, i) => !i || x.k === "inside" || m.rooms && x.k === "final" ? [] : [i]);
+
+/* Cztery rodzaje kontrolek, każdy w swoim miejscu i o swoim wyglądzie:
+   lista obok modelu: gdzie jesteś; ramka modelu: jak patrzysz; listy rozwijane: układ z rajdu; pola wyboru: co wyróżnić. */
 const chip = (m: PlaceModel, i: number): string => {
-  const x = m.parts[i], n = countOf(m, i);
-  return `<span class="arc-sw ${TONE[x.k]}" aria-hidden="true"></span>${partName(x.k)}${n > 1 ? ` <span class="arc-x">${n}×</span>` : ""}`;
+  const x = m.parts[i], n = countOf(m, i), on = sel.has(i);
+  return `<span class="box" aria-hidden="true">${on ? icon("check", 12) : ""}</span><span class="arc-sw ${TONE[x.k]}" aria-hidden="true"></span><span class="cn">${partName(x.k)}</span>${n > 1 ? `<span class="cc">${n}×</span>` : ""}`;
 };
-function varBar(m: PlaceModel): string {
+const picker = (id: string, label: string, opts: [string, string, boolean][], attr = ""): string =>
+  `<label class="ctl" for="${id}">${label} <span class="selw"><select class="field" id="${id}"${attr}>${opts.map(([v, l, on]) => `<option value="${v}"${on ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>${icon("chevron", 12, "cv")}</span></label>`;
+const roomNames = (m: PlaceModel): [string, string][] => [["", t("place.room.all")], ...m.rooms!.map((r, i): [string, string] => [String(i), t(`place.room.${r.k}` as Key)])];
+const roomList = (m: PlaceModel): string => `<nav class="pl-rooms" aria-labelledby="pl-rooms"><h2 id="pl-rooms">${t("place.rooms")}</h2><ul>${
+  roomNames(m).map(([v, l]) => `<li><button data-room="${v}"${v ? "" : ` aria-current="true"`}>${l}</button></li>`).join("")}</ul></nav>`;
+function raid(m: PlaceModel): string {
   const on = chosen(m).map(v => m.vars![v - 1].k);
-  return slots(m).map(([s, ks]) => `<div class="pl-var" role="group" aria-labelledby="pl-var-${s}"><span id="pl-var-${s}">${t(`place.var.${s}` as Key)}</span>${
-    ks.map(k => `<button class="btn sm" data-var="${k}" aria-pressed="${on.includes(k)}">${esc(k.split(":")[1])}</button>`).join("")}</div>`).join("");
+  return `<section class="pl-raid" aria-labelledby="pl-raid"><h2 id="pl-raid">${t("place.raid")}</h2><p class="note">${t("place.raid.note")}</p>${
+    slots(m).map(([s, ks]) => picker(`pl-var-${s}`, t(`place.var.${s}` as Key), ks.map(k => [k, k.split(":")[1], on.includes(k)]), ` data-var="${s}"`)).join("")}</section>`;
 }
-function roomBar(m: PlaceModel): string {
-  const b = (i: string, label: string, on: boolean) => `<button class="btn sm" data-room="${i}" aria-pressed="${on}">${label}</button>`;
-  return `<div class="pl-var pl-rooms" role="group" aria-labelledby="pl-rooms"><span id="pl-rooms">${t("place.rooms")}</span>${b("", t("place.room.all"), true)}${m.rooms!.map((r, i) => b(String(i), t(`place.room.${r.k}` as Key), false)).join("")}</div>`;
-}
-const hint = (): string => t(inside ? "place.hint.inside" : room !== null ? "place.hint.room" : "place.hint.all");
+/** Dwa sposoby patrzenia: na cały model z kadłubem albo bez, na pokój z góry albo od środka. */
+const looks = (): [string, boolean][] => room === null ? [[t("place.look.out"), !xray], [t("place.look.xray"), xray]] : [[t("place.look.top"), !inside], [t("place.look.inside"), inside]];
+const lookSeg = (): string => looks().map(([l, on], i) => `<button data-look="${i}" aria-pressed="${on}">${l}</button>`).join("");
+const hint = (big = true): string => t(inside ? "place.hint.inside" : room !== null ? "place.hint.room" : big ? "place.hint.all" : "place.hint.small");
 function modelView(p: Place): string {
   const m = modelOf(p);
   if (!m) return "";
-  const [w, , d] = m.model.size.map(s => s / 100), size = Math.max(w, d);
-  return `<div class="pl-view">${stageHtml()}
-    ${m.rooms ? `<p class="note" id="pl-hint">${hint()}</p><div class="arc-bar pl-vars">${roomBar(m)}<button class="btn sm" id="pl-inside" aria-pressed="false">${t("place.inside")}</button>
-      <label class="pl-cut" hidden>${t("place.cut")} <input type="range" id="pl-cut" min="5" max="100" value="100"></label></div>` : ""}
-    ${m.vars ? `<div class="arc-bar pl-vars">${varBar(m)}</div>` : ""}
-    <div class="arc-bar">
-      ${m.parts.length > 2 ? `<button class="btn sm" id="pl-xray" aria-pressed="false">${t("place.xray")}</button>` : ""}
-      ${m.parts.map((_, i) => i ? `<button class="btn sm" data-part="${i}" aria-pressed="false"${countOf(m, i) ? "" : " hidden"}>${chip(m, i)}</button>` : "").join("")}
-      <button class="btn sm ghost" id="arc-reset">${t("arc.reset")}</button>
+  sel = new Set(); lit = new Set(); xray = inside = false; room = null;
+  const [w, , d] = m.model.size.map(s => s / 100), size = Math.max(w, d), ms = marks(m), look = m.parts.length > 2;
+  return `<div class="pl-view${m.rooms ? " has-rooms" : ""}">
+    <div class="pl-frame">
+      ${look ? `<div class="pl-head">
+        ${m.rooms ? `<strong class="pl-where" id="pl-where">${t("place.room.all")}</strong>${picker("pl-room", t("place.rooms"), roomNames(m).map(([v, l]) => [v, l, !v]))}` : ""}
+        <label class="pl-cut" hidden>${t("place.cut")} <input type="range" id="pl-cut" min="5" max="100" value="100"></label>
+        <div class="pl-look" role="group" aria-labelledby="pl-look"><span id="pl-look">${t("place.look")}</span><div class="seg" id="pl-seg">${lookSeg()}</div></div>
+      </div>` : ""}
+      ${stageHtml()}
+      <div class="pl-foot"><p class="note" id="pl-hint">${hint(m.parts.some(x => x.at))}</p><button class="btn sm ghost" id="arc-reset">${t("arc.reset")}</button></div>
     </div>
-    <p class="note">${t("place.model.size", { n: fmt(size < 10 ? Math.round(size * 10) / 10 : Math.round(size)) })}${m.parts.length > 1 ? ` ${t("place.model.pick")}` : ""}${NOTE[p.id] ? ` ${t(NOTE[p.id])}` : ""}</p></div>`;
+    ${m.rooms || m.vars ? `<div class="pl-side">${m.rooms ? roomList(m) : ""}${m.vars ? raid(m) : ""}</div>` : ""}
+    <div class="pl-marks">
+      ${ms.length ? `<h2 id="pl-marks">${t("place.marks")}</h2><ul class="chips" aria-labelledby="pl-marks">${ms.map(i => `<li${countOf(m, i) ? "" : " hidden"}><button class="chip" data-part="${i}" aria-pressed="false">${chip(m, i)}</button></li>`).join("")}</ul>` : ""}
+      <p class="note">${t("place.model.size", { n: fmt(size < 10 ? Math.round(size * 10) / 10 : Math.round(size)) })}${NOTE[p.id] ? ` ${t(NOTE[p.id])}` : ""}</p>
+    </div></div>`;
 }
 /** Etykieta na modelu: wskazana część, a bez wskazania wybrana. */
 function tip(p: Place, part: number | null): void {
-  const el = $opt("#arc-tip"), i = part ?? (typeof sel === "number" ? sel : null);
+  const el = $opt("#arc-tip"), i = part ?? (lit.size === 1 ? [...lit][0] : null);
   if (!el) return;
   el.hidden = !i;
   if (!i) return;
   const m = modelOf(p)!, x = m.parts[i], hp = p.targets?.find(y => y.k === x.k)?.hp, n = countOf(m, i);
   el.innerHTML = `<span class="arc-sw ${TONE[x.k]}" aria-hidden="true"></span><span>${partName(x.k)}</span>${hp ? `<span><b>${fmt(hp)}</b> HP</span>` : ""}${n > 1 ? `<span class="m">${n}×</span>` : ""}`;
 }
-function choose(p: Place, next: typeof sel): void {
-  sel = next === sel ? null : next;
-  viewer?.focus(sel === null ? null : sel === "xray" ? new Set(modelOf(p)!.parts.map((_, i) => i).slice(1)) : new Set([sel]));
-  for (const b of document.querySelectorAll<HTMLElement>(".pl-view [data-part]")) b.setAttribute("aria-pressed", String(b.dataset.part === String(sel)));
-  $opt("#pl-xray")?.setAttribute("aria-pressed", String(sel === "xray"));
+const each = (q: string, f: (b: HTMLElement) => void): void => document.querySelectorAll<HTMLElement>(`.pl-view ${q}`).forEach(f);
+/** Stan kontrolek i modelu po zmianie wyróżnienia albo prześwietlenia. */
+function mark(p: Place): void {
+  const m = modelOf(p)!, here = room === null ? null : viewer?.here;
+  const there = (i: number): boolean => countOf(m, i) > 0 && (!here || here.has(i));
+  lit = new Set([...sel].filter(there)); // zaznaczenie zostaje, gdy pokój go nie ma: wróci w następnym
+  viewer?.focus(lit.size ? lit : xray && room === null ? new Set(m.parts.map((_, i) => i).slice(1)) : null);
+  each("[data-part]", b => {
+    const i = Number(b.dataset.part);
+    b.innerHTML = chip(m, i);
+    b.setAttribute("aria-pressed", String(sel.has(i)));
+    b.parentElement!.hidden = !there(i);
+  });
+  $opt("#pl-marks")?.toggleAttribute("hidden", !marks(m).some(there));
   tip(p, null);
 }
-/** Wybrane warianty na model; przyciski części pokazują, ile sztuk jest teraz. */
+/** Wybrane warianty na model; pola wyróżnienia pokazują, ile sztuk jest teraz. */
 function applyVars(p: Place): void {
   const m = modelOf(p)!, on = chosen(m);
   if (!m.vars) return;
-  for (const b of document.querySelectorAll<HTMLElement>(".pl-view [data-var]")) b.setAttribute("aria-pressed", String(on.some(v => m.vars![v - 1].k === b.dataset.var)));
-  for (const b of document.querySelectorAll<HTMLElement>(".pl-view [data-part]")) {
-    const i = Number(b.dataset.part);
-    b.innerHTML = chip(m, i);
-    b.hidden = !countOf(m, i);
-  }
-  if (typeof sel === "number" && !countOf(m, sel)) choose(p, sel);
   const files = new Map(m.vars.map((v, j) => [v.k, { file: `place-${p.id}-${v.k.replace(":", "-")}`, chunk: v, dots: m.parts.map(x => x.by?.[j + 1]?.at) }]));
-  void viewer?.show(new Set(on.map(v => m.vars![v - 1].k)), files);
-  tip(p, null);
+  void viewer?.show(new Set(on.map(v => m.vars![v - 1].k)), files).then(() => { if (V.place === p.id && $opt("#pl-marks")) mark(p); }); // nowy układ mógł dołożyć coś do pokoju
+  mark(p);
 }
-/** Stan przycisków pomieszczeń; kamerę ustawia goTo. */
-function markRoom(): void {
-  for (const b of document.querySelectorAll<HTMLElement>(".pl-view [data-room]")) b.setAttribute("aria-pressed", String(b.dataset.room === String(room ?? "")));
-  $opt("#pl-inside")?.setAttribute("aria-pressed", String(inside));
-  const h = $opt("#pl-hint"), x = $opt("#pl-xray");
-  const c = $opt("#pl-cut") as HTMLInputElement | null;
+/** Gdzie jesteś i jak patrzysz; kamerę ustawia goTo. */
+function markRoom(p: Place): void {
+  const m = modelOf(p)!, h = $opt("#pl-hint"), c = $opt("#pl-cut") as HTMLInputElement | null, at = String(room ?? "");
+  each("[data-room]", b => { if (b.dataset.room === at) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+  const s = $opt("#pl-room") as HTMLSelectElement | null, w = $opt("#pl-where");
+  if (s) s.value = at;
+  if (w) w.textContent = roomNames(m).find(([v]) => v === at)![1];
+  each("[data-look]", b => { const [l, on] = looks()[Number(b.dataset.look)]; b.textContent = l; b.setAttribute("aria-pressed", String(on)); });
   if (c) { c.closest("label")!.hidden = room === null || inside; c.value = "100"; } // nowy pokój i wejście do środka zaczynają od całości
   if (h) h.textContent = hint();
-  if (x) x.hidden = room !== null; // w pokoju kadłuba nie ma
+  $opt(".pl-view")?.classList.toggle("in-room", room !== null); // liczby sztuk są dla całego modelu
 }
 function goTo(p: Place, next: number | null, within: boolean): void {
-  const rooms = modelOf(p)!.rooms!;
-  room = within ? next ?? 0 : next;
-  inside = within;
-  if (sel === "xray" && room !== null) choose(p, "xray");
-  viewer?.enterRoom(room === null ? null : rooms[room], inside);
-  markRoom();
+  room = next;
+  inside = within && next !== null;
+  viewer?.enterRoom(room === null ? null : modelOf(p)!.rooms![room], inside);
+  mark(p);
+  markRoom(p);
 }
 function bindModel(p: Place): void {
   const m = modelOf(p);
   if (!m) return;
-  sel = null; room = null; inside = false;
-  const rbtns = [...document.querySelectorAll<HTMLElement>(".pl-view [data-room]")], ins = $opt("#pl-inside");
-  for (const b of rbtns) b.onclick = () => goTo(p, b.dataset.room ? Number(b.dataset.room) : null, inside && !!b.dataset.room);
-  const cut = $opt("#pl-cut") as HTMLInputElement | null;
+  const ms = marks(m), rs = $opt("#pl-room") as HTMLSelectElement | null, cut = $opt("#pl-cut") as HTMLInputElement | null, r = $opt("#arc-reset");
+  const to = (v: string): void => goTo(p, v ? Number(v) : null, inside);
+  each("[data-room]", b => { b.onclick = () => to(b.dataset.room!); });
+  if (rs) rs.onchange = () => to(rs.value);
+  each("[data-look]", b => {
+    b.onclick = () => {
+      const second = b.dataset.look === "1";
+      if (room === null) { xray = second; mark(p); markRoom(p); return; }
+      if (second === inside) return;
+      goTo(p, room, second);
+      if (inside) viewer?.canvas.focus({ preventScroll: true });
+    };
+  });
   if (cut) cut.oninput = () => viewer?.cut(Number(cut.value) / 100);
-  if (ins) ins.onclick = () => { goTo(p, room, !inside); if (inside) viewer?.canvas.focus({ preventScroll: true }); };
-  const vbtns = [...document.querySelectorAll<HTMLElement>(".pl-view [data-var]")];
-  for (const b of vbtns) b.onclick = () => { pick[b.dataset.var!.split(":")[0]] = b.dataset.var!; applyVars(p); };
-  const mark = (i: number | null): void => { viewer?.highlight(i || null); tip(p, i); };
-  const btns = [...document.querySelectorAll<HTMLElement>(".pl-view [data-part]")];
-  for (const b of btns) {
+  each("select[data-var]", b => { b.onchange = () => { pick[b.dataset.var!] = (b as HTMLSelectElement).value; applyVars(p); }; });
+  const hover = (i: number | null): void => { viewer?.highlight(i || null); tip(p, i); };
+  each("[data-part]", b => {
     const i = Number(b.dataset.part);
-    b.onclick = () => choose(p, i);
-    b.onpointerenter = () => mark(i);
-    b.onpointerleave = () => mark(null);
-  }
-  const x = $opt("#pl-xray"), r = $opt("#arc-reset");
-  if (x) x.onclick = () => choose(p, "xray");
-  if (r) r.onclick = () => { if (sel !== null) choose(p, sel); viewer?.reset(); };
-  void showModel({ file: `place-${p.id}`, name: p.name[getLang()], model: m.model, tones: m.parts.map(y => TONE[y.k]), dots: m.parts.map(y => y.at), ready: () => { if (viewer) viewer.walls = new Set(m.parts.flatMap((y, i) => y.k === "inside" || y.k === "final" ? [i] : [])); applyVars(p); },
-    off: ["#pl-xray", "#arc-reset", ...btns.map(b => `.pl-view [data-part="${b.dataset.part}"]`), ...vbtns.map(b => `.pl-view [data-var="${b.dataset.var}"]`), ...rbtns.map(b => `.pl-view [data-room="${b.dataset.room}"]`), "#pl-inside"] },
-    { hover: mark, inside: on => { inside = on; markRoom(); }, pick: i => { if (i) choose(p, i); else if (sel !== null) choose(p, sel); } });
+    b.onclick = () => { if (!sel.delete(i)) sel.add(i); mark(p); };
+    b.onpointerenter = () => hover(i);
+    b.onpointerleave = () => hover(null);
+  });
+  if (r) r.onclick = () => viewer?.reset();
+  void showModel({ file: `place-${p.id}`, name: p.name[getLang()], model: m.model, tones: m.parts.map(y => TONE[y.k]), dots: m.parts.map(y => y.at), ready: () => { if (viewer) viewer.walls = new Set(m.parts.flatMap((y, i) => y.k === "inside" || y.k === "final" ? [i] : [])); applyVars(p); if (room !== null) goTo(p, room, inside); },
+    off: [".pl-view button", ".pl-view select"] },
+    { hover, inside: on => { inside = on; markRoom(p); },
+      // klik w część na modelu wyróżnia tylko ją, drugi klik albo klik w tło pokazuje wszystko
+      pick: i => { sel = i && ms.includes(i) && !(lit.size === 1 && lit.has(i)) ? new Set([i]) : new Set(); mark(p); } });
 }
 
 const current = (): Place => data!.places.find(p => p.id === V.place) ?? data!.places[0];

@@ -8,7 +8,7 @@ import rawData from "../data.json";
 import rawEnemies from "../enemies.json";
 import rawPlaces from "../places.json";
 import rawModels from "../place-models.json";
-import { TONE, chosen, countOf, slots } from "../src/ui/places";
+import { TONE, chosen, countOf, marks, slots } from "../src/ui/places";
 
 const { places, maps } = rawPlaces as unknown as Places;
 const idx = buildIndex(rawData as unknown as Data);
@@ -73,6 +73,9 @@ describe("places", () => {
     expect(chosen(m, {})).toEqual([1, 7]);
     expect(chosen(m, { route: "route:2B", maze: "maze:3" })).toEqual([4, 9]);
     expect(chosen(m, { route: "maze:2" })).toEqual([1, 7]); // wariant z innego rodzaju się nie liczy
+    const names = marks(m).map(i => m.parts[i].k); // pomieszczenia i widoki nie są wyróżnieniami
+    expect(names).toContain("trap");
+    for (const k of ["hull", "inside", "final"]) expect(names).not.toContain(k);
     for (const r of m.rooms!) {
       for (const l of [en, pl]) expect(l).toHaveProperty([`place.room.${r.k}`]);
       for (const a of [0, 1, 2]) {

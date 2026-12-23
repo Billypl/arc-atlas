@@ -3,7 +3,7 @@
 import type { Model3D } from "../data/types";
 import { t } from "../i18n";
 import type { Tone, Viewer, ViewerEvents } from "./arc3d";
-import { $, $opt } from "./common";
+import { $ } from "./common";
 
 export let viewer: Viewer | null = null;
 
@@ -24,7 +24,7 @@ export async function showModel(m: { file: string; name: string; model: Model3D;
     if (!stage.isConnected) return;
     viewer?.canvas.remove();
     msg.textContent = t("arc.model.missing");
-    for (const s of m.off) $opt(s)?.setAttribute("disabled", "");
+    for (const s of m.off) document.querySelectorAll(s).forEach(b => b.setAttribute("disabled", ""));
   }
 }
 /** Po zmianie motywu: model bierze kolory ze zmiennych CSS. */

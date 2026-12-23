@@ -240,6 +240,18 @@ export class Viewer {
     this.paint();
     this.reset();
   }
+  /** Części, które są w oglądanym pokoju; null: cały model. */
+  get here(): ReadonlySet<number> | null {
+    if (!this.room) return null;
+    const out = new Set<number>(), v = new Vector3(), box = this.room.full;
+    for (const m of this.meshes) {
+      const part = m.userData.part as number, index = m.geometry.index, pos = m.geometry.getAttribute("position");
+      if (!part || out.has(part) || !this.live(m) || !pos) continue;
+      const { start, count } = m.geometry.drawRange, end = Math.min(start + count, index?.count ?? pos.count);
+      for (let i = start; i < end; i++) if (box.containsPoint(v.fromBufferAttribute(pos, index ? index.getX(i) : i).add(m.position))) { out.add(part); break; }
+    }
+    return out;
+  }
   /** Ucina pokój od góry: 1 to cały, 0 sama podłoga. */
   cut(k: number): void {
     if (!this.room) return;

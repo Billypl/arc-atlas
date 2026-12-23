@@ -719,19 +719,37 @@ body[data-view="arcs"] .page { max-width: 1440px; }
 .arc-atk ul.pl-steps { list-style: disc; }
 .pl-t th:first-child { padding-left: 0; }
 .arc-t.pl-t td.num { padding-top: 6px; }
-.pl-view { display: grid; gap: var(--s-3); min-width: 0; }
-.pl-view .arc-bar { flex-wrap: wrap; justify-content: flex-start; gap: var(--s-2); }
-.pl-view .arc-bar .btn { gap: var(--s-2); }
-.pl-vars { gap: var(--s-2) var(--s-4); }
-.pl-var { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-1); }
-.pl-var > span { margin-right: var(--s-1); color: var(--muted); font-size: var(--fs-sm); }
-.pl-rooms .btn.btn { min-width: 0; }
-.pl-cut { display: inline-flex; align-items: center; gap: var(--s-2); min-height: 28px; color: var(--muted); font-size: var(--fs-sm); }
+/* the model: where you are (list), how you look (frame), your raid's layout (selects), what stands out (checkboxes) */
+.pl-view { display: grid; gap: var(--s-5) var(--s-6); min-width: 0; }
+.pl-view.has-rooms { grid-template-columns: minmax(0, 1fr) 200px; align-items: start; }
+.pl-frame { min-width: 0; border: 1px solid var(--line); border-radius: var(--rad); overflow: hidden; background: var(--surface); }
+.pl-frame .arc-stage { border-width: 1px 0; border-radius: 0; }
+.pl-frame .arc-stage:first-child { border-top: 0; }
+.pl-head, .pl-foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); padding: var(--s-2) var(--s-3); }
+.pl-where { font-size: var(--fs-md); font-weight: 750; }
+.pl-head .ctl { display: none; }
+.pl-look { display: flex; align-items: center; gap: var(--s-2); margin-left: auto; color: var(--muted); font-size: var(--fs-sm); }
+.pl-cut { display: inline-flex; align-items: center; gap: var(--s-2); margin-left: auto; color: var(--muted); font-size: var(--fs-sm); }
 .pl-cut[hidden] { display: none; }
-.pl-cut input { width: 140px; accent-color: var(--amber); }
-.pl-var .btn { min-width: 2.75em; justify-content: center; font-variant-numeric: tabular-nums; }
-.pl-view [aria-pressed="true"] .arc-x { color: inherit; }
-.pl-view #arc-reset { margin-left: auto; }
+.pl-cut:not([hidden]) + .pl-look { margin-left: 0; }
+.pl-cut input { width: 110px; accent-color: var(--ink); }
+.pl-foot { flex-wrap: nowrap; justify-content: space-between; }
+.pl-foot .btn { flex: none; }
+.pl-side { display: grid; gap: var(--s-6); min-width: 0; }
+.pl-view h2 { font-size: var(--fs-sm); font-weight: 650; color: var(--muted); }
+.pl-rooms h2 { padding: 0 var(--s-3) var(--s-2); }
+.pl-rooms ul { list-style: none; border-left: 1px solid var(--line); }
+.pl-rooms button { position: relative; display: block; width: 100%; min-height: 32px; padding: 4px var(--s-3); border: 0; background: none; text-align: left; font-weight: 600; color: var(--muted); }
+.pl-rooms button:hover { color: var(--ink); background: var(--surface); }
+.pl-rooms button[aria-current] { color: var(--ink); font-weight: 800; }
+.pl-rooms button[aria-current]::before { content: ""; position: absolute; left: -2px; top: 4px; bottom: 4px; width: 3px; background: var(--ink); }
+.pl-rooms button:focus-visible { outline-offset: -2px; }
+.pl-rooms button[disabled] { opacity: .5; }
+.pl-raid { display: grid; gap: var(--s-2); padding-left: var(--s-3); }
+.pl-raid .ctl { display: flex; justify-content: space-between; align-items: center; }
+.pl-marks { display: grid; gap: var(--s-2); min-width: 0; grid-column: 1 / -1; }
+.pl-marks li[hidden] { display: none; }
+.pl-view.in-room .pl-marks .cc { display: none; }
 .pl-steps li::marker { color: var(--muted); font-weight: 650; }
 .pl-wave { display: grid; gap: 4px; margin-top: var(--s-2); }
 .pl-wave h3 { font-size: var(--fs-md); font-weight: 650; }
@@ -751,5 +769,18 @@ body[data-view="arcs"] .page { max-width: 1440px; }
 @media (max-width: 799px) {
   .arc-cols, .pl-cols { grid-template-columns: minmax(0, 1fr); }
   .arc-view { position: static; }
+  .pl-view.has-rooms { grid-template-columns: minmax(0, 1fr); }
+  .pl-rooms, .pl-where { display: none; }
+  .pl-head .ctl { display: flex; align-items: center; gap: var(--s-2); }
+  .pl-head > * { flex-basis: 100%; }
+  .pl-head .selw { flex: 1; }
+  .pl-head .selw select.field { width: 100%; }
+  .pl-look, .pl-cut { margin-left: 0; }
+  .pl-look .seg { flex: 1; }
+  .pl-look .seg button { flex: 1; }
+  .pl-cut input { flex: 1; }
+  .pl-raid { padding-left: 0; }
+  .pl-raid .ctl { justify-content: flex-start; }
+  .pl-raid .ctl .selw { margin-left: auto; }
   .arc-stage { height: 46vh; min-height: 260px; }
 }
