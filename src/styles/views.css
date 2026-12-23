@@ -731,10 +731,26 @@ body[data-view="arcs"] .page { max-width: 1440px; }
 .pl-look { display: flex; align-items: center; gap: var(--s-2); margin-left: auto; color: var(--muted); font-size: var(--fs-sm); }
 .pl-cut { display: inline-flex; align-items: center; gap: var(--s-2); margin-left: auto; color: var(--muted); font-size: var(--fs-sm); }
 .pl-cut[hidden] { display: none; }
-.pl-cut:not([hidden]) + .pl-look { margin-left: 0; }
+@media (min-width: 800px) { /* na obrazie, żeby pasek nad nim nie zmieniał układu */
+  .pl-head { position: relative; }
+  .pl-cut { position: absolute; z-index: 1; top: calc(100% + 1px + var(--s-3)); right: var(--s-3); padding: 6px var(--s-3); background: var(--raised); border: 1px solid var(--line-strong); border-radius: var(--rad); }
+}
 .pl-cut input { width: 110px; accent-color: var(--ink); }
 .pl-foot { flex-wrap: nowrap; justify-content: space-between; }
 .pl-foot .btn { flex: none; }
+.pl-cam { border-top: 1px solid var(--line); font-size: var(--fs-sm); }
+.pl-cam summary { padding: var(--s-2) var(--s-3); color: var(--muted); font-weight: 600; cursor: pointer; }
+.pl-cam summary .ic { margin-left: var(--s-2); vertical-align: -1px; }
+.pl-cam[open] summary .ic { transform: rotate(90deg); }
+.pl-cam summary:hover { color: var(--ink); }
+.pl-cam summary:focus-visible { outline-offset: -2px; }
+.pl-cam > div { display: grid; gap: var(--s-2); justify-items: start; padding: var(--s-1) var(--s-3) var(--s-3); }
+.pl-cam label { display: grid; grid-template-columns: 150px minmax(0, 220px) 4em; align-items: center; gap: var(--s-3); max-width: 100%; }
+.pl-cam input { width: 100%; accent-color: var(--ink); }
+.pl-cam output { font-variant-numeric: tabular-nums; color: var(--muted); }
+.pl-cam .btn { margin-left: -10px; }
+@media (hover: none) and (pointer: coarse) { .pl-cam .pl-cam-walk { display: none; } .pl-cam summary { padding-block: var(--s-3); } .pl-cam input { height: 40px; } }
+#pl-picks { display: grid; gap: var(--s-2); }
 .pl-side { display: grid; gap: var(--s-6); min-width: 0; }
 .pl-view h2 { font-size: var(--fs-sm); font-weight: 650; color: var(--muted); }
 .pl-rooms h2 { padding: 0 var(--s-3) var(--s-2); }
@@ -777,7 +793,10 @@ body[data-view="arcs"] .page { max-width: 1440px; }
   .pl-head .selw select.field { width: 100%; }
   .pl-look, .pl-cut { margin-left: 0; }
   .pl-look .seg { flex: 1; }
-  .pl-look .seg button { flex: 1; }
+  .pl-look .seg button { flex: 1 1 auto; padding: 0 4px; }
+  .pl-look > span { display: none; }
+  .pl-cam label { grid-template-columns: 1fr 4em; gap: 0 var(--s-3); width: 100%; }
+  .pl-cam label span { grid-column: 1 / -1; }
   .pl-cut input { flex: 1; }
   .pl-raid { padding-left: 0; }
   .pl-raid .ctl { justify-content: flex-start; }

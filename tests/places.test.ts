@@ -70,9 +70,10 @@ describe("places", () => {
       for (const g of v.groups) expect(m.parts[g[0]], v.k).toBeDefined();
     }
     for (const x of m.parts) for (const [v, b] of Object.entries(x.by || {})) if (b.at) expect(b.at, `${x.k} ${v}`).toHaveLength(b.n);
-    expect(chosen(m, {})).toEqual([1, 7]);
-    expect(chosen(m, { route: "route:2B", maze: "maze:3" })).toEqual([4, 9]);
-    expect(chosen(m, { route: "maze:2" })).toEqual([1, 7]); // wariant z innego rodzaju się nie liczy
+    expect(chosen(m, {})).toEqual([1]); // 1A i 2B mają salę z celami zamiast labiryntu
+    expect(chosen(m, { route: "route:2B", maze: "maze:3" })).toEqual([4]);
+    expect(chosen(m, { route: "route:1B", maze: "maze:3" })).toEqual([2, 9]);
+    expect(chosen(m, { route: "maze:2" })).toEqual([1]); // wariant z innego rodzaju się nie liczy
     const names = marks(m).map(i => m.parts[i].k); // pomieszczenia i widoki nie są wyróżnieniami
     expect(names).toContain("trap");
     for (const k of ["hull", "inside", "final"]) expect(names).not.toContain(k);

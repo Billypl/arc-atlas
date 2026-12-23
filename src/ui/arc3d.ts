@@ -9,6 +9,7 @@
 import { AmbientLight, Box3, BufferAttribute, BufferGeometry, Color, DirectionalLight, DoubleSide, Fog, FrontSide, Group, Mesh, MeshLambertMaterial, PerspectiveCamera, Plane, Points, PointsMaterial, Raycaster, Scene, Vector2, Vector3, WebGLRenderer, type Intersection } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import type { Model3D, ModelChunk, Room } from "../data/types";
+import { cam } from "../state/options";
 
 export type Tone = "weak" | "crit" | "armor" | "body" | "loot" | "use";
 export interface ViewerEvents { hover(part: number | null): void; pick(part: number | null): void; /** Kamera weszła do pokoju albo z niego wyszła (dwuklik, Esc). */ inside?(on: boolean): void }
@@ -67,7 +68,7 @@ export class Viewer {
     this.controls = new OrbitControls(this.camera, el);
     this.controls.enablePan = false;
     this.controls.enableDamping = false;
-    this.controls.rotateSpeed = .5;
+    this.speed();
     this.controls.addEventListener("change", () => this.draw());
     el.style.touchAction = "pan-y"; // na telefonie pionowy ruch przewija stronę, poziomy obraca model
     let down: [number, number] | null = null, move: PointerEvent | null = null, last: [number, number] | null = null;
@@ -77,7 +78,7 @@ export class Viewer {
     });
     el.addEventListener("pointermove", e => {
       if (last && this.within && e.isPrimary) {
-        const k = this.camera.fov * Math.PI / 180 / el.clientHeight * .7; // obraz jedzie za palcem, trochę wolniej
+        const k = this.camera.fov * Math.PI / 180 / el.clientHeight * .7 * cam.turn; // obraz jedzie za palcem, trochę wolniej
         this.turn((e.clientX - last[0]) * k, (e.clientY - last[1]) * k);
         last = [e.clientX, e.clientY];
         return;
@@ -107,7 +108,7 @@ export class Viewer {
       if (!this.within) return;
       e.preventDefault();
       const px = e.deltaY * (e.deltaMode ? 33 : 1); // touchpad śle dużo małych zdarzeń, więc liczy się długość ruchu
-      this.step(new Vector3(0, 0, Math.max(-1, Math.min(1, px / 100)) * .8));
+      this.step(new Vector3(0, 0, Math.max(-1, Math.min(1, px / 100)) * .8 * cam.zoom));
     }, { passive: false });
     el.addEventListener("keyup", e => this.keys.delete(e.code));
     el.addEventListener("blur", () => this.keys.clear());
@@ -219,6 +220,9 @@ export class Viewer {
 
   private live(o: Mesh | Points): boolean { return !o.userData.layer || this.on.has(o.userData.layer as string); }
 
+  /** Po zmianie suwaków kamery (state/options.ts). */
+  speed(): void { this.controls.rotateSpeed = .5 * cam.turn; this.controls.zoomSpeed = cam.zoom; }
+
   reset(): void {
     this.moving++;
     if (this.within && this.room) { this.aim(this.room.eye, this.room.look); return; }
@@ -316,7 +320,7 @@ export class Viewer {
       if (!this.keys.size || !this.within || !this.canvas.isConnected) { this.keys.clear(); return; }
       const v = new Vector3();
       for (const k of this.keys) v.add(new Vector3(...MOVES[k]));
-      this.step(v.multiplyScalar(5 * Math.min(now - before, 100) / 1000)); // 5 m/s
+      this.step(v.multiplyScalar(5 * cam.walk * Math.min(now - before, 100) / 1000)); // 5 m/s
       before = now;
       requestAnimationFrame(tick);
     };

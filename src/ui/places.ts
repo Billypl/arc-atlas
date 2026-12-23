@@ -8,6 +8,7 @@ import { bindGun, gun, gunPicker, killCells } from "./gun";
 import { icon } from "./icons";
 import { showModel, stageHtml, viewer } from "./stage";
 import type { Tone } from "./arc3d";
+import { CAM, type Cam, cam, saveCam } from "../state/options";
 import { V, idx } from "./view";
 
 type Key = Parameters<typeof t>[0];
@@ -81,9 +82,15 @@ export function slots(m: PlaceModel): [string, string[]][] {
   for (const v of m.vars || []) { const s = v.k.split(":")[0]; out.set(s, [...out.get(s) || [], v.k]); }
   return [...out];
 }
+/** Trasa z salą celów: jej cele stoją tam, gdzie ściany labiryntu, więc labiryntu w niej nie ma. */
+export const hasTargets = (m: PlaceModel, k: string): boolean => {
+  const v = (m.vars || []).findIndex(x => x.k === k) + 1;
+  return m.parts.some(x => x.k === "signal" && !!x.by?.[v]);
+};
 /** Numery wybranych wariantów (od 1, jak klucze `by`); bez wyboru pierwszy z rodzaju. */
 export function chosen(m: PlaceModel, picked: Record<string, string> = pick): number[] {
-  return slots(m).map(([s, ks]) => (m.vars || []).findIndex(v => v.k === (ks.includes(picked[s]) ? picked[s] : ks[0])) + 1);
+  const ks = slots(m).map(([s, all]) => all.includes(picked[s]) ? picked[s] : all[0]);
+  return ks.filter(k => !k.startsWith("maze:") || !ks.some(r => hasTargets(m, r))).map(k => m.vars!.findIndex(v => v.k === k) + 1);
 }
 /** Sztuki części przy wybranych wariantach; 0: części teraz nie ma na modelu. */
 export function countOf(m: PlaceModel, i: number, on: number[] = chosen(m)): number {
@@ -102,18 +109,28 @@ const chip = (m: PlaceModel, i: number): string => {
 };
 const picker = (id: string, label: string, opts: [string, string, boolean][], attr = ""): string =>
   `<label class="ctl" for="${id}">${label} <span class="selw"><select class="field" id="${id}"${attr}>${opts.map(([v, l, on]) => `<option value="${v}"${on ? " selected" : ""}>${esc(l)}</option>`).join("")}</select>${icon("chevron", 12, "cv")}</span></label>`;
-const roomNames = (m: PlaceModel): [string, string][] => [["", t("place.room.all")], ...m.rooms!.map((r, i): [string, string] => [String(i), t(`place.room.${r.k}` as Key)])];
+const targetsRoom = (m: PlaceModel): boolean => chosen(m).some(v => hasTargets(m, m.vars![v - 1].k));
+const roomNames = (m: PlaceModel): [string, string][] => [["", t("place.room.all")], ...m.rooms!.map((r, i): [string, string] => [String(i), t(`place.room.${r.k === "maze" && targetsRoom(m) ? "targets" : r.k}` as Key)])];
 const roomList = (m: PlaceModel): string => `<nav class="pl-rooms" aria-labelledby="pl-rooms"><h2 id="pl-rooms">${t("place.rooms")}</h2><ul>${
   roomNames(m).map(([v, l]) => `<li><button data-room="${v}"${v ? "" : ` aria-current="true"`}>${l}</button></li>`).join("")}</ul></nav>`;
-function raid(m: PlaceModel): string {
-  const on = chosen(m).map(v => m.vars![v - 1].k);
-  return `<section class="pl-raid" aria-labelledby="pl-raid"><h2 id="pl-raid">${t("place.raid")}</h2><p class="note">${t("place.raid.note")}</p>${
-    slots(m).map(([s, ks]) => picker(`pl-var-${s}`, t(`place.var.${s}` as Key), ks.map(k => [k, k.split(":")[1], on.includes(k)]), ` data-var="${s}"`)).join("")}</section>`;
+/** W trasie z salą celów wybór labiryntu nic nie zmienia, więc jest wyłączony. */
+function raidPicks(m: PlaceModel): string {
+  const on = chosen(m).map(v => m.vars![v - 1].k), none = targetsRoom(m);
+  return slots(m).map(([s, ks]) => {
+    const off = s === "maze" && none;
+    return picker(`pl-var-${s}`, t(`place.var.${s}` as Key), off ? [["", t("place.var.none"), true]] : ks.map(k => [k, k.split(":")[1], on.includes(k)]), ` data-var="${s}"${off ? " disabled" : ""}`);
+  }).join("");
 }
+const raid = (m: PlaceModel): string => `<section class="pl-raid" aria-labelledby="pl-raid"><h2 id="pl-raid">${t("place.raid")}</h2><p class="note">${t("place.raid.note")}</p><div id="pl-picks">${raidPicks(m)}</div></section>`;
 type Look = "out" | "xray" | "top" | "inside";
-/** Sposoby patrzenia: na cały model z kadłubem albo bez, na pokój z góry; „od środka” jest zawsze, gdy są pokoje. */
-const looks = (m: PlaceModel): [Look, boolean][] => room === null ? [["out", !xray], ["xray", xray], ...(m.rooms ? [["inside", false] as [Look, boolean]] : [])] : [["top", !inside], ["inside", inside]];
+/** Sposoby patrzenia. Zawsze te same: „przekrój” i „od środka” z całego modelu wchodzą do pierwszego pokoju. */
+const looks = (m: PlaceModel): [Look, boolean][] => [["out", room === null && !xray], ["xray", room === null && xray],
+  ...(m.rooms ? [["top", room !== null && !inside], ["inside", inside]] as [Look, boolean][] : [])];
 const lookSeg = (m: PlaceModel): string => looks(m).map(([k, on]) => `<button data-look="${k}" aria-pressed="${on}">${t(`place.look.${k}`)}</button>`).join("");
+const pct = (k: keyof Cam): string => `${Math.round(cam[k] * 100)}%`;
+const camSet = (m: PlaceModel): string => `<details class="pl-cam"><summary>${t("place.cam")}${icon("chevron", 12)}</summary><div>${
+  (["turn", "zoom", ...(m.rooms ? ["walk"] : [])] as (keyof Cam)[]).map(k => `<label class="pl-cam-${k}"><span>${t(`place.cam.${k}`)}</span><input type="range" data-cam="${k}" min="20" max="300" step="10" value="${Math.round(cam[k] * 100)}"><output>${pct(k)}</output></label>`).join("")}
+  <button class="btn sm ghost" id="pl-cam0">${t("place.cam.reset")}</button></div></details>`;
 const hint = (big = true): string => t(inside ? "place.hint.inside" : room !== null ? "place.hint.room" : big ? "place.hint.all" : "place.hint.small");
 function modelView(p: Place): string {
   const m = modelOf(p);
@@ -129,6 +146,7 @@ function modelView(p: Place): string {
       </div>` : ""}
       ${stageHtml()}
       <div class="pl-foot"><p class="note" id="pl-hint">${hint(m.parts.some(x => x.at))}</p><button class="btn sm ghost" id="arc-reset">${t("arc.reset")}</button></div>
+      ${camSet(m)}
     </div>
     ${m.rooms || m.vars ? `<div class="pl-side">${m.rooms ? roomList(m) : ""}${m.vars ? raid(m) : ""}</div>` : ""}
     <div class="pl-marks">
@@ -143,7 +161,7 @@ function tip(p: Place, part: number | null): void {
   el.hidden = !i;
   if (!i) return;
   const m = modelOf(p)!, x = m.parts[i], hp = p.targets?.find(y => y.k === x.k)?.hp, n = countOf(m, i);
-  el.innerHTML = `<span class="arc-sw ${TONE[x.k]}" aria-hidden="true"></span><span>${partName(x.k)}</span>${hp ? `<span><b>${fmt(hp)}</b> HP</span>` : ""}${n > 1 ? `<span class="m">${n}×</span>` : ""}`;
+  el.innerHTML = `<span class="arc-sw ${TONE[x.k]}" aria-hidden="true"></span><span>${partName(x.k)}</span>${hp ? `<span><b>${fmt(hp)}</b> HP</span>` : ""}${n > 1 && room === null ? `<span class="m">${n}×</span>` : ""}`; // liczba jest dla całego modelu
 }
 const each = (q: string, f: (b: HTMLElement) => void): void => document.querySelectorAll<HTMLElement>(`.pl-view ${q}`).forEach(f);
 /** Stan kontrolek i modelu po zmianie wyróżnienia albo prześwietlenia. */
@@ -163,8 +181,13 @@ function mark(p: Place): void {
 }
 /** Wybrane warianty na model; pola wyróżnienia pokazują, ile sztuk jest teraz. */
 function applyVars(p: Place): void {
-  const m = modelOf(p)!, on = chosen(m);
+  const m = modelOf(p)!, on = chosen(m), picks = $opt("#pl-picks"), had = document.activeElement?.id;
   if (!m.vars) return;
+  if (picks) { picks.innerHTML = raidPicks(m); if (had) picks.querySelector<HTMLElement>(`#${CSS.escape(had)}`)?.focus({ preventScroll: true }); }
+  if (m.rooms) for (const [v, l] of roomNames(m)) {
+    each(`[data-room="${v}"], #pl-room option[value="${v}"]`, b => { b.textContent = l; });
+    if (v === String(room ?? "")) each("#pl-where", b => { b.textContent = l; });
+  }
   const files = new Map(m.vars.map((v, j) => [v.k, { file: `place-${p.id}-${v.k.replace(":", "-")}`, chunk: v, dots: m.parts.map(x => x.by?.[j + 1]?.at) }]));
   void viewer?.show(new Set(on.map(v => m.vars![v - 1].k)), files).then(() => { if (V.place === p.id && $opt("#pl-marks")) mark(p); }); // nowy układ mógł dołożyć coś do pokoju
   mark(p);
@@ -201,13 +224,28 @@ function bindModel(p: Place): void {
   if (seg) seg.onclick = e => {
     const k = (e.target as HTMLElement).closest<HTMLElement>("[data-look]")?.dataset.look as Look | undefined;
     if (!k) return;
-    if (k === "out" || k === "xray") { xray = k === "xray"; mark(p); markRoom(p); return; }
-    if ((k === "inside") === inside) return;
-    goTo(p, room ?? 0, k === "inside"); // z całego modelu wchodzi się przez pierwszy pokój, korytarz wejściowy
+    if (k === "out" || k === "xray") {
+      xray = k === "xray";
+      if (room !== null) goTo(p, null, false); else { mark(p); markRoom(p); }
+      return;
+    }
+    if (room !== null && (k === "inside") === inside) return;
+    goTo(p, room ?? 0, k === "inside");
     if (inside) viewer?.canvas.focus({ preventScroll: true });
   };
   if (cut) cut.oninput = () => viewer?.cut(Number(cut.value) / 100);
-  each("select[data-var]", b => { b.onchange = () => { pick[b.dataset.var!] = (b as HTMLSelectElement).value; applyVars(p); }; });
+  const picks = $opt("#pl-picks");
+  if (picks) picks.onchange = e => { const b = e.target as HTMLSelectElement; pick[b.dataset.var!] = b.value; applyVars(p); };
+  const setCam = (k: keyof Cam, v: number): void => { cam[k] = v; saveCam(); viewer?.speed(); };
+  each("[data-cam]", b => {
+    const k = b.dataset.cam as keyof Cam, r = b as HTMLInputElement;
+    r.oninput = () => { setCam(k, Number(r.value) / 100); r.nextElementSibling!.textContent = pct(k); };
+  });
+  const r0 = $opt("#pl-cam0");
+  if (r0) r0.onclick = () => each("[data-cam]", b => {
+    const k = b.dataset.cam as keyof Cam;
+    setCam(k, CAM[k]); (b as HTMLInputElement).value = String(CAM[k] * 100); b.nextElementSibling!.textContent = pct(k);
+  });
   const hover = (i: number | null): void => { viewer?.highlight(i || null); tip(p, i); };
   each("[data-part]", b => {
     const i = Number(b.dataset.part);

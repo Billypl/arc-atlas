@@ -1,5 +1,5 @@
 // Ustawienia widoków zapisane w localStorage: źródła i drzewo (arc-opt), ukryte kategorie (arc-hidden),
-// graf (arc-graph), mapa (arc-map), broń w widoku ARC (arc-gun), otwarta zakładka (arc-tab).
+// graf (arc-graph), mapa (arc-map), broń w widoku ARC (arc-gun), kamera modeli 3D (arc-cam), otwarta zakładka (arc-tab).
 import type { SortKey } from "../calc/sources";
 import { store } from "./store";
 
@@ -51,3 +51,11 @@ export type Tab = "overview" | "gear" | "graph";
 export const TABS: readonly Tab[] = ["overview", "gear", "graph"];
 export const loadTab = (): Tab => { const s = store.get<string>("arc-tab", "overview"); return s === "graph" || s === "gear" ? s : "overview"; };
 export const saveTab = (t: Tab): void => store.set("arc-tab", t);
+
+/** Kamera na modelach 3D: mnożniki czułości obracania, prędkości chodzenia i przybliżania (1: domyślnie). */
+export const CAM = { turn: 1, walk: 1, zoom: 1 };
+export type Cam = typeof CAM;
+const cam0 = store.get<Partial<Cam>>("arc-cam", {});
+export const cam: Cam = { ...CAM };
+for (const k of Object.keys(CAM) as (keyof Cam)[]) { const v = Number(cam0?.[k]); if (v >= .2 && v <= 3) cam[k] = v; }
+export const saveCam = (): void => store.set("arc-cam", cam);
