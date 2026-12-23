@@ -67,6 +67,7 @@ export class Viewer {
     this.controls = new OrbitControls(this.camera, el);
     this.controls.enablePan = false;
     this.controls.enableDamping = false;
+    this.controls.rotateSpeed = .5;
     this.controls.addEventListener("change", () => this.draw());
     el.style.touchAction = "pan-y"; // na telefonie pionowy ruch przewija stronę, poziomy obraca model
     let down: [number, number] | null = null, move: PointerEvent | null = null, last: [number, number] | null = null;
@@ -76,7 +77,7 @@ export class Viewer {
     });
     el.addEventListener("pointermove", e => {
       if (last && this.within && e.isPrimary) {
-        const k = this.camera.fov * Math.PI / 180 / el.clientHeight * 1.4; // obraz jedzie za palcem, trochę szybciej
+        const k = this.camera.fov * Math.PI / 180 / el.clientHeight * .7; // obraz jedzie za palcem, trochę wolniej
         this.turn((e.clientX - last[0]) * k, (e.clientY - last[1]) * k);
         last = [e.clientX, e.clientY];
         return;
@@ -105,7 +106,8 @@ export class Viewer {
     el.addEventListener("wheel", e => {
       if (!this.within) return;
       e.preventDefault();
-      this.step(new Vector3(0, 0, Math.sign(e.deltaY) * 1.5));
+      const px = e.deltaY * (e.deltaMode ? 33 : 1); // touchpad śle dużo małych zdarzeń, więc liczy się długość ruchu
+      this.step(new Vector3(0, 0, Math.max(-1, Math.min(1, px / 100)) * .8));
     }, { passive: false });
     el.addEventListener("keyup", e => this.keys.delete(e.code));
     el.addEventListener("blur", () => this.keys.clear());
@@ -314,7 +316,7 @@ export class Viewer {
       if (!this.keys.size || !this.within || !this.canvas.isConnected) { this.keys.clear(); return; }
       const v = new Vector3();
       for (const k of this.keys) v.add(new Vector3(...MOVES[k]));
-      this.step(v.multiplyScalar(9 * Math.min(now - before, 100) / 1000)); // 9 m/s
+      this.step(v.multiplyScalar(5 * Math.min(now - before, 100) / 1000)); // 5 m/s
       before = now;
       requestAnimationFrame(tick);
     };
