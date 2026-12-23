@@ -1,3 +1,4 @@
+import { seek, slideAt, SPAN } from "../src/ui/lasers";
 import { describe, expect, it } from "vitest";
 import { buildIndex } from "../src/data/index";
 import type { Data, Enemies, PlaceModel, Places } from "../src/data/types";
@@ -98,5 +99,12 @@ describe("places", () => {
     expect(countOf(m, signal, [1, 7])).toBe(m.parts[signal].n + 35);
     expect(countOf(m, signal, [2, 7])).toBe(m.parts[signal].n);
     for (const k of ["var.route", "var.maze", "p.signal", "p.unstable"]) { expect(en).toHaveProperty([`place.${k}`]); expect(pl).toHaveProperty([`place.${k}`]); }
+  });
+  it("scrubs the lasers along the game's curve without jumping to another turn", () => {
+    const keys = [0, 3, 8];
+    expect([0, 1.5, 3, 5.5, 8].map(x => slideAt(x, keys))).toEqual([0, .5, 1, .5, 0]);
+    expect(SPAN % keys[2]).toBe(0); // koniec osi łączy się z początkiem
+    expect(seek(50, 3)).toBe(51);
+    expect(Math.floor(seek(50, SPAN) / SPAN)).toBe(2);
   });
 });

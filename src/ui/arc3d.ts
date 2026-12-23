@@ -8,6 +8,7 @@
 // w domku dla lalek. „Od środka” kamera stoi w pokoju: przeciąganie rozgląda, klik przenosi w to miejsce.
 import { AmbientLight, Box3, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide, Fog, FrontSide, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, PerspectiveCamera, Plane, Points, PointsMaterial, Raycaster, Scene, Vector2, Vector3, WebGLRenderer, type Intersection } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { slideAt } from "./lasers";
 import type { Lasers, Model3D, ModelChunk, Room } from "../data/types";
 import { cam } from "../state/options";
 
@@ -24,7 +25,7 @@ const MOVES: Record<string, [number, number, number]> = {
 };
 
 /** Promienie, ich tor i ruch (sala laserów). */
-export interface LaserView { beams: boolean; path: boolean; move: boolean }
+export interface LaserView { beams: boolean; path: boolean; move: boolean; rate: number }
 export class Viewer {
   private renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
   private scene = new Scene();
@@ -37,7 +38,9 @@ export class Viewer {
   private big = false;
   private lasers: { movers: { m: Lasers["movers"][number]; g: Group; pivot: Vector3 }[]; beams: Mesh[]; paths: Mesh[]; rig: MeshLambertMaterial; beam: MeshBasicMaterial; path: MeshBasicMaterial } | null = null;
   private laserView: LaserView | null = null;
-  private laserTime = 0;
+  laserTime = 0;
+  /** Po każdej zmianie czasu laserów (oś czasu na stronie). */
+  onLaser: ((t: number) => void) | null = null;
   private ticking = false;
   private planes: Plane[] = [];
   private layers = new Set<string>();
@@ -293,20 +296,21 @@ export class Viewer {
       const tick = (now: number): void => {
         if (!this.laserView?.move || !this.lasers || !this.canvas.isConnected) { this.ticking = false; return; }
         const r = this.canvas.getBoundingClientRect();
-        if (r.bottom > 0 && r.top < innerHeight) { this.laserTime += Math.min(now - before, 100) / 1000; this.poseLasers(); this.draw(); }
+        if (r.bottom > 0 && r.top < innerHeight) { this.laserTime += Math.min(now - before, 100) / 1000 * this.laserView.rate; this.poseLasers(); this.draw(); }
         before = now;
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     }
   }
+  /** Ustawia lasery w wybranej chwili. */
+  laserAt(t: number): void { this.laserTime = t; this.poseLasers(); this.draw(); }
   private poseLasers(): void {
-    const smooth = (k: number) => k * k * (3 - 2 * k); // krzywa z gry: sześcienna, z zerową prędkością na końcach
     for (const { m, g } of this.lasers?.movers || []) {
       if ("spin" in m) { g.quaternion.setFromAxisAngle(new Vector3(...m.axis as [number, number, number]), -this.laserTime / m.spin * Math.PI * 2); continue; } // zamiana osi odwraca kierunek
-      const [, out, back] = m.keys, t = this.laserTime % back;
-      g.position.set(...m.slide as [number, number, number]).multiplyScalar((t < out ? smooth(t / out) : 1 - smooth((t - out) / (back - out))) / 65535);
+      g.position.set(...m.slide as [number, number, number]).multiplyScalar(slideAt(this.laserTime, m.keys) / 65535);
     }
+    if (this.lasers && this.laserView) this.onLaser?.(this.laserTime);
   }
 
   private live(o: Mesh | Points): boolean { return !o.userData.layer || this.on.has(o.userData.layer as string); }

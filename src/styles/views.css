@@ -738,6 +738,16 @@ body[data-view="arcs"] .page { max-width: 1440px; }
 .pl-cut input { width: 110px; accent-color: var(--ink); }
 .pl-foot { flex-wrap: nowrap; justify-content: space-between; }
 .pl-foot .btn { flex: none; }
+.pl-lz { display: grid; gap: var(--s-2); padding: var(--s-3); border-bottom: 1px solid var(--line); }
+.pl-lz[hidden] { display: none; }
+.pl-lz-h { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+.pl-time { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--s-2); }
+.pl-time-y { display: flex; flex-direction: column; justify-content: space-between; height: 48px; color: var(--muted); font-size: var(--fs-cap); text-align: right; font-variant-numeric: tabular-nums; }
+.pl-time svg { display: block; width: calc(100% - 16px); height: 48px; margin-inline: 8px; overflow: visible; } /* 8 px: pół gałki suwaka */
+.pl-time svg * { fill: none; stroke: var(--muted); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.pl-time svg line { stroke: var(--ink); stroke-width: 2; }
+.pl-time input { display: block; width: 100%; margin: 0; accent-color: var(--ink); }
+.pl-say { font-size: var(--fs-sm); font-weight: 650; font-variant-numeric: tabular-nums; }
 .pl-cam { border-top: 1px solid var(--line); font-size: var(--fs-sm); }
 .pl-cam summary { padding: var(--s-2) var(--s-3); color: var(--muted); font-weight: 600; cursor: pointer; }
 .pl-cam summary .ic { margin-left: var(--s-2); vertical-align: -1px; }
@@ -749,7 +759,7 @@ body[data-view="arcs"] .page { max-width: 1440px; }
 .pl-cam input { width: 100%; accent-color: var(--ink); }
 .pl-cam output { font-variant-numeric: tabular-nums; color: var(--muted); }
 .pl-cam .btn { margin-left: -10px; }
-@media (hover: none) and (pointer: coarse) { .pl-cam .pl-cam-walk { display: none; } .pl-cam summary { padding-block: var(--s-3); } .pl-cam input { height: 40px; } }
+@media (hover: none) and (pointer: coarse) { .pl-cam .pl-cam-walk { display: none; } .pl-cam summary { padding-block: var(--s-3); } .pl-cam input, .pl-time input { height: 40px; } }
 #pl-picks { display: grid; gap: var(--s-2); }
 .pl-side { display: grid; gap: var(--s-6); min-width: 0; }
 .pl-view h2 { font-size: var(--fs-sm); font-weight: 650; color: var(--muted); }

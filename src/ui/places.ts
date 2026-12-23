@@ -7,6 +7,7 @@ import { $opt, esc, fmt, help, link, wikiUrl } from "./common";
 import { bindGun, gun, gunPicker, killCells } from "./gun";
 import { icon } from "./icons";
 import { showModel, stageHtml, viewer } from "./stage";
+import { seek, slideAt, SPAN } from "./lasers";
 import type { LaserView, Tone } from "./arc3d";
 import { CAM, type Cam, cam, saveCam } from "../state/options";
 import { V, idx } from "./view";
@@ -25,7 +26,10 @@ const pick: Record<string, string> = {};
 /** Oglądane pomieszczenie (indeks w rooms, null: cały model) i czy kamera stoi w środku. */
 let room: number | null = null, inside = false;
 /** Lasery: promienie, tor i ruch; ruch startuje wyłączony, gdy system prosi o jego ograniczenie. */
-const laser: LaserView = { beams: true, path: true, move: typeof matchMedia === "undefined" || !matchMedia("(prefers-reduced-motion: reduce)").matches };
+const laser: LaserView = { beams: true, path: true, move: typeof matchMedia === "undefined" || !matchMedia("(prefers-reduced-motion: reduce)").matches, rate: 1 };
+const RATES = [.25, .5, 1];
+/** Pokoje z hydrami według graczy (poradniki); pliki gry podają tylko liczbę i losowanie. */
+const HYDRA_IN: Record<string, "end" | "likely"> = { corridor: "end", storage: "likely" };
 
 const arcLink = (id: string, label?: string): string => `<a class="wl" href="#arc-${id}">${esc(label ?? idx.D.arcs?.find(a => a.id === id)?.name[getLang()] ?? id)}</a>`;
 /** [[Przedmiot]], [[arc:id|odmieniona nazwa]] i [[place:id|…]] w tekstach i18n. Teksty są nasze, więc HTML zostaje. */
@@ -137,7 +141,7 @@ function raidPicks(m: PlaceModel): string {
   return slots(m).map(([s, all]) => {
     const ks = allowed(m, s, all, pick);
     return picker(`pl-var-${s}`, t(`place.var.${s}` as Key), ks.length ? ks.map(k => [k, k.split(":")[1], on.includes(k)]) : [["", t("place.var.none"), true]], ` data-var="${s}"${ks.length > 1 ? "" : " disabled"}`);
-  }).join("") + (rule ? `<dl class="pl-facts"><div><dt>${arcLink("hydra")}</dt><dd>${rule.hydra}</dd></div><div><dt>${t("place.raid.other")}</dt><dd>${rule.other}</dd></div></dl>` : "");
+  }).join("") + (rule ? `<dl class="pl-facts"><div><dt>${arcLink("hydra")}</dt><dd>${rule.hydra}</dd></div><div><dt>${t("place.raid.other")}</dt><dd>${rule.other}</dd></div></dl><p class="note">${t("place.hydra.note")}</p>` : "");
 }
 const raid = (m: PlaceModel): string => `<section class="pl-raid" aria-labelledby="pl-raid"><h2 id="pl-raid">${t("place.raid")}</h2><p class="note">${t("place.raid.note")}</p><div id="pl-picks">${raidPicks(m)}</div></section>`;
 /** Graf tras: wspólny początek, tor na trasę, wspólny koniec. */
@@ -147,13 +151,43 @@ function routeMap(m: PlaceModel): string {
     return `<button class="pl-node" data-k="${k}" data-go="${i}" data-route="${route}"${i === room && (!route || route === m.vars![cur - 1].k) ? ` aria-current="true"` : ""}><b>${roomName(k, mazes)}</b>${sub ? `<small>${sub}</small>` : ""}</button>`;
   };
   const lanes = Object.entries(m.routes!).map(([key, r]) => {
-    const sub = (k: string): string => k === "maze" ? r.mazes.length ? t("place.map.mazes", { v: r.mazes.map(x => x.split(":")[1]).join(", ") }) : t("place.map.targets") : k === "lasers" ? t("place.map.cover", { n: r.cover }) : "";
+    const sub = (k: string): string => k === "maze" ? r.mazes.length ? t("place.map.mazes", { v: r.mazes.map(x => x.split(":")[1]).join(", ") }) : t("place.map.targets") : k === "lasers" ? t("place.map.cover", { n: r.cover }) : HYDRA_IN[k] ? t(`place.hydra.${HYDRA_IN[k]}`) : "";
     const name = key.split(":")[1], on = m.vars![cur - 1].k === key;
     return `<li class="pl-lane${on ? " on" : ""}"><button class="pl-lane-n" data-route="${key}" aria-pressed="${on}" aria-label="${t("place.var.route")} ${name}">${name}</button><ol>${r.path.filter(k => k !== "tunnels").map(k => `<li>${node(k, sub(k), key, r.mazes)}</li>`).join("")}</ol></li>`;
   }).join("");
-  return `<div class="pl-map-in"><ol class="pl-ends">${START.map(k => `<li>${node(k)}</li>`).join("")}</ol><ul class="pl-lanes">${lanes}</ul><div class="pl-ends">${node("final")}</div></div>`;
+  return `<div class="pl-map-in"><ol class="pl-ends">${START.map(k => `<li>${node(k, HYDRA_IN[k] ? t(`place.hydra.${HYDRA_IN[k]}`) : "")}</li>`).join("")}</ol><ul class="pl-lanes">${lanes}</ul><div class="pl-ends">${node("final")}</div></div>`;
 }
-const laserBar = (): string => (["beams", "move", "path"] as const).map(k => `<li><button class="chip" data-laser="${k}" aria-pressed="${laser[k]}"><span class="box" aria-hidden="true">${laser[k] ? icon("check", 12) : ""}</span><span class="cn">${t(`place.laser.${k}`)}</span></button></li>`).join("");
+const laserBar = (): string => (["beams", "path"] as const).map(k => `<li><button class="chip" data-laser="${k}" aria-pressed="${laser[k]}"><span class="box" aria-hidden="true">${laser[k] ? icon("check", 12) : ""}</span><span class="cn">${t(`place.laser.${k}`)}</span></button></li>`).join("");
+const dec = (n: number): string => n.toLocaleString(getLang(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+/** Promienie wewnętrzne w chwili t: odległość od osi w metrach i czy się zbliżają. */
+function innerAt(m: PlaceModel, t: number): { r: number; closing: boolean } {
+  const keys = (m.lasers!.movers.find(x => "slide" in x) as { keys: number[] }).keys;
+  return { r: FAR - (FAR - NEAR) * slideAt(t, keys), closing: t % keys[2] < keys[1] };
+}
+const FAR = 7, NEAR = 1.3; // m od osi
+const laserSay = (m: PlaceModel, time: number): string => { const { r, closing } = innerAt(m, time); return `${secs(time)} · ${t(closing ? "place.laser.in" : "place.laser.out", { r: dec(r) })}`; };
+const secs = (time: number): string => `${dec(Math.floor((time % SPAN) * 10) / 10)} s`;
+const playBtn = (): string => `${icon(laser.move ? "pause" : "play", 14)}<span>${t(laser.move ? "place.laser.pause" : "place.laser.play")}</span>`;
+const rateSeg = (): string => RATES.map(r => `<button data-rate="${r}" aria-pressed="${laser.rate === r}">${r.toLocaleString(getLang())}×</button>`).join("");
+/** Oś czasu: krzywa to odległość promieni wewnętrznych od osi sali, suwak pod nią przewija ruch. */
+function laserLine(m: PlaceModel): string {
+  const W = 480, y = (r: number): number => 4 + (FAR - r) / (FAR - NEAR) * 32;
+  const pts = Array.from({ length: SPAN * 5 + 1 }, (_, i) => `${i / (SPAN * 5) * W},${y(innerAt(m, i / 5).r).toFixed(1)}`).join(" ");
+  return `<div class="pl-time"><div class="pl-time-y" aria-hidden="true"><span>${FAR} m</span><span>${dec(NEAR)} m</span></div>
+    <div class="pl-time-t"><svg viewBox="0 0 ${W} 40" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}"/><line id="pl-now" x1="0" x2="0" y1="0" y2="40"/></svg>
+    <input type="range" id="pl-t" min="0" max="${SPAN}" step="0.1" value="0" aria-label="${t("place.laser.time")}"></div></div>
+    <p class="pl-say" id="pl-say">${laserSay(m, 0)}</p>`;
+}
+const laserBox = (m: PlaceModel): string => `<section class="pl-lz" id="pl-lasers" aria-label="${t("place.laser")}" hidden>
+  <div class="pl-lz-h"><button class="btn sm" id="pl-play">${playBtn()}</button><div class="seg" id="pl-rate" role="group" aria-label="${t("place.laser.rate")}">${rateSeg()}</div><ul class="chips">${laserBar()}</ul></div>
+  ${laserLine(m)}<p class="note">${t("place.laser.note")}</p></section>`;
+/** Suwak, kreska i opis po zmianie czasu. */
+function laserNow(m: PlaceModel, time: number): void {
+  const r = $opt("#pl-t") as HTMLInputElement | null, l = $opt("#pl-now"), s = $opt("#pl-say"), at = time % SPAN, say = laserSay(m, time);
+  if (r) { r.value = String(at); r.setAttribute("aria-valuetext", say); }
+  if (l) l.setAttribute("transform", `translate(${at / SPAN * 480} 0)`);
+  if (s && s.textContent !== say) s.textContent = say;
+}
 type Look = "out" | "xray" | "top" | "inside";
 /** Sposoby patrzenia. Zawsze te same: „przekrój” i „od środka” z całego modelu wchodzą do pierwszego pokoju. */
 const looks = (m: PlaceModel): [Look, boolean][] => [["out", room === null && !xray], ["xray", room === null && xray],
@@ -177,11 +211,11 @@ function modelView(p: Place): string {
         <div class="pl-look" role="group" aria-labelledby="pl-look"><span id="pl-look">${t("place.look")}</span><div class="seg" id="pl-seg">${lookSeg(m)}</div></div>
       </div>` : ""}
       ${stageHtml()}
+      ${m.lasers ? laserBox(m) : ""}
       <div class="pl-foot"><p class="note" id="pl-hint">${hint(m.parts.some(x => x.at))}</p><button class="btn sm ghost" id="arc-reset">${t("arc.reset")}</button></div>
       ${camSet(m)}
     </div>
     ${m.rooms || m.vars ? `<div class="pl-side">${m.rooms ? `<nav class="pl-rooms" aria-labelledby="pl-rooms"><h2 id="pl-rooms">${t("place.rooms")}</h2><div id="pl-roomlist">${roomList(m)}</div></nav>` : ""}${m.vars ? raid(m) : ""}</div>` : ""}
-    ${m.lasers ? `<section class="pl-marks" id="pl-lasers" aria-labelledby="pl-lasers-h" hidden><h2 id="pl-lasers-h">${t("place.laser")}</h2><ul class="chips">${laserBar()}</ul><p class="note">${t("place.laser.note")}</p></section>` : ""}
     <div class="pl-marks">
       ${ms.length ? `<h2 id="pl-marks">${t("place.marks")}</h2><ul class="chips" aria-labelledby="pl-marks">${ms.map(i => `<li${countOf(m, i) ? "" : " hidden"}><button class="chip" data-part="${i}" aria-pressed="false">${chip(m, i)}</button></li>`).join("")}</ul>` : ""}
       <p class="note">${t("place.model.size", { n: fmt(size < 10 ? Math.round(size * 10) / 10 : Math.round(size)) })}${NOTE[p.id] ? ` ${t(NOTE[p.id])}` : ""}</p>
@@ -236,9 +270,12 @@ function redrawRooms(m: PlaceModel): void {
 }
 /** Lasery widać tylko w ich pokoju. */
 function markLasers(m: PlaceModel): void {
-  const on = !!m.lasers && room !== null && m.rooms![room].k === m.lasers.room;
+  const on = !!m.lasers && room !== null && m.rooms![room].k === m.lasers.room, play = $opt("#pl-play");
   $opt("#pl-lasers")?.toggleAttribute("hidden", !on);
-  each("[data-laser]", b => { const k = b.dataset.laser as keyof LaserView; b.setAttribute("aria-pressed", String(laser[k])); b.querySelector(".box")!.innerHTML = laser[k] ? icon("check", 12) : ""; });
+  each("[data-laser]", b => { const k = b.dataset.laser as "beams" | "path"; b.setAttribute("aria-pressed", String(laser[k])); b.querySelector(".box")!.innerHTML = laser[k] ? icon("check", 12) : ""; });
+  each("[data-rate]", b => b.setAttribute("aria-pressed", String(Number(b.dataset.rate) === laser.rate)));
+  if (play) play.innerHTML = playBtn();
+  if (viewer) viewer.onLaser = on ? time => laserNow(m, time) : null;
   viewer?.showLasers(on ? { ...laser } : null);
 }
 /** Sala laserów to zamknięta rura, więc przekrój zaczyna się od połowy. */
@@ -285,8 +322,18 @@ function bindModel(p: Place): void {
     graph.onpointerleave = e => same(e, false);
   }
   if (lz) lz.onclick = e => {
-    const k = (e.target as HTMLElement).closest<HTMLElement>("[data-laser]")?.dataset.laser as keyof LaserView | undefined;
-    if (k) { laser[k] = !laser[k]; markLasers(m); }
+    const b = (e.target as HTMLElement).closest<HTMLElement>("button"), k = b?.dataset.laser as "beams" | "path" | undefined;
+    if (!b) return;
+    if (k) laser[k] = !laser[k];
+    else if (b.dataset.rate) laser.rate = Number(b.dataset.rate);
+    else laser.move = !laser.move;
+    markLasers(m);
+  };
+  const line = $opt("#pl-t") as HTMLInputElement | null;
+  if (line) line.oninput = () => { // przewijanie zatrzymuje ruch, inaczej suwak uciekałby spod palca
+    const at = Number(line.value);
+    if (laser.move) { laser.move = false; markLasers(m); }
+    viewer?.laserAt(seek(viewer.laserTime, at));
   };
   if (rs) rs.onchange = () => to(rs.value);
   const seg = $opt("#pl-seg");

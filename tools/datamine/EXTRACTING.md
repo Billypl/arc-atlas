@@ -298,7 +298,11 @@ python3 places.py
 - **Trasy cesarza (reguła losowania):** jest w danych mapy, w `ActivityArea_FrozenTrail` (dziś komórka `9OG3…`; szukaj węzła `CollectorRoutes`).
   Każdy z sześciu węzłów `1A`–`3B` ma `LevelInstanceSpawnerActivityContainer` z trasą i z listą labiryntów (1A i 2B: żadnego, 2A: tylko 2 i 3)
   oraz węzeł `Enemies` ze `StaticSpawnActivityContainer`: hydra to `BP_SnapStaticSpawner_Kebab`, 1 stała plus 2 z 6 miejsc albo 3 z 3 (1B, 2A).
-  Samych spawnerów w paczkach klienta nie ma (są tylko odwołania po nazwie), więc pozycji hydr ani rodzaju pozostałych maszyn nie znamy.
+  Samych spawnerów w paczkach klienta nie ma: `SubObjectsToCellRemapping` w `FrozenTrail_01_P` przypisuje 8 spawnerów hydr do komórki `C48L…`,
+  ale w surowym pliku tej komórki nazwy `Kebab` ani `SnapStatic` nie występują. Pozycji więc nie znamy. Z pozostałych maszyn 3 w każdej trasie
+  to małe naziemne (`BP_StaticSpawner_GroundSmall_NoRespawn`), reszta to `BP_SnapStaticSpawner_NoRespawn` bez rodzaju w nazwie.
+- **Sale z hydrami** (`HYDRA_IN` w `src/ui/places.ts`) są od graczy, nie z plików: koniec korytarza wejściowego i „ciemna sala pod laserami”
+  z kontenerem, szyną i zgniatarkami, co pasuje do magazynu. Źródła: allthings.how, iggm.com, gamer-guides.com (24.12.2026).
 - **Kolejność sal:** z drzwi `BP_InteractiveDoor_Walker_01` w poziomach tras. `bAllowTriggerFromSideA/B` mówi, z której strony się otwierają
   (A to strona +X drzwi), `bIsExitDoor` to wyjście do szybu, a drzwi bez flagi są zamknięte. Co jest po obu stronach, sprawdziło wypełnianie
   wokselowe brył: w 1A i 3A do ostatniej sali wchodzi się prawym skrzydłem, w 2B i 3B lewym, a przejście lasery–magazyn w 1A i 3B
@@ -336,3 +340,26 @@ python3 place_models.py            # albo z id, np. python3 place_models.py frig
   startu kamery „od środka” jest wpisane ręcznie w metrach: po zmianie poziomu w grze trzeba je obejrzeć. Nazwy pokoi są nasze.
 - **Uproszczenia:** przy ładunku kombajnu model pokazuje
   przekaźnik (`BP_CollectorTransmitterPanel`), a przy sondzie wersję rozbitą.
+
+## 10. Zanim napiszesz „tego nie ma w plikach”
+
+Kilka razy uznaliśmy, że czegoś nie ma, a było:
+
+| Co | Gdzie było | Czemu umknęło |
+|---|---|---|
+| Mnożnik obrażeń w słabe punkty i pancerz | `BP_Item_*` broni | szukaliśmy tylko przy przeciwniku |
+| Wymienne wnętrza cesarza (6 tras, 3 labirynty) | osobne poziomy `LI_Walker_*` | wzięliśmy tylko poziom główny |
+| Reguła losowania tras i liczba hydr | `ActivityArea_FrozenTrail`, węzeł `CollectorRoutes` | szukaliśmy we wnętrzu, a ona jest na mapie, która je wczytuje |
+| Sala z celami zamiast labiryntu (1A, 2B) | poziomy tras i lista labiryntów w węźle trasy | model pokazywał oba naraz i nikt nie sprawdził, czy to możliwe |
+| Dwa układy osłon przed laserami, ruch laserów | `BP_LaserBlocker` w trasach, krzywe `C_Collector_Laser_*` | bryły potraktowane jak nieruchome, trasy nieporównane ze sobą |
+| W których salach są hydry | poradniki graczy | po braku w plikach nie zajrzeliśmy nigdzie indziej |
+
+Lista kontrolna:
+
+1. **Kto tego używa?** Szukaj nie tylko w samym obiekcie, ale też w tym, co go wczytuje, losuje albo atakuje (mapa, `ActivityArea_*`, broń).
+2. **Rodzeństwo:** wypisz `list` całego katalogu i wszystkie numery albo litery w nazwach (`_01`, `_02`, `1A`…). Każdy plik użyty albo z powodem pominięcia.
+3. **Porównaj warianty** klasa po klasie: różnica w liczbie aktorów to zwykle coś, co gracz zauważy.
+4. **Kryptonim i nazwa:** szukaj obu (`Kebab` i `Hydra`), w `out/` i w surowym pliku (`raw`), z próbą kontrolną na nazwie, która na pewno tam jest.
+5. **Ruch i czas:** krzywe `C_*`, timeline'y i bytecode blueprintu, nie same bryły.
+6. **Gracze:** porównaj z wiki i poradnikami. To, co opisują, a czego u nas nie ma, jest na liście braków.
+7. **Zapis braku:** pisz „nie znalazłem w X i Y”, nie „nie ma”. „Nie ma” dopiero po punktach 1–4, z dowodem.
