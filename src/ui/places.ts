@@ -24,7 +24,9 @@ let xray = false;
 /** Wybrane warianty (cesarz): rodzaj → "route:1A". Zostają przy przejściu między miejscami. */
 const pick: Record<string, string> = {};
 /** Oglądane pomieszczenie (indeks w rooms, null: cały model) i czy kamera stoi w środku. */
-let room: number | null = null, inside = false;
+let room: number | null = null, inside = false, plan = false;
+/** Oglądany krok przy przyciskach. */
+let step: number | null = null;
 /** Ruch maszyn. W pokoju startuje sam, chyba że system prosi o ograniczenie ruchu; cały model rusza dopiero po kliknięciu. */
 const calm = (): boolean => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const motion = { beams: true, path: true, room: !calm(), all: false, rate: 1 };
@@ -194,7 +196,7 @@ function say(m: PlaceModel, time: number): string {
   const secs = `${dec(Math.floor((time % span(m)) * 10) / 10)} s`;
   if (!inLasers(m)) return secs;
   const { r, closing } = innerAt(m, time);
-  return `${secs} · ${t(closing ? "place.laser.in" : "place.laser.out", { r: dec(r) })}`;
+  return `${secs} · ${t(closing ? "place.laser.in" : "place.laser.out", { r: dec(r) })}${viewer?.cover.length ? ` · ${t("place.laser.cover", { n: viewer.blocked, all: m.lasers!.beams.length })}` : ""}`;
 }
 const playBtn = (): string => `${icon(runs() ? "pause" : "play", 14)}<span>${t(runs() ? "place.motion.pause" : "place.motion.play")}</span>`;
 /** Oś czasu. W sali laserów krzywa nad suwakiem to odległość promieni wewnętrznych od osi sali. */
@@ -213,7 +215,7 @@ function motionBox(m: PlaceModel, moving: number[]): string {
   return `<div class="pl-lz-h"><button class="btn sm" data-motion="play">${playBtn()}</button>
     <div class="seg" role="group" aria-label="${t("place.motion.rate")}">${RATES.map(r => `<button data-rate="${r}" aria-pressed="${motion.rate === r}">${r.toLocaleString(getLang())}×</button>`).join("")}</div>
     <ul class="chips">${lz ? box("beams", motion.beams, t("place.laser.beams")) : ""}${box("path", motion.path, t("place.motion.path"))}${moving.length ? box("mark", all, t("place.motion.mark")) : ""}</ul></div>
-    ${timeLine(m)}${lz ? `<p class="note">${t("place.laser.note")}</p>` : ""}
+    ${timeLine(m)}${lz ? `<ul class="pl-mv"><li>${t("place.laser.dmg")}</li><li>${t("place.laser.block")}</li></ul><p class="note">${t("place.laser.note")}</p>` : ""}
     ${moving.length ? `<ul class="pl-mv">${moving.map(i => { const k = m.parts[i].k; return `<li><b>${partName(k)}</b> ${t(`place.mv.${k}` as Key)}</li>`; }).join("")}</ul>` : ""}`;
 }
 /** Suwak, kreska i opis po zmianie czasu. */
@@ -223,10 +225,33 @@ function timeNow(m: PlaceModel, time: number): void {
   if (l) l.setAttribute("transform", `translate(${at / SPAN * 480} 0)`);
   if (s && s.textContent !== text) s.textContent = text;
 }
-type Look = "out" | "xray" | "top" | "inside";
+/** Części, które w danym kroku zostają pełne; reszta jest przezroczysta. */
+export const STEP_PARTS: Record<string, string[]> = { lift: ["button"], three: ["button", "shield"], pair: ["shield"], bridge: ["button"], ladder: ["button"], deck: ["shield"], doors: ["yellow"], inner: ["shield", "latch"], latch: ["latch"], drum: ["latch"] };
+/** Kroki przy przyciskach: pasek pod modelem i lista na stronie. */
+const people = (n: number): string => `<span class="pl-who" data-n="${n}">${t(n === 1 ? "place.step.one" : "place.step.many", { n })}</span>`;
+const stepText = (k: string): string => `<p>${rich(t(`place.step.${k}.do` as Key))}</p><p class="pl-opens"><b>${t("place.step.opens")}</b> ${rich(t(`place.step.${k}.opens` as Key))}</p>`;
+function stepBox(m: PlaceModel): string {
+  const l = m.steps!, s = step === null ? null : l[step], go = (d: number, ic: "prev" | "next"): string => { const to = step! + d; return `<button class="btn sm" data-step="${to}"${l[to] ? "" : " disabled"}>${t(`place.step.${ic}`)}</button>`; };
+  if (!s) return "";
+  return `<div class="pl-lz-h"><b>${step! + 1}/${l.length} ${t(`place.step.${s.k}` as Key)}</b>${people(s.who)}<span class="pl-step-b">${go(-1, "prev")}${go(1, "next")}<button class="btn sm ghost" data-step="">${t("place.step.close")}</button></span></div>${stepText(s.k)}`;
+}
+const stepList = (m: PlaceModel): string => `<section class="arc-atk" aria-labelledby="pl-steps"><h2 id="pl-steps">${t("place.steps")}</h2><p class="note">${t("place.steps.note")}</p><ol class="pl-steps pl-steplist" id="pl-steplist">${
+  m.steps!.map((s, i) => `<li><button class="pl-stepb" data-step="${i}" aria-pressed="${i === step}"><b>${t(`place.step.${s.k}` as Key)}</b>${people(s.who)}</button>${stepText(s.k)}</li>`).join("")}</ol></section>`;
+function goStep(p: Place, next: number | null): void {
+  const m = modelOf(p)!, box = $opt("#pl-step"), had = box?.contains(document.activeElement);
+  if (next !== null) { sel.clear(); if (room !== null) goTo(p, null, false); }
+  step = next;
+  if (box) { box.hidden = next === null; box.innerHTML = stepBox(m); }
+  each("#pl-steplist [data-step]", b => b.setAttribute("aria-pressed", String(Number(b.dataset.step) === step)));
+  mark(p);
+  viewer?.showStep(next === null ? null : m.steps![next]);
+  if (next === null) viewer?.reset();
+  if (had) (box!.querySelector<HTMLElement>("[data-step]:not([disabled])") ?? $opt("#arc-reset"))?.focus({ preventScroll: true });
+}
+type Look = "out" | "xray" | "top" | "plan" | "inside";
 /** Sposoby patrzenia. Zawsze te same: „przekrój” i „od środka” z całego modelu wchodzą do pierwszego pokoju. */
 const looks = (m: PlaceModel): [Look, boolean][] => [["out", room === null && !xray], ["xray", room === null && xray],
-  ...(m.rooms ? [["top", room !== null && !inside], ["inside", inside]] as [Look, boolean][] : [])];
+  ...(m.rooms ? [["top", room !== null && !inside && !plan], ["plan", plan], ["inside", inside]] as [Look, boolean][] : [])];
 const lookSeg = (m: PlaceModel): string => looks(m).map(([k, on]) => `<button data-look="${k}" aria-pressed="${on}">${t(`place.look.${k}`)}</button>`).join("");
 const pct = (k: keyof Cam): string => `${Math.round(cam[k] * 100)}%`;
 const camSet = (m: PlaceModel): string => `<details class="pl-cam"><summary>${t("place.cam")}${icon("chevron", 12)}</summary><div>${
@@ -236,7 +261,7 @@ const hint = (big = true): string => t(inside ? "place.hint.inside" : room !== n
 function modelView(p: Place): string {
   const m = modelOf(p);
   if (!m) return "";
-  sel = new Set(); lit = new Set(); xray = inside = false; room = null;
+  sel = new Set(); lit = new Set(); xray = inside = plan = false; room = step = null;
   const [w, , d] = m.model.size.map(s => s / 100), size = Math.max(w, d), ms = marks(m), look = m.parts.length > 2;
   return `<div class="pl-view${m.rooms ? " has-rooms" : ""}">
     <div class="pl-frame">
@@ -247,6 +272,7 @@ function modelView(p: Place): string {
       </div>` : ""}
       ${stageHtml()}
       ${m.movers ? `<section class="pl-lz" id="pl-motion" aria-label="${t("place.motion")}" hidden></section>` : ""}
+      ${m.steps ? `<section class="pl-lz" id="pl-step" aria-label="${t("place.steps")}" aria-live="polite" hidden></section>` : ""}
       <div class="pl-foot"><p class="note" id="pl-hint">${hint(m.parts.some(x => x.at))}</p><button class="btn sm ghost" id="arc-reset">${t("arc.reset")}</button></div>
       ${camSet(m)}
     </div>
@@ -272,7 +298,7 @@ function mark(p: Place): void {
   const m = modelOf(p)!, here = room === null ? null : viewer?.here;
   const there = (i: number): boolean => countOf(m, i) > 0 && (!here || here.has(i));
   lit = new Set([...sel].filter(there)); // zaznaczenie zostaje, gdy pokój go nie ma: wróci w następnym
-  viewer?.focus(lit.size ? lit : xray && room === null ? new Set(m.parts.map((_, i) => i).slice(1)) : null);
+  viewer?.focus(lit.size ? lit : step !== null && room === null ? new Set(m.parts.flatMap((x, i) => STEP_PARTS[m.steps![step!].k].includes(x.k) ? [i] : [])) : xray && room === null ? new Set(m.parts.map((_, i) => i).slice(1)) : null);
   each("[data-part]", b => {
     const i = Number(b.dataset.part);
     b.innerHTML = chip(m, i);
@@ -313,6 +339,7 @@ function markMotion(m: PlaceModel): void {
   box.hidden = !on;
   if (on) box.innerHTML = motionBox(m, moving);
   if (d) box.querySelector<HTMLElement>(d.rate ? `[data-rate="${d.rate}"]` : `[data-motion="${d.motion}"]`)?.focus({ preventScroll: true });
+  if (viewer && m.lasers?.cover && m.routes) viewer.cover = m.lasers.cover[m.routes[routeKey(m)].cover - 1];
   if (viewer) viewer.onTime = on ? time => timeNow(m, time) : null;
   viewer?.showMotion(on ? { lasers: inLasers(m), beams: motion.beams, path: motion.path, move: runs(), rate: motion.rate } : null);
 }
@@ -334,7 +361,8 @@ function markRoom(p: Place): void {
 function goTo(p: Place, next: number | null, within: boolean): void {
   room = next;
   inside = within && next !== null;
-  viewer?.enterRoom(room === null ? null : modelOf(p)!.rooms![room], inside);
+  if (inside || room === null) plan = false;
+  viewer?.enterRoom(room === null ? null : modelOf(p)!.rooms![room], inside, plan);
   if (room !== null && !inside) viewer?.cut(startCut(modelOf(p)!));
   mark(p);
   markRoom(p);
@@ -383,6 +411,12 @@ function bindModel(p: Place): void {
     };
   }
   if (rs) rs.onchange = () => to(rs.value);
+  for (const box of [$opt("#pl-step"), $opt("#pl-steplist")]) if (box) box.onclick = e => {
+    const b = (e.target as HTMLElement).closest<HTMLElement>("[data-step]");
+    if (!b) return;
+    goStep(p, b.dataset.step ? Number(b.dataset.step) : null);
+    if (box.id === "pl-steplist") $opt(".pl-frame")?.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" });
+  };
   const seg = $opt("#pl-seg");
   if (seg) seg.onclick = e => {
     const k = (e.target as HTMLElement).closest<HTMLElement>("[data-look]")?.dataset.look as Look | undefined;
@@ -392,7 +426,8 @@ function bindModel(p: Place): void {
       if (room !== null) goTo(p, null, false); else { mark(p); markRoom(p); }
       return;
     }
-    if (room !== null && (k === "inside") === inside) return;
+    if (looks(m).some(([x, on]) => x === k && on)) return;
+    plan = k === "plan";
     goTo(p, room ?? 0, k === "inside");
     if (inside) viewer?.canvas.focus({ preventScroll: true });
   };
@@ -418,8 +453,8 @@ function bindModel(p: Place): void {
   });
   if (r) r.onclick = () => viewer?.reset();
   void showModel({ file: `place-${p.id}`, name: p.name[getLang()], model: m.model, tones: m.parts.map(y => TONE[y.k]), dots: m.parts.map(y => y.at), movers: m.movers, ready: () => { if (viewer) { viewer.walls = new Set(m.parts.flatMap((y, i) => y.k === "inside" || y.k === "final" ? [i] : [])); viewer.pins = new Set(m.parts.flatMap((y, i) => FOES.includes(y.k) ? [i] : [])); } applyVars(p); if (m.lasers) void viewer?.loadLasers(m.lasers, `place-${p.id}-lasers`); if (room !== null) goTo(p, room, inside); },
-    off: [".pl-view button", ".pl-view select"] },
-    { hover, inside: on => { inside = on; if (!on) viewer?.cut(startCut(m)); markRoom(p); },
+    off: [".pl-view button", ".pl-view select", ".pl-stepb"] },
+    { hover, inside: on => { inside = on; plan = false; if (!on) viewer?.cut(startCut(m)); markRoom(p); },
       // klik w część na modelu wyróżnia tylko ją, drugi klik albo klik w tło pokazuje wszystko
       pick: i => { sel = i && ms.includes(i) && !(lit.size === 1 && lit.has(i)) ? new Set([i]) : new Set(); mark(p); } });
 }
@@ -435,7 +470,7 @@ export function renderPlace(): string {
       <p class="pl-lead">${rich(t(`place.${p.id}.lead` as Key))}</p>
       ${modelView(p)}
       <div class="arc-cols pl-cols">
-        <div class="arc-data">${points(p.id, "how", "ol")}${points(p.id, "danger", "ul")}</div>
+        <div class="arc-data">${modelOf(p)?.steps ? stepList(modelOf(p)!) : points(p.id, "how", "ol")}${points(p.id, "danger", "ul")}</div>
         <div class="arc-data">${lootList(info?.loot || [])}${targets(p)}${defenders(p)}</div>
       </div>
       <div>${help("places", t("place.line", { v: esc(data.version) }), t("place.how.note"))}

@@ -1,4 +1,4 @@
-import { curveAt, seek, slideAt, SPAN } from "../src/ui/lasers";
+import { curveAt, hitBox, seek, slideAt, SPAN } from "../src/ui/lasers";
 import { describe, expect, it } from "vitest";
 import { buildIndex } from "../src/data/index";
 import type { Data, Enemies, PlaceModel, Places } from "../src/data/types";
@@ -9,12 +9,15 @@ import rawData from "../data.json";
 import rawEnemies from "../enemies.json";
 import rawPlaces from "../places.json";
 import rawModels from "../place-models.json";
-import { TONE, chosen, countOf, marks, roomOrder, slots, foes } from "../src/ui/places";
+import { STEP_PARTS, TONE, chosen, countOf, marks, roomOrder, slots, foes } from "../src/ui/places";
 
 const { places, maps } = rawPlaces as unknown as Places;
 const idx = buildIndex(rawData as unknown as Data);
 const arcs = new Set((rawEnemies as unknown as Enemies).enemies.map(e => e.id));
 const get = (id: string) => places.find(p => p.id === id)!;
+
+/** Miejsca z krokami przy przyciskach nie mają osobnego opisu „how”. */
+const stepsOf = (id: string) => (rawModels as unknown as PlaceModel[]).find(x => x.id === id)?.steps;
 
 describe("places", () => {
   it("takes the Frigate's cores and waves from the game files", () => {
@@ -27,7 +30,7 @@ describe("places", () => {
     for (const p of places) {
       for (const id of [...(p.guards || []), ...(p.waves || []).flatMap(w => w.groups.flat().map(k => k[0]))]) expect(arcs, p.id).toContain(id);
       for (const m of p.maps) expect(maps, p.id).toHaveProperty(m);
-      for (const k of [...["lead", "how", "danger"].map(x => `place.${p.id}.${x}`), ...(p.targets || []).map(x => `place.t.${x.k}`), ...(p.waves || []).map(w => `place.wave.${w.k}`)]) expect(en).toHaveProperty([k]);
+      for (const k of [...["lead", ...(stepsOf(p.id) ? [] : ["how"]), "danger"].map(x => `place.${p.id}.${x}`), ...(p.targets || []).map(x => `place.t.${x.k}`), ...(p.waves || []).map(w => `place.wave.${w.k}`)]) expect(en).toHaveProperty([k]);
     }
   });
   it("has the same places in data.json, each with loot", () => {
@@ -36,8 +39,8 @@ describe("places", () => {
     for (const p of d) expect(p.loot.length, p.id).toBeGreaterThan(0);
   });
   it("links every [[target]] in the texts, with the same number of steps in both languages", () => {
-    for (const p of places) for (const k of ["lead", "how", "danger"]) {
-      const key = `place.${p.id}.${k}` as keyof typeof en, texts = [en[key], pl[key]] as string[];
+    for (const p of places) for (const k of ["lead", ...(stepsOf(p.id)?.flatMap(s => [`step.${s.k}.do`, `step.${s.k}.opens`]) ?? ["how"]), "danger"]) {
+      const key = (k.startsWith("step.") ? `place.${k}` : `place.${p.id}.${k}`) as keyof typeof en, texts = [en[key], pl[key]] as string[];
       expect(texts[0].split("\n").length, key).toBe(texts[1].split("\n").length);
       for (const s of texts) for (const [, kind, id] of s.matchAll(/\[\[(?:(arc|place):)?([^\]|]+)(?:\|[^\]]+)?\]\]/g))
         expect(kind === "arc" ? arcs.has(id) : kind === "place" ? !!get(id) : idx.SLUG.get(slug(id)) === id, `${key}: ${id}`).toBe(true);
@@ -131,5 +134,26 @@ describe("places", () => {
     const keys: [number, number][] = [[0, 0], [1, 0], [7, 1], [8, 1], [14, 0], [15, 0]];
     expect([0, .5, 1, 4, 7, 7.5, 11, 14.5, 15, 19].map(x => curveAt(x, keys))).toEqual([0, 0, 0, .5, 1, 1, .5, 0, 0, .5]);
     expect(seek(130, 5, 60)).toBe(125);
+  });
+  it("knows which laser hits cover", () => {
+    const box = [0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 1];
+    expect(hitBox([-10, 0, 0], [10, 0, 0], box)).toBe(.5);
+    expect(hitBox([-10, 0, 0], [30, 0, 0], box)).toBe(.25);
+    expect(hitBox([-10, 1.5, 0], [10, 1.5, 0], box)).toBeNull();
+    expect(hitBox([3, 0, 0], [10, 0, 0], box)).toBeNull(); // osłona za końcem promienia
+    const c = Math.SQRT1_2; // obrócona o 45°
+    expect(hitBox([-10, 1.2, 0], [10, 1.2, 0], [0, 0, 0, 2 * c, 2 * c, 0, -c, c, 0, 0, 0, 1])).not.toBeNull();
+    const m = (rawModels as unknown as PlaceModel[]).find(x => x.id === "emperor")!;
+    expect(new Set(Object.values(m.routes!).map(r => r.cover))).toEqual(new Set([1, 2]));
+    expect(m.lasers!.cover!.map(x => x.length)).toEqual([21, 24]);
+  });
+  it("walks through the frigate's buttons", () => {
+    const m = (rawModels as unknown as PlaceModel[]).find(x => x.id === "frigate")!;
+    expect(m.steps!.map(s => [s.k, s.who])).toEqual([["lift", 2], ["three", 3], ["pair", 1], ["bridge", 2], ["ladder", 1], ["deck", 1], ["doors", 1], ["inner", 1], ["latch", 2], ["drum", 2]]);
+    for (const s of m.steps!) {
+      expect(STEP_PARTS[s.k].every(k => m.parts.some(x => x.k === k)), s.k).toBe(true);
+      for (const l of [en, pl]) for (const k of ["", ".do", ".opens"]) expect(l).toHaveProperty([`place.step.${s.k}${k}`]);
+      for (const v of [...s.at, ...s.to]) v.forEach((x, i) => { expect(x).toBeGreaterThanOrEqual(0); expect(x).toBeLessThanOrEqual(m.model.size[i] / m.model.cm * 65535 + 1); });
+    }
   });
 });

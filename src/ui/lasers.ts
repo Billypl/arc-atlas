@@ -11,3 +11,16 @@ export function curveAt(t: number, keys: [number, number][]): number {
 export const slideAt = (t: number, [a, out, back]: number[]): number => curveAt(t, [[a, 0], [out, 1], [back, 0]]);
 /** Wybrana chwila na osi → czas, bez przeskoku ruchu do innego okna. */
 export const seek = (now: number, at: number, span = SPAN): number => Math.floor(now / span) * span + Math.min(at, span - .001);
+/** Osłona [środek, trzy połówki boków] na drodze odcinka a–b: ułamek drogi do środka przeciętego kawałka albo null. */
+export function hitBox(a: number[], b: number[], box: number[]): number | null {
+  let from = 0, to = 1;
+  for (let i = 3; i < 12; i += 3) {
+    const ax = box.slice(i, i + 3), len2 = ax[0] ** 2 + ax[1] ** 2 + ax[2] ** 2, on = (p: number[]): number => ax.reduce((s, x, k) => s + x * (p[k] - box[k]), 0) / len2;
+    const p = on(a), d = on(b) - p;
+    if (Math.abs(d) < 1e-9) { if (Math.abs(p) > 1) return null; continue; }
+    const u = (-1 - p) / d, v = (1 - p) / d;
+    from = Math.max(from, Math.min(u, v)); to = Math.min(to, Math.max(u, v));
+    if (from > to) return null;
+  }
+  return (from + to) / 2;
+}

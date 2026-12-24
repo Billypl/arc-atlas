@@ -229,6 +229,7 @@ export interface PlaceModel {
   rooms?: Room[];
   /** Zasady tras ("route:1A"): labirynty do wylosowania, układ osłon przed laserami, pokoje od szybu do ostatniej sali. */
   routes?: Record<string, { mazes: string[]; cover: number; path: string[] }>;
+  steps?: Step[];
   /** Ruchome zespoły; grupa geometrii wskazuje swój czwartą liczbą. */
   movers?: Mover[];
   /** Stałe maszyny: rodzaj, pokój, skład jednej grupy [id przeciwnika, od, do] i w której trasie ile grup z ilu miejsc. */
@@ -239,7 +240,11 @@ export interface PlaceModel {
 export type Mover = { spin: number; at: number[]; axis: number[] } | { slide: number[]; keys: [number, number][] };
 /** Lasery (models/place-<id>-lasers.bin): groups to obudowy zespołów, beams to [zespół, początek, koniec], w jednostkach modelu.
  *  Zespół albo się obraca (spin: sekundy na obrót), albo wysuwa i wraca (keys: start, koniec wysuwania, koniec powrotu w s). */
-export interface Lasers extends ModelChunk { room: string; movers: ({ spin: number; at: number[]; axis: number[] } | { slide: number[]; keys: number[] })[]; beams: [number, number[], number[]][] }
+export interface Lasers extends ModelChunk { room: string; movers: ({ spin: number; at: number[]; axis: number[] } | { slide: number[]; keys: number[] })[]; beams: [number, number[], number[]][];
+  /** Osłony w obu układach (ROUTES.cover): środek i trzy połówki boków bryły, która zatrzymuje promień. */
+  cover?: number[][][] }
+/** Krok przy przyciskach: ile osób, gdzie stoją i co się odblokowuje. */
+export interface Step { k: string; who: number; at: number[][]; to: number[][] }
 /** Pomieszczenie (place.room.*) w jednostkach modelu: pudełko [min, max], oko i cel wzroku w widoku od środka. */
 export interface Room { k: string; box: number[]; eye: number[]; look: number[] }
 export interface Enemy {

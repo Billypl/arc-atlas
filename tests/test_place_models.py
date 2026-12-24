@@ -73,6 +73,11 @@ class PlaceModels(unittest.TestCase):
             self.assertEqual(z, up)
             self.assertEqual(pm.det([*x, 0, *y, 0, *z, 0]), 1)  # bez odbicia lustrzanego
 
+    def test_rotation_is_unreals(self):
+        for r, want in (({"Yaw": 90}, [[0, 1, 0], [-1, 0, 0], [0, 0, 1]]), ({"Pitch": 90}, [[0, 0, 1], [0, 1, 0], [-1, 0, 0]]), ({"Roll": 90}, [[1, 0, 0], [0, 0, -1], [0, 1, 0]])):
+            for got, w in zip(sum(pm.rotation(r), []), sum(want, [])):
+                self.assertAlmostEqual(got, w)
+
     def test_emperor_spawns(self):
         rows = json.loads((Path(pm.__file__).parent / pm.SPAWNS["emperor"][0]).read_text())
         self.assertEqual(len({r["id"] for r in rows}), 20)

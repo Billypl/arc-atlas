@@ -8,8 +8,8 @@
 // w domku dla lalek. „Od środka” kamera stoi w pokoju: przeciąganie rozgląda, klik przenosi w to miejsce.
 import { AmbientLight, Box3, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide, Fog, FrontSide, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, PerspectiveCamera, Plane, Points, PointsMaterial, Raycaster, Scene, Vector2, Vector3, WebGLRenderer, type Intersection } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { curveAt, slideAt } from "./lasers";
-import type { Lasers, Model3D, ModelChunk, Mover, Room } from "../data/types";
+import { curveAt, hitBox, slideAt } from "./lasers";
+import type { Lasers, Model3D, ModelChunk, Mover, Room, Step } from "../data/types";
 import { cam } from "../state/options";
 
 export type Tone = "weak" | "crit" | "armor" | "body" | "loot" | "use";
@@ -26,6 +26,13 @@ const MOVES: Record<string, [number, number, number]> = {
 
 /** Ruch maszyn: tempo, tor, a w sali laserów (lasers) także promienie. */
 export interface MotionView { lasers: boolean; beams: boolean; path: boolean; move: boolean; rate: number }
+const dotMat = (size: number): PointsMaterial => {
+  const m = new PointsMaterial({ size, sizeAttenuation: false, depthTest: false, transparent: true, fog: false });
+  m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif (length(gl_PointCoord - .5) > .5) discard;"); };
+  return m;
+};
+const dotsAt = (at: Vector3[], size: number): Points<BufferGeometry, PointsMaterial> => new Points(new BufferGeometry().setFromPoints(at), dotMat(size));
+
 export class Viewer {
   private renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
   private scene = new Scene();
@@ -36,7 +43,13 @@ export class Viewer {
   private meshes: Mesh<BufferGeometry, MeshLambertMaterial>[] = [];
   private dots: Points<BufferGeometry, PointsMaterial>[] = [];
   private big = false;
-  private lasers: { movers: { m: Lasers["movers"][number]; g: Group; pivot: Vector3 }[]; beams: Mesh[]; paths: Mesh[]; rig: MeshLambertMaterial; beam: MeshBasicMaterial; path: MeshBasicMaterial } | null = null;
+  private lasers: { movers: { m: Lasers["movers"][number]; g: Group; pivot: Vector3 }[]; beams: Mesh[]; paths: Mesh[]; rig: MeshLambertMaterial; beam: MeshBasicMaterial; dim: MeshBasicMaterial; path: MeshBasicMaterial; hits: Points<BufferGeometry, PointsMaterial> } | null = null;
+  /** Osłony w oglądanej trasie (Lasers.cover) i ile promieni teraz w nie trafia. */
+  cover: number[][] = [];
+  blocked = 0;
+  /** Pokazywany krok (przyciski i to, co otwierają). */
+  private step3d = new Group();
+  private plan = false;
   private motion: MotionView | null = null;
   time = 0;
   /** Ruchome zespoły modelu (place-models.json); ustawić przed load(). */
@@ -228,8 +241,7 @@ export class Viewer {
       if (!at) return;
       const g = new BufferGeometry();
       g.setAttribute("position", new BufferAttribute(new Float32Array(at.flat().map(v => v / 65535)), 3));
-      const p = new Points(g, new PointsMaterial({ size: 10, sizeAttenuation: false, depthTest: false, transparent: true, fog: false }));
-      p.material.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif (length(gl_PointCoord - .5) > .5) discard;"); };
+      const p = new Points(g, dotMat(10));
       p.position.copy(this.origin);
       p.renderOrder = 3;
       p.userData = { part, layer };
@@ -260,7 +272,7 @@ export class Viewer {
     if (turn !== this.loading) return;
     const at = (v: number[]) => new Vector3(v[0], v[1], v[2]).divideScalar(65535).add(this.origin);
     const pos = new BufferAttribute(new Uint16Array(buf, 0, l.v * 3), 3, true), idx = new Uint16Array(buf, l.v * 6);
-    const rig = new MeshLambertMaterial({ flatShading: true, side: DoubleSide }), beam = new MeshBasicMaterial({ fog: false });
+    const rig = new MeshLambertMaterial({ flatShading: true, side: DoubleSide }), beam = new MeshBasicMaterial({ fog: false }), dim = new MeshBasicMaterial({ fog: false, transparent: true, opacity: .16, depthWrite: false });
     const path = new MeshBasicMaterial({ transparent: true, opacity: .13, side: DoubleSide, depthWrite: false, fog: false });
     const movers = l.movers.map((m, i) => {
       const g = new Group(), pivot = "spin" in m ? at(m.at) : new Vector3();
@@ -297,8 +309,9 @@ export class Viewer {
       }
     }
     for (const o of paths) o.renderOrder = 4;
-    this.model.add(...movers.map(x => x.g), ...paths);
-    this.lasers = { movers, beams, paths, rig, beam, path };
+    const hits = dotsAt([], 9);
+    this.model.add(...movers.map(x => x.g), ...paths, hits);
+    this.lasers = { movers, beams, paths, rig, beam, dim, path, hits };
     this.clip();
     this.paint();
     this.showMotion(this.motion);
@@ -342,7 +355,51 @@ export class Viewer {
       if ("spin" in m) g.quaternion.setFromAxisAngle(vec(m.axis), -this.time / m.spin * Math.PI * 2);
       else g.position.copy(vec(m.slide)).multiplyScalar(slideAt(this.time, m.keys) / 65535);
     }
+    this.block();
     if (this.motion) this.onTime?.(this.time);
+  }
+
+  /** Które promienie trafiają teraz w osłonę: te bledną, a w miejscu trafienia jest kropka. */
+  private block(): void {
+    const l = this.lasers;
+    if (!l) return;
+    l.hits.visible = !!this.motion?.lasers && this.motion.beams;
+    if (!l.hits.visible) return;
+    const at: Vector3[] = [], end = (o: Mesh, y: number): Vector3 => new Vector3(0, y, 0).applyMatrix4(o.matrixWorld);
+    this.model.updateMatrixWorld(true);
+    this.blocked = 0;
+    for (const o of l.beams) {
+      const half = (o.geometry as CylinderGeometry).parameters.height / 2, a = end(o, -half), b = end(o, half);
+      const own = (v: Vector3): number[] => v.clone().sub(this.origin).multiplyScalar(65535).toArray(), p = own(a), q = own(b);
+      const cut = this.cover.map(c => hitBox(p, q, c)).filter(k => k !== null);
+      o.material = cut.length ? l.dim : l.beam;
+      if (cut.length) this.blocked++;
+      for (const k of cut) at.push(a.clone().lerp(b, k));
+    }
+    l.hits.geometry.dispose();
+    l.hits.geometry = new BufferGeometry().setFromPoints(at);
+  }
+
+  /** Krok: kropki w miejscach, gdzie się stoi, linie do tego, co się odblokowuje, i dojazd kamery. null: koniec. */
+  showStep(s: Step | null): void {
+    for (const o of this.step3d.children as (Mesh | Points)[]) { o.geometry.dispose(); (o.material as MeshBasicMaterial).dispose(); }
+    this.step3d.clear();
+    if (!s) { this.paint(); return; }
+    const own = (v: number[]): Vector3 => new Vector3(...v as [number, number, number]).divideScalar(65535).add(this.origin), at = s.at.map(own), to = s.to.map(own);
+    const near = (v: Vector3, l: Vector3[]): Vector3 => l.reduce((a, b) => v.distanceTo(b) < v.distanceTo(a) ? b : a);
+    const pairs = at.length >= to.length ? at.map(a => [a, near(a, to)]) : to.map(b => [near(b, at), b]), r = .12 * this.metre;
+    for (const [a, b] of pairs) {
+      const d = b.clone().sub(a), o = new Mesh(new CylinderGeometry(r, r, d.length(), 6), new MeshBasicMaterial({ transparent: true, opacity: .55, depthTest: false, fog: false }));
+      o.position.copy(a).addScaledVector(d, .5);
+      o.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), d.normalize());
+      o.userData.tone = "use"; o.renderOrder = 3;
+      this.step3d.add(o);
+    }
+    for (const [l, tone, size] of [[to, "use", 13], [at, "weak", 16]] as const) { const o = dotsAt(l, size); o.userData.tone = tone; o.renderOrder = 5; this.step3d.add(o); }
+    this.model.add(this.step3d);
+    this.paint();
+    const box = new Box3().setFromPoints([...at, ...to]).expandByScalar(6 * this.metre), mid = box.getCenter(new Vector3());
+    this.glide(mid.clone().addScaledVector(ABOVE, this.fitBox(box)), mid);
   }
 
   private live(o: Mesh | Points): boolean { return !o.userData.layer || this.on.has(o.userData.layer as string); }
@@ -352,10 +409,20 @@ export class Viewer {
 
   reset(): void {
     this.moving++;
+    // z góry obraca się tylko plan, bez przechylania
+    this.controls.maxPolarAngle = this.plan ? .001 : Math.PI;
     if (this.within && this.room) { this.aim(this.room.eye, this.room.look); return; }
     const box = this.room?.full;
     if (box) {
       box.getCenter(this.controls.target);
+      if (this.plan) { // dłuższy bok sali wzdłuż dłuższego boku obrazu; mały kąt kamery, żeby ściany się nie kładły
+        const { x, y, z } = box.getSize(new Vector3()), ty = Math.tan(this.camera.fov * Math.PI / 360), tx = ty * this.camera.aspect;
+        const far = (w: number, h: number): number => Math.max(w / 2 / tx, h / 2 / ty) * 1.08 + y / 2, flat = far(x, z) <= far(z, x);
+        this.camera.position.set(flat ? 0 : .001, 1, flat ? .001 : 0).normalize().multiplyScalar(Math.min(far(x, z), far(z, x))).add(this.controls.target);
+        this.controls.update();
+        this.draw();
+        return;
+      }
       this.camera.position.copy(ABOVE).multiplyScalar(this.fitBox(box)).add(this.controls.target);
     } else {
       this.controls.target.set(0, 0, 0);
@@ -366,7 +433,9 @@ export class Viewer {
   }
 
   /** Pokazuje sam pokój (null: cały model), z góry albo od środka. */
-  enterRoom(r: Room | null, within: boolean): void {
+  /** plan: widok prosto z góry. */
+  enterRoom(r: Room | null, within: boolean, plan = false): void {
+    this.plan = plan && !!r && !within;
     const at = (v: number[], i = 0) => new Vector3(v[i], v[i + 1], v[i + 2]).divideScalar(65535).add(this.origin);
     this.room = r && { box: new Box3(at(r.box), at(r.box, 3)), full: new Box3(at(r.box), at(r.box, 3)), eye: at(r.eye), look: at(r.look) };
     this.mode(within && !!r);
@@ -418,7 +487,7 @@ export class Viewer {
     this.within = within;
     this.keys.clear();
     this.controls.enabled = !within;
-    this.camera.fov = within ? 65 : 32;
+    this.camera.fov = within ? 65 : this.plan ? 10 : 32;
     this.camera.updateProjectionMatrix();
     this.canvas.style.touchAction = within ? "none" : "pan-y";
     this.clip();
@@ -538,13 +607,13 @@ export class Viewer {
       // przy prześwietleniu pełne części rysują się po duchach (stąd też „transparent”), żeby kadłub ich nie rozmywał
       const xray = !!this.shown;
       if (m.material.transparent !== xray) { m.material.transparent = xray; m.material.needsUpdate = true; }
-      m.material.opacity = ghost ? (this.room ? .12 : this.big ? .035 : .06) : 1;
+      m.material.opacity = ghost ? (this.room ? .12 : this.step3d.children.length ? .09 : this.big ? .035 : .06) : 1;
       m.material.depthWrite = !ghost;
       m.renderOrder = ghost ? 1 : 2;
     }
     if (this.lasers) {
       const { rig, beam, path } = this.lasers, ghost = !!this.shown;
-      rig.color.copy(tone.body); beam.color.copy(tone.crit); path.color.copy(tone.crit);
+      rig.color.copy(tone.body); beam.color.copy(tone.crit); this.lasers.dim.color.copy(tone.crit); this.lasers.hits.material.color.copy(ink); path.color.copy(tone.crit);
       path.opacity = this.within ? .05 : .13; // od środka tor otacza kamerę z każdej strony
       rig.side = this.room ? FrontSide : DoubleSide;
       rig.transparent = ghost; rig.opacity = ghost ? .12 : 1; rig.depthWrite = !ghost;
@@ -552,10 +621,11 @@ export class Viewer {
     }
     for (const p of this.dots) {
       const part = p.userData.part as number;
-      p.visible = this.live(p) && (part === this.hot || !!this.shown?.has(part) || !!this.room && !this.within && !this.shown && this.pins.has(part));
+      p.visible = this.live(p) && !this.step3d.children.length && (part === this.hot || !!this.shown?.has(part) || !!this.room && !this.within && !this.shown && this.pins.has(part));
       p.material.color.copy(tone[this.tones[part]]);
       if (part === this.hot) p.material.color.lerp(ink, .45);
     }
+    for (const o of this.step3d.children as Mesh<BufferGeometry, MeshBasicMaterial>[]) o.material.color.copy(tone[o.userData.tone as Tone]);
     for (const o of this.tracks) o.material.color.copy(tone[this.tones[o.userData.part as number]]);
     this.showTracks();
     this.draw();
@@ -582,11 +652,12 @@ export class Viewer {
     for (const p of this.dots) { p.geometry.dispose(); p.material.dispose(); }
     if (this.lasers) {
       for (const o of [...this.lasers.movers.flatMap(x => x.g.children as Mesh[]), ...this.lasers.paths]) o.geometry.dispose();
-      this.lasers.rig.dispose(); this.lasers.beam.dispose(); this.lasers.path.dispose();
+      this.lasers.rig.dispose(); this.lasers.beam.dispose(); this.lasers.dim.dispose(); this.lasers.path.dispose(); this.lasers.hits.geometry.dispose(); this.lasers.hits.material.dispose();
       this.lasers = null;
     }
     for (const o of this.tracks) { o.geometry.dispose(); o.material.dispose(); }
-    this.motion = null; this.time = 0;
+    this.motion = null; this.time = 0; this.plan = false; this.cover = [];
+    this.showStep(null);
     this.meshes = []; this.dots = []; this.tracks = []; this.model.clear(); this.layers.clear();
     this.on = new Set(); this.shown = null; this.hot = null;
     this.room = null; this.moving++;
@@ -608,6 +679,7 @@ export class Viewer {
       const f = this.scene.fog as Fog, size = this.room.box.getSize(new Vector3()).length();
       f.near = this.within ? 0 : d - size * .4;
       f.far = this.within ? size : d + size * .75;
+      if (this.plan) { const h = this.room.full.max.y - this.room.full.min.y; f.near = d - h / 2; f.far = d + h * .8; } // z góry jasne są szczyty, ciemna podłoga
     }
     c.near = this.within ? .1 * this.metre : Math.min(.01, Math.max(d * .03, .3 * this.metre));
     c.far = this.within ? 3 : 100;

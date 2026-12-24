@@ -314,6 +314,16 @@ python3 places.py
   zastawia ściana ładunków. Wynik to `path` w `ROUTES` (`place_models.py`); po zmianie poziomów trzeba go sprawdzić od nowa.
 - **Lasery:** `BP_Collector_Laser_01` (12 promieni na pierścieniu) i `_02` (12 pojedynczych). Ruch jest w krzywych `C_Collector_Laser_02` (obrót 360°/25 s)
   i `C_Collector_Laser_01` (5,8 m w 3 s, powrót do 8 s), numery są zamienione. Osłony to `BP_LaserBlocker`: jeden układ w 1A/1B/2A, drugi w 2B/3A/3B.
+  Obrażenia: `DamagePerBeam` 5 na promień i `GE_Burning` (1,125 co 0,1 s przez 1,5 s, bez kumulacji). Klasa AS `AWalkerLaser` ma
+  `IsBeamBlockedBeforeTarget_Server` i `IsLaserBlockerHit`, więc promień zatrzymany przez `BlockerBox` nie rani tego, co za nim. Wartości domyślnych
+  `bBeamEmitterAtPositiveAxisEnd` i `bOnlyDesignatedBlockersClip` nie odczytamy (StaticJIT): nie wiemy, od którego końca świeci promień ani czy
+  zatrzymują go też zwykłe ściany.
+- **Kroki na fregacie** (`STEPS`): sieć to `PowerOutSoftConnections` w `LI_FrigateBlockout_Packed`. Do przekaźnika `BP_FrigateHatchRelay` (6 par klap)
+  dochodzi 6 wejść: `BP_Frigate_BreachableCore` (4 rdzenie po trzech przyciskach) i 5 grup z górnego pokładu (12 rdzeni). Przekaźnik otwiera
+  `BP_FrigateHull_Gate_02`, a ta zasila zatrzaski. Dwa pozostałe rdzenie atrium otwierają `BP_Frigate_CargoGate_01`, która zasila bębny
+  (`BP_Frigate_CargoRatchet`). Każdy zatrzask zasila też jedna para rdzeni z wnętrza. Wcześniejsze „ładownia po 18 rdzeniach” było błędne.
+  Liczba osób: winda ma `MoveRequiredActiveCount` 2, rdzeń 3 skoordynowane interakcje. Zatrzaski i bębny mają po 2 interakcje (A i B), a pomost
+  przycisk wysunięcia i blokady: „2 osoby” to stąd wniosek, nie pole w pliku. Poradniki mówią o co najmniej dwóch osobach przy zrzucie.
 - **Sala z celami:**
   W trasach 1A i 2B `BP_CoolingApparatusPlatform_01` losuje 4 z 35 `BP_SignalWeakPoint` (grupy 3, 9, 9 i 14, po jednym z grupy). Niestabilny pojemnik: `GE_WalkerPayload_Explosive` (60 obrażeń, 3 m).
 - **Czego nie ma:** HP żółtych celów kombajnu i słabych punktów w cesarzu (wartość domyślna z AngelScriptu) oraz zawartości pojemników.

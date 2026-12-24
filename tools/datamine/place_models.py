@@ -109,6 +109,24 @@ ROUTES = {"emperor": {
 # Lasery: id → (scena, pokój). Ruch z C_Collector_Laser_02 (zewnętrzne: 360° w 25 s) i C_Collector_Laser_01 (wewnętrzne: 5,8 m w 3 s, powrót do 8 s).
 LASERS = {"emperor": ("LI_Walker_01_Int_04", "lasers")}
 SPIN, SLIDE, SLIDE_AT = 25, 580, [0, 3, 8]
+WALKER_LI = "PioneerGame/Content/Pioneer/Environment/POI/FrozenTrail/Walker_01"
+# Kroki na fregacie: (krok, osoby, miejsca, co odblokowują). Miejsce to nazwa aktora z poziomu albo punkt w cm.
+# Kolejność i połączenia z PowerOutSoftConnections, RequiredWeakPoints i SoftLatchActors; opis w EXTRACTING.md §8.
+FRIGATE_LI = "PioneerGame/Content/Pioneer/Interactables/Frigate/LI_FrigateBlockout_Packed"
+_core, _btn, _latch = "BP_FrigatePowerCore_C_{}".format, "BP_FrigateBridgeInteraction_C_{}".format, "BP_Frigate_CargoLatch_C_{}".format
+_beam, _door = "BP_FrigatePlatform_Beams_02_C_{}".format, "BP_InteractiveDoor_Walker_01_C_{}".format
+GATE = (12300, 0, 2000)  # środek dachowej bramy; sam aktor stoi w zerze
+STEPS = {"frigate": [
+    ("lift", 2, [_btn(2), _btn(5)], ["BP_FrigatePlatform_Bridge_C_0"]),
+    ("three", 3, [(-187, 887, -1921), (-1071, -12, -1921), (-187, -887, -1921)], ["BP_Frigate_BreachableCore_C_0"]),
+    ("pair", 1, [_core(7)], ["BP_FrigateHull_Gate_C_1"]),
+    ("bridge", 2, [_btn(14), _btn(1), _btn(6), _btn(3)], ["BP_FrigatePlatform_Bridge_01_C_0", "BP_FrigatePlatform_Bridge_01_C_3"]),
+    ("ladder", 1, [_btn(4), _btn(15)], ["BP_Frigate_ClimbableArray_C_0", "BP_Frigate_ClimbableArray_flipped_C_0"]),
+    ("deck", 1, [_core(0), _core(2), _core(1), _core(6), _beam(2)], [GATE]),
+    ("doors", 1, [f"BP_FrigateWeakPoint_C_{i}" for i in (11, 7, 14, 45, 8, 13, 35, 39, 15, 32, 6, 0, 43, 41, 12, 9)], [_door(i) for i in (0, 10, 6, 7)]),
+    ("inner", 1, [_beam(i) for i in (0, 1, 3, 4)], [_latch(i) for i in range(4)]),
+    ("latch", 2, [_latch(i) for i in range(4)], [(14313, 0, -765), (12804, 0, -765)]),
+    ("drum", 2, [(14313, 0, -765), (12804, 0, -765)], ["BP_PreciousCargo_C_0"])]}
 # Ruchome maszyny: część → (oś bryły PlatformMesh, przesunięcie w cm, [[czas, ułamek drogi], …]) albo ("spin", sekundy na obrót).
 # Krzywe C_Collector_*: między kluczami sześcienna z zerową prędkością na końcach. Ostatni czas to okres, po którym model zaczyna od nowa.
 # Prasy i tłok mają w grze tylko ruch w jedną stronę; model stoi 3 s na końcu i zaczyna od nowa.
@@ -418,6 +436,39 @@ def lasers(pid: str, to_model) -> tuple[dict, bytes]:
     return {"room": room, "v": len(verts), "i": len(index), "groups": out, "movers": movers, "beams": beams}, raw
 
 
+def actors(path: str) -> tuple[list[dict], dict[str, dict]]:
+    """Eksporty poziomu i korzeń (RootComponent) każdego aktora po nazwie."""
+    level = json.loads((HERE / f"out/places/{path}.json").read_text())
+    at = lambda ref: level[int(ref["ObjectPath"].rsplit(".", 1)[1])].get("Properties") or {}
+    return level, {o["Name"]: at(o["Properties"]["RootComponent"]) for o in level if (o.get("Properties") or {}).get("RootComponent")}
+
+
+def rotation(r: dict) -> list[list[float]]:
+    """Osie z FRotator w stopniach (wiersze X, Y, Z), jak FRotationMatrix w Unrealu."""
+    (sp, cp), (sy, cy), (sr, cr) = ((math.sin(a), math.cos(a)) for a in (math.radians(r.get(k, 0)) for k in ("Pitch", "Yaw", "Roll")))
+    return [[cp * cy, cp * sy, sp], [sr * sp * cy - cr * sy, sr * sp * sy + cr * cy, -sr * cp], [-(cr * sp * cy + sr * sy), cy * sr - cr * sp * sy, cr * cp]]
+
+
+def blockers(route: str, to_model) -> list[list[int]]:
+    """Bryły, które zatrzymują promień (BlockerBox w BP_LaserBlocker): środek i trzy połówki boków."""
+    level, root = actors(f"{WALKER_LI}/LI_Walker_Route_{route}")
+    zero, out = to_model([0, 0, 0]), []
+    for o in level:
+        if o["Type"] == "BP_LaserBlocker_C":
+            p = root[o["Name"]]
+            size = [p.get("BoxExtent", {"X": 160, "Y": 60, "Z": 60})[a] * p.get("RelativeScale3D", {}).get(a, 1) for a in "XYZ"]
+            sides = [[b - a for a, b in zip(zero, to_model([x * s for x in ax]))] for ax, s in zip(rotation(p.get("RelativeRotation", {})), size)]
+            out.append([*to_model([p["RelativeLocation"][a] for a in "XYZ"]), *sum(sides, [])])
+    return out
+
+
+def steps(pid: str, to_model) -> list[dict]:
+    _, root = actors(FRIGATE_LI)
+    def spot(s):
+        return to_model(s if isinstance(s, tuple) else [root[s].get("RelativeLocation", {}).get(a, 0) for a in "XYZ"])
+    return [{"k": k, "who": who, "at": [spot(s) for s in at], "to": [spot(s) for s in to]} for k, who, at, to in STEPS[pid]]
+
+
 def var_file(pid: str, name: str) -> str:
     return f"place-{pid}-{name.replace(':', '-')}"
 
@@ -460,7 +511,10 @@ def main(only: list[str]) -> None:
                                   else {"slide": delta(m["slide"]), "keys": m["keys"]} for m in moving]
         if pid in LASERS:
             old[pid]["lasers"], raw = lasers(pid, to_model)
+            old[pid]["lasers"]["cover"] = [blockers(r, to_model) for r in ("1A", "2B")]  # układ osłon 1 i 2, jak „cover” w ROUTES
             (ROOT / f"models/place-{pid}-lasers.bin").write_bytes(raw)
+        if pid in STEPS:
+            old[pid]["steps"] = steps(pid, to_model)
         for v, n in enumerate(names):
             print(f"  {n:16} {chunks[v + 1]['i'] // 3:7} tris {len(raws[v + 1]) // 1024:5} KB")
         print(f"{pid:18} {model['i'] // 3:7} tris {len(raws[0]) // 1024:5} KB  {[round(s / 100, 1) for s in model['size']]} m  "
