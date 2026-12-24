@@ -336,6 +336,9 @@ def weapon(folder: Path) -> tuple[str, dict] | None:
     q = defaults(qs) if qs.exists() else {}
     burn_set = q.get("Durability Burn Rate Modifier Set") or [0.0]
     burn = p.get("BaseBurnRate")
+    # UWeaponItem AS class default (StaticJIT, nie w plikach); 0.000992 daje 1009 strzałów (wiki/blog)
+    if burn is None and burn_set != [0.0]:
+        burn = 0.000992
     item = {}
     da = folder / f"DA_Item_{wid}.json"
     if da.exists():
@@ -357,8 +360,7 @@ def weapon(folder: Path) -> tuple[str, dict] | None:
         "burn": [r(burn * (1 + x), 6) for x in burn_set] if burn else None,
         # liczba strzałów do zepsucia: pełny pasek (1.0) / zużycie na strzał; wiki zaokrągla w górę
         "shots": [math.ceil(1 / (burn * (1 + x)) - 1e-9) for x in burn_set] if burn else None,
-        # brak BaseBurnRate: wytrzymałość liczy AngelScript (nieczytelny), więc z plików jej nie ma
-        "burnMissing": burn is None,
+        "burnEstimated": burn is not None and "BaseBurnRate" not in p,
         "falloff": curve(game_path((p.get("DamageFalloff") or {}).get("ObjectPath", ""))),
         "equip": item.get("EquipTime"),
         "unequip": item.get("UnequipTime"),

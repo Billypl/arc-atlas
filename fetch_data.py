@@ -654,9 +654,8 @@ def merge_gamedata(weapons: dict, game: dict) -> None:
         for k in ("falloff", "rpm", "burst", "lv", "recoil", "disp", "arcArmor", "arcWeak"):
             if g.get(k) is not None:
                 extra[k] = g[k]
-        # wytrzymałość liczy AngelScript (nieczytelny): oznacz jako brakującą w plikach
-        if g.get("burnMissing"):
-            extra["burnMissing"] = True
+        if g.get("burnEstimated"):
+            extra["burnEstimated"] = True
         w["game"] = extra
 
 

@@ -23,7 +23,7 @@
     1184,
     1353
    ],
-   "burnMissing": false,
+   "burnEstimated": false,
    "falloff": [
     [
      0.0,
@@ -101,7 +101,7 @@
     908,
     1037
    ],
-   "burnMissing": false,
+   "burnEstimated": false,
    "falloff": [
     [
      0.0,
@@ -176,7 +176,7 @@
     950,
     1085
    ],
-   "burnMissing": false,
+   "burnEstimated": false,
    "falloff": [
     [
      0.0,
@@ -297,7 +297,7 @@
     643,
     735
    ],
-   "burnMissing": false,
+   "burnEstimated": false,
    "falloff": [
     [
      0.0,
@@ -402,7 +402,7 @@
     778,
     889
    ],
-   "burnMissing": false,
+   "burnEstimated": false,
    "falloff": [
     [
      0.0,
@@ -529,7 +529,7 @@
     190,
     217
    ],
-   "burnMissing": false,
+   "burnEstimated": false,
    "falloff": [
     [
      0.0,
@@ -596,7 +596,7 @@
    "shots": [
     1112
    ],
-   "burnMissing": false,
+   "burnEstimated": false,
    "falloff": [
     [
      0.0,
@@ -690,7 +690,7 @@
     337,
     385
    ],
-   "burnMissing": false,
+   "burnEstimated": false,
    "falloff": [
     [
      0.0,
@@ -768,7 +768,19 @@
    "headshot": 1.8,
    "burst": 1,
    "arcArmor": 0.4,
-   "burnMissing": true,
+   "burn": [
+    0.000992,
+    0.000893,
+    0.000794,
+    0.000694
+   ],
+   "shots": [
+    1009,
+    1121,
+    1261,
+    1441
+   ],
+   "burnEstimated": true,
    "falloff": [
     [
      0.0,
@@ -833,7 +845,19 @@
    "headshot": 1.5,
    "burst": 1,
    "arcArmor": 1.5,
-   "burnMissing": true,
+   "burn": [
+    0.000992,
+    0.000893,
+    0.000794,
+    0.000694
+   ],
+   "shots": [
+    1009,
+    1121,
+    1261,
+    1441
+   ],
+   "burnEstimated": true,
    "falloff": [
     [
      0.0,
@@ -909,7 +933,7 @@
     235,
     268
    ],
-   "burnMissing": false,
+   "burnEstimated": false,
    "falloff": [
     [
      0.0,
@@ -1033,7 +1057,7 @@
     1391,
     1590
    ],
-   "burnMissing": false,
+   "burnEstimated": false,
    "falloff": [
     [
      0.0,
@@ -1107,7 +1131,7 @@
     817,
     934
    ],
-   "burnMissing": false,
+   "burnEstimated": false,
    "falloff": [
     [
      0.0,
@@ -1246,7 +1270,7 @@
     908,
     1037
    ],
-   "burnMissing": false,
+   "burnEstimated": false,
    "falloff": [
     [
      0.0,
@@ -1324,7 +1348,7 @@
     341,
     389
    ],
-   "burnMissing": false,
+   "burnEstimated": false,
    "falloff": [
     [
      0.0,
@@ -1434,7 +1458,7 @@
     1863,
     2130
    ],
-   "burnMissing": false,
+   "burnEstimated": false,
    "falloff": [
     [
      0.0,
@@ -1519,7 +1543,7 @@
     885,
     1011
    ],
-   "burnMissing": false,
+   "burnEstimated": false,
    "falloff": [
     [
      0.0,
@@ -1598,7 +1622,7 @@
     981,
     1121
    ],
-   "burnMissing": false,
+   "burnEstimated": false,
    "falloff": [
     [
      0.0,
@@ -1702,7 +1726,7 @@
    "shots": [
     280
    ],
-   "burnMissing": false,
+   "burnEstimated": false,
    "falloff": [
     [
      0.0,
@@ -1759,7 +1783,7 @@
     170,
     194
    ],
-   "burnMissing": false,
+   "burnEstimated": false,
    "falloff": [
     [
      0.0,
@@ -1858,7 +1882,7 @@
     225,
     257
    ],
-   "burnMissing": false,
+   "burnEstimated": false,
    "falloff": [
     [
      0.0,
@@ -1930,7 +1954,7 @@
     212,
     371
    ],
-   "burnMissing": false,
+   "burnEstimated": false,
    "falloff": [
     [
      0.0,
@@ -2020,7 +2044,7 @@
    "shots": [
     3345
    ],
-   "burnMissing": false,
+   "burnEstimated": false,
    "falloff": [
     [
      0.0,
@@ -2101,7 +2125,7 @@
    "shots": [
     223
    ],
-   "burnMissing": false,
+   "burnEstimated": false,
    "falloff": [
     [
      0.0,
@@ -2175,7 +2199,7 @@
     270,
     308
    ],
-   "burnMissing": false,
+   "burnEstimated": false,
    "equip": 1.05,
    "unequip": 0.45,
    "weight": 7.0,
@@ -2244,7 +2268,7 @@
     170,
     194
    ],
-   "burnMissing": false,
+   "burnEstimated": false,
    "equip": 0.65,
    "unequip": 0.4,
    "weight": 4.0,

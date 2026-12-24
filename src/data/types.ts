@@ -127,8 +127,8 @@ export interface GameInfo {
   arcArmor?: number;
   arcWeak?: number;
   reloadFill?: boolean;
-  /** wytrzymałość (zużycie paska) jest w AngelScripcie, nie w plikach: oznaczamy jako brakującą */
-  burnMissing?: boolean;
+  /** BaseBurnRate oszacowany z klasy AS (StaticJIT), nie z BP */
+  burnEstimated?: boolean;
   /** wartości na poziomach I–IV tak, jak liczy je gra: rpm, mag, reload (s), dispRec; mnożniki (hrecoil, dispGain,
    *  dispMax); przesunięcia względem bazy (cooldown w s, velocity w m/s) */
   lv?: Partial<Record<GameLvKey, number[]>>;

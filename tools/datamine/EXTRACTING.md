@@ -3,10 +3,10 @@
 Samodzielna instrukcja: nie wymaga wcześniejszej rozmowy. Czytamy paczki gry z dysku przez CUE4Parse.
 **Gra nie musi działać**, nic nie wstrzykujemy do procesu, więc EAC/Denuvo nie mają tu nic do roboty.
 
-Tego, co jest w skryptach AngelScript (`PioneerGame/Script/PrecompiledScript.Cache`), **nie da się** odczytać:
-plik jest zaszyfrowany osobnym kluczem, siedzącym w .exe. Nie ruszamy tego (to byłoby obchodzenie
-zabezpieczeń gry). Dlatego brakuje m.in. bonusu wytrzymałości poziomu V oraz zużycia paska dla Bantama
-i Stiletto — na stronie oznaczone jako „missing”.
+Skrypty AngelScript (`PioneerGame/Script/PrecompiledScript.Cache`, `Binds.Cache`) są zaszyfrowane XOR-em
+(SplitMix64, seed w .exe). Deszyfrowanie: `python3 decrypt_cache.py <plik> [wyjście]` (patrz §11).
+Domyślne wartości klas AS (np. BaseBurnRate dla Bantama i Stiletto) są w natywnym kodzie exe (StaticJIT)
+— `extract.py` uzupełnia je szacunkiem z wiki (flaga `burnEstimated`).
 
 ## 0. Co jest potrzebne
 
@@ -369,3 +369,80 @@ Lista kontrolna:
 5. **Ruch i czas:** krzywe `C_*`, timeline'y i bytecode blueprintu, nie same bryły.
 6. **Gracze:** porównaj z wiki i poradnikami. To, co opisują, a czego u nas nie ma, jest na liście braków.
 7. **Zapis braku:** pisz „nie znalazłem w X i Y”, nie „nie ma”. „Nie ma” dopiero po punktach 1–4, z dowodem.
+
+## 11. Deszyfrowanie skryptów AngelScript
+
+Pliki `PioneerGame/Script/PrecompiledScript.Cache` (bytecode) i `Binds.Cache` (bindingi typów UE)
+są zaszyfrowane szyfrem strumieniowym XOR opartym na SplitMix64 z hardcodowanym seedem w .exe.
+
+```bash
+cd tools/datamine
+# wyciąg plików cache (raw, żeby CUE4Parse nie próbował ich deserializować)
+~/.dotnet/dotnet run -- raw 'PioneerGame/Script/(PrecompiledScript|Binds)\.Cache$'
+# deszyfrowanie
+python3 decrypt_cache.py out/PioneerGame/Script/PrecompiledScript.Cache
+python3 decrypt_cache.py out/PioneerGame/Script/Binds.Cache
+# wynik: out/PioneerGame/Script/decrypted/PrecompiledScript_decrypted.bin itd.
+```
+
+Format pliku: `Magic(4B) + Version(4B, uint32=1) + zaszyfrowany payload`. Magic to `ASPJ` (skrypt)
+albo `ASBD` (bindingi). Szyfrowanie zaczyna się od bajtu 8 — sam DataGuid jest zaszyfrowany.
+
+Odszyfrowany payload skryptu: `DataGuid(16B) + BuildIdentifier(uint32, 4=Shipping) + ModuleCount(uint32) + moduły...`.
+Odszyfrowany payload bindingów: `BindingCount(uint32) + wpisy (FString nazwa + FString ścieżka UE + właściwości...)`.
+
+Algorytm (SplitMix64): seed `keys/as-seed.txt`, stałe `GOLDEN=0x9E3779B97F4A7C15`,
+`MUL1=0xBF58476D1CE4E5B9`, `MUL2=0x94D049BB133111EB`. Keystream: `z=state; z=(z^(z>>30))*MUL1;
+z=(z^(z>>27))*MUL2; z=z^(z>>31)`; XOR 8 bajtów LE; `state+=GOLDEN`. Pierwszy krok używa seeda
+bez dodawania GOLDEN.
+
+Skrypt wymaga numpy do szybkiego działania (~0,2 s na 36 MB); bez numpy działa, ale ~3 s.
+
+### Parser modułów
+
+`parse_asmodules.py` parsuje odszyfrowany PrecompiledScript.Cache do ostatniego bajtu.
+Struktury: moduły → klasy (właściwości, metody, konstruktory) → funkcje (bytecode, ID) → enumeracje → globale.
+Na końcu pliku: tablice referencji (TypeReferences, FunctionReferences, GlobalReferences, PropertyReferences, StaticNames).
+
+```bash
+python3 -I parse_asmodules.py out/PioneerGame/Script/decrypted/PrecompiledScript_decrypted.bin
+```
+
+### Domyślne wartości właściwości (StaticJIT)
+
+ARC używa StaticJIT (Hazelight AngelScript plugin) — `__InitDefaults` ma pusty bytecode w cache,
+bo skompilowany jest do natywnego kodu maszynowego w PioneerGame.exe. Domyślne wartości klas AS
+(np. `UWeaponItem.BaseBurnRate`) są więc niedostępne z samego cache. Większość stron `.text` w exe
+jest wyzerowana (EAC/Denuvo dekoduje je dopiero przy wykonaniu), więc z dumpa pamięci też nie da się
+odczytać wszystkich.
+
+Broń, która nie nadpisuje `BaseBurnRate` w swoim BP (Bantam, Stiletto), używa domyślnej klasy AS.
+Wartość **0.000992** (≈1009 strzałów na I) pochodzi z danych wiki — `extract.py` ustawia ją
+automatycznie z flagą `burnEstimated`.
+
+### Mechanika paska trwałości (z dekompilacji natywnego kodu)
+
+`FQuantizedDurability` przechowuje pasek jako **uint16** (0–65535), gdzie 65535 = 100%.
+Stała skalowania `65535.0` (double) jest w sekcji `.rdata` exe.
+
+```c
+// SetValue(float value) — ustawia pasek (0.0–1.0 → 0–65535)
+bool SetValue(float value) {
+    uint16_t v = (uint16_t)(value * 65535.0);
+    bool changed = (this->value != v);
+    this->value = v;
+    return changed;
+}
+
+// Burn(float delta) — zmienia pasek o delta (ujemne = zużycie)
+bool Burn(float delta) {
+    int d = (int)(delta * 65535.0);
+    if (d == 0) return false;
+    int result = clamp((int)this->value + d, 0, 65535);
+    this->value = (uint16_t)result;
+    return true;
+}
+```
+
+Formuła strzałów: `effectiveBurnRate = BaseBurnRate × (1 + modifier)`, `shots = floor(1 / effectiveBurnRate) + 1`.
+Dla BaseBurnRate = 0.000992 i modifierów `[0.0, −0.1, −0.2, −0.3]`: 1009 / 1121 / 1261 / 1441 strzałów (I–IV).

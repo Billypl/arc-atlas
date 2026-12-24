@@ -412,8 +412,7 @@ function gameSection(c: Ctx, levels: string[]): string {
   if (cols.length) {
     const res = cols.map(x => computeStats(c.info!, x.lv, c.levels, []));
     const cell = (i: number, html: string) => `<td class="num${cols[i].name === c.n ? " cur" : ""}">${html}</td>`;
-    if (g.burn?.length) lvRows.push(`<tr><th scope="row">${t("gear.game.burn")}</th>${cols.map((x, i) => cell(i, g.burn![x.lv - 1] != null ? pct(g.burn![x.lv - 1], 3) : "—")).join("")}</tr>`);
-    else if (g.burnMissing) lvRows.push(`<tr><th scope="row">${t("gear.game.burn")}</th>${cols.map((_, i) => cell(i, `<span class="gmiss" title="${esc(t("gear.game.burnMissing"))}">${t("gear.game.missing")}</span>`)).join("")}</tr>`);
+    if (g.burn?.length) lvRows.push(`<tr><th scope="row">${t("gear.game.burn")}${g.burnEstimated ? `<span class="gmiss" title="${esc(t("gear.game.burnEstimated"))}">~</span>` : ""}</th>${cols.map((x, i) => cell(i, g.burn![x.lv - 1] != null ? pct(g.burn![x.lv - 1], 3) : "—")).join("")}</tr>`);
     for (const { k, stat, f } of GAME_LV) {
       const vals = g.lv?.[k];
       if (!vals?.length) continue;
@@ -426,8 +425,7 @@ function gameSection(c: Ctx, levels: string[]): string {
         return cell(i, `${f(v)}${off ? `<span class="lo-w" title="${esc(t("gear.game.wiki", { x: fmt(w) }))}">*</span>` : ""}`);
       }).join("")}</tr>`);
     }
-  } else if (g.burn?.length) row(t("gear.game.burn"), pct(g.burn[0], 3));
-  else if (g.burnMissing) row(t("gear.game.burn"), `<span class="gmiss" title="${esc(t("gear.game.burnMissing"))}">${t("gear.game.missing")}</span>`);
+  } else if (g.burn?.length) row(t("gear.game.burn"), `${pct(g.burn[0], 3)}${g.burnEstimated ? `<span class="gmiss" title="${esc(t("gear.game.burnEstimated"))}">~</span>` : ""}`);
   if (!kv.length && !lvRows.length) return "";
   const lvTable = lvRows.length ? `<div class="tblwrap"><table class="gtiers"><thead><tr><th>${t("gear.up.level")}</th>${cols.map(x => `<th class="num${x.name === c.n ? " cur" : ""}">${esc(x.roman || x.name)}</th>`).join("")}</tr></thead><tbody>${lvRows.join("")}</tbody></table></div>
     <p class="sub">${t("gear.game.lvNote")}</p>` : "";

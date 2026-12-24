@@ -558,7 +558,7 @@ export const en = {
   "gear.game.from": "×{x} from {m} m",
   "gear.game.burn": "Bar used per shot",
   "gear.game.missing": "missing",
-  "gear.game.burnMissing": "The game files don't contain this weapon's bar-wear (the logic lives in AngelScript, encrypted with a separate key). Durability in the panel comes from the wiki.",
+  "gear.game.burnEstimated": "BaseBurnRate is not in the BP files — it comes from the AngelScript class default (StaticJIT). Value 0.000992 estimated from wiki data (~1009 shots).",
   "gear.game.burst": "Burst",
   "gear.game.burstV": "{n} shots per burst, {rpm} RPM within the burst",
   "gear.game.recoil": "Recoil",
