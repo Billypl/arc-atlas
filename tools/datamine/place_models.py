@@ -20,6 +20,7 @@ Część to rodzaj (rdzenie, pojemniki…), nie pojedyncza sztuka: jeden wiersz 
 klasa aktora albo nazwa bryły (PLACES, pierwszy pasujący wzorzec). To, co nie pasuje do żadnego, jest kadłubem ("hull").
 """
 import json
+import math
 import re
 import struct
 import sys
@@ -39,6 +40,7 @@ DOTS_FROM = 10000  # cm: od takiego rozmiaru miejsca zapisywane są położenia 
 # Układ odniesienia: bryła, której położenie w scenie jest początkiem wspólnego układu (None: scena już w nim jest).
 # Warianty cesarza stoją na mapie w tym samym miejscu co wnętrze (LevelInstanceSpawner w FrozenTrail_01_P), labirynty 5 cm wyżej.
 WALKER = r"\|SM_FZT_Walker_01_(Ext_(Addon|Body|Hatch|Vent)|Leg|Wpn)"
+NEVER = r"(?!)"  # część bez brył na mapie: maszyny wstawia spawns()
 PLACES = {
     "frigate": (150000, [("LI_FrigateBlockout_Packed", r"", None)], [
         ("shield", r"^BP_FrigatePowerCoreShield_C", "SM_Arc_CoreShield_01_A"),
@@ -51,9 +53,13 @@ PLACES = {
                          *((f"LI_Walker_Route_{r}", r"", None, f"route:{r}") for r in ("1A", "1B", "2A", "2B", "3A", "3B")),
                          *((f"LI_Walker_Maze_0{i}", r"", None, f"maze:{i}", 5) for i in "123")], [
         ("entrance", r"^BP_InteractiveDoor_Walker_02_C", "SM_FZT_WalkerInterior_Entrance_01_A"),
-        ("trap", r"^BP_Collector_(Compactor|Electrofield)", None),
+        ("hydra", NEVER, None), ("turret", NEVER, None), ("fireball", NEVER, None), ("pop", NEVER, None), ("shredder", NEVER, None),
+        ("press", r"^BP_Collector_Compactor", "SM_FZT_WalkerInterior_Press_01_A"),
+        ("magnet", r"^BP_Collector_Electrofield", None),
+        ("piston", r"^BP_Collector_Piston", None),
+        ("carrier", r"^BP_Collector_PayloadMagazine", "SM_Arc_Payload_01_A"),
+        ("tower", r"^BP_CoolingApparatusPlatform", "SM_FZT_WalkerInterior_CoolingTower_02_A"),
         ("cover", r"^BP_LaserBlocker_C", None),
-        ("turret", r"\|SM_Turret_01_Platform_A", "SM_Turret_01_Platform_A"),
         ("signal", r"^BP_SignalWeakPoint_C", "SM_Harvester_01_Weakpoint_01"),
         ("unstable", r"^BP_WalkerPayload_Unstable_C", "SM_Arc_Payload_02_A"),
         ("loot", r"^BP_CarrierLootHatch_C", "SM_FZT_WalkerInterior_CarrierCoupler_01_Hatch_B"),
@@ -91,18 +97,36 @@ ROOMS = {"emperor": [
     ("final", IN + "CarrierCoupler_01_A$", (-11.2, 3.5, -16.5), (-19.8, -1.5, -17.5))]}
 
 # Trasy cesarza z drzewa ActivityArea_FrozenTrail → CollectorRoutes (StaticSpawnActivityContainer i LevelInstanceSpawnerActivityContainer):
-# labirynty do wylosowania, liczba hydr, liczba pozostałych stałych maszyn (rodzaju pliki klienta nie podają), układ osłon w sali laserów.
+# labirynty do wylosowania i układ osłon w sali laserów. Maszyny tras są w emperor-spawns.json.
 # path: pokoje między szybem a ostatnią salą, z drzwi (bAllowTriggerFromSideA/B) i przejść zastawionych ładunkami; opis w EXTRACTING.md.
 ROUTES = {"emperor": {
-    "route:1A": {"mazes": [], "hydra": 3, "other": 10, "cover": 1, "path": "left tunnels lasers maze storage right".split()},
-    "route:1B": {"mazes": ["maze:1", "maze:2", "maze:3"], "hydra": 4, "other": 10, "cover": 1, "path": "left tunnels lasers storage maze".split()},
-    "route:2A": {"mazes": ["maze:2", "maze:3"], "hydra": 4, "other": 10, "cover": 1, "path": "maze left tunnels lasers storage".split()},
-    "route:2B": {"mazes": [], "hydra": 3, "other": 9, "cover": 2, "path": "maze storage lasers tunnels left".split()},
-    "route:3A": {"mazes": ["maze:1", "maze:2", "maze:3"], "hydra": 3, "other": 8, "cover": 2, "path": "storage lasers tunnels left maze right".split()},
-    "route:3B": {"mazes": ["maze:1", "maze:2", "maze:3"], "hydra": 3, "other": 9, "cover": 2, "path": "storage maze lasers tunnels left".split()}}}
+    "route:1A": {"mazes": [], "cover": 1, "path": "left tunnels lasers maze storage right".split()},
+    "route:1B": {"mazes": ["maze:1", "maze:2", "maze:3"], "cover": 1, "path": "left tunnels lasers storage maze".split()},
+    "route:2A": {"mazes": ["maze:2", "maze:3"], "cover": 1, "path": "maze left tunnels lasers storage".split()},
+    "route:2B": {"mazes": [], "cover": 2, "path": "maze storage lasers tunnels left".split()},
+    "route:3A": {"mazes": ["maze:1", "maze:2", "maze:3"], "cover": 2, "path": "storage lasers tunnels left maze right".split()},
+    "route:3B": {"mazes": ["maze:1", "maze:2", "maze:3"], "cover": 2, "path": "storage maze lasers tunnels left".split()}}}
 # Lasery: id → (scena, pokój). Ruch z C_Collector_Laser_02 (zewnętrzne: 360° w 25 s) i C_Collector_Laser_01 (wewnętrzne: 5,8 m w 3 s, powrót do 8 s).
 LASERS = {"emperor": ("LI_Walker_01_Int_04", "lasers")}
 SPIN, SLIDE, SLIDE_AT = 25, 580, [0, 3, 8]
+# Ruchome maszyny: część → (oś bryły PlatformMesh, przesunięcie w cm, [[czas, ułamek drogi], …]) albo ("spin", sekundy na obrót).
+# Krzywe C_Collector_*: między kluczami sześcienna z zerową prędkością na końcach. Ostatni czas to okres, po którym model zaczyna od nowa.
+# Prasy i tłok mają w grze tylko ruch w jedną stronę; model stoi 3 s na końcu i zaczyna od nowa.
+SHUTTLE = lambda *t: [[0, 0], [t[0], 0], [t[1], 1], [t[2], 1], [t[3], 0], [t[4], 0]]
+MOVES = {"emperor": {
+    "press": [(None, (0, 945, [[0, 0], [30, 1], [33, 1]]))],
+    "magnet": [(None, ("spin", 2))],
+    "piston": [(None, (2, -1800, [[0, 0], [8, 1], [11, 1]]))],
+    "tower": [(None, (2, -2500, [[0, 0], [20, 1], [25, 1], [42, 0], [45, 0]]))],
+    # wózki: każdy ma własną krzywą (numer C_Collector_PayloadMagazine_*), rozpoznawany po położeniu w cm
+    "carrier": [((-9918, 701, 1988), (0, 2000, SHUTTLE(1, 11, 13, 23, 24))), ((-9095, -700, 2712), (0, 1600, SHUTTLE(1, 7, 8, 14, 15))),
+                ((-1480, -969, 1105), (0, 2000, SHUTTLE(1, 11, 13, 23, 24))), ((-1479, -2581, 1539), (0, 2500, SHUTTLE(1, 11, 13, 23, 24))),
+                ((-4542, -3117, 4907), (0, -2650, SHUTTLE(1, 6, 7, 12, 13))), ((-8484, -699, 3471), (0, 800, SHUTTLE(1, 6, 7, 12, 13)))]}}
+# Stałe maszyny: plik spawnerów i bryła, której położenie na mapie jest początkiem układu.
+# Skład grupy to [id przeciwnika, od, do] z tabel EGT_StaticWorld_*; druga liczba to siatka uproszczenia modelu w cm.
+SPAWNS = {"emperor": ("emperor-spawns.json", "C48LQWXF8WBMY4V0K37ZMQD94", "SM_FZT_Walker_01_Ext_Body_A")}
+SQUAD = {"hydra": ([["hydra", 1, 1]], 14), "turret": ([["turret", 1, 1]], 8), "shredder": ([["shredder", 1, 1]], 6),
+         "fireball": ([["fireball", 1, 2], ["pop", 0, 1]], 6), "pop": ([["pop", 2, 3], ["fireball", 0, 1]], 6)}
 
 
 class Mesh:
@@ -164,8 +188,9 @@ def kind_of(key: str, rules: list) -> int:
     return next((i + 1 for i, r in enumerate(rules) if re.search(r[1], key)), 0)
 
 
-def assemble(sources: list, rules: list, budget: int) -> tuple[dict[tuple, list], dict[tuple, int], dict[tuple, list]]:
-    """Trójkąty (trójki punktów), liczba sztuk i ich środki, wszystko po (część, wariant). Część 0 to kadłub, wariant 0 to część stała."""
+def assemble(sources: list, rules: list, budget: int, moves: dict | None = None) -> tuple[dict[tuple, list], dict[tuple, int], dict[tuple, list], list]:
+    """Trójkąty (trójki punktów), liczba sztuk i ich środki, wszystko po (część, wariant). Część 0 to kadłub, wariant 0 to część stała.
+    Trójkąty ruchomych zespołów mają w kluczu jeszcze numer zespołu, a ich ruch jest w ostatnim wyniku."""
     parts, cache = scene_parts(sources), {}
     for p in parts:
         cache.setdefault(p["mesh"], None)
@@ -184,20 +209,97 @@ def assemble(sources: list, rules: list, budget: int) -> tuple[dict[tuple, list]
     weight = sum(size[i] * share[parts[i]["v"]] for i in keep)
     tris: dict[tuple, list] = {}
     at: dict[tuple, list] = {}
+    movers, mover = moves or {}, {}
+    # ruchomy zespół to PlatformMesh i to, co na nim wisi: bryła należy do najbliższego w swojej klasie i wariancie
+    base = [i for i in range(len(parts)) if kinds[i] and rules[kinds[i] - 1][0] in movers and parts[i]["name"] in ("PlatformMesh", "ElectrofieldMesh")]
     for i in keep:
-        key = (kinds[i], parts[i]["v"])
+        if kinds[i] and rules[kinds[i] - 1][0] in movers:
+            mover[i] = base.index(min((b for b in base if (kinds[b], parts[b]["v"]) == (kinds[i], parts[i]["v"]) and parts[b]["cls"] == parts[i]["cls"]),
+                                      key=lambda b: math.dist(parts[b]["m"][12:15], parts[i]["m"][12:15])))
+    for i in keep:
+        key = (kinds[i], parts[i]["v"], *([mover[i]] if i in mover else []))
         mesh, m = cache[parts[i]["mesh"]], parts[i]["m"]
         pos, idx = mesh.read(pick_lod([x["tris"] for x in mesh.lods], max(60, budget * size[i] / weight)))
         pts = [tuple(pos[v] * m[c] + pos[v + 1] * m[4 + c] + pos[v + 2] * m[8 + c] + m[12 + c] for c in range(3)) for v in range(0, len(pos), 3)]
         rule = rules[kinds[i] - 1] if kinds[i] else None
-        if rule and rule[2] and parts[i]["mesh"].startswith(rule[2]):
+        if rule and rule[2] and i not in mover and parts[i]["mesh"].startswith(rule[2]):
             at.setdefault(key, []).append([(min(p[a] for p in pts) + max(p[a] for p in pts)) / 2 for a in range(3)])
         flip = det(m) < 0  # odbita bryła (skala ujemna) ma odwrócone ściany
         tris.setdefault(key, []).extend((pts[a], pts[c], pts[b]) if flip else (pts[a], pts[b], pts[c]) for a, b, c in idx)
     # bez kotwicy część liczy się jako jedna (kadłub, wnętrze); w wariancie wtedy nic nie dokłada
     count = {(k, v): sum(p["mesh"].startswith(rules[k - 1][2]) and kinds[i] == k and p["v"] == v for i, p in enumerate(parts))
-             if k and rules[k - 1][2] else int(v == 0) for k, v in tris}
-    return tris, count, at
+             if k and rules[k - 1][2] else int(v == 0) for k, v in {t[:2] for t in tris}}
+    return tris, count, at, [motion(parts[b]["m"], movers[rules[kinds[b] - 1][0]]) for b in base]
+
+
+def motion(m: list[float], curves: list) -> dict:
+    """Ruch zespołu w cm: {spin, at, axis} albo {slide, keys}. Oś jest osią bryły, bo gra dokłada przesunięcie w jej układzie."""
+    how = min(curves, key=lambda c: math.dist(c[0], m[12:15]) if c[0] else 0)
+    if how[0] and math.dist(how[0], m[12:15]) > 50:
+        raise ValueError(f"no curve for the carrier at {m[12:15]}")
+    unit = lambda r: [x / sum(y * y for y in m[r * 4:r * 4 + 3]) ** .5 for x in m[r * 4:r * 4 + 3]]
+    if how[1][0] == "spin":
+        return {"spin": how[1][1], "at": m[12:15], "axis": unit(2)}
+    axis, cm, keys = how[1]
+    return {"slide": [x * cm for x in unit(axis)], "keys": keys}
+
+
+def coarse(tris: list, cell: float) -> list:
+    """Uproszczenie: wierzchołki z jednej kratki schodzą się w ich średnią."""
+    box: dict[tuple, list] = {}
+    key = lambda p: tuple(math.floor(c / cell) for c in p)
+    for p in {p for t in tris for p in t}:
+        box.setdefault(key(p), []).append(p)
+    mid = {k: tuple(sum(p[a] for p in ps) / len(ps) for a in range(3)) for k, ps in box.items()}
+    out = {}
+    for t in tris:
+        ks = [key(p) for p in t]
+        if len(set(ks)) == 3:
+            out.setdefault(frozenset(ks), tuple(mid[k] for k in ks))
+    return list(out.values())
+
+
+def machine(eid: str, cell: float) -> list:
+    """Model przeciwnika z enemies.py w cm (UE), uproszczony; środek podstawy w zerze."""
+    data = json.loads((ROOT / "enemies.json").read_text())
+    m = next(e for e in (data if isinstance(data, list) else data["enemies"]) if e["id"] == eid)["model"]
+    raw = (ROOT / f"models/{eid}.bin").read_bytes()
+    pos, idx, q = array("H", raw[:m["v"] * 6]), array("H", raw[m["v"] * 6:]), m["cm"] / 65535
+    pt = [(pos[i] * q - m["size"][0] / 2, pos[i + 2] * q - m["size"][2] / 2, pos[i + 1] * q) for i in range(0, len(pos), 3)]
+    return coarse([(pt[idx[i]], pt[idx[i + 1]], pt[idx[i + 2]]) for i in range(0, len(idx), 3)], cell)
+
+
+def stand(drop: str) -> list[list[float]]:
+    """Osie maszyny przyczepionej do powierzchni: "z-57" to podłoga 57 cm niżej, "x+200" ściana 2 m w stronę +x. Trzeci wektor to jej góra."""
+    a, s = "xyz".index(drop[0]), 1 if drop[1] == "-" else -1
+    up = [s * (i == a) for i in range(3)]
+    x = [float(i == (a + 1) % 3) for i in range(3)]
+    y = [up[1] * x[2] - up[2] * x[1], up[2] * x[0] - up[0] * x[2], up[0] * x[1] - up[1] * x[0]]
+    return [x, y, up]
+
+
+def spawns(pid: str, rules: list, names: list[str]) -> tuple[dict, dict, dict, list]:
+    """Stałe maszyny jako części modelu: trójkąty, sztuki i miejsca po (część, wariant) oraz zestawienie [{k, room, mix, n: {trasa: [ile, z ilu miejsc]}}]."""
+    file, scene, origin = SPAWNS[pid]
+    back = inverse(next(p["m"] for p in json.loads((SCENE / f"{scene}.json").read_text())["parts"] if p["mesh"] == origin))
+    tris, count, at, shape, rooms = {}, {}, {}, {}, {}
+    for s in json.loads((HERE / file).read_text()):
+        kind, (squad, cell) = next(i + 1 for i, r in enumerate(rules) if r[0] == s["k"]), SQUAD[s["k"]]
+        shape.setdefault(s["k"], machine(s["k"], cell))
+        p = [sum([*s["world"], 1][k] * back[k * 4 + c] for k in range(4)) for c in range(3)]
+        p["xyz".index(s["drop"][0])] += float(s["drop"][1:])
+        ax, n = stand(s["drop"]), squad[0][2]
+        body = [tuple(tuple(p[c] + (q[0] + 110 * (j - (n - 1) / 2)) * ax[0][c] + q[1] * ax[1][c] + q[2] * ax[2][c] for c in range(3)) for q in t) for j in range(n) for t in shape[s["k"]]]
+        on = [0] if len(s["routes"]) == 6 else [names.index(f"route:{r}") + 1 for r in s["routes"]]
+        for v in on:
+            tris.setdefault((kind, v), []).extend(body)
+            count[kind, v] = count.get((kind, v), 0) + 1
+            at.setdefault((kind, v), []).append(p)
+        row = rooms.setdefault((s["k"], s["room"]), {"k": s["k"], "room": s["room"], "mix": squad, "n": {}})
+        for r, n in s["routes"].items():
+            old = row["n"].get(f"route:{r}", [0, 0])
+            row["n"][f"route:{r}"] = [old[0] + 1, old[1] + 1] if n == 1 else [n[0], n[1]]
+    return tris, count, at, list(rooms.values())
 
 
 def det(m: list[float]) -> float:
@@ -227,22 +329,22 @@ def pack(tris: dict[tuple, list], at: dict[tuple, list] | None = None) -> tuple[
     lo, hi = ([f(p[a] for p in flat) for a in range(3)] for f in (min, max))
     q = 65535 / max(hi[a] - lo[a] for a in range(3))
     raws, chunks = {}, {}
-    for var in sorted({v for _, v in tris}):
+    for var in sorted({t[1] for t in tris}):
         verts, index, groups = [], [], []
-        for kind in sorted(k for k, v in tris if v == var):
+        for key in sorted(t for t in tris if t[1] == var):
             seen: dict = {}
             start = len(index)
-            for t in tris[kind, var]:
+            for t in tris[key]:
                 face = []
                 for p in t:
-                    key = tuple(round((p[a] - lo[a]) * q) for a in (0, 2, 1))
-                    if key not in seen:
-                        seen[key] = len(verts)
-                        verts.append(key)
-                    face.append(seen[key])
+                    c = tuple(round((p[a] - lo[a]) * q) for a in (0, 2, 1))
+                    if c not in seen:
+                        seen[c] = len(verts)
+                        verts.append(c)
+                    face.append(seen[c])
                 if len(set(face)) == 3:
                     index += face
-            groups.append([kind, start, len(index) - start])
+            groups.append([key[0], start, len(index) - start, *key[2:]])
         if len(verts) % 2 and len(verts) > 65535:
             verts.append(verts[-1])  # indeksy u32 muszą zaczynać się od wielokrotności 4 bajtów
         raws[var] = struct.pack(f"<{len(verts) * 3}H", *(c for v in verts for c in v)) + array("I" if len(verts) > 65535 else "H", index).tobytes()
@@ -331,8 +433,13 @@ def main(only: list[str]) -> None:
     for pid, (budget, src, rules) in PLACES.items():
         if only and pid not in only:
             continue
-        tris, count, at = (*skeletal(src, rules), {}) if isinstance(src, str) else assemble(src, rules, budget)
-        missing = [r[0] for i, r in enumerate(rules) if not any(k == i + 1 for k, _ in tris)]
+        tris, count, at, moving = (*skeletal(src, rules), {}, []) if isinstance(src, str) else assemble(src, rules, budget, MOVES.get(pid))
+        squads = []
+        if pid in SPAWNS:
+            *more, squads = spawns(pid, rules, variants(src))
+            for have, add in zip((tris, count, at), more):
+                have.update(add)
+        missing = [r[0] for i, r in enumerate(rules) if not any(t[0] == i + 1 for t in tris)]
         if missing:
             raise ValueError(f"{pid}: no geometry for {missing}")
         raws, model, chunks, at, to_model = pack(tris, at)
@@ -345,6 +452,12 @@ def main(only: list[str]) -> None:
                     **({"vars": [{"k": n, **chunks[v + 1]} for v, n in enumerate(names)]} if names else {}), **({"rooms": rooms(pid, src, to_model)} if pid in ROOMS else {})}
         if pid in ROUTES:
             old[pid]["routes"] = ROUTES[pid]
+        if squads:
+            old[pid]["spawns"] = squads
+        if moving:
+            zero, delta = to_model([0, 0, 0]), lambda v: [b - a for a, b in zip(zero, to_model(v))]
+            old[pid]["movers"] = [{"spin": m["spin"], "at": to_model(m["at"]), "axis": [round(m["axis"][a], 4) for a in (0, 2, 1)]} if "spin" in m
+                                  else {"slide": delta(m["slide"]), "keys": m["keys"]} for m in moving]
         if pid in LASERS:
             old[pid]["lasers"], raw = lasers(pid, to_model)
             (ROOT / f"models/place-{pid}-lasers.bin").write_bytes(raw)

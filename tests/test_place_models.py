@@ -1,4 +1,5 @@
 """Składanie modeli miejsc (tools/datamine/place_models.py): macierze, LOD-y, format pliku. Bez plików gry."""
+import json
 import struct
 import sys
 import unittest
@@ -54,6 +55,31 @@ class PlaceModels(unittest.TestCase):
             self.assertLessEqual(set(r["mazes"]), set(names), k)
             self.assertLessEqual(set(r["path"]), rooms, k)
             self.assertEqual(len(r["path"]), len(set(r["path"])), k)
+
+    def test_moving_parts_keep_their_own_group(self):
+        t = [((0., 0., 0.), (100., 0., 0.), (0., 50., 9.))]
+        _, model, chunks, _, _ = pm.pack({(0, 0): t, (1, 0, 0): t, (1, 0, 2): t, (1, 1, 3): t})
+        self.assertEqual(model["groups"], [[0, 0, 3], [1, 3, 3, 0], [1, 6, 3, 2]])
+        self.assertEqual(chunks[1]["groups"], [[1, 0, 3, 3]])
+
+    def test_motion_follows_the_axis_of_the_part(self):
+        self.assertEqual(pm.motion(TURN, [(None, (0, 50, [[0, 0], [1, 1]]))]), {"slide": [0, 50, 0], "keys": [[0, 0], [1, 1]]})
+        with self.assertRaises(ValueError):
+            pm.motion(TURN, [((900, 0, 0), (0, 50, []))])
+
+    def test_machines_stand_away_from_the_surface(self):
+        for drop, up in (("z-57", [0, 0, 1]), ("z+332", [0, 0, -1]), ("x-277", [1, 0, 0]), ("y+590", [0, -1, 0])):
+            x, y, z = pm.stand(drop)
+            self.assertEqual(z, up)
+            self.assertEqual(pm.det([*x, 0, *y, 0, *z, 0]), 1)  # bez odbicia lustrzanego
+
+    def test_emperor_spawns(self):
+        rows = json.loads((Path(pm.__file__).parent / pm.SPAWNS["emperor"][0]).read_text())
+        self.assertEqual(len({r["id"] for r in rows}), 20)
+        for r in rows:
+            self.assertIn(r["room"], {x[0] for x in pm.ROOMS["emperor"]})
+            self.assertIn(r["k"], pm.SQUAD)
+            self.assertLessEqual({f"route:{k}" for k in r["routes"]}, set(pm.ROUTES["emperor"]))
 
     def test_mirrored(self):
         self.assertGreater(pm.det(TURN), 0)

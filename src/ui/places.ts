@@ -7,8 +7,8 @@ import { $opt, esc, fmt, help, link, wikiUrl } from "./common";
 import { bindGun, gun, gunPicker, killCells } from "./gun";
 import { icon } from "./icons";
 import { showModel, stageHtml, viewer } from "./stage";
-import { seek, slideAt, SPAN } from "./lasers";
-import type { LaserView, Tone } from "./arc3d";
+import { seek, slideAt, SPAN, SPAN_ALL } from "./lasers";
+import type { Tone } from "./arc3d";
 import { CAM, type Cam, cam, saveCam } from "../state/options";
 import { V, idx } from "./view";
 
@@ -25,11 +25,12 @@ let xray = false;
 const pick: Record<string, string> = {};
 /** Oglądane pomieszczenie (indeks w rooms, null: cały model) i czy kamera stoi w środku. */
 let room: number | null = null, inside = false;
-/** Lasery: promienie, tor i ruch; ruch startuje wyłączony, gdy system prosi o jego ograniczenie. */
-const laser: LaserView = { beams: true, path: true, move: typeof matchMedia === "undefined" || !matchMedia("(prefers-reduced-motion: reduce)").matches, rate: 1 };
+/** Ruch maszyn. W pokoju startuje sam, chyba że system prosi o ograniczenie ruchu; cały model rusza dopiero po kliknięciu. */
+const calm = (): boolean => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const motion = { beams: true, path: true, room: !calm(), all: false, rate: 1 };
 const RATES = [.25, .5, 1];
-/** Pokoje z hydrami według graczy (poradniki); pliki gry podają tylko liczbę i losowanie. */
-const HYDRA_IN: Record<string, "end" | "likely"> = { corridor: "end", storage: "likely" };
+/** Części, które się ruszają, i maszyny ARC stojące w miejscu na stałe. */
+const MOVING = ["press", "magnet", "piston", "carrier", "tower"], FOES = ["hydra", "turret", "fireball", "pop", "shredder"];
 
 const arcLink = (id: string, label?: string): string => `<a class="wl" href="#arc-${id}">${esc(label ?? idx.D.arcs?.find(a => a.id === id)?.name[getLang()] ?? id)}</a>`;
 /** [[Przedmiot]], [[arc:id|odmieniona nazwa]] i [[place:id|…]] w tekstach i18n. Teksty są nasze, więc HTML zostaje. */
@@ -76,11 +77,11 @@ function targets(p: Place): string {
       : `<ul>${p.targets.map(x => `<li><b>${x.n}×</b> ${t(`place.t.${x.k}`)} <span class="m">· ${t("place.noHp")}</span></li>`).join("")}</ul>`}</section>`;
 }
 
-export const TONE: Record<string, Tone> = { hull: "body", shield: "crit", yellow: "weak", signal: "weak", unstable: "crit", loot: "loot", breach: "loot", latch: "use", button: "use", slot: "use", entrance: "use", trap: "crit", cover: "use", turret: "crit", final: "weak", cargo: "armor", inside: "armor", pillar: "armor", lift: "armor" };
+export const TONE: Record<string, Tone> = { hull: "body", shield: "crit", yellow: "weak", signal: "weak", unstable: "crit", loot: "loot", breach: "loot", latch: "use", button: "use", slot: "use", entrance: "use", press: "crit", magnet: "crit", piston: "use", carrier: "use", tower: "use", hydra: "weak", turret: "weak", fireball: "weak", pop: "weak", shredder: "weak", cover: "use", final: "weak", cargo: "armor", inside: "armor", pillar: "armor", lift: "armor" };
 /** Gdy model pokazuje coś innego, niż sugeruje nazwa miejsca. */
 const NOTE: Record<string, Key> = { "harvester-payload": "place.model.relay", emperor: "place.model.emperor", probe: "place.model.probe" };
 const modelOf = (p: Place): PlaceModel | undefined => models.find(m => m.id === p.id);
-const partName = (k: string): string => k === "shield" || k === "yellow" ? t(`place.t.${k}`) : t(`place.p.${k}` as Key);
+const partName = (k: string): string => FOES.includes(k) ? idx.D.arcs?.find(a => a.id === k)?.name[getLang()] ?? k : k === "shield" || k === "yellow" ? t(`place.t.${k}`) : t(`place.p.${k}` as Key);
 
 /** Rodzaje wariantów w kolejności z pliku: [["route", ["route:1A", …]], …]. */
 export function slots(m: PlaceModel): [string, string[]][] {
@@ -135,13 +136,33 @@ function roomPick(m: PlaceModel): string {
   const { on, off } = roomOrder(m), o = (i: number): string => `<option value="${i}"${i === room ? " selected" : ""}>${esc(nameAt(m, i))}</option>`;
   return `<option value="">${t("place.room.all")}</option>${on.map(o).join("")}${off.length ? `<optgroup label="${esc(t("place.rooms.off"))}">${off.map(o).join("")}</optgroup>` : ""}`;
 }
+const routeKey = (m: PlaceModel, picked: Record<string, string> = pick): string => m.vars![chosen(m, picked)[0] - 1].k;
+/** Maszyny stojące na stałe w trasie (i pokoju): [id, od, do, ile grup, z ilu miejsc]. Grupy mieszane dokładają się do każdej maszyny z osobna. */
+export function foes(m: PlaceModel, route: string, k?: string): [string, number, number, number, number][] {
+  const out = new Map<string, [number, number, number, number]>();
+  for (const s of m.spawns || []) {
+    const [n, of] = s.n[route] || [0, 0];
+    if (!n || k && s.room !== k) continue;
+    for (const [id, a, b] of s.mix) {
+      const x = out.get(id) || [0, 0, 0, 0], own = id === s.k;
+      out.set(id, [x[0] + a * n, x[1] + b * n, x[2] + (own ? n : 0), x[3] + (own ? of : 0)]);
+    }
+  }
+  return [...out].map(([id, x]) => [id, ...x]);
+}
+function foeFacts(m: PlaceModel): string {
+  const key = routeKey(m), here = room === null ? null : m.rooms![room].k;
+  const list = (h: string, l: ReturnType<typeof foes>): string => `<h3>${h}</h3>${l.length ? `<dl class="pl-facts">${l.map(([id, a, b, n, of]) =>
+    `<div><dt>${arcLink(id)}${of > n ? ` <span>${t("place.foes.spots", { n: of })}</span>` : ""}</dt><dd>${a === b ? a : `${a}–${b}`}</dd></div>`).join("")}</dl>` : `<p class="note">${t("place.foes.none")}</p>`}`;
+  return (here ? list(t("place.foes.here"), foes(m, key, here)) : "") + list(t("place.foes.all"), foes(m, key));
+}
 /** Wybór układu i to, co z niego wynika. Labirynty tylko te, które ta trasa losuje. */
 function raidPicks(m: PlaceModel): string {
-  const on = chosen(m).map(v => m.vars![v - 1].k), rule = ruleOf(m);
+  const on = chosen(m).map(v => m.vars![v - 1].k);
   return slots(m).map(([s, all]) => {
     const ks = allowed(m, s, all, pick);
     return picker(`pl-var-${s}`, t(`place.var.${s}` as Key), ks.length ? ks.map(k => [k, k.split(":")[1], on.includes(k)]) : [["", t("place.var.none"), true]], ` data-var="${s}"${ks.length > 1 ? "" : " disabled"}`);
-  }).join("") + (rule ? `<dl class="pl-facts"><div><dt>${arcLink("hydra")}</dt><dd>${rule.hydra}</dd></div><div><dt>${t("place.raid.other")}</dt><dd>${rule.other}</dd></div></dl><p class="note">${t("place.hydra.note")}</p>` : "");
+  }).join("") + (m.spawns ? `<div id="pl-foes">${foeFacts(m)}</div>` : "");
 }
 const raid = (m: PlaceModel): string => `<section class="pl-raid" aria-labelledby="pl-raid"><h2 id="pl-raid">${t("place.raid")}</h2><p class="note">${t("place.raid.note")}</p><div id="pl-picks">${raidPicks(m)}</div></section>`;
 /** Graf tras: wspólny początek, tor na trasę, wspólny koniec. */
@@ -150,14 +171,17 @@ function routeMap(m: PlaceModel): string {
     const i = m.rooms!.findIndex(r => r.k === k);
     return `<button class="pl-node" data-k="${k}" data-go="${i}" data-route="${route}"${i === room && (!route || route === m.vars![cur - 1].k) ? ` aria-current="true"` : ""}><b>${roomName(k, mazes)}</b>${sub ? `<small>${sub}</small>` : ""}</button>`;
   };
+  const who = (k: string, key: string): string => foes(m, key, k).map(f => `${partName(f[0])} ${f[1] === f[2] ? f[1] : `${f[1]}–${f[2]}`}`).join(", ");
   const lanes = Object.entries(m.routes!).map(([key, r]) => {
-    const sub = (k: string): string => k === "maze" ? r.mazes.length ? t("place.map.mazes", { v: r.mazes.map(x => x.split(":")[1]).join(", ") }) : t("place.map.targets") : k === "lasers" ? t("place.map.cover", { n: r.cover }) : HYDRA_IN[k] ? t(`place.hydra.${HYDRA_IN[k]}`) : "";
+    const sub = (k: string): string => k === "maze" ? r.mazes.length ? t("place.map.mazes", { v: r.mazes.map(x => x.split(":")[1]).join(", ") }) : t("place.map.targets") : k === "lasers" ? t("place.map.cover", { n: r.cover }) : "";
     const name = key.split(":")[1], on = m.vars![cur - 1].k === key;
-    return `<li class="pl-lane${on ? " on" : ""}"><button class="pl-lane-n" data-route="${key}" aria-pressed="${on}" aria-label="${t("place.var.route")} ${name}">${name}</button><ol>${r.path.filter(k => k !== "tunnels").map(k => `<li>${node(k, sub(k), key, r.mazes)}</li>`).join("")}</ol></li>`;
+    return `<li class="pl-lane${on ? " on" : ""}"><button class="pl-lane-n" data-route="${key}" aria-pressed="${on}" aria-label="${t("place.var.route")} ${name}">${name}</button><ol>${r.path.filter(k => k !== "tunnels").map(k => `<li>${node(k, [sub(k), who(k, key)].filter(Boolean).join("</small><small>"), key, r.mazes)}</li>`).join("")}</ol></li>`;
   }).join("");
-  return `<div class="pl-map-in"><ol class="pl-ends">${START.map(k => `<li>${node(k, HYDRA_IN[k] ? t(`place.hydra.${HYDRA_IN[k]}`) : "")}</li>`).join("")}</ol><ul class="pl-lanes">${lanes}</ul><div class="pl-ends">${node("final")}</div></div>`;
+  return `<div class="pl-map-in"><ol class="pl-ends">${START.map(k => `<li>${node(k, who(k, routeKey(m)))}</li>`).join("")}</ol><ul class="pl-lanes">${lanes}</ul><div class="pl-ends">${node("final")}</div></div>`;
 }
-const laserBar = (): string => (["beams", "path"] as const).map(k => `<li><button class="chip" data-laser="${k}" aria-pressed="${laser[k]}"><span class="box" aria-hidden="true">${laser[k] ? icon("check", 12) : ""}</span><span class="cn">${t(`place.laser.${k}`)}</span></button></li>`).join("");
+const inLasers = (m: PlaceModel): boolean => !!m.lasers && room !== null && m.rooms![room].k === m.lasers.room;
+const runs = (): boolean => room === null ? motion.all : motion.room;
+const span = (m: PlaceModel): number => inLasers(m) ? SPAN : SPAN_ALL;
 const dec = (n: number): string => n.toLocaleString(getLang(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 /** Promienie wewnętrzne w chwili t: odległość od osi w metrach i czy się zbliżają. */
 function innerAt(m: PlaceModel, t: number): { r: number; closing: boolean } {
@@ -165,28 +189,39 @@ function innerAt(m: PlaceModel, t: number): { r: number; closing: boolean } {
   return { r: FAR - (FAR - NEAR) * slideAt(t, keys), closing: t % keys[2] < keys[1] };
 }
 const FAR = 7, NEAR = 1.3; // m od osi
-const laserSay = (m: PlaceModel, time: number): string => { const { r, closing } = innerAt(m, time); return `${secs(time)} · ${t(closing ? "place.laser.in" : "place.laser.out", { r: dec(r) })}`; };
-const secs = (time: number): string => `${dec(Math.floor((time % SPAN) * 10) / 10)} s`;
-const playBtn = (): string => `${icon(laser.move ? "pause" : "play", 14)}<span>${t(laser.move ? "place.laser.pause" : "place.laser.play")}</span>`;
-const rateSeg = (): string => RATES.map(r => `<button data-rate="${r}" aria-pressed="${laser.rate === r}">${r.toLocaleString(getLang())}×</button>`).join("");
-/** Oś czasu: krzywa to odległość promieni wewnętrznych od osi sali, suwak pod nią przewija ruch. */
-function laserLine(m: PlaceModel): string {
-  const W = 480, y = (r: number): number => 4 + (FAR - r) / (FAR - NEAR) * 32;
-  const pts = Array.from({ length: SPAN * 5 + 1 }, (_, i) => `${i / (SPAN * 5) * W},${y(innerAt(m, i / 5).r).toFixed(1)}`).join(" ");
-  return `<div class="pl-time"><div class="pl-time-y" aria-hidden="true"><span>${FAR} m</span><span>${dec(NEAR)} m</span></div>
-    <div class="pl-time-t"><svg viewBox="0 0 ${W} 40" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}"/><line id="pl-now" x1="0" x2="0" y1="0" y2="40"/></svg>
-    <input type="range" id="pl-t" min="0" max="${SPAN}" step="0.1" value="0" aria-label="${t("place.laser.time")}"></div></div>
-    <p class="pl-say" id="pl-say">${laserSay(m, 0)}</p>`;
+/** Opis chwili: czas, a w sali laserów także położenie promieni. */
+function say(m: PlaceModel, time: number): string {
+  const secs = `${dec(Math.floor((time % span(m)) * 10) / 10)} s`;
+  if (!inLasers(m)) return secs;
+  const { r, closing } = innerAt(m, time);
+  return `${secs} · ${t(closing ? "place.laser.in" : "place.laser.out", { r: dec(r) })}`;
 }
-const laserBox = (m: PlaceModel): string => `<section class="pl-lz" id="pl-lasers" aria-label="${t("place.laser")}" hidden>
-  <div class="pl-lz-h"><button class="btn sm" id="pl-play">${playBtn()}</button><div class="seg" id="pl-rate" role="group" aria-label="${t("place.laser.rate")}">${rateSeg()}</div><ul class="chips">${laserBar()}</ul></div>
-  ${laserLine(m)}<p class="note">${t("place.laser.note")}</p></section>`;
+const playBtn = (): string => `${icon(runs() ? "pause" : "play", 14)}<span>${t(runs() ? "place.motion.pause" : "place.motion.play")}</span>`;
+/** Oś czasu. W sali laserów krzywa nad suwakiem to odległość promieni wewnętrznych od osi sali. */
+function timeLine(m: PlaceModel): string {
+  const W = 480, y = (r: number): number => 4 + (FAR - r) / (FAR - NEAR) * 32, lz = inLasers(m), at = viewer?.time ?? 0, max = span(m);
+  const pts = lz ? Array.from({ length: SPAN * 5 + 1 }, (_, i) => `${i / (SPAN * 5) * W},${y(innerAt(m, i / 5).r).toFixed(1)}`).join(" ") : "";
+  return `<div class="pl-time${lz ? " lz" : ""}">${lz ? `<div class="pl-time-y" aria-hidden="true"><span>${FAR} m</span><span>${dec(NEAR)} m</span></div>` : ""}
+    <div class="pl-time-t">${lz ? `<svg viewBox="0 0 ${W} 40" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}"/><line id="pl-now" x1="0" x2="0" y1="0" y2="40"/></svg>` : ""}
+    <input type="range" id="pl-t" min="0" max="${max}" step="0.1" value="${at % max}" aria-label="${t("place.motion.time")}"></div></div>
+    <p class="pl-say" id="pl-say">${say(m, at)}</p>`;
+}
+/** Panel ruchu pod modelem; moving: ruchome części, które widać w tym miejscu. */
+function motionBox(m: PlaceModel, moving: number[]): string {
+  const box = (k: string, on: boolean, name: string): string => `<li><button class="chip" data-motion="${k}" aria-pressed="${on}"><span class="box" aria-hidden="true">${on ? icon("check", 12) : ""}</span><span class="cn">${name}</span></button></li>`;
+  const lz = inLasers(m), all = moving.length > 0 && moving.every(i => sel.has(i));
+  return `<div class="pl-lz-h"><button class="btn sm" data-motion="play">${playBtn()}</button>
+    <div class="seg" role="group" aria-label="${t("place.motion.rate")}">${RATES.map(r => `<button data-rate="${r}" aria-pressed="${motion.rate === r}">${r.toLocaleString(getLang())}×</button>`).join("")}</div>
+    <ul class="chips">${lz ? box("beams", motion.beams, t("place.laser.beams")) : ""}${box("path", motion.path, t("place.motion.path"))}${moving.length ? box("mark", all, t("place.motion.mark")) : ""}</ul></div>
+    ${timeLine(m)}${lz ? `<p class="note">${t("place.laser.note")}</p>` : ""}
+    ${moving.length ? `<ul class="pl-mv">${moving.map(i => { const k = m.parts[i].k; return `<li><b>${partName(k)}</b> ${t(`place.mv.${k}` as Key)}</li>`; }).join("")}</ul>` : ""}`;
+}
 /** Suwak, kreska i opis po zmianie czasu. */
-function laserNow(m: PlaceModel, time: number): void {
-  const r = $opt("#pl-t") as HTMLInputElement | null, l = $opt("#pl-now"), s = $opt("#pl-say"), at = time % SPAN, say = laserSay(m, time);
-  if (r) { r.value = String(at); r.setAttribute("aria-valuetext", say); }
+function timeNow(m: PlaceModel, time: number): void {
+  const r = $opt("#pl-t") as HTMLInputElement | null, l = $opt("#pl-now"), s = $opt("#pl-say"), at = time % span(m), text = say(m, time);
+  if (r) { r.value = String(at); r.setAttribute("aria-valuetext", text); }
   if (l) l.setAttribute("transform", `translate(${at / SPAN * 480} 0)`);
-  if (s && s.textContent !== say) s.textContent = say;
+  if (s && s.textContent !== text) s.textContent = text;
 }
 type Look = "out" | "xray" | "top" | "inside";
 /** Sposoby patrzenia. Zawsze te same: „przekrój” i „od środka” z całego modelu wchodzą do pierwszego pokoju. */
@@ -211,7 +246,7 @@ function modelView(p: Place): string {
         <div class="pl-look" role="group" aria-labelledby="pl-look"><span id="pl-look">${t("place.look")}</span><div class="seg" id="pl-seg">${lookSeg(m)}</div></div>
       </div>` : ""}
       ${stageHtml()}
-      ${m.lasers ? laserBox(m) : ""}
+      ${m.movers ? `<section class="pl-lz" id="pl-motion" aria-label="${t("place.motion")}" hidden></section>` : ""}
       <div class="pl-foot"><p class="note" id="pl-hint">${hint(m.parts.some(x => x.at))}</p><button class="btn sm ghost" id="arc-reset">${t("arc.reset")}</button></div>
       ${camSet(m)}
     </div>
@@ -245,6 +280,7 @@ function mark(p: Place): void {
     b.parentElement!.hidden = !there(i);
   });
   $opt("#pl-marks")?.toggleAttribute("hidden", !marks(m).some(there));
+  markMotion(m);
   tip(p, null);
 }
 /** Wybrane warianty na model; pola wyróżnienia pokazują, ile sztuk jest teraz. */
@@ -268,15 +304,17 @@ function redrawRooms(m: PlaceModel): void {
   if (w) w.textContent = nameAt(m, room);
   if (box && d) document.querySelector<HTMLElement>(d.room !== undefined ? `#${box} [data-room="${d.room}"]` : `#${box} [data-route="${d.route}"]${d.go ? `[data-go="${d.go}"]` : ".pl-lane-n"}`)?.focus({ preventScroll: true });
 }
-/** Lasery widać tylko w ich pokoju. */
-function markLasers(m: PlaceModel): void {
-  const on = !!m.lasers && room !== null && m.rooms![room].k === m.lasers.room, play = $opt("#pl-play");
-  $opt("#pl-lasers")?.toggleAttribute("hidden", !on);
-  each("[data-laser]", b => { const k = b.dataset.laser as "beams" | "path"; b.setAttribute("aria-pressed", String(laser[k])); b.querySelector(".box")!.innerHTML = laser[k] ? icon("check", 12) : ""; });
-  each("[data-rate]", b => b.setAttribute("aria-pressed", String(Number(b.dataset.rate) === laser.rate)));
-  if (play) play.innerHTML = playBtn();
-  if (viewer) viewer.onLaser = on ? time => laserNow(m, time) : null;
-  viewer?.showLasers(on ? { ...laser } : null);
+const movingHere = (m: PlaceModel): number[] => { const here = room === null ? null : viewer?.here; return m.parts.flatMap((x, i) => MOVING.includes(x.k) && countOf(m, i) > 0 && (!here || here.has(i)) ? [i] : []); };
+/** Panel ruchu: jest tam, gdzie coś się rusza, a promienie tylko w sali laserów. */
+function markMotion(m: PlaceModel): void {
+  const box = $opt("#pl-motion"), d = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>("#pl-motion button")?.dataset;
+  if (!box) return;
+  const moving = movingHere(m), on = moving.length > 0 || inLasers(m);
+  box.hidden = !on;
+  if (on) box.innerHTML = motionBox(m, moving);
+  if (d) box.querySelector<HTMLElement>(d.rate ? `[data-rate="${d.rate}"]` : `[data-motion="${d.motion}"]`)?.focus({ preventScroll: true });
+  if (viewer) viewer.onTime = on ? time => timeNow(m, time) : null;
+  viewer?.showMotion(on ? { lasers: inLasers(m), beams: motion.beams, path: motion.path, move: runs(), rate: motion.rate } : null);
 }
 /** Sala laserów to zamknięta rura, więc przekrój zaczyna się od połowy. */
 const startCut = (m: PlaceModel): number => m.lasers && room !== null && m.rooms![room].k === m.lasers.room ? .5 : 1;
@@ -284,7 +322,8 @@ const startCut = (m: PlaceModel): number => m.lasers && room !== null && m.rooms
 function markRoom(p: Place): void {
   const m = modelOf(p)!, h = $opt("#pl-hint"), c = $opt("#pl-cut") as HTMLInputElement | null;
   redrawRooms(m);
-  markLasers(m);
+  const foe = $opt("#pl-foes");
+  if (foe) foe.innerHTML = foeFacts(m);
   const seg = $opt("#pl-seg"), had = seg?.contains(document.activeElement);
   if (seg) seg.innerHTML = lookSeg(m);
   if (had) seg?.querySelector<HTMLElement>("[aria-pressed=true]")?.focus({ preventScroll: true });
@@ -305,7 +344,7 @@ function bindModel(p: Place): void {
   if (!m) return;
   const ms = marks(m), rs = $opt("#pl-room") as HTMLSelectElement | null, cut = $opt("#pl-cut") as HTMLInputElement | null, r = $opt("#arc-reset");
   const to = (v: string): void => goTo(p, v ? Number(v) : null, inside);
-  const list = $opt("#pl-roomlist"), graph = $opt("#pl-mapbox"), lz = $opt("#pl-lasers");
+  const list = $opt("#pl-roomlist"), graph = $opt("#pl-mapbox"), mv = $opt("#pl-motion");
   if (list) list.onclick = e => { const b = (e.target as HTMLElement).closest<HTMLElement>("[data-room]"); if (b) to(b.dataset.room!); };
   if (graph) {
     graph.onclick = e => {
@@ -321,20 +360,28 @@ function bindModel(p: Place): void {
     graph.onpointerover = e => same(e, true);
     graph.onpointerleave = e => same(e, false);
   }
-  if (lz) lz.onclick = e => {
-    const b = (e.target as HTMLElement).closest<HTMLElement>("button"), k = b?.dataset.laser as "beams" | "path" | undefined;
-    if (!b) return;
-    if (k) laser[k] = !laser[k];
-    else if (b.dataset.rate) laser.rate = Number(b.dataset.rate);
-    else laser.move = !laser.move;
-    markLasers(m);
-  };
-  const line = $opt("#pl-t") as HTMLInputElement | null;
-  if (line) line.oninput = () => { // przewijanie zatrzymuje ruch, inaczej suwak uciekałby spod palca
-    const at = Number(line.value);
-    if (laser.move) { laser.move = false; markLasers(m); }
-    viewer?.laserAt(seek(viewer.laserTime, at));
-  };
+  if (mv) {
+    mv.onclick = e => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>("button"), k = b?.dataset.motion;
+      if (!b) return;
+      if (b.dataset.rate) motion.rate = Number(b.dataset.rate);
+      else if (k === "beams" || k === "path") motion[k] = !motion[k];
+      else if (k === "play") motion[room === null ? "all" : "room"] = !runs();
+      else { const l = movingHere(m), all = l.every(i => sel.has(i)); for (const i of l) if (all) sel.delete(i); else sel.add(i); mark(p); return; }
+      markMotion(m);
+    };
+    mv.oninput = e => {
+      const at = Number((e.target as HTMLInputElement).value); // przed pauzą, bo ona ustawia suwak na bieżący czas
+      // przewijanie zatrzymuje ruch, inaczej suwak uciekałby spod palca
+      if (runs()) { // bez przerysowania panelu, bo palec trzyma suwak
+        motion[room === null ? "all" : "room"] = false;
+        const play = mv.querySelector("[data-motion=play]");
+        if (play) play.innerHTML = playBtn();
+        viewer?.showMotion({ lasers: inLasers(m), beams: motion.beams, path: motion.path, move: false, rate: motion.rate });
+      }
+      viewer?.timeAt(seek(viewer.time, at, span(m)));
+    };
+  }
   if (rs) rs.onchange = () => to(rs.value);
   const seg = $opt("#pl-seg");
   if (seg) seg.onclick = e => {
@@ -370,7 +417,7 @@ function bindModel(p: Place): void {
     b.onpointerleave = () => hover(null);
   });
   if (r) r.onclick = () => viewer?.reset();
-  void showModel({ file: `place-${p.id}`, name: p.name[getLang()], model: m.model, tones: m.parts.map(y => TONE[y.k]), dots: m.parts.map(y => y.at), ready: () => { if (viewer) viewer.walls = new Set(m.parts.flatMap((y, i) => y.k === "inside" || y.k === "final" ? [i] : [])); applyVars(p); if (m.lasers) void viewer?.loadLasers(m.lasers, `place-${p.id}-lasers`); if (room !== null) goTo(p, room, inside); },
+  void showModel({ file: `place-${p.id}`, name: p.name[getLang()], model: m.model, tones: m.parts.map(y => TONE[y.k]), dots: m.parts.map(y => y.at), movers: m.movers, ready: () => { if (viewer) { viewer.walls = new Set(m.parts.flatMap((y, i) => y.k === "inside" || y.k === "final" ? [i] : [])); viewer.pins = new Set(m.parts.flatMap((y, i) => FOES.includes(y.k) ? [i] : [])); } applyVars(p); if (m.lasers) void viewer?.loadLasers(m.lasers, `place-${p.id}-lasers`); if (room !== null) goTo(p, room, inside); },
     off: [".pl-view button", ".pl-view select"] },
     { hover, inside: on => { inside = on; if (!on) viewer?.cut(startCut(m)); markRoom(p); },
       // klik w część na modelu wyróżnia tylko ją, drugi klik albo klik w tło pokazuje wszystko

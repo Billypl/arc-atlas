@@ -1,4 +1,4 @@
-import { seek, slideAt, SPAN } from "../src/ui/lasers";
+import { curveAt, seek, slideAt, SPAN } from "../src/ui/lasers";
 import { describe, expect, it } from "vitest";
 import { buildIndex } from "../src/data/index";
 import type { Data, Enemies, PlaceModel, Places } from "../src/data/types";
@@ -9,7 +9,7 @@ import rawData from "../data.json";
 import rawEnemies from "../enemies.json";
 import rawPlaces from "../places.json";
 import rawModels from "../place-models.json";
-import { TONE, chosen, countOf, marks, roomOrder, slots } from "../src/ui/places";
+import { TONE, chosen, countOf, marks, roomOrder, slots, foes } from "../src/ui/places";
 
 const { places, maps } = rawPlaces as unknown as Places;
 const idx = buildIndex(rawData as unknown as Data);
@@ -57,7 +57,8 @@ describe("places", () => {
       expect([...new Set([model, ...vars || []].flatMap(c => c.groups.map(g => g[0])))].sort((a, b) => a - b), id).toEqual(parts.map((_, i) => i));
       parts.forEach((x, i) => {
         expect(TONE, id).toHaveProperty(x.k);
-        if (i) expect(en).toHaveProperty([["shield", "yellow"].includes(x.k) ? `place.t.${x.k}` : `place.p.${x.k}`]);
+        const foe = (rawEnemies as unknown as Enemies).enemies.some(e => e.id === x.k); // nazwy maszyn są w enemies.json
+        if (i && !foe) expect(en).toHaveProperty([["shield", "yellow"].includes(x.k) ? `place.t.${x.k}` : `place.p.${x.k}`]);
         if (x.at) expect(x.at, `${id} ${x.k}`).toHaveLength(x.n);
       });
       for (const g of get(id).targets || []) expect(parts.find(x => x.k === g.k)?.n, id).toBe(g.n);
@@ -85,7 +86,7 @@ describe("places", () => {
     expect(m.lasers!.beams).toHaveLength(24);
     expect(m.lasers!.groups).toHaveLength(m.lasers!.movers.length);
     const names = marks(m).map(i => m.parts[i].k); // pomieszczenia i widoki nie są wyróżnieniami
-    expect(names).toContain("trap");
+    for (const k of ["press", "carrier", "hydra"]) expect(names).toContain(k);
     for (const k of ["hull", "inside", "final"]) expect(names).not.toContain(k);
     for (const r of m.rooms!) {
       for (const l of [en, pl]) expect(l).toHaveProperty([`place.room.${r.k}`]);
@@ -106,5 +107,29 @@ describe("places", () => {
     expect(SPAN % keys[2]).toBe(0); // koniec osi łączy się z początkiem
     expect(seek(50, 3)).toBe(51);
     expect(Math.floor(seek(50, SPAN) / SPAN)).toBe(2);
+  });
+  it("puts the Emperor's fixed machines and moving parts where the route has them", () => {
+    const m = (rawModels as unknown as PlaceModel[]).find(x => x.id === "emperor")!, part = (k: string) => m.parts.findIndex(x => x.k === k);
+    expect(foes(m, "route:1A").find(f => f[0] === "hydra")).toEqual(["hydra", 3, 3, 3, 7]); // korytarz i 2 z 6 miejsc w magazynie
+    expect(foes(m, "route:1B").find(f => f[0] === "hydra")).toEqual(["hydra", 4, 4, 4, 4]);
+    expect(foes(m, "route:1A", "maze")).toEqual([["fireball", 1, 3, 1, 1], ["pop", 2, 4, 1, 1], ["shredder", 1, 1, 1, 1]]);
+    expect(foes(m, "route:3B", "maze")).toEqual([["fireball", 1, 4, 1, 1], ["pop", 4, 7, 2, 2]]);
+    expect(foes(m, "route:3B", "tunnels")).toEqual([]);
+    for (const [k, on, n] of [["hydra", [1], 7], ["hydra", [2], 4], ["turret", [1], 7], ["shredder", [2, 7], 0], ["shredder", [1], 1]] as const) expect(countOf(m, part(k), [...on]), `${k} ${on}`).toBe(n);
+    for (const c of [m.model, ...m.vars!]) for (const g of c.groups) {
+      const moves = ["press", "magnet", "piston", "carrier", "tower"].includes(m.parts[g[0]].k);
+      expect(g[3] !== undefined, m.parts[g[0]].k).toBe(moves);
+      if (moves) expect(m.movers![g[3]!]).toBeDefined();
+    }
+    for (const x of m.movers!) if ("keys" in x) { // ruch zaczyna się w spoczynku, a czas rośnie
+      expect(x.keys[0]).toEqual([0, 0]);
+      x.keys.slice(1).forEach((k, i) => expect(k[0]).toBeGreaterThan(x.keys[i][0]));
+    }
+    for (const k of ["press", "magnet", "piston", "carrier", "tower"]) for (const l of [en, pl]) expect(l).toHaveProperty([`place.mv.${k}`]);
+  });
+  it("moves machines along the game's keys", () => {
+    const keys: [number, number][] = [[0, 0], [1, 0], [7, 1], [8, 1], [14, 0], [15, 0]];
+    expect([0, .5, 1, 4, 7, 7.5, 11, 14.5, 15, 19].map(x => curveAt(x, keys))).toEqual([0, 0, 0, .5, 1, 1, .5, 0, 0, .5]);
+    expect(seek(130, 5, 60)).toBe(125);
   });
 });

@@ -741,7 +741,9 @@ body[data-view="arcs"] .page { max-width: 1440px; }
 .pl-lz { display: grid; gap: var(--s-2); padding: var(--s-3); border-bottom: 1px solid var(--line); }
 .pl-lz[hidden] { display: none; }
 .pl-lz-h { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
-.pl-time { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--s-2); }
+.pl-time.lz { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--s-2); }
+.pl-mv { display: grid; gap: 2px; list-style: none; font-size: var(--fs-sm); color: var(--muted); }
+.pl-mv b { color: var(--ink); font-weight: 650; }
 .pl-time-y { display: flex; flex-direction: column; justify-content: space-between; height: 48px; color: var(--muted); font-size: var(--fs-cap); text-align: right; font-variant-numeric: tabular-nums; }
 .pl-time svg { display: block; width: calc(100% - 16px); height: 48px; margin-inline: 8px; overflow: visible; } /* 8 px: pół gałki suwaka */
 .pl-time svg * { fill: none; stroke: var(--muted); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
@@ -781,6 +783,7 @@ body[data-view="arcs"] .page { max-width: 1440px; }
 .pl-facts { display: grid; gap: var(--s-1); margin-top: var(--s-1); font-size: var(--fs-sm); }
 .pl-facts div { display: flex; justify-content: space-between; gap: var(--s-3); }
 .pl-facts dt { color: var(--muted); }
+#pl-foes h3 { margin-top: var(--s-3); font-size: var(--fs-sm); font-weight: 650; }
 .pl-facts dd { font-weight: 700; font-variant-numeric: tabular-nums; }
 /* the route graph: shared start, one lane per route, shared end */
 .pl-map { grid-column: 1 / -1; display: grid; gap: var(--s-2); min-width: 0; }

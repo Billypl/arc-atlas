@@ -217,7 +217,7 @@ export interface EnemyPart {
 export interface EnemyAttack { dmg: number; type: "Blunt" | "Explosive" | "Thermal" | "Shock"; parts: number[] }
 /** v: wierzchołki, i: indeksy, cm: ile cm to pełny zakres u16, size: wymiary w cm, groups: [część, początek, liczba indeksów] */
 /** Kawałek geometrii: liczba wierzchołków i indeksów, grupy [część, początek, liczba indeksów]. */
-export interface ModelChunk { v: number; i: number; groups: [number, number, number][] }
+export interface ModelChunk { v: number; i: number; groups: [part: number, start: number, count: number, mover?: number][] }
 export interface Model3D extends ModelChunk { cm: number; size: number[] }
 /** place-models.json: k to rodzaj części (place.p.*), n liczba sztuk, at ich położenia (u16, jak wierzchołki); pierwsza część to kadłub.
  *  vars: wymienne kawałki miejsca ("route:1A", "maze:2"), każdy we własnym pliku; by: sztuki części w wariancie (klucz: numer w vars od 1). */
@@ -227,10 +227,16 @@ export interface PlaceModel {
   model: Model3D;
   vars?: (ModelChunk & { k: string })[];
   rooms?: Room[];
-  /** Zasady tras ("route:1A"): labirynty do wylosowania, stałe maszyny, układ osłon przed laserami, pokoje od szybu do ostatniej sali. */
-  routes?: Record<string, { mazes: string[]; hydra: number; other: number; cover: number; path: string[] }>;
+  /** Zasady tras ("route:1A"): labirynty do wylosowania, układ osłon przed laserami, pokoje od szybu do ostatniej sali. */
+  routes?: Record<string, { mazes: string[]; cover: number; path: string[] }>;
+  /** Ruchome zespoły; grupa geometrii wskazuje swój czwartą liczbą. */
+  movers?: Mover[];
+  /** Stałe maszyny: rodzaj, pokój, skład jednej grupy [id przeciwnika, od, do] i w której trasie ile grup z ilu miejsc. */
+  spawns?: { k: string; room: string; mix: [string, number, number][]; n: Record<string, [number, number]> }[];
   lasers?: Lasers;
 }
+/** Obrót (sekundy na obrót, środek, oś) albo przesunięcie: keys to [czas, ułamek drogi], a ostatni czas to okres. */
+export type Mover = { spin: number; at: number[]; axis: number[] } | { slide: number[]; keys: [number, number][] };
 /** Lasery (models/place-<id>-lasers.bin): groups to obudowy zespołów, beams to [zespół, początek, koniec], w jednostkach modelu.
  *  Zespół albo się obraca (spin: sekundy na obrót), albo wysuwa i wraca (keys: start, koniec wysuwania, koniec powrotu w s). */
 export interface Lasers extends ModelChunk { room: string; movers: ({ spin: number; at: number[]; axis: number[] } | { slide: number[]; keys: number[] })[]; beams: [number, number[], number[]][] }

@@ -8,8 +8,8 @@
 // w domku dla lalek. „Od środka” kamera stoi w pokoju: przeciąganie rozgląda, klik przenosi w to miejsce.
 import { AmbientLight, Box3, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide, Fog, FrontSide, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, PerspectiveCamera, Plane, Points, PointsMaterial, Raycaster, Scene, Vector2, Vector3, WebGLRenderer, type Intersection } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { slideAt } from "./lasers";
-import type { Lasers, Model3D, ModelChunk, Room } from "../data/types";
+import { curveAt, slideAt } from "./lasers";
+import type { Lasers, Model3D, ModelChunk, Mover, Room } from "../data/types";
 import { cam } from "../state/options";
 
 export type Tone = "weak" | "crit" | "armor" | "body" | "loot" | "use";
@@ -24,8 +24,8 @@ const MOVES: Record<string, [number, number, number]> = {
   KeyD: [1, 0, 0], ArrowRight: [1, 0, 0], KeyE: [0, 1, 0], KeyQ: [0, -1, 0],
 };
 
-/** Promienie, ich tor i ruch (sala laserów). */
-export interface LaserView { beams: boolean; path: boolean; move: boolean; rate: number }
+/** Ruch maszyn: tempo, tor, a w sali laserów (lasers) także promienie. */
+export interface MotionView { lasers: boolean; beams: boolean; path: boolean; move: boolean; rate: number }
 export class Viewer {
   private renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
   private scene = new Scene();
@@ -37,10 +37,15 @@ export class Viewer {
   private dots: Points<BufferGeometry, PointsMaterial>[] = [];
   private big = false;
   private lasers: { movers: { m: Lasers["movers"][number]; g: Group; pivot: Vector3 }[]; beams: Mesh[]; paths: Mesh[]; rig: MeshLambertMaterial; beam: MeshBasicMaterial; path: MeshBasicMaterial } | null = null;
-  private laserView: LaserView | null = null;
-  laserTime = 0;
-  /** Po każdej zmianie czasu laserów (oś czasu na stronie). */
-  onLaser: ((t: number) => void) | null = null;
+  private motion: MotionView | null = null;
+  time = 0;
+  /** Ruchome zespoły modelu (place-models.json); ustawić przed load(). */
+  movers: Mover[] = [];
+  private tracks: Mesh<BufferGeometry, MeshBasicMaterial>[] = [];
+  /** Części, których kropki widać w pokoju zawsze: przeciwnicy są za mali, żeby ich dojrzeć. */
+  pins: ReadonlySet<number> = new Set();
+  /** Po każdej zmianie czasu (oś czasu na stronie). */
+  onTime: ((t: number) => void) | null = null;
   private ticking = false;
   private planes: Plane[] = [];
   private layers = new Set<string>();
@@ -165,9 +170,9 @@ export class Viewer {
     const [w, h, d] = model.size.map(s => s / model.cm);
     this.origin.set(-w / 2, -h / 2, -d / 2);
     this.big = dots.some(Boolean);
+    this.metre = 100 / model.cm;
     this.build(buf, model, "", dots);
     this.radius = Math.hypot(w, h, d) / 2;
-    this.metre = 100 / model.cm;
     this.controls.minDistance = this.big ? 3 * this.metre : this.radius * .8; // do wielkiego miejsca można podejść blisko
     this.controls.enablePan = this.controls.zoomToCursor = this.big;
     this.controls.maxDistance = this.radius * 6;
@@ -189,6 +194,7 @@ export class Viewer {
         const buf = await this.fetch(f.file, f.chunk);
         if (turn !== this.loading) return;
         this.build(buf, f.chunk, key, f.dots);
+        this.pose();
         this.clip();
         this.paint();
       } catch (err) { console.warn(err); this.layers.delete(key); }
@@ -206,21 +212,23 @@ export class Viewer {
   private build(buf: ArrayBuffer, c: ModelChunk, layer: string, dots: (number[][] | undefined)[]): void {
     const pos = new BufferAttribute(new Uint16Array(buf, 0, c.v * 3), 3, true);
     const idx = new (c.v > 65535 ? Uint32Array : Uint16Array)(buf, c.v * 6);
-    for (const [part, start, count] of c.groups) {
+    for (const [part, start, count, mover] of c.groups) {
       const g = new BufferGeometry();
       g.setAttribute("position", pos);
       g.setIndex(new BufferAttribute(idx.subarray(start, start + count), 1));
       const m = new Mesh(g, new MeshLambertMaterial({ flatShading: true, side: DoubleSide }));
       m.position.copy(this.origin);
-      m.userData = { part, layer };
+      m.userData = { part, layer, mover };
       this.meshes.push(m);
       this.model.add(m);
+      const how = mover === undefined ? undefined : this.movers[mover];
+      if (how && "slide" in how) this.track(m, how.slide);
     }
     dots.forEach((at, part) => {
       if (!at) return;
       const g = new BufferGeometry();
       g.setAttribute("position", new BufferAttribute(new Float32Array(at.flat().map(v => v / 65535)), 3));
-      const p = new Points(g, new PointsMaterial({ size: 9, sizeAttenuation: false, depthTest: false, transparent: true }));
+      const p = new Points(g, new PointsMaterial({ size: 10, sizeAttenuation: false, depthTest: false, transparent: true, fog: false }));
       p.material.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace("#include <clipping_planes_fragment>", "#include <clipping_planes_fragment>\nif (length(gl_PointCoord - .5) > .5) discard;"); };
       p.position.copy(this.origin);
       p.renderOrder = 3;
@@ -228,6 +236,20 @@ export class Viewer {
       this.dots.push(p);
       this.model.add(p);
     });
+  }
+
+  /** Tor maszyny: pręt od środka bryły do końca drogi. */
+  private track(m: Mesh, slide: number[]): void {
+    const box = new Box3(), v = new Vector3(), i = m.geometry.index!, pos = m.geometry.getAttribute("position");
+    for (let k = 0; k < i.count; k++) box.expandByPoint(v.fromBufferAttribute(pos, i.getX(k)));
+    const d = new Vector3(...slide as [number, number, number]).divideScalar(65535), r = .2 * this.metre;
+    const o = new Mesh(new CylinderGeometry(r, r, d.length(), 8), new MeshBasicMaterial({ transparent: true, opacity: .7, depthTest: false, fog: false }));
+    o.position.copy(box.getCenter(v)).addScaledVector(d, .5).add(this.origin);
+    o.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), d.normalize());
+    o.renderOrder = 3;
+    o.userData = m.userData;
+    this.tracks.push(o);
+    this.model.add(o);
   }
 
   /** Lasery miejsca: obudowy są częścią modelu, promienie i ich tor widać tylko w pokoju z laserami. */
@@ -277,40 +299,50 @@ export class Viewer {
     for (const o of paths) o.renderOrder = 4;
     this.model.add(...movers.map(x => x.g), ...paths);
     this.lasers = { movers, beams, paths, rig, beam, path };
-    this.laserTime = 0;
     this.clip();
     this.paint();
-    this.showLasers(this.laserView);
+    this.showMotion(this.motion);
   }
-  /** Co widać i czy się rusza; null: jesteśmy poza pokojem z laserami. */
-  showLasers(v: LaserView | null): void {
-    this.laserView = v;
-    if (!this.lasers) return;
-    for (const o of this.lasers.beams) o.visible = !!v?.beams;
-    for (const o of this.lasers.paths) o.visible = !!v?.path;
-    this.poseLasers();
+  /** Co widać i czy się rusza; null: w tym miejscu nic się nie rusza. */
+  showMotion(v: MotionView | null): void {
+    this.motion = v;
+    for (const o of this.lasers?.beams || []) o.visible = !!v?.lasers && v.beams;
+    for (const o of this.lasers?.paths || []) o.visible = !!v?.lasers && v.path;
+    this.showTracks();
+    this.pose();
     this.draw();
     if (v?.move && !this.ticking) {
       this.ticking = true;
       let before = performance.now();
       const tick = (now: number): void => {
-        if (!this.laserView?.move || !this.lasers || !this.canvas.isConnected) { this.ticking = false; return; }
+        if (!this.motion?.move || !this.canvas.isConnected) { this.ticking = false; return; }
         const r = this.canvas.getBoundingClientRect();
-        if (r.bottom > 0 && r.top < innerHeight) { this.laserTime += Math.min(now - before, 100) / 1000 * this.laserView.rate; this.poseLasers(); this.draw(); }
+        if (r.bottom > 0 && r.top < innerHeight) { this.time += Math.min(now - before, 100) / 1000 * this.motion.rate; this.pose(); this.draw(); }
         before = now;
         requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     }
   }
-  /** Ustawia lasery w wybranej chwili. */
-  laserAt(t: number): void { this.laserTime = t; this.poseLasers(); this.draw(); }
-  private poseLasers(): void {
-    for (const { m, g } of this.lasers?.movers || []) {
-      if ("spin" in m) { g.quaternion.setFromAxisAngle(new Vector3(...m.axis as [number, number, number]), -this.laserTime / m.spin * Math.PI * 2); continue; } // zamiana osi odwraca kierunek
-      g.position.set(...m.slide as [number, number, number]).multiplyScalar(slideAt(this.laserTime, m.keys) / 65535);
+  private showTracks(): void { for (const o of this.tracks) o.visible = !!this.motion?.path && this.live(o) && (!this.shown || this.shown.has(o.userData.part as number)); }
+  /** Ustawia maszyny w wybranej chwili. */
+  timeAt(t: number): void { this.time = t; this.pose(); this.draw(); }
+  private pose(): void {
+    const vec = (v: number[]): Vector3 => new Vector3(...v as [number, number, number]);
+    for (const m of this.meshes) {
+      const how = m.userData.mover === undefined ? undefined : this.movers[m.userData.mover as number];
+      if (!how) continue;
+      if ("spin" in how) { // zamiana osi odwraca kierunek
+        m.quaternion.setFromAxisAngle(vec(how.axis), -this.time / how.spin * Math.PI * 2);
+        const pivot = vec(how.at).divideScalar(65535);
+        m.position.copy(this.origin).add(pivot).sub(pivot.applyQuaternion(m.quaternion));
+      } else m.position.copy(this.origin).addScaledVector(vec(how.slide), curveAt(this.time, how.keys) / 65535);
     }
-    if (this.lasers && this.laserView) this.onLaser?.(this.laserTime);
+    if (this.motion?.lasers) for (const { m, g } of this.lasers?.movers || []) {
+      if ("spin" in m) g.quaternion.setFromAxisAngle(vec(m.axis), -this.time / m.spin * Math.PI * 2);
+      else g.position.copy(vec(m.slide)).multiplyScalar(slideAt(this.time, m.keys) / 65535);
+    }
+    if (this.motion) this.onTime?.(this.time);
   }
 
   private live(o: Mesh | Points): boolean { return !o.userData.layer || this.on.has(o.userData.layer as string); }
@@ -348,6 +380,15 @@ export class Viewer {
     for (const m of this.meshes) {
       const part = m.userData.part as number, index = m.geometry.index, pos = m.geometry.getAttribute("position");
       if (!part || out.has(part) || !this.live(m) || !pos) continue;
+      if (m.userData.mover !== undefined) { // ruchoma maszyna: co najmniej 1/5 jej obrysu na początku albo końcu drogi, bo bryły wystają przez ściany
+        const how = this.movers[m.userData.mover as number];
+        if (!m.userData.box) { const b = new Box3(); for (let i = 0; i < index!.count; i++) b.expandByPoint(v.fromBufferAttribute(pos, index!.getX(i))); m.userData.box = b; }
+        const at = (m.userData.box as Box3).clone().translate(this.origin), size = (b: Box3): number => { const d = b.getSize(new Vector3()); return d.x * d.y * d.z; };
+        const inRoom = (): boolean => size(at.clone().intersect(box)) >= size(at) / 5; // pusta część wspólna ma rozmiar 0
+        if (inRoom()) out.add(part);
+        else if ("slide" in how) { at.translate(v.set(...how.slide as [number, number, number]).divideScalar(65535)); if (inRoom()) out.add(part); }
+        continue;
+      }
       const { start, count } = m.geometry.drawRange, end = Math.min(start + count, index?.count ?? pos.count);
       for (let i = start; i < end; i++) if (box.containsPoint(v.fromBufferAttribute(pos, index ? index.getX(i) : i).add(m.position))) { out.add(part); break; }
     }
@@ -369,7 +410,7 @@ export class Viewer {
         new Plane(new Vector3(0, -1, 0), max.y), new Plane(new Vector3(0, 0, 1), -min.z), new Plane(new Vector3(0, 0, -1), max.z)];
     }
     // promienie laserów zostają całe, choć pokój jest ucięty
-    for (const m of [...this.meshes, ...this.dots]) m.material.clippingPlanes = this.planes;
+    for (const m of [...this.meshes, ...this.dots, ...this.tracks]) m.material.clippingPlanes = this.planes;
     if (this.lasers) this.lasers.rig.clippingPlanes = this.planes;
   }
 
@@ -511,10 +552,12 @@ export class Viewer {
     }
     for (const p of this.dots) {
       const part = p.userData.part as number;
-      p.visible = this.live(p) && (part === this.hot || !!this.shown?.has(part));
+      p.visible = this.live(p) && (part === this.hot || !!this.shown?.has(part) || !!this.room && !this.within && !this.shown && this.pins.has(part));
       p.material.color.copy(tone[this.tones[part]]);
       if (part === this.hot) p.material.color.lerp(ink, .45);
     }
+    for (const o of this.tracks) o.material.color.copy(tone[this.tones[o.userData.part as number]]);
+    this.showTracks();
     this.draw();
   }
 
@@ -542,8 +585,9 @@ export class Viewer {
       this.lasers.rig.dispose(); this.lasers.beam.dispose(); this.lasers.path.dispose();
       this.lasers = null;
     }
-    this.laserView = null;
-    this.meshes = []; this.dots = []; this.model.clear(); this.layers.clear();
+    for (const o of this.tracks) { o.geometry.dispose(); o.material.dispose(); }
+    this.motion = null; this.time = 0;
+    this.meshes = []; this.dots = []; this.tracks = []; this.model.clear(); this.layers.clear();
     this.on = new Set(); this.shown = null; this.hot = null;
     this.room = null; this.moving++;
     this.mode(false);

@@ -299,10 +299,15 @@ python3 places.py
   Każdy z sześciu węzłów `1A`–`3B` ma `LevelInstanceSpawnerActivityContainer` z trasą i z listą labiryntów (1A i 2B: żadnego, 2A: tylko 2 i 3)
   oraz węzeł `Enemies` ze `StaticSpawnActivityContainer`: hydra to `BP_SnapStaticSpawner_Kebab`, 1 stała plus 2 z 6 miejsc albo 3 z 3 (1B, 2A).
   Samych spawnerów w paczkach klienta nie ma: `SubObjectsToCellRemapping` w `FrozenTrail_01_P` przypisuje 8 spawnerów hydr do komórki `C48L…`,
-  ale w surowym pliku tej komórki nazwy `Kebab` ani `SnapStatic` nie występują. Pozycji więc nie znamy. Z pozostałych maszyn 3 w każdej trasie
-  to małe naziemne (`BP_StaticSpawner_GroundSmall_NoRespawn`), reszta to `BP_SnapStaticSpawner_NoRespawn` bez rodzaju w nazwie.
-- **Sale z hydrami** (`HYDRA_IN` w `src/ui/places.ts`) są od graczy, nie z plików: koniec korytarza wejściowego i „ciemna sala pod laserami”
-  z kontenerem, szyną i zgniatarkami, co pasuje do magazynu. Źródła: allthings.how, iggm.com, gamer-guides.com (24.12.2026).
+  ale w surowym pliku tej komórki nazwy `Kebab` ani `SnapStatic` nie występują.
+- **Miejsca i rodzaje stałych maszyn** (`emperor-spawns.json`, 20 spawnerów) są więc spoza plików klienta: z `content/maps/FrozenTrail_01_P/arc-spawners.json`
+  w publicznym repo `NobodyByName/ARES-Server` (GPL-3.0; położenie, nazwa i tabela przeciwników). Wszystkie 20 id zgadza się z id w naszym
+  `CollectorRoutes`, a położenia 8 hydr (X, Y) z niezależną mapą allthings.how. Trasy i losowanie (2 z 6) bierzemy z plików gry.
+  `drop` to odległość do najbliższej powierzchni w modelu: spawner „Snap” przyczepia maszynę do powierzchni, ale której, nie wiemy na pewno
+  (wieżyczki). Skład grup (`SQUAD` w `place_models.py`) pochodzi z tabel `EGT_StaticWorld_*`.
+- **Ruchome maszyny** (`MOVES`): krzywe `C_Collector_*` z `MovingPlatforms/Collector`, przesunięcie w osi bryły `PlatformMesh`. Co i kiedy je
+  uruchamia, jest w AngelScripcie, więc fazy względem siebie nie znamy. Prasy, tłok i filar ruszają w grze po wyzwoleniu, wózki jeżdżą same.
+  Pod koniec drogi obrysy pras nachodzą na siebie o ok. 4 m; czy gra zatrzymuje je wcześniej, nie sprawdzono.
 - **Kolejność sal:** z drzwi `BP_InteractiveDoor_Walker_01` w poziomach tras. `bAllowTriggerFromSideA/B` mówi, z której strony się otwierają
   (A to strona +X drzwi), `bIsExitDoor` to wyjście do szybu, a drzwi bez flagi są zamknięte. Co jest po obu stronach, sprawdziło wypełnianie
   wokselowe brył: w 1A i 3A do ostatniej sali wchodzi się prawym skrzydłem, w 2B i 3B lewym, a przejście lasery–magazyn w 1A i 3B
@@ -353,6 +358,7 @@ Kilka razy uznaliśmy, że czegoś nie ma, a było:
 | Sala z celami zamiast labiryntu (1A, 2B) | poziomy tras i lista labiryntów w węźle trasy | model pokazywał oba naraz i nikt nie sprawdził, czy to możliwe |
 | Dwa układy osłon przed laserami, ruch laserów | `BP_LaserBlocker` w trasach, krzywe `C_Collector_Laser_*` | bryły potraktowane jak nieruchome, trasy nieporównane ze sobą |
 | W których salach są hydry | poradniki graczy | po braku w plikach nie zajrzeliśmy nigdzie indziej |
+| Dokładne miejsca hydr i rodzaje pozostałych maszyn | publiczne dane społeczności, dopasowane po id spawnerów | „nie ma w kliencie” wzięliśmy za „nie da się ustalić” |
 
 Lista kontrolna:
 
