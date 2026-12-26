@@ -1,4 +1,4 @@
-/* ---------- ARC view (#arcs, #arc-<id>): every machine, its parts with HP, and its model ---------- */
+/* ---------- ARC view (#arcs: the list, #arc-<id>: one machine): every machine, its parts with HP, and its model ---------- */
 // enemies.json i three.js ładują się dopiero tutaj. Wiersz tabeli i część modelu to jedno: wskazanie jednego podświetla
 // drugie, a wybranie zostawia na modelu tylko tę część (reszta przezroczysta).
 import { outlasts, roleOf, rows, unbreakable, type PartRole } from "../calc/enemies";
@@ -7,6 +7,7 @@ import type { Enemies, Enemy, EnemyPart } from "../data/types";
 import { getLang, t, tn } from "../i18n";
 import { ARCGUN } from "../state/options";
 import { $, $opt, esc, fmt, help, link } from "./common";
+import { sideNav } from "./catalog";
 import { bindGun, gun, gunPicker, killCells, secs } from "./gun";
 import type { Tone } from "./arc3d";
 import { showModel, stageHtml, viewer } from "./stage";
@@ -67,13 +68,22 @@ function attacks(e: Enemy): string {
 }
 
 export const loading = (): string => `<div class="state"><p class="state-h">${t("load.loading")}</p><span class="state-bar" aria-hidden="true"></span></div>`;
-/** Lista po lewej: najpierw miejsca (od największych, jak w places.json), bo pod 26 maszynami nikt by ich nie znalazł. */
-export function sideList(cur: string): string {
-  const row = (hash: string, label: string, on: boolean, hp = "") => `<li><a href="#${hash}"${on ? ' aria-current="page"' : ""}><span>${esc(label)}</span>${hp ? `<span class="hp">${hp}</span>` : ""}</a></li>`;
-  const places = idx.D.places || [];
-  return `<nav class="arc-list" aria-label="${esc(t("arc.list"))}"><div class="arc-scroll">
-    ${places.length ? `<h2 id="arc-l-p">${t("place.title")}</h2><ul aria-labelledby="arc-l-p">${places.map(p => row(`place-${p.id}`, p.name[getLang()], p.id === cur)).join("")}</ul>` : ""}
-    <h2 id="arc-l-m">${t("arc.title")}</h2><ul aria-labelledby="arc-l-m">${list().map(x => row(`arc-${x.id}`, name(x), x.id === cur, hpText(x))).join("")}</ul></div></nav>`;
+/** Lista po lewej: miejsca na stronie miejsca, maszyny na stronie maszyny. */
+export function sideList(kind: "arc" | "place", cur: string): string {
+  return kind === "place" ? sideNav(t("place.title"), t("place.title"), (idx.D.places || []).map(p => [`place-${p.id}`, p.name[getLang()], p.id === cur]))
+    : sideNav(t("arc.list"), t("arc.title"), list().map(x => [`arc-${x.id}`, name(x), x.id === cur, hpText(x)]));
+}
+/** #arcs: wszystkie maszyny z HP kadłuba i liczbą słabych punktów. */
+export function renderMachines(): string {
+  if (!data) return loading();
+  const weak = (e: Enemy): number => [...weakSet(e)].reduce((n, i) => n + e.parts[i].n, 0);
+  return `<header class="arc-h"><h1>${t("arc.title")}</h1></header><ul class="srows cat-l">${list().map(e => {
+    const n = weak(e);
+    return `<li><a class="srow" href="#arc-${e.id}"><span class="sn">${esc(name(e))}</span><span class="ss">${n ? tn("arc.over.weak", n) : t("arc.over.none")}</span><span class="st-q">${hpText(e)}${e.hp === undefined ? "" : ` <small>HP</small>`}</span></a></li>`;
+  }).join("")}</ul>`;
+}
+export function bindMachines(redraw: () => void): void {
+  if (!data) loadEnemies().then(() => { if (V.view === "machines") redraw(); }).catch(loadFailed);
 }
 /** Przewija listę do otwartej pozycji: w bok na telefonie, w dół na komputerze. */
 export function scrollSide(): void {
@@ -91,7 +101,7 @@ export function renderArcs(): string {
   if (!data) return loading();
   const e = current(), weak = weakSet(e), g = gun();
   return `<div class="arcs">
-    ${sideList(e.id)}
+    ${sideList("arc", e.id)}
     <div class="arc-main">
       <header class="arc-h"><h1>${esc(name(e))}</h1>${e.hp === undefined ? "" : `<p class="arc-hp"><b>${hpText(e)}</b> <span>${unbreakable(e) ? t("arc.hp.never") : t("arc.hp")}</span></p>`}</header>
       <div class="arc-cols">

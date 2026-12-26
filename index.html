@@ -29,19 +29,22 @@
       <kbd aria-hidden="true">/</kbd>
       <ul id="sugg" class="sugg" role="listbox" data-i18n-aria-label="search.results" hidden></ul>
     </div>
-    <a class="listbtn" href="#list" id="listbtn" data-i18n-title="list.btn.title"><span data-i18n="nav.list"></span><span class="n" id="lcount"></span></a>
+    <nav class="nav sections" data-i18n-aria-label="nav.aria">
+      <a href="#items" data-sec="items" data-i18n="nav.items"></a>
+      <a href="#places" data-sec="places" data-i18n="nav.places"></a>
+      <a href="#arcs" data-sec="machines" data-i18n="nav.arcs"></a>
+      <a href="#map" data-sec="map" data-i18n="nav.map"></a>
+      <a href="#list" data-sec="list" class="navlist" id="nav-list" data-i18n-title="list.btn.title"><span data-i18n="nav.list"></span><span class="n" id="ncount"></span></a>
+    </nav>
+    <a class="listbtn" href="#list" data-sec="list" id="listbtn" data-i18n-title="list.btn.title"><span data-i18n="nav.list"></span><span class="n" id="lcount"></span></a>
     <button class="icon menubtn" id="menubtn" aria-expanded="false" aria-controls="tools" data-i18n-aria-label="nav.menu"></button>
     <div class="tools" id="tools">
-      <nav class="nav" data-i18n-aria-label="nav.aria">
-        <a href="#map" id="nav-map" data-i18n="nav.map"></a>
-        <a href="#arcs" id="nav-arcs" data-i18n="nav.arcs"></a>
-        <a href="#list" class="navlist" id="nav-list" data-i18n-title="list.btn.title"><span data-i18n="nav.list"></span><span class="n" id="ncount"></span></a>
+      <div class="nav" role="group" data-i18n-aria-label="nav.panels">
         <button id="bbtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="bdrawer" data-i18n-title="base.btn.title"><span data-i18n="base.btn"></span><span class="n" id="bcount"></span></button>
         <button id="fbtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="fdrawer"><span data-i18n="filters.btn"></span><span class="n" id="fcount"></span></button>
-      </nav>
+      </div>
       <span class="date" id="stamp"></span>
       <span class="seg lang" role="group" data-i18n-aria-label="lang.aria"><button data-lang="en" lang="en">EN</button><button data-lang="pl" lang="pl">PL</button></span>
-      <div class="disp"><span class="dlbl" id="disp-l" data-i18n="display.label"></span><span class="seg" role="group" aria-labelledby="disp-l" data-i18n-title="display.label"><button data-display="icons" data-i18n="display.icons" data-i18n-title="display.icons.title"></button><button data-display="simple" data-i18n="display.simple" data-i18n-title="display.simple.title"></button></span></div>
       <button class="icon thm" id="thm" data-i18n-title="theme.title"></button>
     </div>
   </div>
@@ -71,7 +74,10 @@
 </dialog>
 <dialog class="drawer" id="fdrawer" aria-labelledby="fdrawer-h">
   <div class="sheet-h"><h2 id="fdrawer-h" data-i18n="filters.btn"></h2><button class="btn ico ghost" data-close data-i18n-aria-label="drawer.close"></button></div>
-  <div class="sheet-b" id="fbody"></div>
+  <div class="sheet-b">
+    <div class="fbody" id="fbody"></div>
+    <div class="disp"><span class="dlbl" id="disp-l" data-i18n="display.label"></span><span class="seg" role="group" aria-labelledby="disp-l" data-i18n-title="display.label"><button data-display="icons" data-i18n="display.icons" data-i18n-title="display.icons.title"></button><button data-display="simple" data-i18n="display.simple" data-i18n-title="display.simple.title"></button></span></div>
+  </div>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>

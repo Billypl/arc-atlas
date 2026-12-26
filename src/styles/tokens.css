@@ -85,7 +85,9 @@
   /* shape and layout */
   --rad: 4px;
   --rad-sm: 2px;
-  --top-h: 56px;
+  --bar-h: 56px;
+  --sec-h: 0px; /* drugi rząd nagłówka z działami (<1200px) */
+  --top-h: calc(var(--bar-h) + var(--sec-h));
   --stripe-h: 6px;
   --dock-w: 400px;
   --rail-w: 46px;
@@ -142,7 +144,10 @@
   :root { --tap: 44px; --ctl-h: 44px; }
 }
 @media (max-width: 759px) {
-  :root { --pad: var(--s-4); --top-h: 56px; }
+  :root { --pad: var(--s-4); }
+}
+@media (max-width: 1199px) {
+  :root { --sec-h: 44px; }
 }
 
 /* ARC model: what a part is (arc3d.ts reads these). Weak points amber, critical red, armor and the rest stay quiet. */

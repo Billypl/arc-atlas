@@ -56,7 +56,7 @@ export function renderAmpPage(): void {
   const ledTo = [...idx.AMPS].filter(([, l]) => l.some(a => a.requires === name)).map(([n]) => n);
   const by = new Map<string, Amp[]>(); for (const a of list) push(by, a.weapon, a);
   const sep = `<span class="sl" aria-hidden="true">·</span>`;
-  $("#head").innerHTML = `<nav class="crumb cap" aria-label="${esc(t("crumb.aria"))}"><span>${t("crumb.amps")}</span><span aria-hidden="true">/</span><span>${t("ampPage.kicker")}</span></nav>
+  $("#head").innerHTML = `<nav class="crumb cap" aria-label="${esc(t("crumb.aria"))}"><a href="#amps">${t("crumb.amps")}</a><span aria-hidden="true">/</span><span>${t("ampPage.kicker")}</span></nav>
     <div class="ahead">
     <h1>${esc(name)}</h1>
     <p class="meta"><span>${t("ampPage.where")}</span>${sep}<span>${tn("ampPage.weaponsN", by.size)}</span>${sep}<span class="wls">${t("ampPage.wiki")}

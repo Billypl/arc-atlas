@@ -1,7 +1,7 @@
 /* ---------- render, routing, header controls ---------- */
-// Trasy: bez hasha albo nieznany hash: strona główna; #<przedmiot> (strona przedmiotu z zakładkami),
+// Trasy (route.ts): bez hasha strona główna; nieznany hash: „nie ma takiej strony”; #items, #items-<rodzaj>, #amps (katalog); #<przedmiot> (strona przedmiotu z zakładkami),
 // #amp-<amplifikacja>, #map (mapa wszystkiego), #list (pełna Lista), #calc=… (Lista z linku; po wczytaniu hash
-// przechodzi na #list), #arcs i #arc-<id> (przeciwnicy), #place-<id> (miejsca z łupem).
+// przechodzi na #list), #arcs i #arc-<id> (maszyny), #places i #place-<id> (miejsca z łupem).
 import { buildIndex } from "../data/index";
 import type { Data } from "../data/types";
 import { slug } from "../data/util";
@@ -12,9 +12,12 @@ import { TABS, saveTab, type Tab } from "../state/options";
 import { RECENT, noteRecent } from "../state/recent";
 import { isLight, toggleTheme } from "../state/theme";
 import { renderAmpPage } from "./amp";
-import { bindArcs, renderArcs } from "./arcs";
+import { bindArcs, bindMachines, renderArcs, renderMachines } from "./arcs";
 import { repaintArc } from "./stage";
-import { bindPlace, renderPlace } from "./places";
+import { bindPlace, bindPlaces, renderPlace, renderPlaces } from "./places";
+import { bindGo, bindItems, bindMissing, catTitle, renderItems, renderMissing } from "./catalog";
+import { resolve, sectionOf, type Route } from "./route";
+import { bindScroll, settleScroll } from "./scroll";
 import { bindBasePanel, renderBase } from "./base";
 import { bindCalc, importCalc, renderCalc } from "./calc";
 import { $, $opt, esc } from "./common";
@@ -36,6 +39,10 @@ export function renderPanel(mode?: PanelMode): void {
   if (V.view === "home") { panel.innerHTML = renderHome(); bindHome(); return; }
   if (V.view === "map") { panel.innerHTML = renderMapShell(); bindMap(); return; }
   if (V.view === "list") { panel.innerHTML = renderCalc(); bindCalc(); return; }
+  if (V.view === "items") { panel.innerHTML = renderItems(); bindItems(); return; }
+  if (V.view === "missing") { panel.innerHTML = renderMissing(); bindMissing(); return; }
+  if (V.view === "places") { panel.innerHTML = renderPlaces(); bindPlaces(() => renderPanel()); return; }
+  if (V.view === "machines") { panel.innerHTML = renderMachines(); bindMachines(() => renderPanel()); return; }
   if (V.view === "arcs" && V.place) { panel.innerHTML = renderPlace(); bindPlace(() => renderPanel()); return; }
   if (V.view === "arcs") { panel.innerHTML = renderArcs(); bindArcs(() => renderPanel()); return; }
   if (V.view === "amp") { renderAmpPage(); return; }
@@ -66,21 +73,19 @@ export function renderHeadOnly(): void { if (V.view === "item") renderHead(); }
 export function render(): void {
   const view = V.view, panel = $("#panel"), head = $("#head");
   document.body.dataset.view = view;
-  // Strona główna i pełna Lista mają Listę w treści: dok znika, przycisk „Lista” wraca do paska.
-  document.body.dataset.dock = view === "home" || view === "list" || view === "arcs" ? "off" : "on";
+  const item = view === "item", withDock = item || view === "amp" || view === "map";
+  // Poza przedmiotem, amplifikacją i grafem Lista nie jest potrzebna obok: dok znika, jest przycisk w nagłówku.
+  document.body.dataset.dock = withDock ? "on" : "off";
   panel.removeAttribute("aria-busy");
-  const item = view === "item";
   $("#tabs").hidden = !item;
   if (item) panel.setAttribute("role", "tabpanel"); else { panel.removeAttribute("role"); panel.removeAttribute("aria-labelledby"); }
-  head.hidden = view === "arcs" || view === "map" || view === "list" || view === "home";
+  head.hidden = !(item || view === "amp");
+  const own: Partial<Record<typeof view, string>> = { items: catTitle(), places: t("place.title"), machines: t("arc.title"), arcs: t(V.place ? "place.title" : "arc.title"), map: t("map.title"), list: t("list.title"), missing: t("miss.title") };
   if (view === "home") document.title = "ARC Raiders Crafting Atlas";
-  $opt("#nav-map")?.toggleAttribute("aria-current", false);
-  if (view === "arcs") { $("#nav-arcs").setAttribute("aria-current", "page"); document.title = `${t("arc.title")} · ARC Raiders Crafting Atlas`; }
-  else $("#nav-arcs").removeAttribute("aria-current");
-  if (view === "map") $("#nav-map").setAttribute("aria-current", "page");
-  for (const id of ["#listbtn", "#nav-list"]) if (view === "list") $(id).setAttribute("aria-current", "page"); else $(id).removeAttribute("aria-current");
-  if (view === "map") document.title = `${t("map.title")} · ARC Raiders Crafting Atlas`;
-  if (view === "list") document.title = `${t("list.title")} · ARC Raiders Crafting Atlas`;
+  else if (own[view]) document.title = `${own[view]} · ARC Raiders Crafting Atlas`;
+  const sec = sectionOf(where);
+  for (const a of document.querySelectorAll<HTMLElement>("#top [data-sec]"))
+    if (a.dataset.sec === sec) a.setAttribute("aria-current", a.getAttribute("href") === "#" + location.hash.slice(1) ? "page" : "true"); else a.removeAttribute("aria-current");
   if (item) {
     renderHead();
     paintTabs();
@@ -93,37 +98,39 @@ export function render(): void {
 /* ---------- routing ---------- */
 // Mapa i Lista pokazują „bieżący” przedmiot: bez otwartego żadnego to ostatnio oglądany albo Chemicals.
 const ensureCur = () => { if (!V.cur) V.cur = RECENT.find(n => idx.SLUG.get(slug(n)) === n) || idx.SLUG.get("chemicals") || idx.NAMES[0]; };
-function route(): void {
-  let s = decodeURIComponent(location.hash.slice(1));
+let where: Route = { view: "home", id: "" };
+function route(top = false): void {
+  let s = location.hash.slice(1);
+  try { s = decodeURIComponent(s); } catch { /* zły zapis %: zostaje jak jest, trafi na „nie ma takiej strony” */ }
   closeMenu();
   // #kettle-v;lo=… : broń z dodatkami z linku (zakładka Uzbrojenie); po wczytaniu hash wraca do samej broni
   let lo: string | null = null;
   const li = s.indexOf(";lo=");
   if (li > 0) { lo = s.slice(li + 4); s = s.slice(0, li); }
-  if (s.startsWith("calc=")) { importCalc(s.slice(5)); V.view = "list"; }
-  else if (s === "list") V.view = "list";
-  else if (s === "map") V.view = "map";
-  else if (s === "arcs" || (s.startsWith("arc-") && !idx.SLUG.has(s))) { V.view = "arcs"; V.place = ""; V.arc = s === "arcs" ? "" : s.slice(4); }
-  else if (s.startsWith("place-") && idx.D.places?.some(p => p.id === s.slice(6))) { V.view = "arcs"; V.place = s.slice(6); }
-  else if (idx.AMPSLUG.has(s)) { V.view = "amp"; V.ampCur = idx.AMPSLUG.get(s)!; }
-  else if (idx.SLUG.has(s)) {
-    V.view = "item"; V.ampCur = null;
-    const n = idx.SLUG.get(s)!;
-    if (n !== V.cur) { V.cur = n; V.uncap.clear(); V.treeFilter = ""; V.keepAll = false; }
-    if (lo != null && gearKind(n) === "weapon") {
-      const bad = applyLoadout(n, lo);
+  if (s.startsWith("calc=")) { importCalc(s.slice(5)); s = "list"; }
+  where = resolve(s, idx);
+  const { view, id } = where, place = id.startsWith("place:");
+  V.view = view;
+  V.ampCur = view === "amp" ? id : null;
+  V.cat = view === "items" ? id : "";
+  V.miss = view === "missing" ? id : "";
+  V.place = view === "arcs" && place ? id.slice(6) : "";
+  V.arc = view === "arcs" && !place ? id : "";
+  if (view === "item") {
+    if (id !== V.cur) { V.cur = id; V.uncap.clear(); V.treeFilter = ""; V.keepAll = false; }
+    if (lo != null && gearKind(id) === "weapon") {
+      const bad = applyLoadout(id, lo);
       V.tab = "gear"; saveTab("gear");
       try { history.replaceState(null, "", "#" + s); } catch { /* zostaje hash z linkiem */ }
       if (bad) setTimeout(() => toast(t("lo.linkBad", { n: bad })), 0);
     }
-    noteRecent(n);
-  } else V.view = "home";
-  if (V.view !== "amp") V.ampCur = null;
+    noteRecent(id);
+  }
   ensureCur();
   render();
-  window.scrollTo({ top: 0 });
+  settleScroll(top);
 }
-export function go(n: string): void { if (slug(n) === location.hash.slice(1)) route(); else location.hash = slug(n); }
+export function go(n: string): void { if (slug(n) === location.hash.slice(1)) route(true); else location.hash = slug(n); }
 
 /* ---------- tabs: ARIA tablist with arrow keys, Home and End ---------- */
 function selectTab(tab: Tab, focus = false): void {
@@ -226,6 +233,11 @@ export function start(): void {
   bindTabs();
   bindMenu();
   bindDisclosures();
+  bindGo();
+  bindScroll();
+  // „Przejdź do treści” nie może zmieniać hasha: to jest adres widoku
+  $(".skip").onclick = e => { e.preventDefault(); $("#main").focus(); };
+  $("#fbtn").insertAdjacentHTML("afterbegin", icon("sliders", 14)); $("#bbtn").insertAdjacentHTML("afterbegin", icon("base", 14));
   $("#thm").onclick = () => {
     toggleTheme(); paintTheme();
     if (idx && ((V.view === "item" && V.tab === "graph") || V.view === "map")) renderPanel();

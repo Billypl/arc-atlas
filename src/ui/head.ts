@@ -5,6 +5,7 @@ import { verdict, worth } from "../calc/verdict";
 import type { Qty, SrcNode } from "../data/types";
 import { t, tn } from "../i18n";
 import { $, $opt, bp, esc, fmt, link, pendingUps, rarityText, stamp, wikiUrl } from "./common";
+import { typeHash } from "./route";
 import { icon } from "./icons";
 import { addToList } from "./dock";
 import { weaponFacts } from "./gear";
@@ -135,7 +136,7 @@ export function renderHead(): void {
   const keep = keepRows(cur);
   const add = idx.byOut.has(cur) ? `<button class="btn pri" id="addlist">${icon("plus", 14)}${t("head.addCalc")}</button>` : "";
   const head = $("#head");
-  head.innerHTML = `<nav class="crumb cap" aria-label="${esc(t("crumb.aria"))}"><span>${t("crumb.items")}</span><span aria-hidden="true">/</span><span>${esc(it.type || t("filters.other"))}</span></nav>
+  head.innerHTML = `<nav class="crumb cap" aria-label="${esc(t("crumb.aria"))}"><a href="#items">${t("crumb.items")}</a><span aria-hidden="true">/</span><a href="#${typeHash(it.type || "Other")}">${esc(it.type || t("filters.other"))}</a></nav>
     <div class="ihead">
       ${stamp(cur, "hd")}
       <div><h1${cur.length > 22 ? ` class="long"` : ""}>${esc(cur)}</h1><p class="meta">${meta.join(sep)}</p></div>

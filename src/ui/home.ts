@@ -1,5 +1,5 @@
 /* ---------- home: search first, then your List, recently viewed, what your base needs next ---------- */
-// Trasa bez hasha (albo z nieznanym hashem). Pierwsza wizyta (nic nie zapisane) też ma sens: zamiast
+// Trasa bez hasha. Pierwsza wizyta (nic nie zapisane) też ma sens: zamiast
 // „ostatnio oglądanych” są materiały, których używa najwięcej przepisów (policzone z danych wiki).
 import { nextUpgrades } from "../calc/base";
 import { calcAdd, calcRun } from "../calc/calc";
@@ -12,6 +12,7 @@ import { RECENT } from "../state/recent";
 import { bindBaseToggle } from "./base";
 import { $, $opt, esc, fmt, shown, stampRow, typeOf } from "./common";
 import { nextBand, refreshList, toast } from "./dock";
+import { searchBox, sections } from "./catalog";
 import { icon } from "./icons";
 import { bindHomeSearch } from "./search";
 import { idx } from "./view";
@@ -61,12 +62,9 @@ export function renderHome(): string {
     <h1 class="sr">ARC Crafting Atlas</h1>
     <div class="hsearch-w">
       <p class="lede">${t("home.lede")}</p>
-      <div class="search big" id="hsearch">
-        ${icon("search", 20)}
-        <input id="hq" type="search" role="combobox" aria-expanded="false" aria-controls="hsugg" aria-autocomplete="list" autocomplete="off" spellcheck="false" placeholder="${esc(t("home.search.ph"))}" aria-label="${esc(t("search.aria"))}">
-        <ul id="hsugg" class="sugg" role="listbox" aria-label="${esc(t("search.results"))}" hidden></ul>
-      </div>
+      ${searchBox()}
     </div>
+    ${sections()}
     <div class="hgrid"><div class="hcol">${listSec()}${baseSec()}</div><div class="hcol">${recentSec()}</div></div>
   </div>`;
 }

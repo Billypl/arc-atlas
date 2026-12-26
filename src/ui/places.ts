@@ -464,7 +464,7 @@ const current = (): Place => data!.places.find(p => p.id === V.place) ?? data!.p
 export function renderPlace(): string {
   if (!data) return loading();
   const p = current(), info = idx.D.places?.find(x => x.id === p.id), l = getLang();
-  return `<div class="arcs">${sideList(p.id)}
+  return `<div class="arcs">${sideList("place", p.id)}
     <div class="arc-main">
       <header class="arc-h"><h1>${esc(p.name[l])}</h1><p class="arc-hp">${p.maps.map(m => esc(data!.maps[m][l])).join(", ")}</p></header>
       <p class="pl-lead">${rich(t(`place.${p.id}.lead` as Key))}</p>
@@ -478,10 +478,24 @@ export function renderPlace(): string {
     </div></div>`;
 }
 
+const load = async (): Promise<void> => {
+  const [m, g] = await Promise.all([import("../../places.json"), import("../../place-models.json"), loadEnemies()]);
+  data = m.default as unknown as Places; models = g.default as unknown as PlaceModel[];
+};
+/** #places: wszystkie miejsca z mapami, na których stoją. */
+export function renderPlaces(): string {
+  if (!data) return loading();
+  const l = getLang(), plain = (s: string): string => s.replace(/\[\[(?:\w+:)?([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, id: string, label?: string) => label ?? id);
+  return `<header class="arc-h"><h1>${t("place.title")}</h1></header><ul class="pl-all">${data.places.map(p =>
+    `<li><a href="#place-${p.id}"><b>${esc(p.name[l])}</b><span class="hp">${p.maps.map(m => esc(data!.maps[m][l])).join(", ")}</span><span class="d">${plain(t(`place.${p.id}.lead` as Key))}</span></a></li>`).join("")}</ul>`;
+}
+export function bindPlaces(redraw: () => void): void {
+  if (!data) load().then(() => { if (V.view === "places") redraw(); }).catch(loadFailed);
+}
+
 export function bindPlace(redraw: () => void): void {
   if (!data) {
-    Promise.all([import("../../places.json"), import("../../place-models.json"), loadEnemies()])
-      .then(([m, g]) => { data = m.default as unknown as Places; models = g.default as unknown as PlaceModel[]; if (V.view === "arcs" && V.place) redraw(); }).catch(loadFailed);
+    load().then(() => { if (V.view === "arcs" && V.place) redraw(); }).catch(loadFailed);
     return;
   }
   const p = current();

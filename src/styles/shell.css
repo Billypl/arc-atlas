@@ -13,9 +13,8 @@
   background: linear-gradient(var(--stripe-1) 0 calc(var(--stripe-h) / 3), var(--stripe-2) 0 calc(var(--stripe-h) * 2 / 3), var(--stripe-3) 0);
 }
 .bar {
-  height: var(--top-h);
-  display: flex; align-items: center; gap: var(--s-5);
-  padding: 0 var(--s-6);
+  position: relative; height: var(--top-h); padding: 0 var(--s-6) var(--sec-h);
+  display: flex; align-items: center; gap: var(--s-4);
   border-bottom: 1px solid var(--line);
 }
 .brand {
@@ -70,7 +69,7 @@
   background: none; color: var(--ink); font-weight: 500; text-decoration: none; white-space: nowrap;
 }
 .nav a:hover, .nav button:hover { background: var(--surface); }
-.nav a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--ink); border-radius: 0; }
+.nav a[aria-current] { box-shadow: inset 0 -2px 0 var(--ink); border-radius: 0; }
 .nav button[aria-expanded="true"] { background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-strong); }
 .n:empty, .nav .n:empty, .listbtn .n:empty { display: none; }
 .nav .n, .listbtn .n {
@@ -78,12 +77,11 @@
   display: inline-grid; place-items: center;
   font-size: 11px; font-weight: 750; background: var(--ink); color: var(--ground);
 }
+.tools > .nav { padding-left: var(--s-3); border-left: 1px solid var(--line); }
+.tools > .nav button { color: var(--muted); padding: 0 var(--s-2); }
+.tools > .nav button:hover, .tools > .nav button[aria-expanded="true"] { color: var(--ink); }
 .date { margin-left: auto; color: var(--muted); font-size: 12px; white-space: nowrap; }
 .seg.lang button { min-width: 34px; font-weight: 650; font-size: 12px; letter-spacing: .04em; }
-/* Item display (Icons / Simplified): its caption shows only in the ⋯ menu; in the bar the group's title says it */
-.disp { display: flex; align-items: center; }
-.disp .dlbl { display: none; }
-.disp .seg button { font-weight: 650; font-size: 12px; }
 .icon {
   width: var(--ctl-h); height: var(--ctl-h); flex: none;
   display: inline-grid; place-items: center;
@@ -92,7 +90,7 @@
 .icon:hover { border-color: var(--line-strong); background: var(--surface); }
 .thm .lbl { display: none; }
 
-/* Loot list: a nav link next to Map while the tools sit in the bar (≥1100px), the bordered List button in the
+/* Loot list: a nav link next to Map while the tools sit in the bar (≥1200px), the bordered List button in the
    bar below that (the nav moves into the ⋯ menu there); only one of the two is ever displayed */
 .listbtn {
   display: inline-flex; align-items: center; gap: var(--s-2); flex: none;
@@ -101,16 +99,16 @@
   font-weight: 650; text-decoration: none; white-space: nowrap;
 }
 .listbtn:hover { border-color: var(--line-strong); }
-.listbtn[aria-current="page"] { border-color: var(--ink); background: var(--surface); }
+.listbtn[aria-current] { border-color: var(--ink); background: var(--surface); }
 .menubtn { display: none; }
 
 @media (max-width: 1399px) { .date { display: none; } .tools .seg.lang { margin-left: auto; } }
-@media (min-width: 1100px) { .listbtn { display: none; } }
-@media (max-width: 1099px) { .nav .navlist { display: none; } }
+@media (min-width: 1200px) { .listbtn { display: none; } }
+@media (max-width: 1199px) { .nav .navlist { display: none; } }
 /* while the tools sit in the bar they keep their width; the search field gives way (down to its 200/160px floor) */
-@media (min-width: 1100px) { .tools { flex-shrink: 0; } }
+@media (min-width: 1200px) { .tools { flex-shrink: 0; } }
 @media (max-width: 1199px) {
-  .bar { gap: var(--s-3); padding: 0 var(--s-4); }
+  .bar { gap: var(--s-3); padding: 0 var(--s-4) var(--sec-h); }
   .tools { flex: 0 0 auto; gap: var(--s-3); }
   .tools .seg.lang { margin-left: 0; }
   .search { min-width: 160px; }
@@ -118,22 +116,24 @@
   .nav a, .nav button { padding: 0 10px; }
 }
 
-/* below 1100px the tools move into a ⋯ menu; phone: brand + search + List + ⋯ */
+/* below 1200px the tools move into a ⋯ menu; phone: brand + search + List + ⋯ */
 @media (max-width: 759px) {
-  .bar { gap: var(--s-2); padding: 0 var(--s-3); }
+  .bar { gap: var(--s-2); padding: 0 var(--s-3) var(--sec-h); }
   .brand { font-size: 13px; display: grid; line-height: .95; }
   .search input { font-size: 16px; padding-right: 10px; }
   .search kbd { display: none; }
   .listbtn { padding: 0 var(--s-2); }
   .listbtn > span:first-child { font-size: 13px; }
 }
-@media (max-width: 1099px) {
+@media (max-width: 1199px) {
   .search { flex: 1 1 auto; min-width: 0; }
   .listbtn { margin-left: 0; }
   .menubtn { display: inline-grid; }
+  .tools > .nav { padding: 0; border: 0; }
+  .tools > .nav button { color: var(--ink); }
   .tools {
     display: none;
-    position: absolute; right: var(--s-3); top: calc(100% - 2px); z-index: 45;
+    position: absolute; right: var(--s-3); top: var(--bar-h); z-index: 45;
     width: min(280px, calc(100vw - 24px));
     flex-direction: column; align-items: stretch; gap: var(--s-2);
     padding: var(--s-2);
@@ -141,14 +141,15 @@
     box-shadow: var(--shadow-pop);
   }
   .tools.open { display: flex; }
-  .nav { flex-direction: column; }
-  .nav a, .nav button { height: 44px; justify-content: space-between; padding: 0 var(--s-3); font-size: var(--fs-md); }
+  /* działy: stały drugi rząd nagłówka, nie w menu */
+  .sections { position: absolute; left: 0; right: 0; bottom: 0; height: var(--sec-h); border-top: 1px solid var(--line); }
+  .sections a { flex: 1 1 auto; justify-content: center; height: 100%; padding: 0 4px; }
+  .tools .nav { flex-direction: column; }
+  .tools .nav button { height: 44px; justify-content: flex-start; padding: 0 var(--s-3); font-size: var(--fs-md); }
+  .tools .nav .n { margin-left: auto; }
   .date { display: block; margin: 0; padding: var(--s-1) var(--s-3); }
   .tools .seg.lang { margin: 0; align-self: stretch; }
   .tools .seg.lang button { flex: 1; height: 44px; }
-  .disp { flex-direction: column; align-items: stretch; gap: var(--s-1); padding-top: var(--s-1); }
-  .disp .dlbl { display: block; padding: 0 var(--s-3); color: var(--muted); font-size: 12px; }
-  .disp .seg button { flex: 1; height: 44px; }
   .thm { width: auto; height: 44px; justify-content: start; display: flex; gap: var(--s-2); padding: 0 var(--s-3); }
   .thm .lbl { display: inline; }
 }

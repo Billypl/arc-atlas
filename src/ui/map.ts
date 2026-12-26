@@ -91,6 +91,7 @@ export function renderMapShell(): string {
     ${help("map", t("map.line"), `<p>${t("map.how")}</p>`)}
     <div class="controls">
       <label class="ctl" for="mrec"><input type="checkbox" id="mrec" ${M.recycle ? "checked" : ""}> ${t("map.recycle")}</label>
+      <label class="field-i">${icon("search", 14)}<input class="field" id="mfind" type="search" list="mnames" autocomplete="off" placeholder="${esc(t("map.find"))}" aria-label="${esc(t("map.find"))}"></label><datalist id="mnames"></datalist>
       <button class="btn sm" id="mcur">${icon("target", 14)}<span>${t("map.showCur", { item: esc(V.cur) })}</span></button>
     </div>
     <div class="gwrap map" id="gwrap">
@@ -136,9 +137,11 @@ function drawMap(d3: D3Force): void {
   const edgeEls = [...svg.querySelectorAll<SVGPathElement>(".me")];
   const bb = { x0: Math.min(...m.arr.map(n => n.x - n.r)) - 20, x1: Math.max(...m.arr.map(n => n.x + n.r)) + 140, y0: y0 - 60, y1 };
   // Start: bieżący przedmiot i jego bezpośredni sąsiedzi w skali, w której widać nazwy (mapa ma kilkaset kropek).
-  const curN = m.nodes.get(cur);
-  const ring = curN ? [curN, ...(m.preds.get(cur) || []), ...(m.succs.get(cur) || [])].map(x => typeof x === "string" ? m.nodes.get(x)! : x) : [];
-  const start = ring.length ? { x0: Math.min(...ring.map(n => n.x)) - 40, x1: Math.max(...ring.map(n => n.x)) + 160, y0: Math.min(...ring.map(n => n.y)) - 30, y1: Math.max(...ring.map(n => n.y)) + 30 } : undefined;
+  const around = (id: string) => {
+    const ring = m.nodes.has(id) ? [id, ...(m.preds.get(id) || []), ...(m.succs.get(id) || [])].map(x => m.nodes.get(x)!) : [];
+    return ring.length ? { x0: Math.min(...ring.map(n => n.x)) - 40, x1: Math.max(...ring.map(n => n.x)) + 160, y0: Math.min(...ring.map(n => n.y)) - 30, y1: Math.max(...ring.map(n => n.y)) + 30 } : undefined;
+  };
+  const start = around(cur);
   let labFrame = 0; // relabel() runs from onZoom already while panZoom sets the start view
   const pz = panZoom(svg, vp, bb, {
     sel: ".mn", maxK: 6, start, legibleK: 1.2,
@@ -251,6 +254,18 @@ function drawMap(d3: D3Force): void {
     if (start) pz.show(start, 1.2);
   };
   svg.addEventListener("keydown", e => { if (e.key === "Escape" && mapPin) { mapPin = null; paint(); } });
+  // Szukanie na grafie: jedyna droga do przedmiotu dla klawiatury (kropek jest kilkaset, nie wchodzą w kolejność Tab).
+  $("#mnames").innerHTML = [...m.nodes.keys()].sort((a, b) => a.localeCompare(b)).map(n => `<option value="${esc(n)}"></option>`).join("");
+  const find = $<HTMLInputElement>("#mfind"), lower = new Map([...m.nodes.keys()].map(n => [n.toLowerCase(), n]));
+  const locate = (all: boolean) => {
+    const s = find.value.trim().toLowerCase(), id = lower.get(s) ?? (all && s ? [...lower].filter(([l]) => l.includes(s)).sort((a, b) => a[0].length - b[0].length)[0]?.[1] : undefined);
+    find.setCustomValidity(all && s && !id ? t("map.findNone") : ""); if (all) find.reportValidity();
+    if (!id) return;
+    mapPin = id; raise(id); paint(); pz.show(around(id)!, 1.2);
+    if (all) $opt("#mopen")?.focus();
+  };
+  find.oninput = () => locate(false);
+  find.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); locate(true); } };
   $("#mcur").hidden = !m.nodes.has(cur);
   raise(mapPin); paint();
   const counts = tiers.map(ti => `${tierName(ti)}: ${m.arr.filter(n => n.tier === ti).length}`).join(" · ");

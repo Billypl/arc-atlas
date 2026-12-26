@@ -12,8 +12,8 @@ export interface CalcNotice {
   prev: boolean;
 }
 
-/** home: strona główna (pusty albo nieznany hash), item: strona przedmiotu, amp: amplifikacja (#amp-…), map: mapa wszystkiego (#map), list: pełna Lista (#list), arcs: przeciwnicy i miejsca (#arcs, #arc-…, #place-…). */
-export type View = "home" | "item" | "amp" | "map" | "list" | "arcs";
+/** home: strona główna (pusty hash), items: katalog (#items, #items-<rodzaj>, #amps), places i machines: spisy miejsc i maszyn, missing: nieznany hash, item: strona przedmiotu, amp: amplifikacja (#amp-…), map: mapa wszystkiego (#map), list: pełna Lista (#list), arcs: strona maszyny albo miejsca (#arc-…, #place-…). */
+export type View = "home" | "item" | "amp" | "map" | "list" | "arcs" | "items" | "places" | "machines" | "missing";
 
 export const V = {
   view: "home" as View,
@@ -25,6 +25,10 @@ export const V = {
   arc: "",
   /** otwarte miejsce (id z places.json) zamiast przeciwnika */
   place: "",
+  /** katalog: "" (wszystko), "amps" albo rodzaj przedmiotów */
+  cat: "",
+  /** nieznany adres (bez #) */
+  miss: "",
   tab: loadTab() as Tab,
   /** długie listy rozwinięte ponad limit (klucze list: src, rw, uses, ampw, ampr) */
   uncap: new Set<string>(),
