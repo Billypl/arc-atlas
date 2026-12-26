@@ -408,6 +408,8 @@ export const en = {
   "facts.salvage": "Salvage",
   "facts.recycle": "Recycle",
   "facts.loot": "Loot",
+  "facts.map": "On the map",
+  "facts.map.note": "possible container spots, not odds of finding it",
   "facts.inRaid": "In raid",
   "facts.inBase": "In base",
   "facts.worth": "worth {v}",

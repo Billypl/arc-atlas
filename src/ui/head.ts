@@ -2,8 +2,10 @@
 // Kolejność odpowiada temu, jak gracz czyta stronę: nazwa i znaczek, werdykt (sprzedać czy rozłożyć), do czego
 // trzeba go zachować, a pod spodem fakty: craft, rozbiórka, recykling, łup.
 import { verdict, worth } from "../calc/verdict";
+import { spotLinks } from "../data/loot";
 import type { Qty, SrcNode } from "../data/types";
-import { t, tn } from "../i18n";
+import { slug } from "../data/util";
+import { getLang, t, tn } from "../i18n";
 import { $, $opt, bp, esc, fmt, link, pendingUps, rarityText, stamp, wikiUrl } from "./common";
 import { typeHash } from "./route";
 import { icon } from "./icons";
@@ -11,7 +13,7 @@ import { addToList } from "./dock";
 import { weaponFacts } from "./gear";
 import { renderHeadOnly } from "./app";
 import { srcText } from "./sources";
-import { V, idx } from "./view";
+import { V, idx, loot } from "./view";
 
 const KEEP_SHOWN = 6;
 
@@ -88,6 +90,8 @@ function factsList(cur: string): string {
     if (lines.length > 2) shown.push(`<div class="m">${t("facts.more")}</div>`);
     dd(t("facts.loot"), shown.join(""));
   }
+  const spots = spotLinks(loot, slug(cur), getLang());
+  if (spots.length) dd(t("facts.map"), `<div class="spots">${spots.map(s => `<a href="${esc(s.href)}">${esc(s.name)} <b>${fmt(s.n)}</b></a>`).join("")}</div><div class="m">${t("facts.map.note")}</div>`);
   return `<dl class="facts" aria-label="${esc(t("facts.aria"))}">${out.join("")}</dl>`;
 }
 

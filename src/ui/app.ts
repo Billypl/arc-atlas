@@ -3,6 +3,7 @@
 // #amp-<amplifikacja>, #map (mapa wszystkiego), #list (pełna Lista), #calc=… (Lista z linku; po wczytaniu hash
 // przechodzi na #list), #arcs i #arc-<id> (maszyny), #places i #place-<id> (miejsca z łupem).
 import { buildIndex } from "../data/index";
+import { loadLoot } from "../data/loot";
 import type { Data } from "../data/types";
 import { slug } from "../data/util";
 import { LANGS, getLang, numLocale, setLang, t, tn, type Lang } from "../i18n";
@@ -32,7 +33,7 @@ import { bindMap, renderMapShell } from "./map";
 import { bindSearch } from "./search";
 import { bindOverview, renderOverview } from "./overview";
 import { bindTreeToggle, type PanelMode } from "./uses";
-import { V, idx, setIndex } from "./view";
+import { V, idx, setIndex, setLoot } from "./view";
 
 export function renderPanel(mode?: PanelMode): void {
   const panel = $("#panel");
@@ -220,6 +221,7 @@ function init(data: Data): void {
   setIndex(buildIndex(data));
   renderChrome();
   route();
+  void loadLoot().then(m => { if (m) { setLoot(m); renderHeadOnly(); } });
 }
 
 /** Podpina nagłówek i zdarzenia, potem wczytuje data.json. */

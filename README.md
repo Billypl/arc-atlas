@@ -30,6 +30,10 @@ npm run preview    # podgląd dist/
 npm run typecheck  # tsc --noEmit
 ```
 
+Mapa łupu to osobny projekt, `arc-maploot`: `npm run build:atlas` buduje ją tam do `dist-atlas/`, a `npm run dev` tutaj
+podaje ją pod `/loot/` (inne miejsce: `ARC_LOOT_DIST`). Strona przedmiotu pokazuje wtedy „Na mapie” z liczbą możliwych
+miejsc (`loot/data/spots.json`). Zwykły `npm run build` nic o mapie nie wie; włącza ją `VITE_LOOT_URL=loot/ npm run build`.
+
 Widok ARC (`#arcs`, `#arc-bastion`): HP i słabe punkty części są w `enemies.json`, a modele 3D w `models/` (poza repo,
 `tools/datamine/EXTRACTING.md` §7). Bez `models/` strona pokazuje same dane. `build_site.py` nie publikuje modeli.
 Miejsca (`#place-frigate`) są w tym samym widoku: mapy, HP celów i fale obrońców w `places.json` (EXTRACTING.md §8), łup w `data.json`,

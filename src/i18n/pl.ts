@@ -404,6 +404,8 @@ export const pl: Dict = {
   "facts.salvage": "Rozbiórka",
   "facts.recycle": "Recykling",
   "facts.loot": "Łup",
+  "facts.map": "Na mapie",
+  "facts.map.note": "możliwe miejsca w pojemnikach, nie szansa na przedmiot",
   "facts.inRaid": "W rajdzie",
   "facts.inBase": "W bazie",
   "facts.worth": "warte {v}",

@@ -1,4 +1,5 @@
 // Vite: statyczna strona do dist/ (base "./", więc działa spod dowolnej ścieżki).
+// Mapa łupu (arc-maploot, `npm run build:atlas`) jest osobnym projektem: serwer deweloperski podaje jej dist-atlas/ pod /loot/.
 // data.json i icons/ zostają w katalogu głównym repo (tam pisze je fetch_data.py): serwer deweloperski podaje je
 // pod /data.json i /icons/…, a build kopiuje je do dist/ (build_site.py nie przenosi ich na Pi: tam pisze je kontener).
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
@@ -10,7 +11,9 @@ import { defineConfig } from "vitest/config";
 const DATA = fileURLToPath(new URL("./data.json", import.meta.url));
 const MODELS = fileURLToPath(new URL("./models", import.meta.url));
 const ICONS = fileURLToPath(new URL("./icons", import.meta.url));
-const TYPES: Record<string, string> = { ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".json": "application/json; charset=utf-8", ".bin": "application/octet-stream" };
+/** Zbudowana mapa łupu: ARC_LOOT_DIST albo arc-maploot obok tego repo. */
+const LOOT = process.env.ARC_LOOT_DIST ?? fileURLToPath(new URL("../arc-maploot/dist-atlas", import.meta.url));
+const TYPES: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".json": "application/json; charset=utf-8", ".bin": "application/octet-stream" };
 
 /** Wszystkie pliki w icons/ jako ścieżki względne („48/arc-alloy.webp”); bez katalogu: pusto. */
 function iconFiles(dir = ICONS, pre = ""): string[] {
@@ -30,8 +33,8 @@ function dataJson(): Plugin {
         res.setHeader("Cache-Control", "no-cache");
         res.end(readFileSync(DATA));
       });
-      for (const [url, root] of [["/icons", ICONS], ["/models", MODELS]]) server.middlewares.use(url, (req, res, next) => {
-        const rel = decodeURIComponent((req.url || "/").split("?")[0]);
+      for (const [url, root] of [["/icons", ICONS], ["/models", MODELS], ["/loot", LOOT]]) server.middlewares.use(url, (req, res, next) => {
+        const rel = decodeURIComponent((req.url || "/").split("?")[0]).replace(/^\/$/, "/index.html");
         const file = normalize(join(root, rel));
         if (!file.startsWith(root + sep) || !existsSync(file) || !statSync(file).isFile()) { res.statusCode = 404; res.end(); return; }
         const ext = file.slice(file.lastIndexOf(".")).toLowerCase();

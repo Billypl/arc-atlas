@@ -1,10 +1,15 @@
 // Stan widoku strony: wczytane dane i to, co jest otwarte.
 import type { Index } from "../data/index";
+import type { LootMaps } from "../data/loot";
 import { loadTab, type Tab } from "../state/options";
 
 /** Indeks danych (ustawiany raz po wczytaniu data.json). */
 export let idx: Index;
 export const setIndex = (i: Index): void => { idx = i; };
+
+/** Mapa łupu; null: jeszcze się nie wczytała albo jej nie ma. */
+export let loot: LootMaps | null = null;
+export const setLoot = (m: LootMaps | null): void => { loot = m; };
 
 export interface CalcNotice {
   n: number;
