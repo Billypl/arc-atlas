@@ -6,9 +6,9 @@ import { opt, saveOpt } from "../state/options";
 import { renderPanel, type PanelMode } from "../shared/page";
 import { ampSection } from "./amp";
 import { baseToggle, bindBaseToggle } from "./base";
-import { $, $opt, CAP, bp, capBar, capped, desc, esc, fmt, help, lack, link, markText, moreOpts, needBadges, pendingUps, stations, vis } from "./common";
-import { icon } from "./icons";
-import { V, idx } from "./view";
+import { $, $opt, CAP, bp, capBar, capped, desc, esc, fmt, help, lack, link, markText, moreOpts, needBadges, pendingUps, stations, vis } from "../shared/common";
+import { icon } from "../shared/icons";
+import { V, idx } from "../shared/view";
 
 interface UseChild { r: Recipe; per: number; parent?: string }
 type AutoOpen = (n: string, depth: number) => boolean;

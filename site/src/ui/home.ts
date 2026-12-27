@@ -10,12 +10,13 @@ import { CALC, saveCalc } from "../state/calc";
 import { opt } from "../state/options";
 import { RECENT } from "../state/recent";
 import { bindBaseToggle } from "./base";
-import { $, $opt, esc, fmt, shown, stampRow, typeOf } from "./common";
-import { nextBand, refreshList, toast } from "./dock";
+import { $, $opt, esc, fmt, shown, stampRow, typeOf } from "../shared/common";
+import { toast } from "../shared/toast";
+import { nextBand, refreshList } from "./dock";
 import { searchBox, sections } from "./catalog";
-import { icon } from "./icons";
+import { icon } from "../shared/icons";
 import { bindHomeSearch } from "./search";
-import { idx } from "./view";
+import { idx } from "../shared/view";
 
 const typeLabel = (n: string): string => { const ty = typeOf(n); return esc(ty === "Other" ? t("filters.other") : ty); };
 

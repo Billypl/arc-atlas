@@ -2,12 +2,12 @@
 import type { Amp, Qty, Research } from "../data/types";
 import { push, slug } from "../data/util";
 import { t, tn } from "../i18n";
-import { $, $opt, CAP, ampLink, capBar, capped, esc, fmt, link, stamp, stampRow } from "./common";
-import { addToList } from "./dock";
-import { icon } from "./icons";
+import { $, $opt, CAP, ampLink, capBar, capped, esc, fmt, link, stamp, stampRow } from "../shared/common";
+import { addToList } from "../shared/add-to-list";
+import { icon } from "../shared/icons";
 import { srcText } from "./sources";
 import { conflictText, fxList } from "./gear";
-import { V, idx } from "./view";
+import { V, idx } from "../shared/view";
 
 // Badanie odblokowujące amplifikację: po nazwie projektu, a gdy wiki ma w niej literówkę, po tym, co odblokowuje.
 const resFor = (a: Amp): Research[] => (a.research && idx.resBy.get(a.research)) || idx.resBy.get("→" + a.amp) || [];

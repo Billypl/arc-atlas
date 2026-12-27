@@ -6,13 +6,14 @@ import { t } from "../i18n";
 import { connectPage } from "../shared/page";
 import { bindBasePanel } from "../ui/base";
 import { bindGo } from "../ui/catalog";
-import { $, esc } from "../ui/common";
+import { $, esc } from "../shared/common";
+import { refreshList } from "../ui/dock";
 import { bindFilters } from "../ui/filters";
-import { icon } from "../ui/icons";
+import { icon } from "../shared/icons";
 import { bindScroll } from "../ui/scroll";
 import { bindSearch } from "../ui/search";
 import { bindTreeToggle } from "../ui/uses";
-import { idx, setIndex, setLoot } from "../ui/view";
+import { idx, setIndex, setLoot } from "../shared/view";
 import { applyStatic, renderChrome } from "./chrome";
 import { bindDisclosures } from "./disclosures";
 import { bindMenu } from "./menu";
@@ -79,7 +80,7 @@ function showLoadError(err: Error): void {
 }
 
 export function start(): void {
-  connectPage({ render, renderPanel, reopen: () => openAddress(true) });
+  connectPage({ render, renderPanel, reopen: () => openAddress(true), listChanged: refreshList });
   applyStatic();
   $("#stamp").textContent = t("stamp.loading");
   bindHeader();

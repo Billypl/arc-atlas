@@ -3,10 +3,10 @@
 import { t, tn } from "../i18n";
 import { LONE_KEY, hidden, saveHidden } from "../state/options";
 import { render } from "../shared/page";
-import { $, $opt, descMemo, esc, typeOf } from "./common";
+import { $, $opt, descMemo, esc, typeOf } from "../shared/common";
 import { bindDrawer, openDrawer } from "./drawer";
-import { icon } from "./icons";
-import { idx } from "./view";
+import { icon } from "../shared/icons";
+import { idx } from "../shared/view";
 
 /** Wszystkie klucze filtrów: kategorie przedmiotów i „bez craftingu i recyklingu”. */
 export const filterKeys = (): string[] => [LONE_KEY, ...new Set(idx.NAMES.map(typeOf))];

@@ -9,11 +9,11 @@ import type { Amp, AmpFx, GameLvKey, Mod, Qty, WeaponInfo } from "../data/types"
 import { slug } from "../data/util";
 import { numLocale, t, tn } from "../i18n";
 import { renderPanel } from "../shared/page";
-import { addToList } from "./dock";
-import { ampLink, esc, fmt, link, stamp, typeOf } from "./common";
-import { icon } from "./icons";
-import { shareLink } from "./share";
-import { idx } from "./view";
+import { addToList } from "../shared/add-to-list";
+import { ampLink, esc, fmt, link, stamp, typeOf } from "../shared/common";
+import { icon } from "../shared/icons";
+import { shareLink } from "../shared/share";
+import { idx } from "../shared/view";
 
 type Kind = "weapon" | "mod";
 /** Czy przedmiot ma zakładkę „Uzbrojenie” (i jaką). */

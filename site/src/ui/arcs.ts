@@ -6,12 +6,12 @@ import { killPart, type Gun } from "../calc/ttk";
 import type { Enemies, Enemy, EnemyPart } from "../data/types";
 import { getLang, t, tn } from "../i18n";
 import { ARCGUN } from "../state/options";
-import { $, $opt, esc, fmt, help, link } from "./common";
+import { $, $opt, esc, fmt, help, link } from "../shared/common";
 import { sideNav } from "./catalog";
 import { bindGun, gun, gunPicker, killCells, secs } from "./gun";
 import type { Tone } from "./arc3d";
 import { showModel, stageHtml, viewer } from "./stage";
-import { V, idx } from "./view";
+import { V, idx } from "../shared/view";
 
 type Key = Parameters<typeof t>[0];
 let data: Enemies | null = null;

@@ -58,6 +58,15 @@
   "src/i18n/index.ts": {
     "packed": 1
   },
+  "src/shared/common.ts": {
+    "wide": 15
+  },
+  "src/shared/icons.ts": {
+    "wide": 7
+  },
+  "src/shared/view.ts": {
+    "wide": 1
+  },
   "src/state/base.ts": {
     "packed": 1
   },
@@ -93,12 +102,9 @@
     "wide": 11,
     "packed": 3
   },
-  "src/ui/common.ts": {
-    "wide": 15
-  },
   "src/ui/dock.ts": {
-    "wide": 19,
-    "packed": 18
+    "wide": 17,
+    "packed": 14
   },
   "src/ui/drawer.ts": {
     "wide": 1,
@@ -129,9 +135,6 @@
   "src/ui/home.ts": {
     "wide": 7,
     "packed": 2
-  },
-  "src/ui/icons.ts": {
-    "wide": 7
   },
   "src/ui/lasers.ts": {
     "wide": 4,
@@ -181,9 +184,6 @@
   "src/ui/uses.ts": {
     "wide": 13,
     "packed": 9
-  },
-  "src/ui/view.ts": {
-    "wide": 1
   },
   "vite.config.ts": {
     "wide": 3,

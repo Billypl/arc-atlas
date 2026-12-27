@@ -3,11 +3,11 @@
 // Szeroki kontener: kolumny obok siebie; węższy (i telefon): jedna pod drugą, najpierw „Skąd się bierze”.
 import { tn, t } from "../i18n";
 import { renderPanel, type PanelMode } from "../shared/page";
-import { $opt } from "./common";
-import { icon } from "./icons";
+import { $opt } from "../shared/common";
+import { icon } from "../shared/icons";
 import { bindSources, renderSources } from "./sources";
 import { bindUses, renderUses } from "./uses";
-import { V } from "./view";
+import { V } from "../shared/view";
 
 export function renderOverview(mode: PanelMode): string {
   const from = renderSources(), into = renderUses(mode);

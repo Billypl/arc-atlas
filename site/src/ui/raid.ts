@@ -3,8 +3,8 @@ import { altRaidRecipe } from "../calc/recipe";
 import { t } from "../i18n";
 import { opt, saveOpt } from "../state/options";
 import { renderPanel } from "../shared/page";
-import { $opt, esc } from "./common";
-import { idx } from "./view";
+import { $opt, esc } from "../shared/common";
+import { idx } from "../shared/view";
 
 export const raidToggle = (names: string[]): string => {
   const r = altRaidRecipe(idx, names);

@@ -2,9 +2,9 @@
 import { LANGS, getLang, setLang, type Lang } from "../i18n";
 import { DISPLAYS, getDisplay, setDisplay, type Display } from "../state/display";
 import { toggleTheme } from "../state/theme";
-import { $ } from "../ui/common";
+import { $ } from "../shared/common";
 import { repaintArc } from "../ui/stage";
-import { V, idx } from "../ui/view";
+import { V, idx } from "../shared/view";
 import { applyStatic, paintTheme, renderChrome } from "./chrome";
 import { render, renderPanel } from "./render";
 

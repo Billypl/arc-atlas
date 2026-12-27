@@ -6,13 +6,13 @@ import { spotLinks } from "../data/loot";
 import type { Qty, SrcNode } from "../data/types";
 import { slug } from "../data/util";
 import { getLang, t, tn } from "../i18n";
-import { $, $opt, bp, esc, fmt, link, pendingUps, rarityText, stamp, wikiUrl } from "./common";
+import { $, $opt, bp, esc, fmt, link, pendingUps, rarityText, stamp, wikiUrl } from "../shared/common";
 import { typeHash } from "./route";
-import { icon } from "./icons";
-import { addToList } from "./dock";
+import { icon } from "../shared/icons";
+import { addToList } from "../shared/add-to-list";
 import { weaponFacts } from "./gear";
 import { srcText } from "./sources";
-import { V, idx, loot } from "./view";
+import { V, idx, loot } from "../shared/view";
 
 const KEEP_SHOWN = 6;
 

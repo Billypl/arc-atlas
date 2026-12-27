@@ -11,7 +11,7 @@ import { bindHome, renderHome } from "../ui/home";
 import { bindMap, renderMapShell } from "../ui/map";
 import { bindOverview, renderOverview } from "../ui/overview";
 import { bindPlace, bindPlaces, renderPlace, renderPlaces } from "../ui/places";
-import { V, type View } from "../ui/view";
+import { V, type View } from "../shared/view";
 import { currentTab } from "./tabs";
 
 type Draw = (panel: HTMLElement, mode?: PanelMode) => void;

@@ -11,12 +11,15 @@ import { BASE, BASE_BP, saveBase } from "../state/base";
 import { CALC, loadPrevCalc, saveCalc, savePrevCalc } from "../state/calc";
 import { opt } from "../state/options";
 import { baseToggle, bindBaseToggle, renderBase } from "./base";
-import { $, $opt, bp, esc, fmt, help, link, markText, needBadges, rarity, recipe, score, shown, stamp, stations, typeOf } from "./common";
+import {
+  $, $opt, bp, esc, fmt, help, link, markText, needBadges, rarity, recipe, score, shown, stamp, stations,
+  typeOf,
+} from "../shared/common";
 import { albumLegend, clearList, haveField, missingLine, nextBand, refreshList, resetHaveAll, slotMark, undoable } from "./dock";
-import { icon } from "./icons";
+import { icon } from "../shared/icons";
 import { bindRaid, raidToggle } from "./raid";
-import { shareLink } from "./share";
-import { V, idx } from "./view";
+import { shareLink } from "../shared/share";
+import { V, idx } from "../shared/view";
 
 export function addToCalc(n: string, q: number): void {
   calcAdd(CALC, n, q);

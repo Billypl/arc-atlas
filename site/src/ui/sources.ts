@@ -5,9 +5,9 @@ import { slug } from "../data/util";
 import { getLang, t, tn } from "../i18n";
 import { opt, saveOpt, type Options } from "../state/options";
 import { renderPanel } from "../shared/page";
-import { $opt, CAP, bp, capBar, capped, esc, fmt, help, link, moreOpts, needBadges, rarityText, recipe, stations, vis, wikiUrl } from "./common";
-import { icon } from "./icons";
-import { V, idx } from "./view";
+import { $opt, CAP, bp, capBar, capped, esc, fmt, help, link, moreOpts, needBadges, rarityText, recipe, stations, vis, wikiUrl } from "../shared/common";
+import { icon } from "../shared/icons";
+import { V, idx } from "../shared/view";
 
 /** Etykieta miary sortowania (przyciski i legenda grafu). */
 export const sortLabel = (k: SortKey): string => t(k === "per" ? "sort.per" : k === "val" ? "sort.val" : "sort.kg");
