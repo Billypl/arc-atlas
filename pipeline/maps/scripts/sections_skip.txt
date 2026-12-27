@@ -1,0 +1,105 @@
+# Sections reviewed by eye 2026-12-24 (The Dam) and left out of the viewer; read by scripts/sections.py
+ActorSpawner_71  # marker not visible
+ActorSpawner_77  # marker not visible
+ActorSpawner_195  # almost only cut fill
+ActorSpawner_68  # almost only cut fill
+BP_ARCHusk_Small_WA_98  # almost only cut fill
+BP_SalvageContainer_Snowpile_93  # almost only cut fill
+BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E5E5C02_1797867295  # almost only cut fill
+BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461978913  # almost only cut fill
+BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E605C02_1224435705  # almost only cut fill
+BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461970904  # almost only cut fill
+BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E605C02_1303609708  # almost only cut fill
+BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461972906  # almost only cut fill
+ActorSpawner_132  # outdoors, a wreck or open ground
+ActorSpawner_187  # outdoors, a wreck or open ground
+ActorSpawner_274  # outdoors, a wreck or open ground
+ActorSpawner_57  # outdoors, a wreck or open ground
+ActorSpawner_299  # outdoors, a wreck or open ground
+ActorSpawner_82  # outdoors, a wreck or open ground
+ActorSpawner_UAID_BCFCE753915F537802_1194668374  # outdoors, a wreck or open ground
+BP_ARCHusk_Small_WA_20  # outdoors, a wreck or open ground
+BP_ARCHusk_Small_WA_57  # outdoors, a wreck or open ground
+BP_HuskPile_17  # outdoors, a wreck or open ground
+BP_SalvageContainer_Snowpile_136  # outdoors, a wreck or open ground
+BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E5E5C02_1752645291  # outdoors, a wreck or open ground
+BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461987925  # outdoors, a wreck or open ground
+BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E5E5C02_1768076293  # outdoors, a wreck or open ground
+BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461987924  # outdoors, a wreck or open ground
+BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E5E5C02_1851130298  # outdoors, a wreck or open ground
+BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461994934  # outdoors, a wreck or open ground
+BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E5F5C02_1228372498  # outdoors, a wreck or open ground
+BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461950879  # outdoors, a wreck or open ground
+BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E5F5C02_2112590520  # outdoors, a wreck or open ground
+BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461939866  # outdoors, a wreck or open ground
+BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E5F5C02_2120797521  # outdoors, a wreck or open ground
+BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461943871  # outdoors, a wreck or open ground
+BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E605C02_1143553702  # outdoors, a wreck or open ground
+BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461974908  # outdoors, a wreck or open ground
+BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E605C02_1366247712  # outdoors, a wreck or open ground
+BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461957888  # outdoors, a wreck or open ground
+BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E605C02_1428594715  # outdoors, a wreck or open ground
+BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461980915  # outdoors, a wreck or open ground
+BP_SalvageContainer_Snowpile_109  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_115  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_129  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_132  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_133  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_134  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_137  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_138  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_144  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_148  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_152  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_153  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_46  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_47  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_48  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_50  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_54  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_55  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_61  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_63  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_65  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_66  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_67  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_72  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_78  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_80  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_82  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_84  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_85  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_87  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_88  # outdoors by a wall, no rooms in view
+BP_SalvageContainer_Snowpile_89  # outdoors by a wall, no rooms in view
+# Stella Montis, reviewed on contact sheets 2026-12-24
+ActorSpawner_UAID_ECE7A707ADE8009902_1938255220  # marker not visible
+ActorSpawner_UAID_ECE7A707ADE8029902_1105849792  # marker not visible
+ActorSpawner_UAID_ECE7A707ADE8029902_1208525814  # marker not visible
+ActorSpawner_UAID_ECE7A707ADE8417302_1156813429  # marker not visible
+ActorSpawner_UAID_ECE7A707ADE8E68402_1392159465  # marker not visible
+BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic_C_UAID_BCFCE753915F07B302_1912112812  # marker not visible
+BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic_C_UAID_BCFCE753915F0DB302_1161745870  # marker not visible
+BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic_C_UAID_BCFCE753915FE59F02_1138956853  # marker not visible
+BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic_C_UAID_BCFCE753915FE59F02_1183567858  # marker not visible
+BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic_C_UAID_BCFCE753915FE59F02_1206082861  # marker not visible
+BP_TubeDeliveryStation_Blue_5  # marker not visible
+BP_TubeDeliveryStation_Red_0  # marker not visible
+BP_TubeDeliveryStation_Yellow_2  # marker not visible
+ActorSpawner_UAID_ECE7A707ADE8308502_1789555404  # almost only cut fill or bare walls
+ActorSpawner_UAID_ECE7A707ADE8317502_1442183827  # almost only cut fill or bare walls
+ActorSpawner_UAID_ECE7A707ADE8318502_1095176591  # almost only cut fill or bare walls
+ActorSpawner_UAID_ECE7A707ADE8396802_1827789408  # almost only cut fill or bare walls
+ActorSpawner_UAID_ECE7A707ADE8396802_1959650413  # almost only cut fill or bare walls
+ActorSpawner_UAID_ECE7A707ADE8396802_1999508414  # almost only cut fill or bare walls
+ActorSpawner_UAID_ECE7A707ADE83D6802_1583267124  # almost only cut fill or bare walls
+ActorSpawner_UAID_ECE7A707ADE8407302_1885988245  # almost only cut fill or bare walls
+ActorSpawner_UAID_ECE7A707ADE87C6A02_2022223083  # almost only cut fill or bare walls
+ActorSpawner_UAID_ECE7A707ADE87D6A02_1158927268  # almost only cut fill or bare walls
+ActorSpawner_UAID_ECE7A707ADE8B67002_1299628849  # almost only cut fill or bare walls
+ActorSpawner_UAID_ECE7A707ADE8CF7902_1943524713  # almost only cut fill or bare walls
+ActorSpawner_UAID_ECE7A707ADE8CF7902_2125994717  # almost only cut fill or bare walls
+ActorSpawner_UAID_ECE7A707ADE8D28402_1217563876  # almost only cut fill or bare walls
+BP_TubeDeliveryStation_Red_8  # almost only cut fill or bare walls
+BP_TubeDeliveryStation_Yellow_5  # almost only cut fill or bare walls
+BP_TubeDeliveryStation_Yellow_8  # almost only cut fill or bare walls

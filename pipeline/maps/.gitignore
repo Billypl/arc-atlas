@@ -1,0 +1,5 @@
+# generated from the game files (README); no trailing slash: in a worktree these are links
+cache
+scenes
+exporter/bin
+exporter/obj

@@ -1,0 +1,167 @@
+{
+"MI_BC_Mall_03_l_PropTrims_01": [
+0.39,
+0.4,
+0.4
+],
+"MI_BuriedCity_Whitebox_01_Metal": [
+0.36,
+0.38,
+0.4
+],
+"MI_ConcreteTrim_UXR": [
+0.5,
+0.53,
+0.56
+],
+"MI_DesignKit_Whitebox_01": [
+0.36,
+0.38,
+0.4
+],
+"MI_Ladder_01": [
+1.0,
+0.64,
+0.0
+],
+"MI_MCP_ASM_FloorLines_Assembly_A": [
+0.1,
+0.26,
+0.25
+],
+"MI_MCP_ASM_FloorLines_LoadingBay_A": [
+0.16,
+0.03,
+0.03
+],
+"MI_MCP_ASM_FloorLines_Medical_A": [
+0.19,
+0.19,
+0.19
+],
+"MI_MCP_ASM_FloorLines_SandBox_A": [
+0.22,
+0.44,
+0.22
+],
+"MI_MCP_ATR_FloorLines_Atrium_A": [
+0.8,
+0.29,
+0.1
+],
+"MI_MCP_ATR_FloorLines_Greenhouse_A": [
+0.27,
+0.44,
+0.28
+],
+"MI_MCP_AntennaeArray_01_TrimMetalPainted_A": [
+0.65,
+0.66,
+0.65
+],
+"MI_MCP_Dome_ComsTower_01_TrimMetalPainted_A": [
+0.65,
+0.66,
+0.65
+],
+"MI_MCP_Lobby_FloorLines_Assembly_A": [
+0.1,
+0.26,
+0.25
+],
+"MI_MCP_Lobby_FloorLines_Atrium_A": [
+0.7,
+0.39,
+0.27
+],
+"MI_MCP_Lobby_FloorLines_Business_A": [
+0.34,
+0.39,
+0.48
+],
+"MI_MCP_Lobby_FloorLines_Coms_A": [
+0.48,
+0.38,
+0.15
+],
+"MI_MCP_Lobby_FloorLines_LoadingBay_A": [
+0.39,
+0.19,
+0.19
+],
+"MI_MCP_Lobby_FloorLines_Medical_A": [
+0.19,
+0.19,
+0.19
+],
+"MI_MCP_Lobby_FloorLines_SandBox_A": [
+0.29,
+0.44,
+0.3
+],
+"MI_MCP_Lobby_FloorLines_Trains_A": [
+0.43,
+0.18,
+0.18
+],
+"MI_MCP_Lobby_FloorLines_White_A_01": [
+0.84,
+0.84,
+0.84
+],
+"MI_MCP_MED_FloorLines_Assembly_A": [
+0.1,
+0.26,
+0.25
+],
+"MI_MCP_MED_FloorLines_LoadingBay_A": [
+0.34,
+0.12,
+0.09
+],
+"MI_MCP_MED_FloorLines_Medical_A": [
+0.19,
+0.19,
+0.19
+],
+"MI_MCP_SNB_FloorLines_SandBox_A": [
+0.11,
+0.35,
+0.27
+],
+"MI_MCP_SNB_FloorLines_SeedVault_A": [
+0.48,
+0.39,
+0.27
+],
+"MI_MeshLandscape_01": [
+0.9,
+0.88,
+0.9
+],
+"MI_Pipe_01": [
+0.6,
+0.03,
+0.0
+],
+"MI_Rsr_Trim_Wall_01": [
+0.2,
+0.2,
+0.2
+],
+"MI_Scaffolding_01": [
+0.3,
+0.53,
+0.31
+],
+"MI_TarpConstruction_01": [
+0.36,
+0.39,
+0.44
+],
+"MI_Trim_Rusty_Cleaner_Gray_01": [
+0.17,
+0.17,
+0.17
+]
+}

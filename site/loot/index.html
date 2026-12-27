@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ARC Raiders — map loot</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%23f2b544'/></svg>" />
+</head>
+<body>
+  <aside id="side">
+    <header>
+      <button id="sheet" class="grab-btn" type="button" aria-label="Show more of the list" aria-expanded="false"></button>
+      <div class="top">
+        <p class="kicker">ARC Raiders · loot map</p>
+        <details id="help">
+          <summary aria-label="How to read the map">?</summary>
+          <div id="legend" class="pop"></div>
+        </details>
+      </div>
+      <label class="mapsel">
+        <span class="sr">Map</span>
+        <select id="mapsel"></select>
+      </label>
+    </header>
+    <section class="controls">
+      <label class="field search">
+        <span class="sr">Search</span>
+        <input id="q" type="search" placeholder="Find a container or item  ( / )" autocomplete="off" />
+      </label>
+    </section>
+    <div id="groups"></div>
+  </aside>
+  <main id="map"></main>
+  <aside id="info" hidden tabindex="-1" role="region" aria-labelledby="info-title"></aside>
+  <script type="module" src="/src/features/loot-map/main.js"></script>
+</body>
+</html>
