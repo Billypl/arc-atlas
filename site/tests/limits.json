@@ -114,11 +114,6 @@
     "wide": 3,
     "packed": 9
   },
-  "src/ui/gear.ts": {
-    "lines": 581,
-    "wide": 60,
-    "packed": 16
-  },
   "src/ui/graph.ts": {
     "lines": 420,
     "wide": 30,

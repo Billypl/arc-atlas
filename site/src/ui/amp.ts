@@ -6,7 +6,7 @@ import { $, $opt, CAP, ampLink, capBar, capped, esc, fmt, link, stamp, stampRow 
 import { addToList } from "../shared/add-to-list";
 import { icon } from "../shared/icons";
 import { srcText } from "./sources";
-import { conflictText, fxList } from "./gear";
+import { conflictText, fxList } from "../shared/effects";
 import { V, idx } from "../shared/view";
 
 // Badanie odblokowujące amplifikację: po nazwie projektu, a gdy wiki ma w niej literówkę, po tym, co odblokowuje.

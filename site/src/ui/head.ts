@@ -10,7 +10,7 @@ import { $, $opt, bp, esc, fmt, link, pendingUps, rarityText, stamp, wikiUrl } f
 import { typeHash } from "./route";
 import { icon } from "../shared/icons";
 import { addToList } from "../shared/add-to-list";
-import { weaponFacts } from "./gear";
+import { weaponFacts } from "../shared/weapon-facts";
 import { srcText } from "./sources";
 import { V, idx, loot } from "../shared/view";
 

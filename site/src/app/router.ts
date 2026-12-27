@@ -4,10 +4,11 @@
 // #list (pełna Lista), #calc=… (Lista z linku; po wczytaniu hash przechodzi na #list), #arcs i #arc-<id> (maszyny),
 // #places i #place-<id> (miejsca z łupem).
 import { slug } from "../data/util";
+import { gearKind } from "../features/gear/kind";
+import { applyLoadout } from "../features/gear/link";
 import { t } from "../i18n";
 import { RECENT, noteRecent } from "../state/recent";
 import { importCalc } from "../ui/calc";
-import { applyLoadout, gearKind } from "../ui/gear";
 import { resolve, type Route } from "../ui/route";
 import { settleScroll } from "../ui/scroll";
 import { toast } from "../shared/toast";
