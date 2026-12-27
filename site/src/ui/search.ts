@@ -3,7 +3,7 @@
 import { slug } from "../data/util";
 import { getLang, t, tn } from "../i18n";
 import { showIcons } from "../state/display";
-import { go } from "./app";
+import { go } from "../shared/page";
 import { $, $opt, esc, markText, score, shown, stamp } from "./common";
 import { allHidden, showAllCategories } from "./filters";
 import { icon } from "./icons";
@@ -81,7 +81,7 @@ function bindCombo(q: HTMLInputElement, sugg: HTMLElement, box: HTMLElement, pfx
     else if (n.startsWith("go:")) location.hash = n.slice(3);
     else if (n.startsWith("arc:")) location.hash = "arc-" + n.slice(4);
     else if (n.startsWith("place:")) location.hash = "place-" + n.slice(6);
-    else if (n.startsWith("amp:")) location.hash = "amp-" + slug(n.slice(4)); else go(n);
+    else if (n.startsWith("amp:")) location.hash = "amp-" + slug(n.slice(4)); else go(slug(n));
   }
   q.addEventListener("input", showSugg);
   q.addEventListener("focus", showSugg);

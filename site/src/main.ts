@@ -4,6 +4,6 @@ import "./styles/base.css";
 import "./styles/shell.css";
 import "./styles/components.css";
 import "./styles/views.css";
-import { start } from "./ui/app";
+import { start } from "./app/start";
 
 start();

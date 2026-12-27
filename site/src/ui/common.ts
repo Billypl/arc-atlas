@@ -85,6 +85,8 @@ export function rarityLegend(): string {
 export function link(n: string, extra = "", plain = false): string {
   return `<a class="it${n === V.cur ? " cur" : ""}${plain ? " plain" : ""}" href="#${slug(n)}" ${extra}>${plain ? "" : rarityDot(n)}<span class="nm">${esc(n)}</span>${plain ? "" : rarityHint(n)}</a>`;
 }
+/** Link do strony amplifikacji; nieznana nazwa zostaje zwykłym tekstem. */
+export const ampLink = (a: string): string => idx.AMPS.has(a) ? `<a class="wl" href="#amp-${slug(a)}">${esc(a)}</a>` : esc(a);
 /** Rzadkość jako tekst z kropką (kolor nigdy nie jest jedynym nośnikiem). */
 export function rarityText(n: string): string {
   const r = rarity(n);

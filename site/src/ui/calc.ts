@@ -3,7 +3,7 @@
 // w rajdzie, moja baza (czego brakuje do odblokowania), link do udostępnienia z przywróceniem poprzedniej listy.
 import { calcLacks, upgradeCost } from "../calc/base";
 import { bestRecycle, calcAdd, calcRun, type Craft, type Raw } from "../calc/calc";
-import { calcDecode, calcEncode, sameCalc } from "../calc/link";
+import { calcDecode, sameCalc } from "../calc/link";
 import { removeTarget } from "../calc/undo";
 import { albumSlots } from "../calc/list";
 import { t, tn } from "../i18n";
@@ -15,6 +15,7 @@ import { $, $opt, bp, esc, fmt, help, link, markText, needBadges, rarity, recipe
 import { albumLegend, clearList, haveField, missingLine, nextBand, refreshList, resetHaveAll, slotMark, undoable } from "./dock";
 import { icon } from "./icons";
 import { bindRaid, raidToggle } from "./raid";
+import { shareLink } from "./share";
 import { V, idx } from "./view";
 
 export function addToCalc(n: string, q: number): void {
@@ -57,20 +58,6 @@ export function importCalc(code: string): void {
   V.calcNotice = { n: calc.list.length, bad, prev };
   // Hash przechodzi na #list, żeby odświeżenie strony nie wczytywało listy drugi raz.
   try { history.replaceState(null, "", "#list"); } catch { location.hash = "list"; }
-}
-const calcUrl = () => location.href.split("#")[0] + "#calc=" + calcEncode(CALC);
-
-/** Kopiuje link do Listy; bez schowka pokazuje pole z linkiem do skopiowania obok przycisku. */
-export function shareLink(btn: HTMLElement, url = calcUrl()): void {
-  const label = btn.querySelector("span") || btn, orig = label.textContent;
-  const fallback = () => {
-    const ex = $opt<HTMLInputElement>("#clink");
-    if (ex) { ex.value = url; ex.focus(); ex.select(); return; }
-    btn.insertAdjacentHTML("afterend", `<input class="clink" id="clink" readonly value="${esc(url)}" aria-label="${esc(t("calc.link.aria"))}">`);
-    label.textContent = t("calc.link.below"); const i = $<HTMLInputElement>("#clink"); i.focus(); i.select();
-  };
-  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(() => { label.textContent = t("calc.link.copied"); setTimeout(() => { label.textContent = orig; }, 2000); }, fallback);
-  else fallback();
 }
 
 function noticeLine(): string {

@@ -2,11 +2,11 @@
 // Jedna zakładka zamiast „Zastosowań” i „Jak zdobyć”: dwie kolumny z tymi samymi podpisami co boki grafu.
 // Szeroki kontener: kolumny obok siebie; węższy (i telefon): jedna pod drugą, najpierw „Skąd się bierze”.
 import { tn, t } from "../i18n";
-import { renderPanel } from "./app";
+import { renderPanel, type PanelMode } from "../shared/page";
 import { $opt } from "./common";
 import { icon } from "./icons";
 import { bindSources, renderSources } from "./sources";
-import { bindUses, renderUses, type PanelMode } from "./uses";
+import { bindUses, renderUses } from "./uses";
 import { V } from "./view";
 
 export function renderOverview(mode: PanelMode): string {

@@ -1,10 +1,10 @@
 /* ---------- graph ---------- */
 import { breakdownOutputs, pathCmp, type SourcePath } from "../calc/sources";
 import type { RecycleType } from "../data/types";
-import { push } from "../data/util";
+import { push, slug } from "../data/util";
 import { t, tn } from "../i18n";
 import { G, opt, saveGraph } from "../state/options";
-import { go, renderPanel } from "./app";
+import { go, renderPanel } from "../shared/page";
 import { $, $opt, desc, esc, fmt, help, moreOpts, rarity, rarityDot, rarityLegend, rarityShape, recipe, vis } from "./common";
 import { panZoom } from "./panzoom";
 import { curSourcePaths, sortLabel } from "./sources";
@@ -403,7 +403,7 @@ function drawGraph(): void {
       ${id === "C" ? `<div class="mi-f">${t("map.info.current")}</div>` : `<button class="btn sm" id="mopen">${t("map.info.open", { item: esc(n) })}${icon("arrow", 12)}</button>`}
       <button class="btn sm ghost ico mi-x" id="mclose" aria-label="${esc(t("graph.clear"))}">${icon("close", 14)}</button>`;
     box.hidden = false;
-    const o = $opt("#mopen"); if (o) o.onclick = () => go(n);
+    const o = $opt("#mopen"); if (o) o.onclick = () => go(slug(n));
     $("#mclose").onclick = () => { sel = null; paint(); svg.focus(); };
   };
   function paint() {

@@ -1,0 +1,73 @@
+/* ---------- rysowanie strony: ramka, nagłówek, panel i dok ---------- */
+import type { PanelMode } from "../shared/page";
+import { $ } from "../ui/common";
+import { renderDock, renderListCount } from "../ui/dock";
+import { renderHead } from "../ui/head";
+import { sectionOf, type Route } from "../ui/route";
+import { V } from "../ui/view";
+import { PAGES } from "./pages";
+import { paintTabs } from "./tabs";
+
+const SITE = "ARC Raiders Crafting Atlas";
+
+let current: Route = { view: "home", id: "" };
+
+export function renderPanel(mode?: PanelMode): void {
+  PAGES[V.view].draw($("#panel"), mode);
+}
+
+export function renderItemHead(): void {
+  if (V.view === "item") renderHead();
+}
+
+/** Panel jest zakładką tylko na stronie przedmiotu. */
+function paintPanelRole(isItem: boolean): void {
+  const panel = $("#panel");
+  panel.removeAttribute("aria-busy");
+  if (isItem) {
+    panel.setAttribute("role", "tabpanel");
+  } else {
+    panel.removeAttribute("role");
+    panel.removeAttribute("aria-labelledby");
+  }
+}
+
+function paintTitle(title: string): void {
+  document.title = title ? `${title} · ${SITE}` : SITE;
+}
+
+/** Zaznacza dział w nagłówku: „page”, gdy to dokładnie ta strona, „true”, gdy strona w tym dziale. */
+function markSection(): void {
+  const section = sectionOf(current);
+  const address = "#" + location.hash.slice(1);
+  for (const link of document.querySelectorAll<HTMLElement>("#top [data-sec]")) {
+    const isHere = link.getAttribute("href") === address;
+    if (link.dataset.sec === section) link.setAttribute("aria-current", isHere ? "page" : "true");
+    else link.removeAttribute("aria-current");
+  }
+}
+
+export function render(): void {
+  const page = PAGES[V.view];
+  const isItem = V.view === "item";
+  document.body.dataset.view = V.view;
+  document.body.dataset.dock = page.hasDock ? "on" : "off";
+  $("#tabs").hidden = !isItem;
+  $("#head").hidden = !page.hasHead;
+  paintPanelRole(isItem);
+  if (page.title) paintTitle(page.title());
+  markSection();
+  if (isItem) {
+    renderHead();
+    paintTabs();
+  }
+  renderPanel();
+  renderDock();
+  renderListCount();
+}
+
+/** Rysuje stronę spod nowego adresu. */
+export function show(route: Route): void {
+  current = route;
+  render();
+}

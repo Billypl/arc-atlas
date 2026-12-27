@@ -8,12 +8,11 @@ import { weaponBase } from "../data/index";
 import type { Amp, AmpFx, GameLvKey, Mod, Qty, WeaponInfo } from "../data/types";
 import { slug } from "../data/util";
 import { numLocale, t, tn } from "../i18n";
-import { ampLink } from "./amp";
-import { renderPanel } from "./app";
-import { shareLink } from "./calc";
+import { renderPanel } from "../shared/page";
 import { addToList } from "./dock";
-import { esc, fmt, link, stamp, typeOf } from "./common";
+import { ampLink, esc, fmt, link, stamp, typeOf } from "./common";
 import { icon } from "./icons";
+import { shareLink } from "./share";
 import { idx } from "./view";
 
 type Kind = "weapon" | "mod";

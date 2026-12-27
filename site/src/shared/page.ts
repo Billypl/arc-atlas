@@ -1,0 +1,33 @@
+/* ---------- Prośby widoków do strony ---------- */
+// Widok nie importuje app/: prosi o przerysowanie albo przejście tutaj, a app/ podpina się przy starcie.
+
+/** Rozwinięcie drzewa zastosowań przy przerysowaniu panelu: całe, zwinięte albo jak było. */
+export type PanelMode = "all" | "none" | undefined;
+
+export interface Page {
+  /** nagłówek, panel i dok */
+  render(): void;
+  renderPanel(mode?: PanelMode): void;
+  /** ten sam adres jeszcze raz, od góry strony */
+  reopen(): void;
+}
+
+let page: Page | null = null;
+
+export function connectPage(connected: Page): void {
+  page = connected;
+}
+
+export function render(): void {
+  page?.render();
+}
+
+export function renderPanel(mode?: PanelMode): void {
+  page?.renderPanel(mode);
+}
+
+/** Przechodzi pod adres (bez #). */
+export function go(address: string): void {
+  if (address === location.hash.slice(1)) page?.reopen();
+  else location.hash = address;
+}
