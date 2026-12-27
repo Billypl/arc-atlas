@@ -9,6 +9,7 @@
     "build:loot": "tsc --noEmit && VITE_LOOT=1 vite build",
     "preview": "vite preview",
     "test": "vitest run",
+    "limits": "LOWER_LIMITS=1 vitest run tests/limits.test.ts",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

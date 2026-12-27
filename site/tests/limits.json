@@ -1,0 +1,196 @@
+{
+  "src/calc/base.ts": {
+    "wide": 2,
+    "packed": 5
+  },
+  "src/calc/calc.ts": {
+    "wide": 1,
+    "packed": 6
+  },
+  "src/calc/link.ts": {
+    "packed": 3
+  },
+  "src/calc/list.ts": {
+    "wide": 1
+  },
+  "src/calc/loadout.ts": {
+    "lines": 337,
+    "wide": 16,
+    "packed": 9
+  },
+  "src/calc/recipe.ts": {
+    "packed": 3
+  },
+  "src/calc/sources.ts": {
+    "wide": 1,
+    "packed": 1
+  },
+  "src/calc/ttk.ts": {
+    "wide": 1
+  },
+  "src/calc/undo.ts": {
+    "packed": 4
+  },
+  "src/data/index.ts": {
+    "wide": 4,
+    "packed": 8
+  },
+  "src/data/loot.ts": {
+    "wide": 1
+  },
+  "src/data/types.ts": {
+    "wide": 2
+  },
+  "src/features/encyclopedia/items.js": {
+    "lines": 710,
+    "wide": 1,
+    "packed": 2
+  },
+  "src/features/loot-map/main.js": {
+    "lines": 1434,
+    "wide": 36,
+    "packed": 27
+  },
+  "src/features/loot-map/viewer.js": {
+    "wide": 1,
+    "packed": 8
+  },
+  "src/i18n/index.ts": {
+    "packed": 1
+  },
+  "src/state/base.ts": {
+    "packed": 1
+  },
+  "src/state/options.ts": {
+    "wide": 2,
+    "packed": 2
+  },
+  "src/state/store.ts": {
+    "packed": 1
+  },
+  "src/ui/amp.ts": {
+    "wide": 24,
+    "packed": 4
+  },
+  "src/ui/app.ts": {
+    "wide": 8,
+    "packed": 49
+  },
+  "src/ui/arc3d.ts": {
+    "lines": 694,
+    "wide": 29,
+    "packed": 63
+  },
+  "src/ui/arcs.ts": {
+    "wide": 18,
+    "packed": 1
+  },
+  "src/ui/base.ts": {
+    "wide": 12,
+    "packed": 16
+  },
+  "src/ui/calc.ts": {
+    "wide": 42,
+    "packed": 55
+  },
+  "src/ui/catalog.ts": {
+    "wide": 11,
+    "packed": 3
+  },
+  "src/ui/common.ts": {
+    "wide": 15
+  },
+  "src/ui/dock.ts": {
+    "wide": 19,
+    "packed": 18
+  },
+  "src/ui/drawer.ts": {
+    "wide": 1,
+    "packed": 5
+  },
+  "src/ui/filters.ts": {
+    "wide": 3,
+    "packed": 9
+  },
+  "src/ui/gear.ts": {
+    "lines": 582,
+    "wide": 60,
+    "packed": 16
+  },
+  "src/ui/graph.ts": {
+    "lines": 420,
+    "wide": 30,
+    "packed": 77
+  },
+  "src/ui/gun.ts": {
+    "wide": 4,
+    "packed": 7
+  },
+  "src/ui/head.ts": {
+    "wide": 15,
+    "packed": 4
+  },
+  "src/ui/home.ts": {
+    "wide": 7,
+    "packed": 2
+  },
+  "src/ui/icons.ts": {
+    "wide": 7
+  },
+  "src/ui/lasers.ts": {
+    "wide": 4,
+    "packed": 2
+  },
+  "src/ui/map.ts": {
+    "wide": 16,
+    "packed": 50
+  },
+  "src/ui/overview.ts": {
+    "wide": 2,
+    "packed": 1
+  },
+  "src/ui/panzoom.ts": {
+    "wide": 3,
+    "packed": 22
+  },
+  "src/ui/places.ts": {
+    "lines": 515,
+    "wide": 70,
+    "packed": 39
+  },
+  "src/ui/raid.ts": {
+    "wide": 2,
+    "packed": 3
+  },
+  "src/ui/route.ts": {
+    "wide": 1,
+    "packed": 1
+  },
+  "src/ui/scroll.ts": {
+    "wide": 2,
+    "packed": 4
+  },
+  "src/ui/search.ts": {
+    "wide": 14,
+    "packed": 18
+  },
+  "src/ui/sources.ts": {
+    "wide": 27,
+    "packed": 14
+  },
+  "src/ui/stage.ts": {
+    "wide": 2,
+    "packed": 4
+  },
+  "src/ui/uses.ts": {
+    "wide": 13,
+    "packed": 9
+  },
+  "src/ui/view.ts": {
+    "wide": 1
+  },
+  "vite.config.ts": {
+    "wide": 3,
+    "packed": 3
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "pipeline/datamine/Program.cs": {
+    "wide": 2,
+    "packed": 8
+  },
+  "pipeline/datamine/SceneExport.cs": {
+    "wide": 9,
+    "packed": 4
+  },
+  "pipeline/datamine/SkelExport.cs": {
+    "wide": 4,
+    "packed": 4
+  },
+  "pipeline/datamine/enemies.py": {
+    "wide": 3
+  },
+  "pipeline/datamine/extract.py": {
+    "lines": 413,
+    "wide": 1
+  },
+  "pipeline/datamine/locres_split.py": {
+    "wide": 1
+  },
+  "pipeline/datamine/map_loot.py": {
+    "lines": 751,
+    "wide": 5
+  },
+  "pipeline/datamine/parse_asmodules.py": {
+    "wide": 2,
+    "packed": 84
+  },
+  "pipeline/datamine/place_models.py": {
+    "lines": 546,
+    "wide": 27
+  },
+  "pipeline/datamine/places.py": {
+    "wide": 1
+  },
+  "pipeline/maps/exporter/ItemsExport.cs": {
+    "wide": 3,
+    "packed": 2
+  },
+  "pipeline/maps/exporter/LevelMasks.cs": {
+    "packed": 2
+  },
+  "pipeline/maps/exporter/MeshExport.cs": {
+    "lines": 585,
+    "wide": 34,
+    "packed": 28
+  },
+  "pipeline/maps/exporter/Program.cs": {
+    "wide": 5,
+    "packed": 8
+  },
+  "pipeline/maps/exporter/Tex.cs": {
+    "wide": 2,
+    "packed": 8
+  },
+  "pipeline/maps/scripts/bench/decisions.py": {
+    "packed": 2
+  },
+  "pipeline/maps/scripts/bench/run.py": {
+    "wide": 1
+  },
+  "pipeline/maps/scripts/blender_render.py": {
+    "lines": 3044,
+    "wide": 21
+  },
+  "pipeline/maps/scripts/export_encyclopedia.py": {
+    "lines": 1146,
+    "wide": 3
+  },
+  "pipeline/maps/scripts/floors.py": {
+    "wide": 1
+  },
+  "pipeline/maps/scripts/floors_scan.py": {
+    "wide": 1
+  },
+  "pipeline/maps/scripts/ground_albedo.py": {
+    "wide": 3
+  },
+  "pipeline/maps/scripts/import_data.py": {
+    "lines": 309
+  },
+  "pipeline/maps/scripts/lookdev/section.py": {
+    "wide": 2
+  },
+  "pipeline/maps/scripts/lookdev/sheet_bl.sh": {
+    "wide": 2
+  },
+  "pipeline/maps/scripts/lookdev/sheet_in.sh": {
+    "wide": 2
+  },
+  "pipeline/maps/scripts/sections.py": {
+    "wide": 2
+  },
+  "pipeline/maps/scripts/thumbs.py": {
+    "lines": 634
+  },
+  "pipeline/wiki/fetch_data.py": {
+    "lines": 1041,
+    "wide": 2
+  }
+}

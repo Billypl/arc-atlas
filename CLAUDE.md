@@ -42,6 +42,32 @@ Polish for the loot map, 4. merge the two C# exporters (`pipeline/datamine`, `pi
 - New code goes to the target folders, not to `ui/`.
 - Keep moves and behaviour changes in separate commits. The site works after every commit.
 
+## Small files by splitting, never by squeezing
+
+Limits for code: **300 lines per file, 140 characters per line, one statement per line.** Tests, interface texts (`en.ts`,
+`pl.ts`), data and styles don't count. `site/tests/limits.test.ts` and `pipeline/tests/test_limits.py` check them.
+
+**Never squeeze code to fit a limit.** Readable code that is too long gets split; it doesn't get denser. Forbidden:
+
+- several statements on one line, expressions glued with commas, nested ternaries, `&&` or `||` in place of an `if`
+- shortened names, and dropping comments, blank lines, types, checks or error handling to save lines
+- hiding code where the limit doesn't look: in a string, a data file, a test or an excluded name
+- raising a number in `limits.json`, adding a file to it, or changing the limits, without the user's go-ahead
+
+**Prefer extracting and splitting into functions.** Do it while writing, not once the limit is hit:
+
+- One function does one thing and its name says what. When it needs comments like "now the second part", or grows past
+  about 40 lines, turn its parts into functions with names of their own.
+- Take calculation out of views: numbers and decisions go to `game/` as pure functions with tests; the view only builds
+  HTML and binds events, in separate functions.
+- Code needed a second time becomes a function instead of a copy.
+- Split a file by topic and name the new one after it (`gear/stats.ts`, `gear/slots.ts`), never `gear2.ts` or `helpers.ts`.
+- If a file is about one thing and has no natural seam, say so and ask, instead of cutting it in half.
+
+Older files over a limit are listed in `limits.json` next to each test, and their numbers only go down. To add something to
+such a file, first extract the part you are changing, in its own commit. When a file got smaller, `npm run limits` (site) or
+`LOWER_LIMITS=1 python3 pipeline/tests/test_limits.py` lowers its numbers. A moved file takes its entry along.
+
 ## Never commit
 
 - Game assets or anything that contains them: map images, icons, models, renders, raw exports. They belong in `assets/` or
