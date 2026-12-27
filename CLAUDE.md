@@ -1,0 +1,67 @@
+# ARC Atlas
+
+One site (crafting atlas + loot map) and the pipeline that prepares its data. See README.md for the layout and commands.
+**This repository is public.**
+
+## Architecture: features on a few layers
+
+```
+site/src/
+  app/        start, routes, header, the list of features
+  features/   one folder per feature: items, graph, loot-map, machines, places, gear, loot-list, base, search, …
+  game/       pure logic without DOM: recipes, worth, time to kill, spot counts
+  shared/     buttons, icons, 3D, language, theme, saved settings
+```
+
+1. **Imports only go down:** `app → features → game → shared`.
+2. **Features don't import each other.** What two features need goes down to `game/` or `shared/`; to show another feature,
+   link to its address. Example: the item page takes "On the map" counts from `game/` and links to the loot map.
+3. **The site and the pipeline meet only in `data/`** (and in the untracked `assets/`, fetched at run time). The site never
+   imports from `pipeline/`, and the pipeline never reads `site/`. A change to a file's format changes both sides and a test
+   in the same commit.
+4. **A feature keeps its view, styles, texts and tests in its own folder.** Adding one means a new folder and one entry in
+   the list in `app/`, which gives it a route and a menu item.
+5. **No separate npm packages.** It is one site.
+
+`site/tests/architecture.test.ts` checks rules 1–3 for the site. Don't loosen it to make a change pass: move the code.
+
+### Where the move stands
+
+The code still sits mostly in the old folders. Until a file is moved, the test treats them as layers:
+
+| Now | Target |
+|---|---|
+| `ui/` | split into `app/`, `features/*` and `shared/`. 19 of its files import each other in a circle through `app.ts`: untangle that first |
+| `calc/`, `data/` | `game/` |
+| `state/`, `i18n/`, `styles/` | `shared/`, with each feature's texts and styles moving to the feature |
+| `features/loot-map/`, `features/encyclopedia/` | already there; still plain JS, English only, with their own look |
+
+Order: 1. untangle `app.ts`, 2. move feature by feature (loot map to TypeScript on the way), 3. shared header, theme and
+Polish for the loot map, 4. merge the two C# exporters (`pipeline/datamine`, `pipeline/maps/exporter`).
+
+- New code goes to the target folders, not to `ui/`.
+- Keep moves and behaviour changes in separate commits. The site works after every commit.
+
+## Never commit
+
+- Game assets or anything that contains them: map images, icons, models, renders, raw exports. They belong in `assets/` or
+  the ignored folders listed in the README.
+- Keys, the script seed, tokens.
+- Personal data: host names, network addresses, home paths, links to private pages.
+- Data from sources whose licence doesn't allow it. `data/place-models.json` must stay without the Emperor's machine
+  positions; `place_models.py` writes the full version to `data/local/`.
+
+`npm run build` leaves the loot map out, because its images come from the game. Only `build:loot` includes it.
+
+## Working here
+
+- Tests: `npm test` and `npm run typecheck` in `site/`, `python3 -m unittest discover pipeline/tests` in the root.
+- Look at UI changes in a browser: desktop and phone width, English and Polish.
+- Every interface text exists in both languages.
+- Keep the language of comments and docs that a file already has (the atlas: Polish, the loot map: English). Commit
+  messages, issues and PRs are in English.
+- Never start a full export or render without the user's go-ahead: `render_map.sh`, `exporter meshes` over a whole map,
+  `shoot_blender.sh` or `bench/run.py` over all scenes. They take hours. A few sample spots are fine.
+- Before saying that something is not in the game files, go through the checklist in `pipeline/datamine/EXTRACTING.md` §10.
+- Record what you learn about the game files in `EXTRACTING.md`, and about rendering in `pipeline/maps/docs/PIPELINE.md`.
+- Use a git worktree for parallel work, so sessions don't switch each other's branch.
