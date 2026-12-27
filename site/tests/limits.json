@@ -90,8 +90,8 @@
     "packed": 16
   },
   "src/ui/calc.ts": {
-    "wide": 42,
-    "packed": 55
+    "wide": 40,
+    "packed": 48
   },
   "src/ui/catalog.ts": {
     "wide": 11,
@@ -113,7 +113,7 @@
     "packed": 9
   },
   "src/ui/gear.ts": {
-    "lines": 582,
+    "lines": 581,
     "wide": 60,
     "packed": 16
   },

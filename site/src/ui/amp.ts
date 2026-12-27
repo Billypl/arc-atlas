@@ -2,7 +2,7 @@
 import type { Amp, Qty, Research } from "../data/types";
 import { push, slug } from "../data/util";
 import { t, tn } from "../i18n";
-import { $, $opt, CAP, capBar, capped, esc, fmt, link, stamp, stampRow } from "./common";
+import { $, $opt, CAP, ampLink, capBar, capped, esc, fmt, link, stamp, stampRow } from "./common";
 import { addToList } from "./dock";
 import { icon } from "./icons";
 import { srcText } from "./sources";
@@ -10,7 +10,6 @@ import { conflictText, fxList } from "./gear";
 import { V, idx } from "./view";
 
 // Badanie odblokowujące amplifikację: po nazwie projektu, a gdy wiki ma w niej literówkę, po tym, co odblokowuje.
-export const ampLink = (a: string): string => idx.AMPS.has(a) ? `<a class="wl" href="#amp-${slug(a)}">${esc(a)}</a>` : esc(a);
 const resFor = (a: Amp): Research[] => (a.research && idx.resBy.get(a.research)) || idx.resBy.get("→" + a.amp) || [];
 const costLine = (list: { item: string; qty: number }[]): string => list.map(x => `<span class="nw"><b>${fmt(x.qty)}×</b> ${x.item === "Research Points" ? esc(x.item) : link(x.item)}</span>`).join(" ");
 function resCell(a: Amp): string {

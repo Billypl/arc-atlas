@@ -14,7 +14,7 @@ import { opt } from "../state/options";
 import { renderPanel } from "../shared/page";
 import { $, $opt, esc, fmt, lack, link, recipe, stamp } from "./common";
 import { icon } from "./icons";
-import { shareLink } from "./calc";
+import { shareLink } from "./share";
 import { V, idx } from "./view";
 
 /** Dodaje pozycje do Listy bez zmiany strony i pokazuje komunikat z linkiem do Listy. */
