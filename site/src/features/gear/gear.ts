@@ -5,6 +5,7 @@ import { bindWeapon } from "./bind";
 import { gearKind } from "./kind";
 import { renderMod } from "./mod";
 import { renderWeapon } from "./weapon";
+import "./gear.css";
 
 export function renderGear(name: string): string {
   switch (gearKind(name)) {

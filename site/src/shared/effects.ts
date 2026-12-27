@@ -1,6 +1,7 @@
 /* ---------- efekty modów i amplifikacji jako lista ---------- */
 import { meritRank, parseFx, type Fx } from "../game/effects";
 import { t } from "../i18n";
+import "./effects.css";
 import { esc } from "./common";
 
 function effectItem(fx: Fx, note: string): string {

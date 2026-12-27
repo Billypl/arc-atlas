@@ -387,3 +387,7 @@ a.srow:hover .sn { text-decoration: underline; text-decoration-color: var(--ink)
 .state .dev { color: var(--muted); font-size: var(--fs-sm); border-top: 1px solid var(--line); padding-top: var(--s-3); margin-top: var(--s-3); }
 .state .dev code { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) { .state-bar::after { animation: none; width: 100%; opacity: .5; } }
+
+/* ---------- text for screen readers only; a mark explained in its title ---------- */
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.lo-w { color: var(--amber); font-weight: 700; cursor: help; }

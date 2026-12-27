@@ -2,6 +2,7 @@
 // Wartości z wiki na tym poziomie, bez dodatków.
 import { computeStats, type Result, type StatKey, type StatRow } from "../calc/loadout";
 import { weaponOf } from "../game/weapon";
+import "./weapon-facts.css";
 import { esc, typeOf } from "./common";
 import { formatStat, statLabel, unitOf, warningMark } from "./stat-text";
 import { idx } from "./view";

@@ -1,0 +1,137 @@
+/* ---------- Loadout tab (weapon / mod) ---------- */
+.gear { display: grid; gap: var(--s-8); }
+.gsec { gap: var(--s-4); }
+.glv { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.glv .cap { margin-right: var(--s-2); }
+.glvl {
+  min-width: 34px; height: 28px; padding: 0 8px; display: inline-grid; place-items: center;
+  border: 1px solid var(--line-strong); border-radius: var(--rad-sm); color: var(--muted);
+  font-weight: 800; font-stretch: var(--wd-cond); text-decoration: none;
+}
+.glvl:hover { color: var(--ink); border-color: var(--ink); }
+.glvl.on { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+
+.gwarn { font-size: var(--fs-sm); border-left: 3px solid var(--amber); padding: 2px 0 2px 8px; }
+.gwarn.sm { border-left-width: 2px; color: var(--muted); }
+.gwarn .wl { color: var(--ink); font-weight: 700; }
+
+/* weapon: slots with their mods */
+.gslots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: var(--s-6) var(--s-7); align-items: start; }
+.gslot { display: grid; gap: var(--s-2); min-width: 0; }
+.gslot h3 { display: flex; align-items: baseline; gap: var(--s-2); font-size: var(--fs-md); font-weight: 850; font-stretch: var(--wd-semi); }
+.gslot h3 .c { color: var(--muted); font-size: var(--fs-sm); font-weight: 500; font-stretch: 100%; }
+.gmods { list-style: none; display: grid; }
+.gmod { display: grid; gap: 6px; padding: 8px 0 10px; border-bottom: 1px solid var(--line); }
+.gmod:first-child { border-top: 1px solid var(--line); }
+.gmod .srow { border: 0; min-height: 0; padding: 0; }
+.gmod .fxs, .gmod > .note { padding-left: 50px; }
+
+/* weapon: amplification cards */
+.gamps { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: var(--s-4); }
+.gamp { display: grid; gap: var(--s-3); align-content: start; padding: var(--s-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--rad); }
+.gamp-h { display: grid; gap: 2px; }
+.gamp h3 { font-size: var(--fs-lg); font-weight: 900; font-stretch: var(--wd-cond); text-transform: uppercase; letter-spacing: .015em; line-height: 1.1; }
+.gamp h3 .wl { text-decoration-color: var(--line-strong); }
+.gdesc { color: var(--muted); font-size: var(--fs-sm); max-width: 60ch; }
+.gcode { color: var(--muted); font-size: var(--fs-sm); }
+.gmeta { display: grid; gap: 4px; font-size: var(--fs-sm); padding-top: var(--s-2); border-top: 1px solid var(--line); }
+.gmeta b { font-weight: 700; color: var(--muted); }
+.gmeta .gm-x .wl, .gslotc { font-weight: 700; }
+.gslotc { color: var(--ink); }
+
+/* mod: tier comparison and compatible weapons */
+.gtiers th[scope="row"] { font-size: var(--fs-body); font-weight: 700; letter-spacing: normal; text-transform: none; color: var(--ink); white-space: nowrap; }
+.gtiers thead th { font-size: var(--fs-sm); }
+.gtiers tr.cur > * { background: var(--raised); }
+.gtiers td, .gtiers th { padding-left: var(--s-2); }
+.gv { font-weight: 850; font-variant-numeric: tabular-nums; }
+.gv.up { color: var(--base); }
+.gv.dn { color: var(--raid); }
+.gnone { color: var(--muted); }
+.gmiss { color: var(--muted); font-style: italic; cursor: help; }
+.gws { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); column-gap: var(--s-6); }
+.gw { display: grid; gap: 2px; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.gw .srow { border: 0; min-height: 40px; padding: 0; }
+.gw .gwarn { margin-left: 50px; }
+
+/* ---------- Loadout configurator: stats panel beside the mods and amplifications ---------- */
+.lo-wrap { container-type: inline-size; }
+.lo { display: grid; gap: var(--s-7); align-items: start; }
+@container (min-width: 860px) {
+  .lo { grid-template-columns: minmax(0, 1fr) minmax(300px, 340px); }
+  .lo-side { grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--top-h) + var(--s-4)); max-height: calc(100vh - var(--top-h) - var(--s-6)); overflow-y: auto; }
+  .lo-main { grid-column: 1; grid-row: 1; }
+  .lo .gslots { grid-template-columns: minmax(0, 1fr); }
+}
+.lo-card { display: grid; gap: var(--s-3); padding: var(--s-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--rad); }
+.lo-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+.lo-top h2 { font-size: var(--fs-xl); font-weight: 900; font-stretch: var(--wd-cond); text-transform: uppercase; letter-spacing: .015em; line-height: 1.05; }
+.lo-empty { color: var(--muted); font-size: var(--fs-sm); }
+.lo-empty b { color: var(--ink); }
+.lo-eq { list-style: none; display: grid; gap: 4px; }
+.lo-chip { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: var(--s-2); padding: 4px 4px 4px 10px; background: var(--raised); border-left: 3px solid var(--amber); border-radius: var(--rad-sm); }
+.lo-chip.off { border-left-color: var(--line-strong); opacity: .7; }
+.lo-cs { grid-column: 1; font-size: var(--fs-cap); letter-spacing: var(--track-cap); text-transform: uppercase; color: var(--muted); font-weight: 650; }
+.lo-cn { grid-column: 1; font-weight: 800; font-stretch: var(--wd-semi); min-width: 0; overflow-wrap: anywhere; }
+.lo-x { grid-column: 2; grid-row: 1 / span 2; width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: var(--rad-sm); background: transparent; color: var(--muted); cursor: pointer; }
+.lo-x:hover { color: var(--ink); background: var(--sunk); }
+.lo-pv { font-size: var(--fs-sm); padding: 6px 10px; border: 1px dashed var(--amber); border-radius: var(--rad-sm); }
+.lo-pv .cap { color: var(--amber); margin-right: 4px; }
+.lo-lost { display: block; color: var(--raid); }
+
+.lo-stats { display: grid; grid-template-columns: auto minmax(0, 1fr); border-top: 1px solid var(--line); }
+.lo-stats dt, .lo-stats dd { padding: 6px 0; border-bottom: 1px solid var(--line); }
+.lo-stats dt { color: var(--muted); font-size: var(--fs-sm); padding-right: var(--s-3); }
+.lo-stats dd { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: baseline; gap: 2px 8px; text-align: right; font-variant-numeric: tabular-nums; }
+.lo-v { font-weight: 850; font-stretch: var(--wd-semi); font-size: var(--fs-md); }
+.lo-v.up, .lo-d.up { color: var(--base); }
+.lo-v.dn, .lo-d.dn { color: var(--raid); }
+.lo-was { color: var(--muted); font-size: var(--fs-sm); }
+.lo-d { font-size: var(--fs-sm); font-weight: 750; }
+.lo-txt { font-size: var(--fs-sm); }
+.lo-chg { background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--amber) 14%, transparent)); }
+.fx.lo-chg { border-color: var(--amber); }
+.fx.gone { opacity: .6; }
+.lo-h3 { font-size: var(--fs-cap); font-weight: 700; letter-spacing: var(--track-cap); text-transform: uppercase; color: var(--muted); }
+.lo-meta { font-size: var(--fs-sm); }
+.lo-meta .m { color: var(--muted); }
+.lo-note { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+
+/* equip buttons in the mod rows and amplification cards */
+.gmod-h, .gamp-h { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2) var(--s-3); flex-wrap: wrap; }
+.gmod-h .srow { flex: 1 1 160px; min-width: 0; }
+.gamp-h h3 { flex: 1 1 auto; }
+.lo-act { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.lo-btn.on { background: var(--amber); border-color: var(--amber); color: var(--on-amber); }
+.lo-btn:disabled { opacity: .45; cursor: not-allowed; }
+.lo-why { font-size: 11px; color: var(--muted); text-align: right; max-width: 22ch; }
+.gmod.on { box-shadow: inset 3px 0 0 var(--amber); padding-left: 10px; background: color-mix(in srgb, var(--amber) 6%, transparent); }
+.gamp.on { border-color: var(--amber); box-shadow: inset 3px 0 0 var(--amber); }
+.gmod[data-pv]:hover, .gamp[data-pv]:hover { background: var(--raised); }
+
+/* configurator: notes, warnings and the percentage mode */
+.lo-n { flex-basis: 100%; font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+.lo-alt { flex-basis: 100%; font-size: var(--fs-sm); }
+.lo-alt b { font-weight: 750; }
+.lo-warns { list-style: none; margin: 0; padding: 8px 10px; display: grid; gap: 6px; font-size: 12px; line-height: 1.4; border-left: 3px solid var(--amber); background: color-mix(in srgb, var(--amber) 7%, transparent); border-radius: 0 var(--rad-sm) var(--rad-sm) 0; }
+.lo-warns b { font-weight: 700; }
+.lo-mode { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); flex-wrap: wrap; font-size: var(--fs-sm); }
+.lo-mode [role="group"] { display: inline-flex; border: 1px solid var(--line); border-radius: var(--rad-sm); overflow: hidden; }
+.lo-seg { border: 0; background: transparent; color: var(--ink); font: inherit; padding: 3px 10px; cursor: pointer; }
+.lo-seg + .lo-seg { border-left: 1px solid var(--line); }
+.lo-seg:hover { background: var(--sunk); }
+.lo-seg.on { background: var(--amber); color: var(--on-amber); }
+.lo-nn { font-size: var(--fs-sm); color: var(--muted); }
+
+/* configurator actions and upgrade path */
+.lo-acts { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+.lo-acts .btn { display: inline-flex; align-items: center; gap: 6px; }
+.gup td { vertical-align: top; min-width: 130px; font-size: var(--fs-sm); }
+.gup td.num { min-width: 0; }
+.gup .cur { background: var(--raised); }
+.gup th a { color: inherit; }
+.gup .fxs { display: grid; gap: 4px; }
+.gup-l { list-style: none; margin: 0 0 2px; padding: 0; display: grid; gap: 2px; }
+.gup .m { color: var(--muted); font-size: 12px; }
+.gup .btn { display: inline-flex; align-items: center; gap: 4px; }
+.gup .lo-w { margin-left: 1px; }
