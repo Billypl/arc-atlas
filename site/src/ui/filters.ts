@@ -2,7 +2,7 @@
 // Przedmioty bez żadnego powiązania są tylko w wyszukiwarce; ich filtr to LONE_KEY w zbiorze `hidden`.
 import { t, tn } from "../i18n";
 import { LONE_KEY, hidden, saveHidden } from "../state/options";
-import { render } from "./app";
+import { render } from "../shared/page";
 import { $, $opt, descMemo, esc, typeOf } from "./common";
 import { bindDrawer, openDrawer } from "./drawer";
 import { icon } from "./icons";

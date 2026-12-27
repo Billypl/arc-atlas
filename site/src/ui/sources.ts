@@ -4,7 +4,7 @@ import type { Qty, SrcNode } from "../data/types";
 import { slug } from "../data/util";
 import { getLang, t, tn } from "../i18n";
 import { opt, saveOpt, type Options } from "../state/options";
-import { renderPanel } from "./app";
+import { renderPanel } from "../shared/page";
 import { $opt, CAP, bp, capBar, capped, esc, fmt, help, link, moreOpts, needBadges, rarityText, recipe, stations, vis, wikiUrl } from "./common";
 import { icon } from "./icons";
 import { V, idx } from "./view";

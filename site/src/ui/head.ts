@@ -11,7 +11,6 @@ import { typeHash } from "./route";
 import { icon } from "./icons";
 import { addToList } from "./dock";
 import { weaponFacts } from "./gear";
-import { renderHeadOnly } from "./app";
 import { srcText } from "./sources";
 import { V, idx, loot } from "./view";
 
@@ -152,5 +151,5 @@ export function renderHead(): void {
   const ac = $opt("#addlist");
   if (ac) ac.onclick = () => addToList([[cur, 1]], cur);
   const km = $opt("#keepmore");
-  if (km) km.onclick = () => { V.keepAll = !V.keepAll; renderHeadOnly(); $("#keepmore").focus(); };
+  if (km) km.onclick = () => { V.keepAll = !V.keepAll; renderHead(); $("#keepmore").focus(); };
 }

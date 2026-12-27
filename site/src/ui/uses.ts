@@ -3,14 +3,13 @@ import type { Recipe } from "../data/types";
 import { t, tn } from "../i18n";
 import { BASE } from "../state/base";
 import { opt, saveOpt } from "../state/options";
-import { renderPanel } from "./app";
+import { renderPanel, type PanelMode } from "../shared/page";
 import { ampSection } from "./amp";
 import { baseToggle, bindBaseToggle } from "./base";
 import { $, $opt, CAP, bp, capBar, capped, desc, esc, fmt, help, lack, link, markText, moreOpts, needBadges, pendingUps, stations, vis } from "./common";
 import { icon } from "./icons";
 import { V, idx } from "./view";
 
-export type PanelMode = "all" | "none" | undefined;
 interface UseChild { r: Recipe; per: number; parent?: string }
 type AutoOpen = (n: string, depth: number) => boolean;
 

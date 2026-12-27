@@ -11,7 +11,7 @@ import { t, tn } from "../i18n";
 import { CALC, saveCalc, savePrevCalc } from "../state/calc";
 import { dockCollapsed, setDockCollapsed } from "../state/dock";
 import { opt } from "../state/options";
-import { renderPanel } from "./app";
+import { renderPanel } from "../shared/page";
 import { $, $opt, esc, fmt, lack, link, recipe, stamp } from "./common";
 import { icon } from "./icons";
 import { shareLink } from "./calc";

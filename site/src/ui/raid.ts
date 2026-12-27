@@ -2,7 +2,7 @@
 import { altRaidRecipe } from "../calc/recipe";
 import { t } from "../i18n";
 import { opt, saveOpt } from "../state/options";
-import { renderPanel } from "./app";
+import { renderPanel } from "../shared/page";
 import { $opt, esc } from "./common";
 import { idx } from "./view";
 

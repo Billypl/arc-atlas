@@ -1,7 +1,7 @@
 /* ---------- my base: stations and blueprints (drawer) ---------- */
 import { t } from "../i18n";
 import { BASE, BASE_BP, saveBase } from "../state/base";
-import { render } from "./app";
+import { render } from "../shared/page";
 import { $, $opt, esc } from "./common";
 import { bindDrawer, openDrawer } from "./drawer";
 import { icon } from "./icons";

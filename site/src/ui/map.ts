@@ -3,7 +3,7 @@
 import type { SimulationLinkDatum, SimulationNodeDatum } from "d3-force";
 import { t, tn } from "../i18n";
 import { M, hidden, saveMap } from "../state/options";
-import { go, renderPanel } from "./app";
+import { go, renderPanel } from "../shared/page";
 import { $, $opt, esc, help, rarity, rarityDot, rarityLegend, rarityShape, typeOf } from "./common";
 import { icon } from "./icons";
 import { zoomTools } from "./graph";
@@ -161,7 +161,7 @@ function drawMap(d3: D3Force): void {
       ${sec ? `<div class="mi-h"><b>${esc(sec)}</b>: ${chainInfo(sec)}</div>` : ""}
       ${mapPin ? `<button class="btn sm ghost ico mi-x" id="mclose" aria-label="${esc(t("graph.clear"))}">${icon("close", 14)}</button>` : ""}`;
     box.hidden = false;
-    const o = $opt("#mopen"); if (o) o.onclick = () => go(id);
+    const o = $opt("#mopen"); if (o) o.onclick = () => go(slug(id));
     const x = $opt("#mclose"); if (x) x.onclick = () => { mapPin = null; paint(); svg!.focus(); };
   };
   // Pin = clicked or tapped item (amber chain, stays, with a card and "Open"). Hover = item under the mouse:

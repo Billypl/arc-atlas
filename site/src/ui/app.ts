@@ -12,6 +12,7 @@ import { setHelpOpen } from "../state/help";
 import { TABS, saveTab, type Tab } from "../state/options";
 import { RECENT, noteRecent } from "../state/recent";
 import { isLight, toggleTheme } from "../state/theme";
+import { connectPage, type PanelMode } from "../shared/page";
 import { renderAmpPage } from "./amp";
 import { bindArcs, bindMachines, renderArcs, renderMachines } from "./arcs";
 import { repaintArc } from "./stage";
@@ -32,10 +33,10 @@ import { icon } from "./icons";
 import { bindMap, renderMapShell } from "./map";
 import { bindSearch } from "./search";
 import { bindOverview, renderOverview } from "./overview";
-import { bindTreeToggle, type PanelMode } from "./uses";
+import { bindTreeToggle } from "./uses";
 import { V, idx, setIndex, setLoot } from "./view";
 
-export function renderPanel(mode?: PanelMode): void {
+function renderPanel(mode?: PanelMode): void {
   const panel = $("#panel");
   if (V.view === "home") { panel.innerHTML = renderHome(); bindHome(); return; }
   if (V.view === "map") { panel.innerHTML = renderMapShell(); bindMap(); return; }
@@ -69,9 +70,9 @@ function paintTabs(): void {
   $("#panel").setAttribute("aria-labelledby", "tab-" + cur);
 }
 
-export function renderHeadOnly(): void { if (V.view === "item") renderHead(); }
+function renderHeadOnly(): void { if (V.view === "item") renderHead(); }
 
-export function render(): void {
+function render(): void {
   const view = V.view, panel = $("#panel"), head = $("#head");
   document.body.dataset.view = view;
   const item = view === "item", withDock = item || view === "amp" || view === "map";
@@ -131,7 +132,6 @@ function route(top = false): void {
   render();
   settleScroll(top);
 }
-export function go(n: string): void { if (slug(n) === location.hash.slice(1)) route(true); else location.hash = slug(n); }
 
 /* ---------- tabs: ARIA tablist with arrow keys, Home and End ---------- */
 function selectTab(tab: Tab, focus = false): void {
@@ -226,6 +226,7 @@ function init(data: Data): void {
 
 /** Podpina nagłówek i zdarzenia, potem wczytuje data.json. */
 export function start(): void {
+  connectPage({ render, renderPanel, reopen: () => route(true) });
   applyStatic();
   $("#stamp").textContent = t("stamp.loading");
   bindFilters();
