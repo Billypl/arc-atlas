@@ -9,12 +9,13 @@ One site (crafting atlas + loot map) and the pipeline that prepares its data. Se
 site/src/
   app/        start, routes, header, the list of features
   features/   one folder per feature: items, graph, loot-map, machines, places, gear, loot-list, base, search, …
-  game/       pure logic without DOM: recipes, worth, time to kill, spot counts
-  shared/     buttons, icons, 3D, language, theme, saved settings
+  shared/     what features share: item links and stamps, icons, 3D, language, theme, saved settings
+  game/       pure logic without DOM or texts: recipes, worth, time to kill, spot counts
 ```
 
-1. **Imports only go down:** `app → features → game → shared`.
-2. **Features don't import each other.** What two features need goes down to `game/` or `shared/`; to show another feature,
+1. **Imports only go down:** `app → features → shared → game`. `game/` imports nothing above it: an item link in `shared/` has
+   to know the game data, while a calculation never needs a button.
+2. **Features don't import each other.** What two features need goes down to `shared/` or `game/`; to show another feature,
    link to its address. Example: the item page takes "On the map" counts from `game/` and links to the loot map.
 3. **The site and the pipeline meet only in `data/`** (and in the untracked `assets/`, fetched at run time). The site never
    imports from `pipeline/`, and the pipeline never reads `site/`. A change to a file's format changes both sides and a test
