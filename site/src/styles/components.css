@@ -223,7 +223,8 @@ label.ctl { cursor: pointer; }
 .legend b { color: var(--ink); font-weight: 650; }
 
 /* ---------- tables: one size, rank by weight ---------- */
-.tblwrap { overflow-x: auto; min-width: 0; }
+/* position: tabela przycina też teksty tylko dla czytników (.vh); bez tego rozpychały stronę na telefonie */
+.tblwrap { position: relative; overflow-x: auto; min-width: 0; }
 table { width: 100%; border-collapse: collapse; font-size: var(--fs-body); }
 th {
   text-align: left; vertical-align: bottom;
