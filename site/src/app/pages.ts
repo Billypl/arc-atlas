@@ -1,0 +1,66 @@
+/* ---------- spis stron: co rysuje panel dla każdego widoku ---------- */
+import { t } from "../i18n";
+import { renderPanel, type PanelMode } from "../shared/page";
+import { renderAmpPage } from "../ui/amp";
+import { bindArcs, bindMachines, renderArcs, renderMachines } from "../ui/arcs";
+import { bindCalc, renderCalc } from "../ui/calc";
+import { bindItems, bindMissing, catTitle, renderItems, renderMissing } from "../ui/catalog";
+import { bindGear, renderGear } from "../ui/gear";
+import { bindGraph, renderGraphShell } from "../ui/graph";
+import { bindHome, renderHome } from "../ui/home";
+import { bindMap, renderMapShell } from "../ui/map";
+import { bindOverview, renderOverview } from "../ui/overview";
+import { bindPlace, bindPlaces, renderPlace, renderPlaces } from "../ui/places";
+import { V, type View } from "../ui/view";
+import { currentTab } from "./tabs";
+
+type Draw = (panel: HTMLElement, mode?: PanelMode) => void;
+
+interface Page {
+  draw: Draw;
+  /** tytuł karty przed nazwą strony (pusty: sama nazwa); bez tego pola widok ustawia tytuł sam */
+  title?: () => string;
+  /** nagłówek przedmiotu albo amplifikacji nad panelem */
+  hasHead?: boolean;
+  /** Lista w doku obok; gdzie indziej wystarcza przycisk w nagłówku */
+  hasDock?: boolean;
+}
+
+/** Strona z dwóch funkcji widoku: treść, a potem podpięcie zdarzeń. */
+function view(html: () => string, bind: (panel: HTMLElement) => void): Draw {
+  return panel => {
+    panel.innerHTML = html();
+    bind(panel);
+  };
+}
+
+// Widoki z danymi doczytywanymi osobno proszą o narysowanie jeszcze raz, gdy dane dojdą.
+const redraw = (): void => renderPanel();
+
+const drawMachine = view(renderArcs, () => bindArcs(redraw));
+const drawPlace = view(renderPlace, () => bindPlace(redraw));
+const drawGraph = view(renderGraphShell, bindGraph);
+const drawGear = view(() => renderGear(V.cur), bindGear);
+
+const drawItem: Draw = (panel, mode) => {
+  const tab = currentTab();
+  if (tab === "graph") drawGraph(panel);
+  else if (tab === "gear") drawGear(panel);
+  else view(() => renderOverview(mode), bindOverview)(panel);
+};
+
+export const PAGES: Record<View, Page> = {
+  home: { draw: view(renderHome, bindHome), title: () => "" },
+  items: { draw: view(renderItems, bindItems), title: catTitle },
+  item: { draw: drawItem, hasHead: true, hasDock: true },
+  amp: { draw: renderAmpPage, hasHead: true, hasDock: true },
+  map: { draw: view(renderMapShell, bindMap), title: () => t("map.title"), hasDock: true },
+  list: { draw: view(renderCalc, bindCalc), title: () => t("list.title") },
+  places: { draw: view(renderPlaces, () => bindPlaces(redraw)), title: () => t("place.title") },
+  machines: { draw: view(renderMachines, () => bindMachines(redraw)), title: () => t("arc.title") },
+  arcs: {
+    draw: panel => (V.place ? drawPlace : drawMachine)(panel),
+    title: () => t(V.place ? "place.title" : "arc.title"),
+  },
+  missing: { draw: view(renderMissing, bindMissing), title: () => t("miss.title") },
+};

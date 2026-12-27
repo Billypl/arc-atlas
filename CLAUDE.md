@@ -23,7 +23,8 @@ site/src/
    the list in `app/`, which gives it a route and a menu item.
 5. **No separate npm packages.** It is one site.
 
-`site/tests/architecture.test.ts` checks rules 1–3 for the site. Don't loosen it to make a change pass: move the code.
+`site/tests/architecture.test.ts` checks rules 1–3 for the site, and that no files import each other in a
+circle. Don't loosen it to make a change pass: move the code.
 
 ### Where the move stands
 
@@ -31,13 +32,16 @@ The code still sits mostly in the old folders. Until a file is moved, the test t
 
 | Now | Target |
 |---|---|
-| `ui/` | split into `app/`, `features/*` and `shared/`. 19 of its files import each other in a circle through `app.ts`: untangle that first |
+| `ui/` | split into `features/*` and `shared/` |
 | `calc/`, `data/` | `game/` |
 | `state/`, `i18n/`, `styles/` | `shared/`, with each feature's texts and styles moving to the feature |
 | `features/loot-map/`, `features/encyclopedia/` | already there; still plain JS, English only, with their own look |
 
-Order: 1. untangle `app.ts`, 2. move feature by feature (loot map to TypeScript on the way), 3. shared header, theme and
-Polish for the loot map, 4. merge the two C# exporters (`pipeline/datamine`, `pipeline/maps/exporter`).
+`app/` is done: `start.ts` wires everything up, `router.ts` turns the address into state, `pages.ts` lists what each view draws.
+A view never imports `app/`. To redraw or to go to another address it calls `shared/page.ts`, which `app/` plugs into at start.
+
+Order: 1. move feature by feature (loot map to TypeScript on the way), 2. shared header, theme and Polish for the loot map,
+3. merge the two C# exporters (`pipeline/datamine`, `pipeline/maps/exporter`).
 
 - New code goes to the target folders, not to `ui/`.
 - Keep moves and behaviour changes in separate commits. The site works after every commit.

@@ -72,10 +72,6 @@
     "wide": 24,
     "packed": 4
   },
-  "src/ui/app.ts": {
-    "wide": 8,
-    "packed": 49
-  },
   "src/ui/arc3d.ts": {
     "lines": 694,
     "wide": 29,
