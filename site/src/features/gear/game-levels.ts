@@ -2,9 +2,9 @@
 import { computeStats, type Result, type StatKey } from "../../calc/loadout";
 import type { GameInfo, GameLvKey } from "../../data/types";
 import type { Weapon } from "../../game/weapon";
-import { t } from "../../i18n";
 import { esc, fmt } from "../../shared/common";
 import { tableRow, type LevelColumn } from "./section";
+import { t } from "./texts";
 
 interface LevelValue {
   key: GameLvKey;

@@ -6,12 +6,10 @@
 import { slug } from "../data/util";
 import { gearKind } from "../features/gear/kind";
 import { applyLoadout } from "../features/gear/link";
-import { t } from "../i18n";
 import { RECENT, noteRecent } from "../state/recent";
 import { importCalc } from "../ui/calc";
 import { resolve, type Route } from "../ui/route";
 import { settleScroll } from "../ui/scroll";
-import { toast } from "../shared/toast";
 import { V, idx } from "../shared/view";
 import { parseAddress } from "./address";
 import { closeMenu } from "./menu";
@@ -40,12 +38,11 @@ function setItem(name: string): void {
 
 /** Zakłada dodatki z linku na broń i otwiera Uzbrojenie; hash wraca potem do samej broni. */
 function openLoadout(name: string, path: string, code: string): void {
-  const unknown = applyLoadout(name, code);
+  applyLoadout(name, code);
   selectTab("gear");
   try {
     history.replaceState(null, "", "#" + path);
   } catch { /* zostaje hash z linkiem */ }
-  if (unknown) setTimeout(() => toast(t("lo.linkBad", { n: unknown })), 0);
 }
 
 /** Mapa i Lista pokazują „bieżący” przedmiot: bez otwartego żadnego to ostatnio oglądany albo Chemicals. */

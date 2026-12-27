@@ -6,7 +6,6 @@ import { weaponBase } from "../../data/index";
 import type { Qty, WeaponInfo } from "../../data/types";
 import { slug } from "../../data/util";
 import type { Weapon } from "../../game/weapon";
-import { t } from "../../i18n";
 import { esc, fmt, link } from "../../shared/common";
 import { fxList } from "../../shared/effects";
 import { icon } from "../../shared/icons";
@@ -14,6 +13,7 @@ import { formatStat, statLabel, unitOf } from "../../shared/stat-text";
 import { idx } from "../../shared/view";
 import { changeTone, differs } from "./change";
 import { levelColumns, section, tableRow, type LevelColumn } from "./section";
+import { t } from "./texts";
 
 /** Poziom broni z obliczonymi statystykami. */
 interface Level extends LevelColumn {

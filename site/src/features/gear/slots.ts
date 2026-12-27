@@ -1,7 +1,7 @@
 /* ---------- sloty na mody ---------- */
-import { t } from "../../i18n";
 import { ampLink, esc } from "../../shared/common";
 import type { AmpFx } from "../../data/types";
+import { t } from "./texts";
 
 /** W kolejności, w jakiej pokazujemy je na broni. */
 const SLOTS = ["Muzzle", "Shotgun-Muzzle", "Underbarrel", "Light-Mag", "Medium-Mag", "Shotgun-Mag", "Stock"] as const;

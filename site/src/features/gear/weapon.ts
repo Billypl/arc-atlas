@@ -1,11 +1,11 @@
 /* ---------- zakładka Uzbrojenie na stronie broni ---------- */
 import { slug } from "../../data/util";
 import { weaponLevels, weaponOf, type Weapon } from "../../game/weapon";
-import { t } from "../../i18n";
 import { esc } from "../../shared/common";
 import { idx } from "../../shared/view";
 import { gameFilesSection } from "./game-files";
 import { panelBody } from "./panel";
+import { t } from "./texts";
 import { upgradesSection } from "./upgrades";
 import { ampsSection } from "./weapon-amps";
 import { modsSection } from "./weapon-mods";

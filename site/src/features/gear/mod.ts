@@ -6,13 +6,13 @@ import { slug } from "../../data/util";
 import { ampBlocksSlot } from "../../game/addons";
 import { parseFx, type Fx } from "../../game/effects";
 import { LEVELS, lowestLevel } from "../../game/weapon";
-import { t, tn } from "../../i18n";
 import { esc, stamp } from "../../shared/common";
 import { fxList } from "../../shared/effects";
 import { idx } from "../../shared/view";
 import { tone } from "./change";
 import { section, tableRow } from "./section";
 import { ampLinks, slotName } from "./slots";
+import { t, tn } from "./texts";
 
 function effectsSection({ slot, fx }: Mod): string {
   const effects = fxList(fx) || `<p class="note">${t("gear.noFx")}</p>`;

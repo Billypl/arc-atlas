@@ -2,10 +2,10 @@
 import { slug } from "../../data/util";
 import { blockerOf, isEquipped, type Addon, type Blocker } from "../../game/addons";
 import type { Weapon } from "../../game/weapon";
-import { t } from "../../i18n";
 import { esc } from "../../shared/common";
 import { icon } from "../../shared/icons";
 import { loadoutFor } from "./state";
+import { t } from "./texts";
 
 const blockerText = ({ reason, by }: Blocker): string => t(`lo.${reason}`, { x: by.join(", ") });
 

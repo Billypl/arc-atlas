@@ -55,9 +55,6 @@
     "wide": 1,
     "packed": 8
   },
-  "src/i18n/index.ts": {
-    "packed": 1
-  },
   "src/shared/common.ts": {
     "wide": 15
   },

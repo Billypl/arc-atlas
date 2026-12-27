@@ -3,13 +3,13 @@ import type { Mod } from "../../data/types";
 import { push, slug } from "../../data/util";
 import { ampBlocksSlot, isEquipped, type Addon } from "../../game/addons";
 import type { Weapon } from "../../game/weapon";
-import { t, tn } from "../../i18n";
 import { esc, stamp } from "../../shared/common";
 import { fxList } from "../../shared/effects";
 import { equipButton } from "./equip-button";
 import { section } from "./section";
 import { ampLinks, slotName, slotRank } from "./slots";
 import { loadoutFor } from "./state";
+import { t, tn } from "./texts";
 
 function groupBySlot(mods: Mod[]): [slot: string, mods: Mod[]][] {
   const groups = new Map<string, Mod[]>();

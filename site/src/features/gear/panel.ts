@@ -2,13 +2,13 @@
 import { computeStats, type Result } from "../../calc/loadout";
 import { addonNames, effectSources, isEmpty, isEquipped, type Addon, type AddonKind, type Loadout } from "../../game/addons";
 import type { Weapon } from "../../game/weapon";
-import { t } from "../../i18n";
 import { esc } from "../../shared/common";
 import { icon } from "../../shared/icons";
 import { modifiersHtml } from "./panel-modifiers";
 import { statsHtml } from "./panel-stats";
 import { slotName, slotRank } from "./slots";
 import { loadoutFor, percentsMultiply } from "./state";
+import { t } from "./texts";
 
 /** Podgląd po najechaniu: zestaw po kliknięciu i dodatek, którego dotyczy. */
 export interface Preview {

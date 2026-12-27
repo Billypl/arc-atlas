@@ -2,10 +2,10 @@
 // Spadek obrażeń z odległością, odrzut, rozrzut i zużycie paska na strzał.
 import type { GameInfo } from "../../data/types";
 import type { Weapon } from "../../game/weapon";
-import { t } from "../../i18n";
 import { esc, fmt } from "../../shared/common";
 import { burnText, gameLevelTable } from "./game-levels";
 import { levelColumns, section, tableRow } from "./section";
+import { t } from "./texts";
 
 /** Wiersz tabeli; pusta treść: gra nie ma tej wartości, wiersza nie ma. */
 type Row = [label: string, content: string];

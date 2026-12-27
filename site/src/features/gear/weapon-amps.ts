@@ -3,12 +3,12 @@ import type { AmpFx } from "../../data/types";
 import { slug } from "../../data/util";
 import { conflictsOf, isEquipped, isSlotConflict, requiredAmp, type Addon } from "../../game/addons";
 import type { Weapon } from "../../game/weapon";
-import { t } from "../../i18n";
 import { ampLink, esc, fmt, link } from "../../shared/common";
 import { conflictText, fxList } from "../../shared/effects";
 import { equipButton } from "./equip-button";
 import { section } from "./section";
 import { loadoutFor } from "./state";
+import { t } from "./texts";
 
 const conflictLabel = (conflict: string): string =>
   isSlotConflict(conflict) ? `<span class="gslotc">${esc(conflictText(conflict))}</span>` : ampLink(conflict);
