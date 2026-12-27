@@ -41,6 +41,13 @@ The code still sits mostly in the old folders. Until a file is moved, the test t
 `app/` is done: `start.ts` wires everything up, `router.ts` turns the address into state, `pages.ts` lists what each view draws.
 A view never imports `app/`. To redraw or to go to another address it calls `shared/page.ts`, which `app/` plugs into at start.
 
+`features/gear/` is done, and the example to follow for the next feature:
+
+- its rules are pure functions in `game/` (`addons.ts`, `effects.ts`, `weapon.ts`), each with a test next to it
+- `gear.ts` is the entry with `renderGear` and `bindGear`; the other files are named after a part of the view
+- texts are in `texts/{en,pl}.ts`; `texts/index.ts` joins them with the shared ones through `withTexts()`
+- styles are in `gear.css`, imported by the entry; what other pages also use went to `shared/` with its own small CSS file
+
 Order: 1. move feature by feature (loot map to TypeScript on the way), 2. shared header, theme and Polish for the loot map,
 3. merge the two C# exporters (`pipeline/datamine`, `pipeline/maps/exporter`).
 
