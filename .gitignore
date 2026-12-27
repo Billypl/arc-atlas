@@ -3,5 +3,10 @@ __pycache__/
 node_modules/
 dist/
 *.part
-icons/
-models/
+
+# Game assets and anything derived from them that is too big or not ours to publish (README: "What stays out of git")
+/assets/*
+!/assets/loot/
+/assets/loot/*
+!/assets/loot/.gitkeep
+/data/local/

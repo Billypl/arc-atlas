@@ -1,0 +1,7 @@
+bin/
+obj/
+out
+out-*.txt
+keys/
+# positions from a GPL-3.0 repository (EXTRACTING.md §8)
+emperor-spawns.json

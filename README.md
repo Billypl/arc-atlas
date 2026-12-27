@@ -1,68 +1,51 @@
-# ARC Crafting Atlas
+# ARC Atlas
 
-Przeglądarka zależności craftingu i recyklingu w ARC Raiders, zbudowana na danych z https://arcraiders.wiki/ (Cargo API).
+A fan-made reference for ARC Raiders: what an item is needed for, how to get it, what to keep, sell or recycle, ARC machine
+weak points, the big places (ARC Frigate, Fallen Emperor, Harvester), and a loot map.
 
-- `fetch_data.py` pobiera dane z wiki i zapisuje je do `data.json`: tabele Cargo oraz amplifikacje broni, które wiki ma tylko w tekście stron Amplified Weapons i Amplified Research (gdy ich parsowanie nic nie znajdzie, zostają poprzednie dane). Źródła łupu (sekcja „Sources”) i punkty badań bierze ze stron przedmiotów, pobieranych hurtem po 50 na zapytanie (ok. 12 zapytań); nagrody z questów i projektów są w Cargo. Uruchom go ponownie po aktualizacji wiki: `python3 fetch_data.py`
-- Ikony przedmiotów: `fetch_data.py` bierze plik obrazka każdego przedmiotu z wiki (pole `image` tabeli Cargo `items`;
-  bronie, których tam nie ma: plik nazwany jak przedmiot, np. `Anvil I.png`, a dla poziomu V obrazek strony broni)
-  i zapisuje go w `data.json` (`items[n].img`, a `items[n].icon` = nazwa miniatury, tylko gdy są oba rozmiary).
-  Miniatury skaluje sama wiki (API imageinfo z `iiurlwidth`, pliki `.webp`) i trafiają do `icons/48/` (znaczki
-  w wierszach, 24 px na ekranie) i `icons/128/` (znaczek w nagłówku, 64 px; 48 px na telefonie) obok `data.json`.
-  `icons/manifest.json` pamięta sha1 każdego pliku: niezmienione nie są pobierane ponownie, a gdy wiki nie odpowiada
-  albo pobranie się nie uda, zostają poprzednie ikony. Przedmiot bez ikony ma uproszczony znaczek. Ustawienie
-  „Item display” (Icons / Simplified) w nagłówku i w menu ⋯ zapisuje się w `arc-display`.
-- Strona to Vite + TypeScript bez frameworka: `index.html` (wejście Vite) i `src/`, budowana statycznie do `dist/`.
-  Czyta `data.json` i `icons/` z katalogu głównego repo (tam zapisuje je `fetch_data.py`): serwer deweloperski
-  podaje je pod `/data.json` i `/icons/…`, a `npm run build` kopiuje je do `dist/`.
-  - `src/data/`: typy `data.json` i indeksy (bez DOM)
-  - `src/calc/`: kalkulator, alternatywy, recykling i rozbiórka, „moja baza”, link `#calc=` (bez DOM)
-  - `src/state/`: ustawienia w localStorage (lista lootu, baza, filtry, motyw, zwinięty dok)
-  - `src/i18n/`: teksty interfejsu, `en.ts` (domyślny) i `pl.ts`; przełącznik EN / PL w nagłówku (`arc-lang`)
-  - `src/ui/`: rysowanie strony; `src/styles/app.css`: wygląd
+It joins two earlier repositories: `arc-crafting` (with its history) and `arc-maploot` (the loot map, as a snapshot).
+The rules for changing the code are in [CLAUDE.md](CLAUDE.md).
 
-Uruchomienie lokalne (wymaga Node 20.19+ albo 22.12+; przeglądarka nie wczyta `data.json` z `file://`):
+## Layout
+
+| Folder | What is in it |
+|---|---|
+| `site/` | the website: Vite + TypeScript, no framework, English and Polish |
+| `data/` | the JSON files the site reads, written by the pipeline and committed |
+| `pipeline/wiki/` | recipes, items and icons from [arcraiders.wiki](https://arcraiders.wiki/) |
+| `pipeline/datamine/` | weapon stats, ARC machines and places from the game files ([how](pipeline/datamine/EXTRACTING.md)) |
+| `pipeline/maps/` | loot map data, map images and spot renders ([README](pipeline/maps/README.md)) |
+| `assets/` | icons, 3D models, map images and renders: generated locally, not committed |
+| `docs/` | [details of the crafting part](docs/atlas.md) (in Polish) |
+
+## Run it
+
+Needs Node 20.19+ or 22.12+.
 
 ```sh
+cd site
 npm install
-npm run dev        # serwer deweloperski, adres wypisze Vite
-npm run build      # typecheck + statyczna strona w dist/ (base "./", działa spod dowolnej ścieżki)
-npm run preview    # podgląd dist/
-npm run typecheck  # tsc --noEmit
+npm run dev          # the atlas at /, the loot map at /loot/
+npm test             # Vitest, including the import rules
+npm run build        # static site in site/dist/, without the loot map
+npm run build:loot   # the same with the loot map
 ```
 
-Mapa łupu to osobny projekt, `arc-maploot`: `npm run build:atlas` buduje ją tam do `dist-atlas/`, a `npm run dev` tutaj
-podaje ją pod `/loot/` (inne miejsce: `ARC_LOOT_DIST`). Strona przedmiotu pokazuje wtedy „Na mapie” z liczbą możliwych
-miejsc (`loot/data/spots.json`). Zwykły `npm run build` nic o mapie nie wie; włącza ją `VITE_LOOT_URL=loot/ npm run build`.
-
-Widok ARC (`#arcs`, `#arc-bastion`): HP i słabe punkty części są w `enemies.json`, a modele 3D w `models/` (poza repo,
-`tools/datamine/EXTRACTING.md` §7). Bez `models/` strona pokazuje same dane. `build_site.py` nie publikuje modeli.
-Miejsca (`#place-frigate`) są w tym samym widoku: mapy, HP celów i fale obrońców w `places.json` (EXTRACTING.md §8), łup w `data.json`,
-a kroki w `src/i18n` (`place.*`). Ich modele 3D też są w `models/` (§9), opis w `place-models.json`.
-
-## Testy
+A fresh clone has no `assets/`, so it runs without icons, 3D models and map images. `python3 pipeline/wiki/fetch_data.py`
+downloads the icons; the rest needs the game files.
 
 ```sh
-npm test                                      # kalkulator i teksty interfejsu (Vitest, importuje moduły z src/)
-python3 -m unittest discover tests             # parsery tekstu z wiki na zapisanych stronach (tests/fixtures/)
-ARC_LIVE=1 python3 -m unittest discover tests  # do tego parsery na aktualnych stronach wiki
+python3 -m unittest discover pipeline/tests   # Python tests, from the repository root
 ```
 
-Test „live” pokazuje, że wiki zmieniła format stron Amplified Weapons / Amplified Research albo sekcji „Sources”.
-Po poprawie parsera: `python3 tests/refresh_fixtures.py` i uzupełnij oczekiwania w `tests/test_parsers.py`.
+In a new git worktree, link the untracked folders from the main checkout: `assets/*`, `data/local`, `pipeline/datamine/out`,
+`pipeline/datamine/keys`, `pipeline/maps/cache` and `pipeline/maps/scenes`.
 
-## arc.billy.pl
+## What stays out of git
 
-Strona jest hostowana na Pi jako aplikacja homelaba `services/games/arc-atlas` (szczegóły w jej README).
-Po zmianie strony albo `fetch_data.py`: `python3 build_site.py` uruchamia `npm run build`, kopiuje `dist/`
-(bez `data.json` i `icons/`, które na Pi pisze kontener) do `web/` w repo homelaba, dokłada do `index.html` og:url (opis, og:* i ikonę ma już sam `index.html`)
-oraz kopiuje `fetch_data.py` do `app/`. Inny katalog docelowy: `python3 build_site.py <katalog>`; bez ponownego
-budowania: `--no-build`. Potem commit tam i `git pull` na Pi. Dane na Pi odświeżają się same raz w tygodniu.
+- **Game assets:** map images, icons, 3D models, renders, and the raw exports they come from.
+- **Keys:** everything in `pipeline/datamine/keys/`, including the seed that `decrypt_cache.py` needs.
+- **Positions of the Emperor's fixed machines:** they come from a GPL-3.0 repository. The full `place-models.json` lives in
+  `data/local/` and only the dev server uses it; the committed one leaves the positions out.
 
-Ikony na Pi (konfiguracja homelaba, `services/games/arc-atlas`): kontener uruchamia `fetch_data.py /data/data.json.tmp`,
-więc ikony trafiają do `/data/icons/` (czyli `data/icons/` w repo homelaba, obok `data.json`; zapis plik po pliku,
-bez podmiany katalogu). Potrzebne:
-- `caddy/site.caddy`: przed ogólnym `handle` dodać `handle /icons/* { root * /srv/arc-data; file_server }`
-  (`/icons/48/x.webp` → `/srv/arc-data/icons/48/x.webp`; nazwy plików są stałe, więc wystarcza obecne `no-cache` + ETag);
-- `.gitignore` homelaba: `data/icons/` (jak `data.json`);
-- pierwsze pobranie ikon: `rm data/data.json && docker restart arc-atlas` (refresh.sh odświeża tylko starszy niż 7 dni plik);
-  ok. 1100 miniatur, kilka minut przy 3 pobraniach naraz, ok. 5,7 MB; kolejne odświeżenia pobierają tylko zmienione.
+ARC Raiders is a trademark of Embark Studios. This project is not affiliated with them.
