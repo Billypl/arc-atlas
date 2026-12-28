@@ -57,7 +57,7 @@ Po poprawie parsera: `python3 pipeline/tests/refresh_fixtures.py` i uzupełnij o
 Strona jest hostowana na Pi jako aplikacja homelaba `services/games/arc-atlas` (szczegóły w jej README).
 Po zmianie strony albo `fetch_data.py`: `python3 site/build_site.py` uruchamia `npm run build`, kopiuje `dist/`
 (bez `data.json` i `icons/`, które na Pi pisze kontener) do `web/` w repo homelaba, dokłada do `index.html` og:url (opis, og:* i ikonę ma już sam `index.html`)
-oraz kopiuje `fetch_data.py` do `app/`. Inny katalog docelowy: `python3 site/build_site.py <katalog>`; bez ponownego
+oraz kopiuje `fetch_data.py` z modułami (`arcwiki/`) do `app/`. Inny katalog docelowy: `python3 site/build_site.py <katalog>`; bez ponownego
 budowania: `--no-build`. Potem commit tam i `git pull` na Pi. Dane na Pi odświeżają się same raz w tygodniu.
 
 Ikony na Pi (konfiguracja homelaba, `services/games/arc-atlas`): kontener uruchamia `fetch_data.py /data/data.json.tmp`,

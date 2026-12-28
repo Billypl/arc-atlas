@@ -96,9 +96,5 @@
   },
   "pipeline/maps/scripts/thumbs.py": {
     "lines": 634
-  },
-  "pipeline/wiki/fetch_data.py": {
-    "lines": 1041,
-    "wide": 2
   }
 }

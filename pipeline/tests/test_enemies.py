@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "pipeline" / "datamine"))
 sys.path.insert(0, str(ROOT / "pipeline" / "wiki"))
 import enemies as x  # noqa: E402
-import fetch_data as f  # noqa: E402
+from arcwiki import loot  # noqa: E402
 
 P = x.P
 
@@ -51,9 +51,9 @@ Turret Debris
 == Locations ==
 {{ItemGrid | Other }}
 """
-        self.assertEqual(f.parse_arc_loot(text), ["ARC Powercell", "Wasp Driver", "Light Ammo"])
-        self.assertEqual(f.parse_arc_loot("== Loot ==\n{{ItemGrid | ARC Alloy }}"), ["ARC Alloy"])
-        self.assertEqual(f.parse_arc_loot("no loot"), [])
+        self.assertEqual(loot.parse_arc_loot(text), ["ARC Powercell", "Wasp Driver", "Light Ammo"])
+        self.assertEqual(loot.parse_arc_loot("== Loot ==\n{{ItemGrid | ARC Alloy }}"), ["ARC Alloy"])
+        self.assertEqual(loot.parse_arc_loot("no loot"), [])
 
 
 class PlaceLoot(unittest.TestCase):
@@ -61,23 +61,23 @@ class PlaceLoot(unittest.TestCase):
 
     def test_grid_with_nested_card(self):
         text = "== Loot pool ==\n{{ItemGrid\n| ARC Alloy <!-- ? -->\n| {{ItemCard\n  | name    = Equalizer\n  | disp    = Equalizer Blueprint\n  }}\n}}\n== Schedule ==\n| ARC Coolant\n"
-        self.assertCountEqual(f.parse_place_loot(text, self.items), ["ARC Alloy", "Equalizer Blueprint"])
+        self.assertCountEqual(loot.parse_place_loot(text, self.items), ["ARC Alloy", "Equalizer Blueprint"])
 
     def test_table_without_section(self):
         text = "Intro\n{| class=\"wikitable\"\n|+ Loot pool\n|-\n| {{ILink|Damaged Wasp Driver||50}}\n| 1-x\n<!--| {{ILink|ARC Coolant||50}}-->\n|}\n"
-        self.assertEqual(f.parse_place_loot(text, self.items), ["Damaged Wasp Driver"])
+        self.assertEqual(loot.parse_place_loot(text, self.items), ["Damaged Wasp Driver"])
 
     def test_prose(self):
         text = "== Loot ==\n=== Containers ===\nA small chance for Frigate Inductors and a Damaged Wasp Driver.\n"
-        self.assertEqual(f.parse_place_loot(text, self.items), ["Damaged Wasp Driver", "Frigate Inductor"])
+        self.assertEqual(loot.parse_place_loot(text, self.items), ["Damaged Wasp Driver", "Frigate Inductor"])
 
     def test_sources(self):
         items = {"A": {"src": [["Scavenging", [["ARC", [["Fallen Emporer", []]]]]]]},
                  "B": {"src": [["Scavenging", [["Found inside the [[Harvester]]", []]]]]},
                  "C": {"src": [["Harvesting", [["Near [[Harvester]]", []]]]]},
                  "D": {"src": [["Scavenging", [["[[Harvester Payload]]", []]]]]}, "E": {}}
-        self.assertEqual(f.place_sources(items, {"Harvester"}), ["B"])
-        self.assertEqual(f.place_sources(items, {"Fallen Emperor", "Fallen Emporer"}), ["A"])
+        self.assertEqual(loot.place_sources(items, {"Harvester"}), ["B"])
+        self.assertEqual(loot.place_sources(items, {"Fallen Emperor", "Fallen Emporer"}), ["A"])
 
 
 class Data(unittest.TestCase):
