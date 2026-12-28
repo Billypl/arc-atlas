@@ -2,8 +2,8 @@
 // Natywny <dialog> z showModal(): reszta strony jest nieaktywna (inert), Esc zamyka, tło przyciemnia ::backdrop.
 // Do tego: pułapka fokusu na Tab (przeglądarka pozwala wyjść z dialogu na swój pasek adresu), klik w tło zamyka,
 // po zamknięciu fokus wraca do przycisku, który otworzył szufladę (albo do ⋯ na telefonie, gdy przycisk jest w menu).
-import { $, $opt } from "../shared/common";
-import { icon } from "../shared/icons";
+import { $, $opt } from "./common";
+import { icon } from "./icons";
 
 let opener: HTMLElement | null = null, openerSel = "";
 // Przycisk w panelu mógł się przerysować, gdy szuflada była otwarta: wtedy szukamy jego odpowiednika.

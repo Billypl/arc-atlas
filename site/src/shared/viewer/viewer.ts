@@ -8,11 +8,11 @@
 // w domku dla lalek. „Od środka” kamera stoi w pokoju: przeciąganie rozgląda, klik przenosi w to miejsce.
 import { AmbientLight, Box3, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide, Fog, FrontSide, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, PerspectiveCamera, Plane, Points, PointsMaterial, Raycaster, Scene, Vector2, Vector3, WebGLRenderer, type Intersection } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { curveAt, hitBox, slideAt } from "./lasers";
-import type { Lasers, Model3D, ModelChunk, Mover } from "../game/model-types";
-import type { Room, Step } from "../game/place-types";
-import { MOVES } from "../shared/viewer/move-keys";
-import { cam } from "../shared/settings/options";
+import { curveAt, hitBox, slideAt } from "../../game/motion";
+import type { Lasers, Model3D, ModelChunk, Mover } from "../../game/model-types";
+import type { Room, Step } from "../../game/place-types";
+import { MOVES } from "./move-keys";
+import { cam } from "../settings/options";
 
 export type Tone = "weak" | "crit" | "armor" | "body" | "loot" | "use";
 export interface ViewerEvents { hover(part: number | null): void; pick(part: number | null): void; /** Kamera weszła do pokoju albo z niego wyszła (dwuklik, Esc). */ inside?(on: boolean): void }
@@ -400,7 +400,7 @@ export class Viewer {
 
   private live(o: Mesh | Points): boolean { return !o.userData.layer || this.on.has(o.userData.layer as string); }
 
-  /** Po zmianie suwaków kamery (state/options.ts). */
+  /** Po zmianie suwaków kamery (settings/camera.ts). */
   speed(): void { this.controls.rotateSpeed = .5 * cam.turn; this.controls.zoomSpeed = cam.zoom; }
 
   reset(): void {

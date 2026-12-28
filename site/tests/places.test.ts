@@ -1,4 +1,4 @@
-import { curveAt, hitBox, seek, slideAt, SPAN } from "../src/ui/lasers";
+import { curveAt, hitBox, seek, slideAt, SPAN } from "../src/game/motion";
 import { describe, expect, it } from "vitest";
 import { buildIndex } from "../src/game/data-index";
 import type { Data } from "../src/game/types";

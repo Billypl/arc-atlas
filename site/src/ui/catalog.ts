@@ -3,7 +3,7 @@
 import { t, tn } from "../shared/i18n";
 import { $, ampLink, esc, rarityName, stampRow } from "../shared/common";
 import { icon } from "../shared/icons";
-import { itemTypes, typeHash } from "./route";
+import { itemTypes, typeHash } from "../shared/route";
 import { bindHomeSearch } from "./search";
 import { V, idx } from "../shared/view";
 

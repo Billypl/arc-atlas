@@ -10,7 +10,7 @@ import { $, esc } from "../shared/dom";
 import { refreshList } from "../ui/dock";
 import { bindFilters } from "../ui/filters";
 import { icon } from "../shared/icons";
-import { bindScroll } from "../ui/scroll";
+import { bindScroll } from "../shared/scroll-memory";
 import { bindSearch } from "../ui/search";
 import { bindTreeToggle } from "../ui/uses";
 import { idx, setIndex, setLoot } from "../shared/view";

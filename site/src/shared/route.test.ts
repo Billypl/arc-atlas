@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { buildIndex } from "../src/game/data-index";
-import type { Data } from "../src/game/types";
-import { slug } from "../src/game/names";
-import { itemTypes, resolve, sectionOf, typeHash } from "../src/ui/route";
-import rawData from "../../data/data.json";
+import { buildIndex } from "../game/data-index";
+import type { Data } from "../game/types";
+import { slug } from "../game/names";
+import { itemTypes, resolve, sectionOf, typeHash } from "./route";
+import rawData from "../../../data/data.json";
 
 const idx = buildIndex(rawData as unknown as Data);
 

@@ -7,7 +7,7 @@ import { go } from "../shared/page";
 import { $, $opt, esc, markText, score, shown, stamp } from "../shared/common";
 import { allHidden, showAllCategories } from "./filters";
 import { icon } from "../shared/icons";
-import { itemTypes, typeHash } from "./route";
+import { itemTypes, typeHash } from "../shared/route";
 import { idx } from "../shared/view";
 
 /** [etykieta, klucz (nazwa przedmiotu, "amp:" + amplifikacja albo "arc:" + id przeciwnika, "place:" + id miejsca, "go:" + dział), rodzaj (poza przedmiotami), ocena] */

@@ -9,8 +9,8 @@ import { ARCGUN } from "../shared/settings/options";
 import { $, $opt, esc, fmt, help, link } from "../shared/common";
 import { sideNav } from "./catalog";
 import { bindGun, gun, gunPicker, killCells, secs } from "./gun";
-import type { Tone } from "./arc3d";
-import { showModel, stageHtml, viewer } from "./stage";
+import type { Tone } from "../shared/viewer/viewer";
+import { showModel, stageHtml, viewer } from "../shared/viewer/stage";
 import { V, idx } from "../shared/view";
 
 type Key = Parameters<typeof t>[0];

@@ -150,6 +150,6 @@
   :root { --sec-h: 44px; }
 }
 
-/* ARC model: what a part is (arc3d.ts reads these). Weak points amber, critical red, armor and the rest stay quiet. */
+/* ARC model: what a part is (shared/viewer reads these). Weak points amber, critical red, armor and the rest stay quiet. */
 :root { --arc-weak: #f1aa1c; --arc-crit: #ec5a3c; --arc-armor: #6d5a78; --arc-body: #b5a798; --arc-stage: #1e1224; --arc-loot: #4fb286; --arc-use: #4aa8d8; }
 :root[data-theme="light"] { --arc-weak: #e09400; --arc-crit: #c23c1e; --arc-armor: #8d7c95; --arc-body: #d3c6b2; --arc-stage: #f7f0e3; --arc-loot: #1f8a5b; --arc-use: #1d78ab; }

@@ -7,7 +7,7 @@ import type { Qty, SrcNode } from "../game/types";
 import { slug } from "../game/names";
 import { getLang, t, tn } from "../shared/i18n";
 import { $, $opt, bp, esc, fmt, link, pendingUps, rarityText, stamp, wikiUrl } from "../shared/common";
-import { typeHash } from "./route";
+import { typeHash } from "../shared/route";
 import { icon } from "../shared/icons";
 import { addToList } from "../shared/add-to-list";
 import { weaponFacts } from "../shared/weapon-facts";

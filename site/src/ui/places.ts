@@ -6,9 +6,9 @@ import { lootList, loadEnemies, loadFailed, loading, scrollSide, sideList } from
 import { $opt, esc, fmt, help, link, wikiUrl } from "../shared/common";
 import { bindGun, gun, gunPicker, killCells } from "./gun";
 import { icon } from "../shared/icons";
-import { showModel, stageHtml, viewer } from "./stage";
-import { seek, slideAt, SPAN, SPAN_ALL } from "./lasers";
-import type { Tone } from "./arc3d";
+import { showModel, stageHtml, viewer } from "../shared/viewer/stage";
+import { seek, slideAt, SPAN, SPAN_ALL } from "../game/motion";
+import type { Tone } from "../shared/viewer/viewer";
 import { CAM, type Cam, cam, saveCam } from "../shared/settings/options";
 import { V, idx } from "../shared/view";
 

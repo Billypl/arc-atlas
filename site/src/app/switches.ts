@@ -3,7 +3,7 @@ import { LANGS, getLang, setLang, type Lang } from "../shared/i18n";
 import { DISPLAYS, getDisplay, setDisplay, type Display } from "../shared/settings/display";
 import { toggleTheme } from "../shared/settings/theme";
 import { $ } from "../shared/dom";
-import { repaintArc } from "../ui/stage";
+import { repaintArc } from "../shared/viewer/stage";
 import { V, idx } from "../shared/view";
 import { applyStatic, paintTheme, renderChrome } from "./chrome";
 import { render, renderPanel } from "./render";

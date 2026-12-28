@@ -7,7 +7,7 @@ import { go, renderPanel } from "../shared/page";
 import { $, $opt, esc, help, rarity, rarityDot, rarityLegend, rarityShape, typeOf } from "../shared/common";
 import { icon } from "../shared/icons";
 import { zoomTools } from "./graph";
-import { panZoom } from "./panzoom";
+import { panZoom } from "../shared/pan-zoom/pan-zoom";
 import { V, idx } from "../shared/view";
 import { slug } from "../game/names";
 

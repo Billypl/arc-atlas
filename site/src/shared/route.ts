@@ -1,7 +1,7 @@
 /* ---------- adres → widok (bez DOM, żeby dało się to sprawdzić w testach) ---------- */
 import type { Index } from "../game/data-index";
 import { slug } from "../game/names";
-import type { View } from "../shared/view";
+import type { View } from "./view";
 
 export interface Route { view: View; /** przedmiot, amplifikacja, id maszyny albo miejsca, kategoria katalogu */ id: string }
 /** Katalog: wszystko, amplifikacje albo jeden rodzaj przedmiotów. */

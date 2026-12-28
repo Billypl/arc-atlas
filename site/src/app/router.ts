@@ -1,5 +1,5 @@
 /* ---------- adres → stan widoku → strona ---------- */
-// Trasy (ui/route.ts): bez hasha strona główna; nieznany hash: „nie ma takiej strony”; #items, #items-<rodzaj>,
+// Trasy (shared/route.ts): bez hasha strona główna; nieznany hash: „nie ma takiej strony”; #items, #items-<rodzaj>,
 // #amps (katalog); #<przedmiot> (strona przedmiotu z zakładkami), #amp-<amplifikacja>, #map (mapa wszystkiego),
 // #list (pełna Lista), #calc=… (Lista z linku; po wczytaniu hash przechodzi na #list), #arcs i #arc-<id> (maszyny),
 // #places i #place-<id> (miejsca z łupem).
@@ -8,8 +8,8 @@ import { gearKind } from "../features/gear/kind";
 import { applyLoadout } from "../features/gear/link";
 import { RECENT, noteRecent } from "../shared/settings/recent";
 import { importCalc } from "../ui/calc";
-import { resolve, type Route } from "../ui/route";
-import { settleScroll } from "../ui/scroll";
+import { resolve, type Route } from "../shared/route";
+import { settleScroll } from "../shared/scroll-memory";
 import { V, idx } from "../shared/view";
 import { parseAddress } from "./address";
 import { closeMenu } from "./menu";

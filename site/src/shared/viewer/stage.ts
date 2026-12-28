@@ -1,9 +1,9 @@
 /* ---------- the 3D stage shared by the ARC and place pages ---------- */
 // Jeden podgląd (jeden kontekst WebGL) na całą wizytę; three.js ładuje się przy pierwszym modelu.
-import type { Model3D, Mover } from "../game/model-types";
-import { t } from "../shared/i18n";
-import type { Tone, Viewer, ViewerEvents } from "./arc3d";
-import { $ } from "../shared/common";
+import type { Model3D, Mover } from "../../game/model-types";
+import { t } from "../i18n";
+import type { Tone, Viewer, ViewerEvents } from "./viewer";
+import { $ } from "../common";
 
 export let viewer: Viewer | null = null;
 
@@ -13,7 +13,7 @@ export const stageHtml = (): string => `<div class="arc-stage" id="arc-stage"><p
 export async function showModel(m: { file: string; name: string; model: Model3D; tones: Tone[]; dots?: (number[][] | undefined)[]; movers?: Mover[]; off: string[]; ready?(): void }, ev: ViewerEvents): Promise<void> {
   const stage = $("#arc-stage"), msg = $("#arc-msg");
   try {
-    if (!viewer) { const { Viewer } = await import("./arc3d"); viewer ??= new Viewer(); }
+    if (!viewer) { const { Viewer } = await import("./viewer"); viewer ??= new Viewer(); }
     if (!stage.isConnected) return;
     const c = viewer.canvas;
     c.tabIndex = 0; c.setAttribute("role", "img"); c.setAttribute("aria-label", t("arc.model.aria", { n: m.name }));

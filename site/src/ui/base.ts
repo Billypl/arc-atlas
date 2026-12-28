@@ -3,7 +3,7 @@ import { t } from "../shared/i18n";
 import { BASE, BASE_BP, saveBase } from "../shared/settings/base";
 import { render } from "../shared/page";
 import { $, $opt, esc } from "../shared/common";
-import { bindDrawer, openDrawer } from "./drawer";
+import { bindDrawer, openDrawer } from "../shared/drawer";
 import { icon } from "../shared/icons";
 import { V, idx } from "../shared/view";
 

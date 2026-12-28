@@ -4,7 +4,7 @@ import { t, tn } from "../shared/i18n";
 import { LONE_KEY, hidden, saveHidden } from "../shared/settings/options";
 import { render } from "../shared/page";
 import { $, $opt, descMemo, esc, typeOf } from "../shared/common";
-import { bindDrawer, openDrawer } from "./drawer";
+import { bindDrawer, openDrawer } from "../shared/drawer";
 import { icon } from "../shared/icons";
 import { idx } from "../shared/view";
 

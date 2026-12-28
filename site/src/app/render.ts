@@ -3,7 +3,7 @@ import type { PanelMode } from "../shared/page";
 import { $ } from "../shared/dom";
 import { renderDock, renderListCount } from "../ui/dock";
 import { renderHead } from "../ui/head";
-import { sectionOf, type Route } from "../ui/route";
+import { sectionOf, type Route } from "../shared/route";
 import { V } from "../shared/view";
 import { PAGES } from "./pages";
 import { paintTabs } from "./tabs";

@@ -7,7 +7,7 @@ import { t, tn } from "../shared/i18n";
 import { G, opt, saveGraph } from "../shared/settings/options";
 import { go, renderPanel } from "../shared/page";
 import { $, $opt, desc, esc, fmt, help, moreOpts, rarity, rarityDot, rarityLegend, rarityShape, recipe, vis } from "../shared/common";
-import { panZoom } from "./panzoom";
+import { panZoom } from "../shared/pan-zoom/pan-zoom";
 import { curSourcePaths, sortLabel } from "./sources";
 import { V, idx } from "../shared/view";
 import { raidToggle, bindRaid } from "./raid";
