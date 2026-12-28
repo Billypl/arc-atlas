@@ -9,7 +9,7 @@ Each PioneerMapLayerVolume actor in a map's World Partition cells is a brush vol
 one, the in-game map shows that layer: UnderGround = the map material's `UndergroundTexture`, surface = its
 `MapTexture` (on Stella Montis the "underground" texture is the upper floor, `MountainCompound_01`).
 Output: cache/map-layer-volumes.json = {map: [{layer: "underground"|"map", loc, scale, axes, elems}]}, where elems
-are convex pieces given as their face planes in the volume's local space; scripts/import_data.py tests the spots.
+are convex pieces given as their face planes in the volume's local space; scripts/loot_data/levels.py tests the spots.
 """
 import itertools
 import json

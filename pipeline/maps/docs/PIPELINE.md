@@ -127,7 +127,7 @@ What client data does give: **which items can appear in socket containers** (`DA
     `BrushComponent0` repeat within a cell.
   - Counts: Stella Montis 96 UnderGround + 68 surface; Spaceport 12 and Blue Gate 53, all UnderGround (outside
     them the surface map shows).
-  - Rules in `scripts/import_data.py`: inside an UnderGround volume → that layer. It wins where both kinds
+  - Rules in `scripts/loot_data/levels.py`: inside an UnderGround volume → that layer. It wins where both kinds
     overlap: 488 of 489 such spots on Stella Montis have a plan drawn only on the upper image. Inside a surface
     volume → the map layer. On maps with UnderGround volumes only, outside them → the map layer.
   - Result: Stella Montis 2195 upper / 953 lower, Spaceport 247 underground, Blue Gate 1212 underground.
@@ -153,7 +153,7 @@ What client data does give: **which items can appear in socket containers** (`DA
      `--game`, because they need the paks);
   2. level masks;
   3. map-layer volumes;
-  4. `scripts/import_data.py`, which slims `out/maploot/*.json` into `public/data`.
+  4. `scripts/import_data.py` (code in `loot_data/`), which slims `out/maploot/*.json` into `public/data`.
 
   `--force` reruns every step. `scripts/paths.py` finds the datamine output next to the checkout or next to the
   main checkout when run from a git worktree; `ARC_DATAMINE_OUT` overrides it.
@@ -161,7 +161,7 @@ What client data does give: **which items can appear in socket containers** (`DA
   - **Export:** `exporter items` reads every `DA_Item_*`: its `StaticLootPlacement[] {SocketTag, ExcludeTags}` and,
     from the `DA_UIMetaData_*` beside it, the name key, `QualityLevel` (1–5 = Common…Legendary) and icon. The
     result is 986 items; the 274 that can be placed get 96 px WebP icons in `public/icons`.
-  - **Import:** `import_data.py` names them from `<datamine out>/i18n/items.json`; the string-table namespace has to
+  - **Import:** `loot_data/items.py` names them from `<datamine out>/i18n/items.json`; the string-table namespace has to
     be matched case-insensitively. Items with the same English name are merged, leaving 243 entries in
     `data/items.json`.
   - **Matching:** a socket group gets `can` = the items whose SocketTag is its tag or a parent of it, with no

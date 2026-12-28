@@ -1,5 +1,5 @@
 // Level masks: for maps with more than one level image (Stella Montis, the Spaceport and Blue Gate undergrounds), where
-// each image has a drawn floor plan and where it is empty background. scripts/import_data.py uses them to tell which
+// each image has a drawn floor plan and where it is empty background. scripts/loot_data/levels.py uses them to tell which
 // level a loot spot is on. Reads the WebPs in public/maps (textures step of build_data.py), so no game files are needed.
 //
 // Output: {texture: {w, h, bits}}, a grid at most MAX cells on the long side; bits = base64 of the cells row by row,

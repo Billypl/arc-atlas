@@ -50,9 +50,6 @@
   "pipeline/maps/scripts/ground_albedo.py": {
     "wide": 3
   },
-  "pipeline/maps/scripts/import_data.py": {
-    "lines": 309
-  },
   "pipeline/maps/scripts/lookdev/section.py": {
     "wide": 2
   },
