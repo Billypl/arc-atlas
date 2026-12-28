@@ -85,7 +85,7 @@ np. `DoubleActionFirearm`) — wtedy `BaseBurnRate` nie ma w plikach i zużycie 
   gra część zestawów ignoruje (Vulcano „Clip Size”, Bantam „Fire Rate”).
 - Mody i amplifikacje (`ModifyWeaponAttributes`). Obok jest gotowy wynik `BakedModifiersDelta`, ale przy
   części amplifikacji **nieaktualny** (Bettina Bigger Mag: brak +15 magazynku). Prawdę ma bytecode.
-- `kismet.py` to mały dekompilator tego bytecode'u (tokeny `EX_*` → czytelne linie). `extract.py` czyta z niego
+- `kismet.py` to mały dekompilator tego bytecode'u (tokeny `EX_*` → czytelne linie). `extract.py` (kod w `weapon_data/`) czyta z niego
   operacje przez `bytecode_ops(...)`.
 - Opis amplifikacji „jak w grze” jest osobno w `DA_Upgrade_*` → `ItemEffectData` (to samo kopiuje wiki).
   `extract.py` porównuje opis z tym, co faktycznie robi kod, i gdy się różnią, do UI idzie wartość z kodu.

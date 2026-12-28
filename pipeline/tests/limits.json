@@ -14,10 +14,6 @@
   "pipeline/datamine/enemies.py": {
     "wide": 3
   },
-  "pipeline/datamine/extract.py": {
-    "lines": 413,
-    "wide": 1
-  },
   "pipeline/datamine/locres_split.py": {
     "wide": 1
   },
