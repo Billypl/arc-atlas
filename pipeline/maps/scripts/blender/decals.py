@@ -35,11 +35,12 @@ def opacity(nt: Nodes, alpha: Socket, params: Params) -> Socket:
 def decal_shader(nt: Nodes, params: Params) -> Socket | None:
     """Colour and opacity from the parameters; None when there is nothing to draw (no colour or mask texture)."""
     color = params.texture(COLOR)
-    color = color if color and image(color) else None
-    mask = params.texture(("Mask", "NA"))
-    mask = mask if mask and image(mask, False) else None
+    if color and not image(color):
+        color = None
     own_alpha = color is not None and color == params.texture(COLOR_AND_ALPHA)
-    if not mask and not own_alpha:
+    # only when needed: the first use of a texture decides whether it is loaded as colour or as data
+    mask = None if own_alpha else params.texture(("Mask", "NA"))
+    if not own_alpha and not (mask and image(mask, False)):
         return None
     uv = nt.flip_v(atlas_cell(nt, nt.uv(), params.scalars))
     shader = nt.principled(Roughness=0.8, Specular_IOR_Level=0.3, Base_Color=flat_color(params.vectors))

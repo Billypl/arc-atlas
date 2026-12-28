@@ -10,8 +10,9 @@ import bpy
 
 import paths
 from blender.assets import Params, Section, image
+from blender.colors import srgb
 from blender.decals import decal_shader
-from blender.nodes import Nodes, Socket, material_nodes, srgb
+from blender.nodes import Nodes, Socket, material_nodes
 
 from .files import read_json
 from .swatches import tint

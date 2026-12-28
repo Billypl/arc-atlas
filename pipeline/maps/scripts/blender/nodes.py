@@ -4,11 +4,6 @@ import bpy
 Socket = bpy.types.NodeSocket
 
 
-def srgb(rgb: list[int]) -> list[float]:
-    """0-255 sRGB → linear"""
-    return [(v / 255) / 12.92 if v / 255 <= 0.04045 else ((v / 255 + 0.055) / 1.055) ** 2.4 for v in rgb]
-
-
 class Nodes:
     def __init__(self, tree: bpy.types.NodeTree):
         self.tree, self.x = tree, 0
@@ -43,9 +38,45 @@ class Nodes:
     def scale(self, vector, factor) -> Socket:
         return self.add("ShaderNodeVectorMath", {0: vector, "Scale": factor}, operation="SCALE").outputs[0]
 
+    def map_range(self, value, start, end, low=0.0, high=1.0, smooth: bool = False) -> Socket:
+        """start…end → low…high, clamped; `smooth` eases both ends"""
+        kind = "SMOOTHSTEP" if smooth else "LINEAR"
+        inputs = {0: value, 1: start, 2: end, 3: low, 4: high}
+        return self.add("ShaderNodeMapRange", inputs, interpolation_type=kind).outputs[0]
+
+    def xyz(self, vector: Socket) -> tuple[Socket, Socket, Socket]:
+        x, y, z = self.add("ShaderNodeSeparateXYZ", {0: vector}).outputs
+        return x, y, z
+
+    def combine(self, x, y, z=0.0) -> Socket:
+        return self.add("ShaderNodeCombineXYZ", {0: x, 1: y, 2: z}).outputs[0]
+
+    def noise(self, at: Socket, scale: float, detail: float) -> Socket:
+        return self.add("ShaderNodeTexNoise", {"Vector": at, "Scale": scale, "Detail": detail}).outputs["Fac"]
+
+    # what is being shaded
+    def geometry(self, name: str) -> Socket:
+        """Position, Normal, Incoming, Backfacing"""
+        return self.add("ShaderNodeNewGeometry").outputs[name]
+
+    def camera_ray(self) -> Socket:
+        """1 for what the camera sees directly"""
+        return self.add("ShaderNodeLightPath").outputs["Is Camera Ray"]
+
+    def mesh_attribute(self, name: str, output: str = "Vector") -> Socket:
+        return self.add("ShaderNodeAttribute", attribute_name=name, attribute_type="GEOMETRY").outputs[output]
+
+    def switch(self, name: str) -> Socket:
+        """A number kept on the scene, scene[name]: changes without touching the materials"""
+        return self.add("ShaderNodeAttribute", attribute_type="VIEW_LAYER", attribute_name=name).outputs["Fac"]
+
+    def channels(self, color: Socket) -> tuple[Socket, Socket, Socket]:
+        red, green, blue = self.add("ShaderNodeSeparateColor", {0: color}).outputs
+        return red, green, blue
+
     def channel(self, color: Socket, index: int) -> Socket:
         """0 red, 1 green, 2 blue"""
-        return self.add("ShaderNodeSeparateColor", {0: color}).outputs[index]
+        return self.channels(color)[index]
 
     # colours and textures
     def mix_color(self, factor, first, second, blend: str = "MIX") -> Socket:
@@ -68,6 +99,12 @@ class Nodes:
     def principled(self, **inputs) -> bpy.types.Node:
         """Principled BSDF; inputs by name with "_" for spaces: Base_Color, Specular_IOR_Level"""
         return self.add("ShaderNodeBsdfPrincipled", {name.replace("_", " "): value for name, value in inputs.items()})
+
+    def emission(self, color, strength) -> Socket:
+        return self.add("ShaderNodeEmission", {"Color": color, "Strength": strength}).outputs[0]
+
+    def add_shader(self, first: Socket, second: Socket) -> Socket:
+        return self.add("ShaderNodeAddShader", {0: first, 1: second}).outputs[0]
 
     def transparent(self) -> Socket:
         return self.add("ShaderNodeBsdfTransparent").outputs[0]
