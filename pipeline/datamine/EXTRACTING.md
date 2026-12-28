@@ -265,7 +265,7 @@ python3 enemies.py      # potrzebuje też out/i18n z §5 (nazwy EN/PL)
 
 - **Mnożniki na klasy części** są po stronie broni (`BP_Item_*`), nie przeciwnika: `AiArmorDamageMultiplier` (pancerz) i
   `AIWeakSpotDamageMultiplier` (słaby punkt) → `arcArmor`, `arcWeak` w `gamedata.json`. Brak wartości liczymy jako 1:
-  dla pancerza zgadza się to z wiki, dla słabych punktów to założenie. Strzały na część liczy z nich `src/calc/ttk.ts`.
+  dla pancerza zgadza się to z wiki, dla słabych punktów to założenie. Strzały na część liczy z nich `src/game/time-to-kill.ts`.
 - **Łup** nie pochodzi z gry, tylko z sekcji „Loot” na wiki (`fetch_arcs` w `fetch_data.py` → `arcs` w `data.json`).
 
 Czego nie ma w paczkach: mnożników dla pozostałych klas (Critical, Fragile, Sturdy; liczymy ×1) i tego, ile obrażeń

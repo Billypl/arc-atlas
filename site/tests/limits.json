@@ -12,9 +12,5 @@
   "src/features/loot-map/viewer.js": {
     "wide": 1,
     "packed": 8
-  },
-  "vite.config.ts": {
-    "wide": 3,
-    "packed": 3
   }
 }
