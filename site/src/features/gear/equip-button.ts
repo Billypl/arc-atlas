@@ -2,7 +2,7 @@
 import { slug } from "../../game/names";
 import { blockerOf, isEquipped, type Addon, type Blocker } from "../../game/addons";
 import type { Weapon } from "../../game/weapon";
-import { esc } from "../../shared/common";
+import { esc } from "../../shared/dom";
 import { icon } from "../../shared/icons";
 import { loadoutFor } from "./state";
 import { t } from "./texts";

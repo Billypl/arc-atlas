@@ -2,11 +2,11 @@
 import { buildIndex } from "../game/data-index";
 import { loadLoot } from "../shared/loot-map";
 import type { Data } from "../game/types";
-import { t } from "../i18n";
+import { t } from "../shared/i18n";
 import { connectPage } from "../shared/page";
 import { bindBasePanel } from "../ui/base";
 import { bindGo } from "../ui/catalog";
-import { $, esc } from "../shared/common";
+import { $, esc } from "../shared/dom";
 import { refreshList } from "../ui/dock";
 import { bindFilters } from "../ui/filters";
 import { icon } from "../shared/icons";

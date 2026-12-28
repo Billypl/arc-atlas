@@ -4,8 +4,8 @@
 import { outlasts, roleOf, rows, unbreakable, type PartRole } from "../game/machine-parts";
 import { killPart, type Gun } from "../game/time-to-kill";
 import type { Enemies, Enemy, EnemyPart } from "../game/machine-types";
-import { getLang, t, tn } from "../i18n";
-import { ARCGUN } from "../state/options";
+import { getLang, t, tn } from "../shared/i18n";
+import { ARCGUN } from "../shared/settings/options";
 import { $, $opt, esc, fmt, help, link } from "../shared/common";
 import { sideNav } from "./catalog";
 import { bindGun, gun, gunPicker, killCells, secs } from "./gun";

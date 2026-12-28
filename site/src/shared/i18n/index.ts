@@ -6,7 +6,7 @@
 // tn(klucz, liczba, {zmienne}) wybiera formę liczby mnogiej (pl: 1 / 2–4 / 5+, en: 1 / reszta); {n} to liczba.
 //
 // Teksty wspólne są w en.ts i pl.ts. Funkcja ma własne w swoim texts/ i łączy je ze wspólnymi przez withTexts().
-import { store } from "../state/store";
+import { store } from "../settings/store";
 import { en, type Plural } from "./en";
 import { pf, pl, type Translation } from "./pl";
 

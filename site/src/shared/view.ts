@@ -1,15 +1,15 @@
 // Stan widoku strony: wczytane dane i to, co jest otwarte.
 import type { Index } from "../game/data-index";
 import type { LootMaps } from "./loot-map";
-import { loadTab, type Tab } from "../state/options";
+import { loadTab, type Tab } from "./settings/tab";
 
 /** Indeks danych (ustawiany raz po wczytaniu data.json). */
 export let idx: Index;
-export const setIndex = (i: Index): void => { idx = i; };
+export const setIndex = (index: Index): void => { idx = index; };
 
 /** Mapa łupu; null: jeszcze się nie wczytała albo jej nie ma. */
 export let loot: LootMaps | null = null;
-export const setLoot = (m: LootMaps | null): void => { loot = m; };
+export const setLoot = (maps: LootMaps | null): void => { loot = maps; };
 
 export interface CalcNotice {
   n: number;
@@ -17,8 +17,27 @@ export interface CalcNotice {
   prev: boolean;
 }
 
-/** home: strona główna (pusty hash), items: katalog (#items, #items-<rodzaj>, #amps), places i machines: spisy miejsc i maszyn, missing: nieznany hash, item: strona przedmiotu, amp: amplifikacja (#amp-…), map: mapa wszystkiego (#map), list: pełna Lista (#list), arcs: strona maszyny albo miejsca (#arc-…, #place-…). */
-export type View = "home" | "item" | "amp" | "map" | "list" | "arcs" | "items" | "places" | "machines" | "missing";
+export type View =
+  /** strona główna (pusty hash) */
+  | "home"
+  /** strona przedmiotu */
+  | "item"
+  /** amplifikacja (#amp-…) */
+  | "amp"
+  /** mapa wszystkiego (#map) */
+  | "map"
+  /** pełna Lista (#list) */
+  | "list"
+  /** strona maszyny albo miejsca (#arc-…, #place-…) */
+  | "arcs"
+  /** katalog (#items, #items-<rodzaj>, #amps) */
+  | "items"
+  /** spis miejsc */
+  | "places"
+  /** spis maszyn */
+  | "machines"
+  /** nieznany hash */
+  | "missing";
 
 export const V = {
   view: "home" as View,

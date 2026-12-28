@@ -13,25 +13,6 @@
     "wide": 1,
     "packed": 8
   },
-  "src/shared/common.ts": {
-    "wide": 15
-  },
-  "src/shared/icons.ts": {
-    "wide": 7
-  },
-  "src/shared/view.ts": {
-    "wide": 1
-  },
-  "src/state/base.ts": {
-    "packed": 1
-  },
-  "src/state/options.ts": {
-    "wide": 2,
-    "packed": 2
-  },
-  "src/state/store.ts": {
-    "packed": 1
-  },
   "src/ui/amp.ts": {
     "wide": 24,
     "packed": 4

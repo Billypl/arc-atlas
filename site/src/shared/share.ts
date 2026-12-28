@@ -1,8 +1,8 @@
 /* ---------- link do Listy i kopiowanie linków ---------- */
 import { calcEncode } from "../game/list-link";
-import { t } from "../i18n";
-import { CALC } from "../state/calc";
-import { $, $opt, esc } from "./common";
+import { t } from "./i18n";
+import { CALC } from "./settings/list";
+import { $, $opt, esc } from "./dom";
 
 const COPIED_MS = 2000;
 

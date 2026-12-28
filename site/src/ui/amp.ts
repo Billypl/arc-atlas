@@ -2,7 +2,7 @@
 import type { Amp, Qty, Research } from "../game/types";
 import { push } from "../game/collections";
 import { slug } from "../game/names";
-import { t, tn } from "../i18n";
+import { t, tn } from "../shared/i18n";
 import { $, $opt, CAP, ampLink, capBar, capped, esc, fmt, link, stamp, stampRow } from "../shared/common";
 import { addToList } from "../shared/add-to-list";
 import { icon } from "../shared/icons";

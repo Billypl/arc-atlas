@@ -1,7 +1,7 @@
 /* ---------- category filters (drawer) ---------- */
 // Przedmioty bez żadnego powiązania są tylko w wyszukiwarce; ich filtr to LONE_KEY w zbiorze `hidden`.
-import { t, tn } from "../i18n";
-import { LONE_KEY, hidden, saveHidden } from "../state/options";
+import { t, tn } from "../shared/i18n";
+import { LONE_KEY, hidden, saveHidden } from "../shared/settings/options";
 import { render } from "../shared/page";
 import { $, $opt, descMemo, esc, typeOf } from "../shared/common";
 import { bindDrawer, openDrawer } from "./drawer";

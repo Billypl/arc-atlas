@@ -1,8 +1,8 @@
 /* ---------- uses tree ---------- */
 import type { Recipe } from "../game/types";
-import { t, tn } from "../i18n";
-import { BASE } from "../state/base";
-import { opt, saveOpt } from "../state/options";
+import { t, tn } from "../shared/i18n";
+import { BASE } from "../shared/settings/base";
+import { opt, saveOpt } from "../shared/settings/options";
 import { renderPanel, type PanelMode } from "../shared/page";
 import { ampSection } from "./amp";
 import { baseToggle, bindBaseToggle } from "./base";

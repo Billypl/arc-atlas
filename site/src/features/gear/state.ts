@@ -1,6 +1,6 @@
 /* ---------- założone dodatki i sposób liczenia procentów ---------- */
 import { emptyLoadout, type Loadout } from "../../game/addons";
-import { store } from "../../state/store";
+import { store } from "../../shared/settings/store";
 
 // Założone dodatki żyją tylko w pamięci strony: znikają po odświeżeniu albo po przejściu na inną broń
 // (poziomy tej samej broni je zachowują: mody pasują do każdego poziomu, amplifikacje liczą się tylko na V).

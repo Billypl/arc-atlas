@@ -1,6 +1,6 @@
 /* ---------- spis stron: co rysuje panel dla każdego widoku ---------- */
 import { bindGear, renderGear } from "../features/gear/gear";
-import { t } from "../i18n";
+import { t } from "../shared/i18n";
 import { renderPanel, type PanelMode } from "../shared/page";
 import { renderAmpPage } from "../ui/amp";
 import { bindArcs, bindMachines, renderArcs, renderMachines } from "../ui/arcs";

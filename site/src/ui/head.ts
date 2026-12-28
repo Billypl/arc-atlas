@@ -5,7 +5,7 @@ import { verdict, worth } from "../game/verdict";
 import { spotLinks } from "../shared/loot-map";
 import type { Qty, SrcNode } from "../game/types";
 import { slug } from "../game/names";
-import { getLang, t, tn } from "../i18n";
+import { getLang, t, tn } from "../shared/i18n";
 import { $, $opt, bp, esc, fmt, link, pendingUps, rarityText, stamp, wikiUrl } from "../shared/common";
 import { typeHash } from "./route";
 import { icon } from "../shared/icons";

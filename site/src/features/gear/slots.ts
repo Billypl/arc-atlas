@@ -1,5 +1,6 @@
 /* ---------- sloty na mody ---------- */
-import { ampLink, esc } from "../../shared/common";
+import { ampLink } from "../../shared/links";
+import { esc } from "../../shared/dom";
 import type { AmpFx } from "../../game/types";
 import { t } from "./texts";
 

@@ -1,4 +1,4 @@
-import { withTexts } from "../../../i18n";
+import { withTexts } from "../../../shared/i18n";
 import { en } from "./en";
 import { pl } from "./pl";
 

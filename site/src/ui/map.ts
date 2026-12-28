@@ -1,8 +1,8 @@
 /* ---------- map of everything ---------- */
 // d3-force (tylko symulacja sił, z npm) to osobny kawałek paczki, wczytywany przy pierwszym otwarciu mapy.
 import type { SimulationLinkDatum, SimulationNodeDatum } from "d3-force";
-import { t, tn } from "../i18n";
-import { M, hidden, saveMap } from "../state/options";
+import { t, tn } from "../shared/i18n";
+import { M, hidden, saveMap } from "../shared/settings/options";
 import { go, renderPanel } from "../shared/page";
 import { $, $opt, esc, help, rarity, rarityDot, rarityLegend, rarityShape, typeOf } from "../shared/common";
 import { icon } from "../shared/icons";

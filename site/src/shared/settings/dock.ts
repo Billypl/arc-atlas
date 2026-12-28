@@ -7,6 +7,8 @@ const KEY = "arc-dock";
 export const dockCollapsed = (): boolean => document.documentElement.dataset.dockState === "collapsed";
 
 export function setDockCollapsed(on: boolean): void {
-  if (on) document.documentElement.dataset.dockState = "collapsed"; else delete document.documentElement.dataset.dockState;
+  const { dataset } = document.documentElement;
+  if (on) dataset.dockState = "collapsed";
+  else delete dataset.dockState;
   store.set(KEY, on ? "collapsed" : "open");
 }

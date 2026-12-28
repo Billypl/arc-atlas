@@ -2,7 +2,7 @@
 """Miejsca z łupem ARC (fregata, upadły cesarz, kombajn, sondy, wraki): mapy, HP tego, co trzeba rozbić, i fale obrońców.
 
 Użycie (po krokach z EXTRACTING.md §5, §6 i §8):  python3 places.py
-Zapisuje:  ../../data/places.json   dane na stronę (w repo); opisy „jak wejść” są w src/i18n (place.*), łup w data.json.
+Zapisuje:  ../../data/places.json   dane na stronę (w repo); opisy „jak wejść” są w site/src (teksty place.*), łup w data.json.
 
 Skąd co jest:
 - nazwy       out/i18n (klucz z tabeli PLACES);

@@ -34,7 +34,7 @@ The code still sits mostly in the old folders. Until a file is moved, the test t
 | Now | Target |
 |---|---|
 | `ui/` | split into `features/*` and `shared/` |
-| `state/`, `i18n/`, `styles/` | `shared/`, with each feature's texts and styles moving to the feature |
+| `shared/i18n/{en,pl}.ts`, `shared/styles/{shell,views}.css` | each feature's texts and styles move to the feature |
 | `features/loot-map/`, `features/encyclopedia/` | already there; still plain JS, English only, with their own look |
 
 `app/` is done: `start.ts` wires everything up, `router.ts` turns the address into state, `pages.ts` lists what each view draws.

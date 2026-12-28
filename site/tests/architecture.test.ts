@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 const SRC = fileURLToPath(new URL("../src", import.meta.url));
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
 const TARGET_LAYERS = { app: 4, features: 2, shared: 1, game: 0 };
-const OLD_LAYERS = { ui: 3, state: 1, i18n: 1 };
+const OLD_LAYERS = { ui: 3 };
 const LAYER: Record<string, number> = { ...TARGET_LAYERS, ...OLD_LAYERS };
 const IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*|\bimport\.meta\.glob(?:<[^(]*>)?\(\s*)["'](\.[^"']+)["']/g;
 
@@ -20,7 +20,7 @@ export function broken(from: string, to: string): string | null {
   const source = relative("site/src", from).split(sep);
   const target = relative("site/src", to).split(sep);
   if (target[0] === "..") return to.startsWith("data" + sep) ? null : "outside src/ only data/ may be imported";
-  if (target[0] === "styles" || target[0] === "assets" || source.length === 1) return null;
+  if (source.length === 1) return null;
   if (source[0] === "features" && target[0] === "features" && source[1] !== target[1]) return "features must not import each other";
   return LAYER[source[0]] >= LAYER[target[0]] ? null : `${source[0]} must not import ${target[0]}`;
 }
@@ -66,7 +66,6 @@ describe("import rules", () => {
     expect(inSite("features/a/x.ts", "features/b/y.ts")).toBe(true);
     expect(inSite("game/x.ts", "features/a/y.ts")).toBe(true);
     expect(inSite("game/x.ts", "shared/y.ts")).toBe(true);
-    expect(inSite("game/x.ts", "i18n/y.ts")).toBe(true);
     expect(inSite("ui/x.ts", "app/y.ts")).toBe(true);
     expect(inSite("features/a/x.ts", "ui/y.ts")).toBe(true);
     expect(broken("site/src/ui/x.ts", "pipeline/maps/x.json")).not.toBeNull();

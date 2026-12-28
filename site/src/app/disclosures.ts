@@ -1,5 +1,5 @@
 /* ---------- "How does this work?" and "More options": remember open / closed ---------- */
-import { setHelpOpen } from "../state/help";
+import { setHelpOpen } from "../shared/settings/help";
 import { V } from "../shared/view";
 
 function rememberOpen(details: HTMLDetailsElement): void {

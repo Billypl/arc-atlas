@@ -1,7 +1,7 @@
 /* ---------- the 3D stage shared by the ARC and place pages ---------- */
 // Jeden podgląd (jeden kontekst WebGL) na całą wizytę; three.js ładuje się przy pierwszym modelu.
 import type { Model3D, Mover } from "../game/model-types";
-import { t } from "../i18n";
+import { t } from "../shared/i18n";
 import type { Tone, Viewer, ViewerEvents } from "./arc3d";
 import { $ } from "../shared/common";
 

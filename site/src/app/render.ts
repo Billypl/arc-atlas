@@ -1,6 +1,6 @@
 /* ---------- rysowanie strony: ramka, nagłówek, panel i dok ---------- */
 import type { PanelMode } from "../shared/page";
-import { $ } from "../shared/common";
+import { $ } from "../shared/dom";
 import { renderDock, renderListCount } from "../ui/dock";
 import { renderHead } from "../ui/head";
 import { sectionOf, type Route } from "../ui/route";

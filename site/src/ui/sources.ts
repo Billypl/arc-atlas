@@ -2,8 +2,8 @@
 import { SORT_KEYS, pathCmp, sourcePaths, type SortKey, type SourcePath } from "../game/sources";
 import type { Qty, SrcNode } from "../game/types";
 import { slug } from "../game/names";
-import { getLang, t, tn } from "../i18n";
-import { opt, saveOpt, type Options } from "../state/options";
+import { getLang, t, tn } from "../shared/i18n";
+import { opt, saveOpt, type Options } from "../shared/settings/options";
 import { renderPanel } from "../shared/page";
 import { $opt, CAP, bp, capBar, capped, esc, fmt, help, link, moreOpts, needBadges, rarityText, recipe, stations, vis, wikiUrl } from "../shared/common";
 import { icon } from "../shared/icons";

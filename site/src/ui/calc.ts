@@ -7,10 +7,10 @@ import { calcAdd, removeTarget } from "../game/list";
 import { calcRun, type Craft, type Raw } from "../game/crafting";
 import { calcDecode, sameCalc } from "../game/list-link";
 import { albumSlots } from "../game/list-progress";
-import { t, tn } from "../i18n";
-import { BASE, BASE_BP, saveBase } from "../state/base";
-import { CALC, loadPrevCalc, saveCalc, savePrevCalc } from "../state/calc";
-import { opt } from "../state/options";
+import { t, tn } from "../shared/i18n";
+import { BASE, BASE_BP, saveBase } from "../shared/settings/base";
+import { CALC, loadPrevCalc, saveCalc, savePrevCalc } from "../shared/settings/list";
+import { opt } from "../shared/settings/options";
 import { baseToggle, bindBaseToggle, renderBase } from "./base";
 import {
   $, $opt, bp, esc, fmt, help, link, markText, needBadges, rarity, recipe, score, shown, stamp, stations,

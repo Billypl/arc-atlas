@@ -1,6 +1,6 @@
 // Mapa łupu (features/loot-map, strona loot/): ile możliwych miejsc ma przedmiot na każdej mapie i link do mapy z tym
 // przedmiotem. Dane łączy slug nazwy angielskiej.
-import type { Lang } from "../i18n";
+import type { Lang } from "./i18n";
 
 /** Adres mapy. Zwykły build jej nie zawiera (obrazy map są z gry): bez VITE_LOOT nie ma ani linków, ani zapytań. */
 export const LOOT: string = import.meta.env.DEV || import.meta.env.VITE_LOOT ? "loot/" : "";

@@ -6,6 +6,8 @@ export const isLight = (): boolean => document.documentElement.dataset.theme ===
 
 export function toggleTheme(): void {
   const light = !isLight();
-  if (light) document.documentElement.dataset.theme = "light"; else delete document.documentElement.dataset.theme;
+  const { dataset } = document.documentElement;
+  if (light) dataset.theme = "light";
+  else delete dataset.theme;
   store.set("arc-theme", light ? "light" : "dark");
 }

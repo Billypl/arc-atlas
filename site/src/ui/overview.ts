@@ -1,7 +1,7 @@
 /* ---------- Overview: where the item comes from (left) and what it goes into (right) ---------- */
 // Jedna zakładka zamiast „Zastosowań” i „Jak zdobyć”: dwie kolumny z tymi samymi podpisami co boki grafu.
 // Szeroki kontener: kolumny obok siebie; węższy (i telefon): jedna pod drugą, najpierw „Skąd się bierze”.
-import { tn, t } from "../i18n";
+import { tn, t } from "../shared/i18n";
 import { renderPanel, type PanelMode } from "../shared/page";
 import { $opt } from "../shared/common";
 import { icon } from "../shared/icons";

@@ -8,6 +8,7 @@ const opened = new Set<string>(store.get<string[]>(KEY, []));
 
 export const helpOpen = (key: string): boolean => opened.has(key);
 export function setHelpOpen(key: string, open: boolean): void {
-  if (open) opened.add(key); else opened.delete(key);
+  if (open) opened.add(key);
+  else opened.delete(key);
   store.set(KEY, [...opened]);
 }

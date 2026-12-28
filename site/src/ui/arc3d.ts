@@ -12,7 +12,7 @@ import { curveAt, hitBox, slideAt } from "./lasers";
 import type { Lasers, Model3D, ModelChunk, Mover } from "../game/model-types";
 import type { Room, Step } from "../game/place-types";
 import { MOVES } from "../shared/viewer/move-keys";
-import { cam } from "../state/options";
+import { cam } from "../shared/settings/options";
 
 export type Tone = "weak" | "crit" | "armor" | "body" | "loot" | "use";
 export interface ViewerEvents { hover(part: number | null): void; pick(part: number | null): void; /** Kamera weszła do pokoju albo z niego wyszła (dwuklik, Esc). */ inside?(on: boolean): void }

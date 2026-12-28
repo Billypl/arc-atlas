@@ -6,7 +6,7 @@
 import { slug } from "../game/names";
 import { gearKind } from "../features/gear/kind";
 import { applyLoadout } from "../features/gear/link";
-import { RECENT, noteRecent } from "../state/recent";
+import { RECENT, noteRecent } from "../shared/settings/recent";
 import { importCalc } from "../ui/calc";
 import { resolve, type Route } from "../ui/route";
 import { settleScroll } from "../ui/scroll";
