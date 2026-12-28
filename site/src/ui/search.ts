@@ -1,6 +1,6 @@
 /* ---------- search (combobox: role and aria-activedescendant on the input, listbox below) ---------- */
 // Jedna logika dla pola w pasku u góry i dużego pola na stronie głównej.
-import { slug } from "../data/util";
+import { slug } from "../game/names";
 import { getLang, t, tn } from "../i18n";
 import { showIcons } from "../state/display";
 import { go } from "../shared/page";

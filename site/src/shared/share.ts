@@ -1,5 +1,5 @@
 /* ---------- link do Listy i kopiowanie linków ---------- */
-import { calcEncode } from "../calc/link";
+import { calcEncode } from "../game/list-link";
 import { t } from "../i18n";
 import { CALC } from "../state/calc";
 import { $, $opt, esc } from "./common";

@@ -1,5 +1,5 @@
 /* ---------- uses tree ---------- */
-import type { Recipe } from "../data/types";
+import type { Recipe } from "../game/types";
 import { t, tn } from "../i18n";
 import { BASE } from "../state/base";
 import { opt, saveOpt } from "../state/options";

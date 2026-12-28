@@ -1,7 +1,7 @@
 /* ---------- graph ---------- */
-import { breakdownOutputs, pathCmp, type SourcePath } from "../calc/sources";
-import type { RecycleType } from "../data/types";
-import { push, slug } from "../data/util";
+import { breakdownOutputs, pathCmp, type SourcePath } from "../game/sources";
+import type { RecycleType } from "../game/types";
+import { push, slug } from "../game/names";
 import { t, tn } from "../i18n";
 import { G, opt, saveGraph } from "../state/options";
 import { go, renderPanel } from "../shared/page";

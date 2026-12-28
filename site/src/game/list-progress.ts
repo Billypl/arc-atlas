@@ -1,5 +1,5 @@
 // Lista (dok i pełna strona): co zbierać najpierw i stan „albumu” materiałów (bez DOM).
-import type { Raw } from "./calc";
+import type { Raw } from "./crafting";
 
 /** Miejsce w albumie: znaczek „wklejony”, gdy masz dość, puste miejsce z „mam / potrzeba”, gdy brakuje. */
 export interface Slot {

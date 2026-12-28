@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 const SRC = fileURLToPath(new URL("../src", import.meta.url));
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
 const TARGET_LAYERS = { app: 4, features: 2, shared: 1, game: 0 };
-const OLD_LAYERS = { ui: 3, state: 1, i18n: 1, calc: 0, data: 0 };
+const OLD_LAYERS = { ui: 3, state: 1, i18n: 1 };
 const LAYER: Record<string, number> = { ...TARGET_LAYERS, ...OLD_LAYERS };
 const IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*|\bimport\.meta\.glob(?:<[^(]*>)?\(\s*)["'](\.[^"']+)["']/g;
 
@@ -66,7 +66,7 @@ describe("import rules", () => {
     expect(inSite("features/a/x.ts", "features/b/y.ts")).toBe(true);
     expect(inSite("game/x.ts", "features/a/y.ts")).toBe(true);
     expect(inSite("game/x.ts", "shared/y.ts")).toBe(true);
-    expect(inSite("calc/x.ts", "i18n/y.ts")).toBe(true);
+    expect(inSite("game/x.ts", "i18n/y.ts")).toBe(true);
     expect(inSite("ui/x.ts", "app/y.ts")).toBe(true);
     expect(inSite("features/a/x.ts", "ui/y.ts")).toBe(true);
     expect(broken("site/src/ui/x.ts", "pipeline/maps/x.json")).not.toBeNull();

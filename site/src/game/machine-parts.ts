@@ -1,5 +1,5 @@
 // Przeciwnicy ARC: kolejność i znaczenie części (bez DOM, do testów).
-import type { Enemy, EnemyPart } from "../data/types";
+import type { Enemy, EnemyPart } from "./types";
 
 export type PartRole = "weak" | "crit" | "body" | "armor" | "part" | "tough";
 

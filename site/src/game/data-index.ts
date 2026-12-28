@@ -1,6 +1,6 @@
 // Indeksy z data.json, bez dotykania strony (osobno, żeby testy mogły je zbudować bez DOM).
 import type { Amp, AmpFx, ArcLoot, Data, Item, PlaceLoot, ProjectItem, QuestItem, Recipe, Recycle, RecycleType, Mod, Research, Reward, Upgrade } from "./types";
-import { FREE_ST, push, slug, stParse } from "./util";
+import { FREE_ST, push, slug, stParse } from "./names";
 
 /** Wpis „co daje X w recyklingu”: z jednej sztuki `src` wypada `qty` sztuk szukanego przedmiotu. */
 export interface RecycleEdge {

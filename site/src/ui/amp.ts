@@ -1,6 +1,6 @@
 /* ---------- amplifications (weapons at level V) ---------- */
-import type { Amp, Qty, Research } from "../data/types";
-import { push, slug } from "../data/util";
+import type { Amp, Qty, Research } from "../game/types";
+import { push, slug } from "../game/names";
 import { t, tn } from "../i18n";
 import { $, $opt, CAP, ampLink, capBar, capped, esc, fmt, link, stamp, stampRow } from "../shared/common";
 import { addToList } from "../shared/add-to-list";

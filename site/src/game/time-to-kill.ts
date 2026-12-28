@@ -3,8 +3,8 @@
 // Obrażenia trafienia = obrażenia strzału × mnożnik broni na klasę części (pliki gry: AiArmorDamageMultiplier na pancerz,
 // AIWeakSpotDamageMultiplier na słaby punkt). To szacunek: wzór gry jest zaszyfrowany, a spadku obrażeń z odległością,
 // modów, amplifikacji i tego, ile obrażeń przechodzi na kadłub, tu nie ma.
-import type { EnemyPart, WeaponInfo } from "../data/types";
-import { computeStats, type StatKey } from "./loadout";
+import type { EnemyPart, WeaponInfo } from "./types";
+import { computeStats, type StatKey } from "./weapon-stats/compute";
 
 export interface Gun {
   /** obrażenia strzału (wszystkie śruciny trafiają) */

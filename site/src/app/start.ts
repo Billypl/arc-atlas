@@ -1,7 +1,7 @@
 /* ---------- start strony: podpięcie nagłówka i zdarzeń, wczytanie data.json ---------- */
-import { buildIndex } from "../data/index";
-import { loadLoot } from "../data/loot";
-import type { Data } from "../data/types";
+import { buildIndex } from "../game/data-index";
+import { loadLoot } from "../shared/loot-map";
+import type { Data } from "../game/types";
 import { t } from "../i18n";
 import { connectPage } from "../shared/page";
 import { bindBasePanel } from "../ui/base";

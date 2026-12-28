@@ -1,10 +1,10 @@
 // Link do listy kalkulatora (#calc=...).
 // Format: #calc=anvil-i:2,bandage;keep=wires;have=metal-parts:5,fabric:10 (slugi nazw, „:ile” gdy więcej niż 1).
 // Bez gwiazdek i tyld, bo komunikatory (Discord) robią z nich formatowanie.
-import type { Index } from "../data/index";
-import type { Qty } from "../data/types";
-import { slug } from "../data/util";
-import type { CalcState } from "./calc";
+import type { Index } from "./data-index";
+import type { Qty } from "./types";
+import { slug } from "./names";
+import type { CalcState } from "./crafting";
 
 export function calcEncode(c: CalcState): string {
   const pairs = (list: Qty[]) => list.map(([n, q]) => slug(n) + (q > 1 ? ":" + q : "")).join(",");

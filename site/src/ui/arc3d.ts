@@ -9,7 +9,7 @@
 import { AmbientLight, Box3, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide, Fog, FrontSide, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, PerspectiveCamera, Plane, Points, PointsMaterial, Raycaster, Scene, Vector2, Vector3, WebGLRenderer, type Intersection } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { curveAt, hitBox, slideAt } from "./lasers";
-import type { Lasers, Model3D, ModelChunk, Mover, Room, Step } from "../data/types";
+import type { Lasers, Model3D, ModelChunk, Mover, Room, Step } from "../game/types";
 import { cam } from "../state/options";
 
 export type Tone = "weak" | "crit" | "armor" | "body" | "loot" | "use";

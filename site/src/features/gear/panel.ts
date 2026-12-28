@@ -1,5 +1,5 @@
 /* ---------- panel obok modów: założone dodatki i statystyki ---------- */
-import { computeStats, type Result } from "../../calc/loadout";
+import { computeStats, type Result } from "../../game/weapon-stats/compute";
 import { addonNames, effectSources, isEmpty, isEquipped, type Addon, type AddonKind, type Loadout } from "../../game/addons";
 import type { Weapon } from "../../game/weapon";
 import { esc } from "../../shared/common";

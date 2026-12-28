@@ -1,10 +1,10 @@
 // Wspólne kawałki HTML i skróty do stanu (filtry, baza, przepis według przełącznika „w rajdzie”).
-import { lack as lackOf, stOk, type Lack } from "../calc/base";
-import { recipe as recipeOf } from "../calc/recipe";
-import { descendants } from "../calc/sources";
-import { rarity as rarityOf, typeOf as typeOfIdx } from "../data/index";
-import type { Recipe } from "../data/types";
-import { slug } from "../data/util";
+import { lack as lackOf, stOk, type Lack } from "../game/base";
+import { recipe as recipeOf } from "../game/recipe";
+import { descendants } from "../game/sources";
+import { rarity as rarityOf, typeOf as typeOfIdx } from "../game/data-index";
+import type { Recipe } from "../game/types";
+import { slug } from "../game/names";
 import { numLocale, t, tn } from "../i18n";
 import { BASE, BASE_BP } from "../state/base";
 import { showIcons } from "../state/display";

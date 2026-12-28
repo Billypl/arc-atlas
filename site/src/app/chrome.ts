@@ -1,6 +1,6 @@
 /* ---------- stałe teksty strony: nagłówek, stopka, przyciski ---------- */
 // Teksty w index.html: data-i18n (treść), data-i18n-placeholder / -title / -aria-label (atrybuty).
-import type { Data } from "../data/types";
+import type { Data } from "../game/types";
 import { getLang, numLocale, t, tn } from "../i18n";
 import { getDisplay } from "../state/display";
 import { isLight } from "../state/theme";

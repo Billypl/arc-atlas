@@ -1,5 +1,5 @@
 // Wybór broni w widoku ARC (maszyny i miejsca): strzały i czas liczą się dla niej.
-import { gunAt, killPart, type Gun, type Target } from "../calc/ttk";
+import { gunAt, killPart, type Gun, type Target } from "../game/time-to-kill";
 import { t } from "../i18n";
 import { ARCGUN, saveArcGun } from "../state/options";
 import { $, $opt, esc, fmt } from "../shared/common";

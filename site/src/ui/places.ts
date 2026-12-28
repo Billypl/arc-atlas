@@ -1,6 +1,6 @@
 /* ---------- a place with ARC loot (#place-<id>): how to get in, what to break, who defends it, loot ---------- */
 // places.json ładuje się dopiero tutaj. Opisy wejścia są w i18n (place.<id>.*), łup w data.json.
-import type { Place, PlaceModel, Places } from "../data/types";
+import type { Place, PlaceModel, Places } from "../game/types";
 import { getLang, t } from "../i18n";
 import { lootList, loadEnemies, loadFailed, loading, scrollSide, sideList } from "./arcs";
 import { $opt, esc, fmt, help, link, wikiUrl } from "../shared/common";

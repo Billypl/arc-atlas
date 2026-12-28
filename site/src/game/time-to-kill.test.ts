@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { gunAt, killPart, type Gun } from "../src/calc/ttk";
-import type { Data, Enemies, EnemyPart } from "../src/data/types";
-import rawData from "../../data/data.json";
-import rawEnemies from "../../data/enemies.json";
+import { gunAt, killPart, type Gun } from "./time-to-kill";
+import type { Data, Enemies, EnemyPart } from "./types";
+import rawData from "../../../data/data.json";
+import rawEnemies from "../../../data/enemies.json";
 
 const data = rawData as unknown as Data, { enemies } = rawEnemies as unknown as Enemies;
 const gun = (w: string, lv = 1, levels = 4) => gunAt(data.weapons![w], lv, levels)!;

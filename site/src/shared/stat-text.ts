@@ -1,5 +1,5 @@
 /* ---------- statystyki broni jako tekst: nazwy, wartości i ostrzeżenia ---------- */
-import { STAT_KEYS, type StatKey, type StatRow, type Warn } from "../calc/loadout";
+import { STAT_KEYS, type StatKey, type StatRow, type Warn } from "../game/weapon-stats/compute";
 import { numLocale, t } from "../i18n";
 import { esc } from "./common";
 

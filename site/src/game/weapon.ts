@@ -1,7 +1,7 @@
 // Broń na jednym poziomie razem z tym, co da się na nią założyć.
-import { levelOf } from "../calc/loadout";
-import { typeOf, weaponBase, type Index } from "../data/index";
-import type { Amp, AmpFx, Mod, WeaponInfo } from "../data/types";
+import { levelOf } from "./weapon-stats/compute";
+import { typeOf, weaponBase, type Index } from "./data-index";
+import type { Amp, AmpFx, Mod, WeaponInfo } from "./types";
 
 export interface Weapon {
   name: string;

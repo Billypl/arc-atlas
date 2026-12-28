@@ -1,9 +1,9 @@
 // Co daje rozłożenie przedmiotu (gałąź w dół w grafie): recykling i rozbiórka, łączenie, filtry.   npm test
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { breakdownOutputs } from "../src/calc/sources";
-import { buildIndex } from "../src/data/index";
-import type { Data } from "../src/data/types";
+import { breakdownOutputs } from "./sources";
+import { buildIndex } from "./data-index";
+import type { Data } from "./types";
 
 const idx = buildIndex({
   source: "", fetched: "", items: {}, recipes: [], upgrades: [], projects: [], quests: [],

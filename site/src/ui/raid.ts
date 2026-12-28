@@ -1,5 +1,5 @@
 // Przełącznik „przepisy w rajdzie” (graf i kalkulator), widoczny tylko, gdy któryś przedmiot ma drugi przepis.
-import { altRaidRecipe } from "../calc/recipe";
+import { altRaidRecipe } from "../game/recipe";
 import { t } from "../i18n";
 import { opt, saveOpt } from "../state/options";
 import { renderPanel } from "../shared/page";

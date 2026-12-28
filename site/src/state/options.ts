@@ -1,6 +1,6 @@
 // Ustawienia widoków zapisane w localStorage: źródła i drzewo (arc-opt), ukryte kategorie (arc-hidden),
 // graf (arc-graph), mapa (arc-map), broń w widoku ARC (arc-gun), kamera modeli 3D (arc-cam), otwarta zakładka (arc-tab).
-import type { SortKey } from "../calc/sources";
+import type { SortKey } from "../game/sources";
 import { store } from "./store";
 
 export interface Options {

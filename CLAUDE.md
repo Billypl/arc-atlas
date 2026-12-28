@@ -34,7 +34,6 @@ The code still sits mostly in the old folders. Until a file is moved, the test t
 | Now | Target |
 |---|---|
 | `ui/` | split into `features/*` and `shared/` |
-| `calc/`, `data/` | `game/` |
 | `state/`, `i18n/`, `styles/` | `shared/`, with each feature's texts and styles moving to the feature |
 | `features/loot-map/`, `features/encyclopedia/` | already there; still plain JS, English only, with their own look |
 

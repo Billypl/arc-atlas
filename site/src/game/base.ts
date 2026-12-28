@@ -1,8 +1,8 @@
 // „Moja baza”: posiadane poziomy stołów i blueprinty. Bez DOM i bez localStorage (stan podaje wywołujący).
-import type { Index } from "../data/index";
-import type { Qty, Recipe } from "../data/types";
-import { FREE_ST, push, stParse } from "../data/util";
-import type { Craft } from "./calc";
+import type { Index } from "./data-index";
+import type { Qty, Recipe } from "./types";
+import { FREE_ST, push, stParse } from "./names";
+import type { Craft } from "./crafting";
 
 /** st: {stół: posiadany poziom}, bp: posiadane blueprinty, on: czy uwzględniać je w przepisach. */
 export interface BaseState {

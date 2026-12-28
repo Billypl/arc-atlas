@@ -1,6 +1,6 @@
 /* ---------- „Dodaj do Listy” z dowolnego miejsca ---------- */
-import { calcAdd } from "../calc/calc";
-import type { Qty } from "../data/types";
+import { calcAdd } from "../game/crafting";
+import type { Qty } from "../game/types";
 import { t, tn } from "../i18n";
 import { CALC, saveCalc } from "../state/calc";
 import { esc } from "./common";

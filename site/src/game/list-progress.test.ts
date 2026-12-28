@@ -1,11 +1,11 @@
 // Testy werdyktu „sprzedać / przetworzyć” i stanu Listy (co zbierać najpierw, album materiałów).   npm test
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import type { Raw } from "../src/calc/calc";
-import { albumSlots, missingKinds, nextToGather } from "../src/calc/list";
-import { verdict, worth } from "../src/calc/verdict";
-import { buildIndex } from "../src/data/index";
-import type { Data } from "../src/data/types";
+import type { Raw } from "./crafting";
+import { albumSlots, missingKinds, nextToGather } from "./list-progress";
+import { verdict, worth } from "./verdict";
+import { buildIndex } from "./data-index";
+import type { Data } from "./types";
 
 const idx = buildIndex({
   source: "", fetched: "", recipes: [], upgrades: [], projects: [], quests: [],

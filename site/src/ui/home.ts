@@ -1,9 +1,9 @@
 /* ---------- home: search first, then your List, recently viewed, what your base needs next ---------- */
 // Trasa bez hasha. Pierwsza wizyta (nic nie zapisane) też ma sens: zamiast
 // „ostatnio oglądanych” są materiały, których używa najwięcej przepisów (policzone z danych wiki).
-import { nextUpgrades } from "../calc/base";
-import { calcAdd, calcRun } from "../calc/calc";
-import { missingKinds } from "../calc/list";
+import { nextUpgrades } from "../game/base";
+import { calcAdd, calcRun } from "../game/crafting";
+import { missingKinds } from "../game/list-progress";
 import { t, tn } from "../i18n";
 import { BASE } from "../state/base";
 import { CALC, saveCalc } from "../state/calc";

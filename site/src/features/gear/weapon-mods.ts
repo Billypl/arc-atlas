@@ -1,6 +1,6 @@
 /* ---------- broń: pasujące mody, pogrupowane po slotach ---------- */
-import type { Mod } from "../../data/types";
-import { push, slug } from "../../data/util";
+import type { Mod } from "../../game/types";
+import { push, slug } from "../../game/names";
 import { ampBlocksSlot, isEquipped, type Addon } from "../../game/addons";
 import type { Weapon } from "../../game/weapon";
 import { esc, stamp } from "../../shared/common";

@@ -9,7 +9,7 @@ import { icon } from "../shared/icons";
 import { zoomTools } from "./graph";
 import { panZoom } from "./panzoom";
 import { V, idx } from "../shared/view";
-import { slug } from "../data/util";
+import { slug } from "../game/names";
 
 interface MapNode extends SimulationNodeDatum {
   id: string;

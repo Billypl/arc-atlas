@@ -1,15 +1,15 @@
-// Testy kalkulatora (src/calc): pełne crafty, zapas, „nie craftuj”, wspólne półprodukty, alternatywy,
+// Testy kalkulatora: pełne crafty, zapas, „nie craftuj”, wspólne półprodukty, alternatywy,
 // moja baza i link do listy.   npm test
 // Moduły są importowane wprost; load() składa stan jak na stronie (CALC, opt.raid, BASE, BASE_BP) i daje
 // te same funkcje, co dawny haczyk __arcTest, z tym stanem podpiętym.
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { calcLacks, lack, upgradeCost, type BaseState } from "../src/calc/base";
-import { calcRun, type CalcState, type Craft } from "../src/calc/calc";
-import { calcDecode, calcEncode } from "../src/calc/link";
-import { buildIndex } from "../src/data/index";
-import type { Data, Qty, Recipe } from "../src/data/types";
+import { calcLacks, lack, upgradeCost, type BaseState } from "./base";
+import { calcRun, type CalcState, type Craft } from "./crafting";
+import { calcDecode, calcEncode } from "./list-link";
+import { buildIndex } from "./data-index";
+import type { Data, Qty, Recipe } from "./types";
 
 // Świeży indeks z podanymi danymi i świeży stan; zwraca funkcje kalkulatora.
 function load(data: Partial<Data>, calc: Partial<CalcState> = {}) {
@@ -123,7 +123,7 @@ test("przepis w rajdzie wybierany przełącznikiem", () => {
 });
 
 test("na prawdziwym data.json: każdy przepis daje spójny wynik", () => {
-  const data = JSON.parse(readFileSync(new URL("../../data/data.json", import.meta.url), "utf8")) as Data;
+  const data = JSON.parse(readFileSync(new URL("../../../data/data.json", import.meta.url), "utf8")) as Data;
   const outs = [...new Set(data.recipes.map(x => x.out))];
   const api = load(data);
   for (const n of outs) {

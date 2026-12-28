@@ -1,10 +1,10 @@
 /* ---------- broń: ulepszenia I → IV (V) ---------- */
 // Co daje każdy poziom (statystyki z wiki i bonusy z ulepszeń), ile kosztuje ulepszenie z poprzedniego i naprawa.
 // „Dodaj” wrzuca broń na tym poziomie do Listy; Lista sama rozpisuje poprzednie poziomy.
-import { computeStats, type Result, type StatKey, type StatRow } from "../../calc/loadout";
-import { weaponBase } from "../../data/index";
-import type { Qty, WeaponInfo } from "../../data/types";
-import { slug } from "../../data/util";
+import { computeStats, type Result, type StatKey, type StatRow } from "../../game/weapon-stats/compute";
+import { weaponBase } from "../../game/data-index";
+import type { Qty, WeaponInfo } from "../../game/types";
+import { slug } from "../../game/names";
 import type { Weapon } from "../../game/weapon";
 import { esc, fmt, link } from "../../shared/common";
 import { fxList } from "../../shared/effects";

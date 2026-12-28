@@ -1,6 +1,6 @@
 // Kalkulator craftingu: rozpisuje listę celów na crafty i surowce (bez DOM i bez localStorage).
-import type { Index, RecycleEdge } from "../data/index";
-import type { Qty, Recipe } from "../data/types";
+import type { Index, RecycleEdge } from "./data-index";
+import type { Qty, Recipe } from "./types";
 import { recipe } from "./recipe";
 
 /**

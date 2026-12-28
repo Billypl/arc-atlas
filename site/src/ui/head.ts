@@ -1,10 +1,10 @@
 /* ---------- item head: name, verdict band, facts, "don't sell" ---------- */
 // Kolejność odpowiada temu, jak gracz czyta stronę: nazwa i znaczek, werdykt (sprzedać czy rozłożyć), do czego
 // trzeba go zachować, a pod spodem fakty: craft, rozbiórka, recykling, łup.
-import { verdict, worth } from "../calc/verdict";
-import { spotLinks } from "../data/loot";
-import type { Qty, SrcNode } from "../data/types";
-import { slug } from "../data/util";
+import { verdict, worth } from "../game/verdict";
+import { spotLinks } from "../shared/loot-map";
+import type { Qty, SrcNode } from "../game/types";
+import { slug } from "../game/names";
 import { getLang, t, tn } from "../i18n";
 import { $, $opt, bp, esc, fmt, link, pendingUps, rarityText, stamp, wikiUrl } from "../shared/common";
 import { typeHash } from "./route";
@@ -94,7 +94,7 @@ function factsList(cur: string): string {
   return `<dl class="facts" aria-label="${esc(t("facts.aria"))}">${out.join("")}</dl>`;
 }
 
-// Pas werdyktu: decyzja z calc/verdict. „Zachowaj”, gdy przedmiot jest do czegoś potrzebny; wtedy sprzedaż albo
+// Pas werdyktu: decyzja z game/verdict. „Zachowaj”, gdy przedmiot jest do czegoś potrzebny; wtedy sprzedaż albo
 // recykling to druga, cichsza rada na nadmiar. Prawy koniec pasa schodzi w nagłówek listy „Nie sprzedawaj”.
 function verdictBand(cur: string, keepN: number): string {
   const v = verdict(idx, cur, keepN);

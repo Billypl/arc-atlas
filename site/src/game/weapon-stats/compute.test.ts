@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { computeStats, levelOf, parseEffect, parsePiece, parseShot } from "../src/calc/loadout";
-import type { WeaponInfo } from "../src/data/types";
+import { computeStats, levelOf, parseEffect, parsePiece, parseShot } from "./compute";
+import type { WeaponInfo } from "../types";
 
 const kettle: WeaponInfo = {
   stats: { damage: ["8.5"], firerate: ["450 RPM"], magsize: ["20"], reloadtime: ["5s", "4.5s", "4s", "3.5s"], durability: ["625", "698", "781", "898"] },

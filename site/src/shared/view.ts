@@ -1,6 +1,6 @@
 // Stan widoku strony: wczytane dane i to, co jest otwarte.
-import type { Index } from "../data/index";
-import type { LootMaps } from "../data/loot";
+import type { Index } from "../game/data-index";
+import type { LootMaps } from "./loot-map";
 import { loadTab, type Tab } from "../state/options";
 
 /** Indeks danych (ustawiany raz po wczytaniu data.json). */

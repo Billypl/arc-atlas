@@ -1,5 +1,5 @@
 // „Moja baza” zapisana w localStorage (arc-base). BASE.bp trzymamy też jako zbiór BASE_BP.
-import type { BaseState } from "../calc/base";
+import type { BaseState } from "../game/base";
 import { store } from "./store";
 
 export const BASE: BaseState = Object.assign({ on: false, st: {}, bp: [] }, store.get<Partial<BaseState>>("arc-base", {}));

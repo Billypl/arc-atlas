@@ -1,7 +1,7 @@
 /* ---------- sources ---------- */
-import { SORT_KEYS, pathCmp, sourcePaths, type SortKey, type SourcePath } from "../calc/sources";
-import type { Qty, SrcNode } from "../data/types";
-import { slug } from "../data/util";
+import { SORT_KEYS, pathCmp, sourcePaths, type SortKey, type SourcePath } from "../game/sources";
+import type { Qty, SrcNode } from "../game/types";
+import { slug } from "../game/names";
 import { getLang, t, tn } from "../i18n";
 import { opt, saveOpt, type Options } from "../state/options";
 import { renderPanel } from "../shared/page";

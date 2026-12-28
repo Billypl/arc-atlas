@@ -1,6 +1,6 @@
 /* ---------- broń: amplifikacje ---------- */
-import type { AmpFx } from "../../data/types";
-import { slug } from "../../data/util";
+import type { AmpFx } from "../../game/types";
+import { slug } from "../../game/names";
 import { conflictsOf, isEquipped, isSlotConflict, requiredAmp, type Addon } from "../../game/addons";
 import type { Weapon } from "../../game/weapon";
 import { ampLink, esc, fmt, link } from "../../shared/common";

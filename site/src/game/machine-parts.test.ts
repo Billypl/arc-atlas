@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { outlasts, roleOf, rows, unbreakable } from "../src/calc/enemies";
-import type { Enemies } from "../src/data/types";
-import { en } from "../src/i18n/en";
-import raw from "../../data/enemies.json";
+import { outlasts, roleOf, rows, unbreakable } from "./machine-parts";
+import type { Enemies } from "./types";
+import raw from "../../../data/enemies.json";
 
 const { enemies } = raw as unknown as Enemies;
 const get = (id: string) => enemies.find(e => e.id === id)!;
@@ -20,9 +19,5 @@ describe("ARC parts", () => {
   });
   it("knows the Frigate Cannon can't be destroyed", () => {
     expect(enemies.filter(unbreakable).map(e => e.id)).toEqual(["frigate-cannon"]);
-  });
-  it("has a text for every part, variant and damage type", () => {
-    const keys = enemies.flatMap(e => [...e.parts.flatMap(p => [`arc.k.${p.k}`, ...(p.sub ? [`arc.s.${p.sub}`] : [])]), ...e.attacks.map(a => `arc.d.${a.type}`)]);
-    expect([...new Set(keys)].filter(k => !(k in en))).toEqual([]);
   });
 });

@@ -1,11 +1,11 @@
 /* ---------- List: full page (#list) ---------- */
 // Pełny kalkulator: cele z ilościami, „mam” na każdym poziomie, „zdobędę gotowe”, alternatywy, przepisy
 // w rajdzie, moja baza (czego brakuje do odblokowania), link do udostępnienia z przywróceniem poprzedniej listy.
-import { calcLacks, upgradeCost } from "../calc/base";
-import { bestRecycle, calcAdd, calcRun, type Craft, type Raw } from "../calc/calc";
-import { calcDecode, sameCalc } from "../calc/link";
-import { removeTarget } from "../calc/undo";
-import { albumSlots } from "../calc/list";
+import { calcLacks, upgradeCost } from "../game/base";
+import { bestRecycle, calcAdd, calcRun, type Craft, type Raw } from "../game/crafting";
+import { calcDecode, sameCalc } from "../game/list-link";
+import { removeTarget } from "../game/list";
+import { albumSlots } from "../game/list-progress";
 import { t, tn } from "../i18n";
 import { BASE, BASE_BP, saveBase } from "../state/base";
 import { CALC, loadPrevCalc, saveCalc, savePrevCalc } from "../state/calc";

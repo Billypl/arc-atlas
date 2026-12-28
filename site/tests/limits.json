@@ -1,46 +1,4 @@
 {
-  "src/calc/base.ts": {
-    "wide": 2,
-    "packed": 5
-  },
-  "src/calc/calc.ts": {
-    "wide": 1,
-    "packed": 6
-  },
-  "src/calc/link.ts": {
-    "packed": 3
-  },
-  "src/calc/list.ts": {
-    "wide": 1
-  },
-  "src/calc/loadout.ts": {
-    "lines": 337,
-    "wide": 16,
-    "packed": 9
-  },
-  "src/calc/recipe.ts": {
-    "packed": 3
-  },
-  "src/calc/sources.ts": {
-    "wide": 1,
-    "packed": 1
-  },
-  "src/calc/ttk.ts": {
-    "wide": 1
-  },
-  "src/calc/undo.ts": {
-    "packed": 4
-  },
-  "src/data/index.ts": {
-    "wide": 4,
-    "packed": 8
-  },
-  "src/data/loot.ts": {
-    "wide": 1
-  },
-  "src/data/types.ts": {
-    "wide": 2
-  },
   "src/features/encyclopedia/items.js": {
     "lines": 710,
     "wide": 1,
@@ -55,11 +13,53 @@
     "wide": 1,
     "packed": 8
   },
+  "src/game/base.ts": {
+    "wide": 2,
+    "packed": 5
+  },
+  "src/game/crafting.ts": {
+    "wide": 1,
+    "packed": 6
+  },
+  "src/game/data-index.ts": {
+    "wide": 4,
+    "packed": 8
+  },
+  "src/game/list-link.ts": {
+    "packed": 3
+  },
+  "src/game/list-progress.ts": {
+    "wide": 1
+  },
+  "src/game/list.ts": {
+    "packed": 4
+  },
+  "src/game/recipe.ts": {
+    "packed": 3
+  },
+  "src/game/sources.ts": {
+    "wide": 1,
+    "packed": 1
+  },
+  "src/game/time-to-kill.ts": {
+    "wide": 1
+  },
+  "src/game/types.ts": {
+    "wide": 2
+  },
+  "src/game/weapon-stats/compute.ts": {
+    "lines": 337,
+    "wide": 16,
+    "packed": 9
+  },
   "src/shared/common.ts": {
     "wide": 15
   },
   "src/shared/icons.ts": {
     "wide": 7
+  },
+  "src/shared/loot-map.ts": {
+    "wide": 1
   },
   "src/shared/view.ts": {
     "wide": 1

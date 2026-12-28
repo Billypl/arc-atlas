@@ -1,8 +1,8 @@
 // Wybór przepisu. Kilka przepisów na jeden przedmiot to dziś tylko wersja „w rajdzie”: craft z ekwipunku dzięki
 // umiejętności, pomijający krok pośredni (Herbal Bandage: 14 Fabric zamiast Durable Cloth). Domyślnie liczymy
 // przepis ze stołu, `raid` przełącza na wersję z ekwipunku. Drzewo i podsumowanie dalej pokazują oba przepisy obok siebie.
-import type { Index } from "../data/index";
-import type { Recipe } from "../data/types";
+import type { Index } from "./data-index";
+import type { Recipe } from "./types";
 
 export const isRaid = (r: Recipe): boolean => r.stations.length === 1 && r.stations[0] === "Inventory";
 

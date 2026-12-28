@@ -2,10 +2,10 @@
 // Dok to skrót pełnej listy lootu (#list): co zbierać najpierw, cele i album materiałów. Wpisanie „mam” w albumie
 // działa tak samo jak na pełnej stronie. Dok można zwinąć do wąskiej szyny po prawej (arc-dock); cała szyna jest
 // przyciskiem, który go rozwija.
-import { calcRun, type CalcState, type Raw } from "../calc/calc";
-import { albumSlots, missingKinds, nextToGather } from "../calc/list";
-import { clearCalc, resetHave, restoreCalc, snapCalc } from "../calc/undo";
-import { slug } from "../data/util";
+import { calcRun, type CalcState, type Raw } from "../game/crafting";
+import { albumSlots, missingKinds, nextToGather } from "../game/list-progress";
+import { clearCalc, resetHave, restoreCalc, snapCalc } from "../game/list";
+import { slug } from "../game/names";
 import { t, tn } from "../i18n";
 import { CALC, saveCalc, savePrevCalc } from "../state/calc";
 import { dockCollapsed, setDockCollapsed } from "../state/dock";

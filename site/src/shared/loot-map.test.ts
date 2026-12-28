@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { spotLinks, type LootMaps } from "../src/data/loot";
-import rawPlaces from "../../data/places.json";
+import { spotLinks, type LootMaps } from "./loot-map";
+import rawPlaces from "../../../data/places.json";
 
 const m: LootMaps = { spots: { "heavy-gun-parts": { i: "Salvage_Mat_HeavyGunParts", n: { TheDam_02: 5, BuriedCity_01: 9, New_01: 1 } } }, names: rawPlaces.maps };
 

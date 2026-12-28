@@ -1,8 +1,8 @@
 // Dodatki na broni: mody (po jednym na slot, na każdym poziomie) i amplifikacje (tylko na V).
 // Co się z czym wyklucza, co czego wymaga i jak wygląda zestaw po założeniu albo zdjęciu dodatku.
-import type { Source } from "../calc/loadout";
-import type { AmpFx, Qty } from "../data/types";
-import { slug } from "../data/util";
+import type { Source } from "./weapon-stats/compute";
+import type { AmpFx, Qty } from "./types";
+import { slug } from "./names";
 import type { Weapon } from "./weapon";
 
 export type AddonKind = "mod" | "amp";

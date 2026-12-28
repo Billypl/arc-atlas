@@ -1,5 +1,5 @@
 /* ---------- panel: tabela statystyk i uwagi do liczb ---------- */
-import type { Alt, Result, StatKey, StatRow, Warn } from "../../calc/loadout";
+import type { Alt, Result, StatKey, StatRow, Warn } from "../../game/weapon-stats/compute";
 import { esc } from "../../shared/common";
 import { formatStat, statLabel, unitOf, warningMark, warningText } from "../../shared/stat-text";
 import { changeTone, differs, signed, tone } from "./change";

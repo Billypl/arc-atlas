@@ -1,6 +1,6 @@
 // Cofanie zmian na Liście („Wyczyść listę”, „Wyzeruj mam”, usunięcie celu): migawka stanu przed zmianą
 // i przywrócenie jej dokładnie (kolejność celów, ilości, „zdobędę gotowe”, „mam”). Bez DOM i bez localStorage.
-import type { CalcState } from "./calc";
+import type { CalcState } from "./crafting";
 
 /** Głęboka kopia stanu Listy (wiersze listy to tablice, więc kopiujemy je osobno). */
 export const snapCalc = (c: CalcState): CalcState => ({

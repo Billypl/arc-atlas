@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Amp, AmpFx, Mod } from "../data/types";
+import type { Amp, AmpFx, Mod } from "./types";
 import {
   blockerOf, blocksSlot, conflictsOf, decodeLoadout, effectSources, emptyLoadout, encodeLoadout, loadoutItems, toggleAddon,
 } from "./addons";

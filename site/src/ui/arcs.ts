@@ -1,9 +1,9 @@
 /* ---------- ARC view (#arcs: the list, #arc-<id>: one machine): every machine, its parts with HP, and its model ---------- */
 // enemies.json i three.js ładują się dopiero tutaj. Wiersz tabeli i część modelu to jedno: wskazanie jednego podświetla
 // drugie, a wybranie zostawia na modelu tylko tę część (reszta przezroczysta).
-import { outlasts, roleOf, rows, unbreakable, type PartRole } from "../calc/enemies";
-import { killPart, type Gun } from "../calc/ttk";
-import type { Enemies, Enemy, EnemyPart } from "../data/types";
+import { outlasts, roleOf, rows, unbreakable, type PartRole } from "../game/machine-parts";
+import { killPart, type Gun } from "../game/time-to-kill";
+import type { Enemies, Enemy, EnemyPart } from "../game/types";
 import { getLang, t, tn } from "../i18n";
 import { ARCGUN } from "../state/options";
 import { $, $opt, esc, fmt, help, link } from "../shared/common";

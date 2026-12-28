@@ -4,7 +4,7 @@
 // Gra nie mówi, jak łączy kilka procentów naraz. Domyślnie procenty z różnych źródeł się sumują
 // ((baza + płaskie) × (1 + suma % / 100)); z `mul` każdy procent mnoży osobno.
 // Wszędzie, gdzie coś jest założeniem albo wiki czegoś nie podaje, wynik ma ostrzeżenie (`warns`).
-import type { WeaponInfo } from "../data/types";
+import type { WeaponInfo } from "../types";
 
 export const STAT_KEYS = ["damage", "projectiles", "shotdamage", "firerate", "magsize", "reloadtime", "range", "headshotmultiplier", "durability", "stability", "agility", "stealth", "weight", "dps", "sustained", "magdamage"] as const;
 export type StatKey = (typeof STAT_KEYS)[number];

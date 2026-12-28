@@ -1,6 +1,6 @@
 // Wyszukiwanie źródeł: recykling i rozbiórka (także kilka kroków po kolei) oraz łańcuch zastosowań w górę.
-import type { Index } from "../data/index";
-import type { RecycleType } from "../data/types";
+import type { Index } from "./data-index";
+import type { RecycleType } from "./types";
 
 export interface SourceStep {
   from: string;

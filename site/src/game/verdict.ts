@@ -2,8 +2,8 @@
 // w bazie (bez DOM). Te same reguły co dawne podsumowanie: recykling wygrywa tylko, gdy daje więcej.
 // Gdy przedmiot jest potrzebny gdzie indziej (stoły, projekty, questy…), decyzją jest „zachowaj”, a sprzedaż
 // albo recykling zostaje radą na nadmiar.
-import type { Index } from "../data/index";
-import type { Qty } from "../data/types";
+import type { Index } from "./data-index";
+import type { Qty } from "./types";
 
 export type SurplusKind = "sell" | "recycle" | "none";
 export type VerdictKind = "keep" | SurplusKind;
