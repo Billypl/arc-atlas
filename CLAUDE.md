@@ -42,6 +42,7 @@ circle. Don't loosen it to make a change pass: move the code.
 - styles are in `gear.css`, imported by the entry; what other pages also use is in `shared/` with its own small CSS file
 
 `features/loot-map/` and `features/encyclopedia/` are still English only, with their own header and look.
+They build DOM elements with `el()` from `shared/el.ts`; the other features write HTML as text.
 
 Keep moves and behaviour changes in separate commits. The site works after every commit.
 

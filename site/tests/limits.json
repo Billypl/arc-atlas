@@ -3,14 +3,5 @@
     "lines": 710,
     "wide": 1,
     "packed": 2
-  },
-  "src/features/loot-map/main.js": {
-    "lines": 1434,
-    "wide": 36,
-    "packed": 27
-  },
-  "src/features/loot-map/viewer.js": {
-    "wide": 1,
-    "packed": 8
   }
 }

@@ -32,7 +32,7 @@ AIM_GAP = 600  # cm
 
 
 def shot_id(ref: str) -> str:
-    """file-safe id; the viewer derives the same name (site/src/features/loot-map/main.js shotId)"""
+    """file-safe id; the viewer derives the same name (fileName in site/src/features/loot-map/card/shots.ts)"""
     return "".join(c if c.isalnum() or c in "_-." else "_" for c in ref)
 
 

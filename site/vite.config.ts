@@ -2,7 +2,7 @@
 // Mapa łupu (loot/index.html, loot/items.html) jest w buildzie tylko z VITE_LOOT=1 (`npm run build:loot`).
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
-import { assets } from "./assets-plugin";
+import { assets } from "./assets-plugin.ts";
 
 const at = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
 
