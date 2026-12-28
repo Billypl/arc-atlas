@@ -1,32 +1,61 @@
-/* ---------- the 3D stage shared by the ARC and place pages ---------- */
-// Jeden podgląd (jeden kontekst WebGL) na całą wizytę; three.js ładuje się przy pierwszym modelu.
-import type { Model3D, Mover } from "../../game/model-types";
+/*
+ * Miejsce na podgląd 3D na stronie maszyny i miejsca.
+ * Jeden podgląd (jeden kontekst WebGL) na całą wizytę; three.js ładuje się przy pierwszym modelu.
+ */
+import { $ } from "../dom";
 import { t } from "../i18n";
-import type { Tone, Viewer, ViewerEvents } from "./viewer";
-import { $ } from "../common";
+import type { ModelSource, Viewer, ViewerEvents } from "./viewer";
 
 export let viewer: Viewer | null = null;
 
-export const stageHtml = (): string => `<div class="arc-stage" id="arc-stage"><p class="arc-msg note" id="arc-msg" role="status">${t("arc.model.loading")}</p><p class="arc-tip" id="arc-tip" hidden></p></div>`;
+export function stageHtml(): string {
+  return `<div class="arc-stage" id="arc-stage">`
+    + `<p class="arc-msg note" id="arc-msg" role="status">${t("arc.model.loading")}</p>`
+    + `<p class="arc-tip" id="arc-tip" hidden></p></div>`;
+}
 
-/** file: nazwa w models/ bez rozszerzenia; off: przyciski, które bez modelu nic nie robią; ready: model jest na ekranie. */
-export async function showModel(m: { file: string; name: string; model: Model3D; tones: Tone[]; dots?: (number[][] | undefined)[]; movers?: Mover[]; off: string[]; ready?(): void }, ev: ViewerEvents): Promise<void> {
-  const stage = $("#arc-stage"), msg = $("#arc-msg");
+export interface ShownModel extends ModelSource {
+  /** nazwa do opisu dla czytników ekranu */
+  name: string;
+  /** przyciski, które bez modelu nic nie robią */
+  off: string[];
+  /** model jest na ekranie */
+  ready?(): void;
+}
+
+async function loadViewer(): Promise<Viewer> {
+  if (viewer) return viewer;
+  const { Viewer } = await import("./viewer");
+  viewer ??= new Viewer();
+  return viewer;
+}
+
+function describeCanvas(canvas: HTMLCanvasElement, name: string): void {
+  canvas.tabIndex = 0;
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", t("arc.model.aria", { n: name }));
+}
+
+export async function showModel(shown: ShownModel, events: ViewerEvents): Promise<void> {
+  const stage = $("#arc-stage");
+  const message = $("#arc-msg");
   try {
-    if (!viewer) { const { Viewer } = await import("./viewer"); viewer ??= new Viewer(); }
+    const current = await loadViewer();
     if (!stage.isConnected) return;
-    const c = viewer.canvas;
-    c.tabIndex = 0; c.setAttribute("role", "img"); c.setAttribute("aria-label", t("arc.model.aria", { n: m.name }));
-    viewer.mount(stage, ev);
-    viewer.movers = m.movers || [];
-    if (await viewer.load(m.file, m.model, m.tones, m.dots) && stage.isConnected) { msg.hidden = true; m.ready?.(); }
+    describeCanvas(current.canvas, shown.name);
+    current.mount(stage, events);
+    const isLoaded = await current.load(shown);
+    if (!isLoaded || !stage.isConnected) return;
+    message.hidden = true;
+    shown.ready?.();
   } catch (err) {
     console.warn(err);
     if (!stage.isConnected) return;
     viewer?.canvas.remove();
-    msg.textContent = t("arc.model.missing");
-    for (const s of m.off) document.querySelectorAll(s).forEach(b => b.setAttribute("disabled", ""));
+    message.textContent = t("arc.model.missing");
+    for (const button of document.querySelectorAll(shown.off.join(","))) button.setAttribute("disabled", "");
   }
 }
+
 /** Po zmianie motywu: model bierze kolory ze zmiennych CSS. */
 export const repaintArc = (): void => viewer?.paint();

@@ -7,8 +7,10 @@ import { $opt, esc, fmt, help, link, wikiUrl } from "../shared/common";
 import { bindGun, gun, gunPicker, killCells } from "./gun";
 import { icon } from "../shared/icons";
 import { showModel, stageHtml, viewer } from "../shared/viewer/stage";
-import { seek, slideAt, SPAN, SPAN_ALL } from "../game/motion";
-import type { Tone } from "../shared/viewer/viewer";
+import { seek, SPAN, SPAN_ALL } from "../shared/viewer/timeline";
+import { foes, mix, type Group } from "../game/place-machines";
+import { slideAt } from "../game/motion";
+import type { Tone } from "../shared/viewer/tones";
 import { CAM, type Cam, cam, saveCam } from "../shared/settings/options";
 import { V, idx } from "../shared/view";
 
@@ -47,15 +49,6 @@ function points(id: string, kind: "how" | "danger", tag: "ol" | "ul"): string {
 }
 
 const times = (a: number, b: number): string => a === b ? `${a}×` : `${a}–${b}×`;
-type Group = [string, number, number][];
-/** Przy wielu składach sama lista maszyn z zakresem sztuk; kto może nie przyjść, ma 0. */
-export function mix(groups: Group[]): Group {
-  const ids = [...new Set(groups.flat().map(k => k[0]))];
-  return ids.map(id => {
-    const n = groups.map(g => g.find(k => k[0] === id));
-    return [id, Math.min(...n.map(k => k?.[1] ?? 0)), Math.max(...n.map(k => k?.[2] ?? 0))];
-  });
-}
 const group = (g: Group): string => g.map(([id, a, b]) => `<span class="pl-m"><b>${times(a, b)}</b> ${arcLink(id)}</span>`).join(" ");
 function defenders(p: Place): string {
   if (!p.guards && !p.waves) return "";
@@ -139,19 +132,6 @@ function roomPick(m: PlaceModel): string {
   return `<option value="">${t("place.room.all")}</option>${on.map(o).join("")}${off.length ? `<optgroup label="${esc(t("place.rooms.off"))}">${off.map(o).join("")}</optgroup>` : ""}`;
 }
 const routeKey = (m: PlaceModel, picked: Record<string, string> = pick): string => m.vars![chosen(m, picked)[0] - 1].k;
-/** Maszyny stojące na stałe w trasie (i pokoju): [id, od, do, ile grup, z ilu miejsc]. Grupy mieszane dokładają się do każdej maszyny z osobna. */
-export function foes(m: PlaceModel, route: string, k?: string): [string, number, number, number, number][] {
-  const out = new Map<string, [number, number, number, number]>();
-  for (const s of m.spawns || []) {
-    const [n, of] = s.n[route] || [0, 0];
-    if (!n || k && s.room !== k) continue;
-    for (const [id, a, b] of s.mix) {
-      const x = out.get(id) || [0, 0, 0, 0], own = id === s.k;
-      out.set(id, [x[0] + a * n, x[1] + b * n, x[2] + (own ? n : 0), x[3] + (own ? of : 0)]);
-    }
-  }
-  return [...out].map(([id, x]) => [id, ...x]);
-}
 function foeFacts(m: PlaceModel): string {
   const key = routeKey(m), here = room === null ? null : m.rooms![room].k;
   const list = (h: string, l: ReturnType<typeof foes>): string => `<h3>${h}</h3>${l.length ? `<dl class="pl-facts">${l.map(([id, a, b, n, of]) =>

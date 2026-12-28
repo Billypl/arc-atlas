@@ -1,4 +1,5 @@
-import { curveAt, hitBox, seek, slideAt, SPAN } from "../src/game/motion";
+import { curveAt, hitBox, slideAt } from "../src/game/motion";
+import { seek, SPAN } from "../src/shared/viewer/timeline";
 import { describe, expect, it } from "vitest";
 import { buildIndex } from "../src/game/data-index";
 import type { Data } from "../src/game/types";
@@ -11,7 +12,8 @@ import rawData from "../../data/data.json";
 import rawEnemies from "../../data/enemies.json";
 import rawPlaces from "../../data/places.json";
 import publicModels from "../../data/place-models.json";
-import { STEP_PARTS, TONE, chosen, countOf, marks, roomOrder, slots, foes } from "../src/ui/places";
+import { STEP_PARTS, TONE, chosen, countOf, marks, roomOrder, slots } from "../src/ui/places";
+import { foes } from "../src/game/place-machines";
 
 /** Pełny opis modeli z data/local/ (poza repo); bez niego testujemy ten z repo, w którym nie ma położeń stałych maszyn. */
 const full = Object.values(import.meta.glob<{ default: unknown }>("../../data/local/place-models.json", { eager: true }))[0]?.default;

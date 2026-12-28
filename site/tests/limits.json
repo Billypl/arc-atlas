@@ -13,35 +13,6 @@
     "wide": 1,
     "packed": 8
   },
-  "src/game/motion.ts": {
-    "wide": 4,
-    "packed": 2
-  },
-  "src/shared/drawer.ts": {
-    "wide": 1,
-    "packed": 5
-  },
-  "src/shared/pan-zoom/pan-zoom.ts": {
-    "wide": 3,
-    "packed": 22
-  },
-  "src/shared/route.ts": {
-    "wide": 1,
-    "packed": 1
-  },
-  "src/shared/scroll-memory.ts": {
-    "wide": 2,
-    "packed": 4
-  },
-  "src/shared/viewer/stage.ts": {
-    "wide": 2,
-    "packed": 4
-  },
-  "src/shared/viewer/viewer.ts": {
-    "lines": 690,
-    "wide": 29,
-    "packed": 63
-  },
   "src/ui/amp.ts": {
     "wide": 24,
     "packed": 4
@@ -96,8 +67,8 @@
     "packed": 1
   },
   "src/ui/places.ts": {
-    "lines": 515,
-    "wide": 70,
+    "lines": 495,
+    "wide": 69,
     "packed": 39
   },
   "src/ui/raid.ts": {
