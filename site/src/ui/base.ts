@@ -7,19 +7,7 @@ import { bindDrawer, openDrawer } from "../shared/drawer";
 import { icon } from "../shared/icons";
 import { V, idx } from "../shared/view";
 
-// Przełącznik w panelach (drzewo, Lista): włącza bazę; przy pierwszym włączeniu, gdy nic nie jest ustawione, otwiera szufladę.
-export const baseToggle = (): string => `<label class="ctl" for="baseon" title="${esc(t("base.toggle.title"))}"><input type="checkbox" id="baseon" ${BASE.on ? "checked" : ""}> ${t("base.toggle")}</label><button class="btn sm" data-openbase>${t("base.setup")}</button>`;
-export function bindBaseToggle(): void {
-  const c = $opt<HTMLInputElement>("#baseon"); if (c) c.onchange = () => setBaseOn(c.checked, c);
-  $("#panel").querySelectorAll<HTMLElement>("[data-openbase]").forEach(b => b.onclick = () => openBase(b));
-}
-function setBaseOn(on: boolean, from: HTMLElement | null): void {
-  BASE.on = on; saveBase(); renderBase(); render();
-  if (on && !Object.keys(BASE.st).length && !BASE_BP.size) openBase(from);
-}
-export function openBase(from: HTMLElement | null): void {
-  openDrawer("#bdrawer", from);
-}
+const openBase = (from: HTMLElement): void => openDrawer("#bdrawer", from);
 
 const chip = (b: string, outs: string[]): string => {
   const on = BASE_BP.has(b);

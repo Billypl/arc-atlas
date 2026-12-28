@@ -2,7 +2,7 @@
 import type { PanelMode } from "../shared/page";
 import { $ } from "../shared/dom";
 import { renderDock, renderListCount } from "../ui/dock";
-import { renderHead } from "../ui/head";
+import { renderHead } from "../features/items/page/head";
 import { sectionOf, type Route } from "../shared/route";
 import { V } from "../shared/view";
 import { PAGES } from "./pages";

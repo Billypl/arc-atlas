@@ -10,7 +10,7 @@ import { BASE } from "../shared/settings/base";
 import { CALC, saveCalc } from "../shared/settings/list";
 import { opt } from "../shared/settings/options";
 import { RECENT } from "../shared/settings/recent";
-import { bindBaseToggle } from "./base";
+import { bindBaseToggle } from "../shared/base-toggle";
 import { $, $opt, esc, fmt, shown, stampRow, typeOf } from "../shared/common";
 import { toast } from "../shared/toast";
 import { nextBand, refreshList } from "./dock";

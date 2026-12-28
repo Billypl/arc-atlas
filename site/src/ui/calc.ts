@@ -11,7 +11,8 @@ import { t, tn } from "../shared/i18n";
 import { BASE, BASE_BP, saveBase } from "../shared/settings/base";
 import { CALC, loadPrevCalc, saveCalc, savePrevCalc } from "../shared/settings/list";
 import { opt } from "../shared/settings/options";
-import { baseToggle, bindBaseToggle, renderBase } from "./base";
+import { baseToggle, bindBaseToggle } from "../shared/base-toggle";
+import { renderBase } from "./base";
 import {
   $, $opt, bp, esc, fmt, help, link, markText, needBadges, rarity, recipe, score, shown, stamp, stations,
   typeOf,

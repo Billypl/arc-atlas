@@ -10,6 +10,8 @@ export interface Page {
   renderPanel(mode?: PanelMode): void;
   /** ten sam adres jeszcze raz, od góry strony */
   reopen(): void;
+  /** szuflady: Filtry i Moja baza */
+  renderDrawers(): void;
   /** Lista się zmieniła: dok, licznik i strony, które ją pokazują */
   listChanged(): void;
 }
@@ -26,6 +28,10 @@ export function render(): void {
 
 export function renderPanel(mode?: PanelMode): void {
   page?.renderPanel(mode);
+}
+
+export function renderDrawers(): void {
+  page?.renderDrawers();
 }
 
 export function listChanged(): void {

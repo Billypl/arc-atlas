@@ -2,17 +2,18 @@
 import { bindGear, renderGear } from "../features/gear/gear";
 import { bindGraph, renderGraph } from "../features/graph/item/graph";
 import { bindMap, renderMap } from "../features/graph/map/map";
+import { renderAmpPage } from "../features/items/amp/page";
+import { bindCatalog, catalogTitle, renderCatalog } from "../features/items/catalog";
+import { bindOverview, renderOverview } from "../features/items/page/overview";
 import { bindMachines, renderMachines } from "../features/machines/list";
 import { bindMachine, renderMachine } from "../features/machines/machine";
 import { bindPlaces, renderPlaces } from "../features/places/list";
 import { bindPlace, renderPlace } from "../features/places/place";
 import { t } from "../shared/i18n";
 import { renderPanel, type PanelMode } from "../shared/page";
-import { renderAmpPage } from "../ui/amp";
 import { bindCalc, renderCalc } from "../ui/calc";
-import { bindItems, bindMissing, catTitle, renderItems, renderMissing } from "../ui/catalog";
+import { bindMissing, renderMissing } from "../ui/catalog";
 import { bindHome, renderHome } from "../ui/home";
-import { bindOverview, renderOverview } from "../ui/overview";
 import { V, type View } from "../shared/view";
 import { currentTab } from "./tabs";
 
@@ -53,7 +54,7 @@ const drawItem: Draw = (panel, mode) => {
 
 export const PAGES: Record<View, Page> = {
   home: { draw: view(renderHome, bindHome), title: () => "" },
-  items: { draw: view(renderItems, bindItems), title: catTitle },
+  items: { draw: view(renderCatalog, bindCatalog), title: catalogTitle },
   item: { draw: drawItem, hasHead: true, hasDock: true },
   amp: { draw: renderAmpPage, hasHead: true, hasDock: true },
   map: { draw: view(renderMap, bindMap), title: () => t("map.title"), hasDock: true },

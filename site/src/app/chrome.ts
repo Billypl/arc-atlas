@@ -65,10 +65,14 @@ function dataDate(text: string): string {
   return format.format(new Date(Date.UTC(year, month - 1, day)));
 }
 
+export function renderDrawers(): void {
+  renderFilters();
+  renderBase();
+}
+
 export function renderChrome(): void {
   applyStatic();
   $("#stamp").textContent = t("stamp", { date: dataDate(idx.D.fetched) });
   $("#foot").innerHTML = `<p>${footer(idx.D)}</p>`;
-  renderFilters();
-  renderBase();
+  renderDrawers();
 }

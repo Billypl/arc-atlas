@@ -12,9 +12,9 @@ import { bindFilters } from "../ui/filters";
 import { icon } from "../shared/icons";
 import { bindScroll } from "../shared/scroll-memory";
 import { bindSearch } from "../ui/search";
-import { bindTreeToggle } from "../ui/uses";
+import { bindTreeToggle } from "../features/items/uses/tree";
 import { idx, setIndex, setLoot } from "../shared/view";
-import { applyStatic, renderChrome } from "./chrome";
+import { applyStatic, renderChrome, renderDrawers } from "./chrome";
 import { bindDisclosures } from "./disclosures";
 import { bindMenu } from "./menu";
 import { render, renderItemHead, renderPanel } from "./render";
@@ -80,7 +80,7 @@ function showLoadError(err: Error): void {
 }
 
 export function start(): void {
-  connectPage({ render, renderPanel, reopen: () => openAddress(true), listChanged: refreshList });
+  connectPage({ render, renderPanel, renderDrawers, reopen: () => openAddress(true), listChanged: refreshList });
   applyStatic();
   $("#stamp").textContent = t("stamp.loading");
   bindHeader();

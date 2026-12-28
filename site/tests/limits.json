@@ -13,21 +13,16 @@
     "wide": 1,
     "packed": 8
   },
-  "src/ui/amp.ts": {
-    "wide": 24,
-    "packed": 4
-  },
   "src/ui/base.ts": {
-    "wide": 12,
-    "packed": 16
+    "wide": 11,
+    "packed": 12
   },
   "src/ui/calc.ts": {
     "wide": 40,
     "packed": 48
   },
   "src/ui/catalog.ts": {
-    "wide": 7,
-    "packed": 2
+    "wide": 3
   },
   "src/ui/dock.ts": {
     "wide": 17,
@@ -37,29 +32,13 @@
     "wide": 3,
     "packed": 9
   },
-  "src/ui/head.ts": {
-    "wide": 15,
-    "packed": 4
-  },
   "src/ui/home.ts": {
     "wide": 7,
     "packed": 2
   },
-  "src/ui/overview.ts": {
-    "wide": 2,
-    "packed": 1
-  },
   "src/ui/search.ts": {
     "wide": 14,
     "packed": 18
-  },
-  "src/ui/sources.ts": {
-    "wide": 27,
-    "packed": 13
-  },
-  "src/ui/uses.ts": {
-    "wide": 13,
-    "packed": 9
   },
   "vite.config.ts": {
     "wide": 3,

@@ -1,51 +1,9 @@
-/* ---------- katalog (#items, #items-<rodzaj>, #amps) i strona „nie ma takiej strony” ---------- */
-// Pokazuje wszystko, także kategorie ukryte w Filtrach i przedmioty bez craftingu: to jedyny pełny spis.
-import { t, tn } from "../shared/i18n";
-import { $, ampLink, esc, rarityName, stampRow } from "../shared/common";
+/* ---------- działy, duże pole wyszukiwania i strona „nie ma takiej strony” ---------- */
+import { t } from "../shared/i18n";
+import { esc } from "../shared/common";
 import { icon } from "../shared/icons";
-import { itemTypes } from "../game/item-types";
-import { typeHash } from "../shared/route";
-import { sideNav, type SideRow } from "../shared/side-nav";
 import { bindHomeSearch } from "./search";
 import { V, idx } from "../shared/view";
-
-const label = (type: string): string => type === "Other" ? t("filters.other") : type;
-
-export const catTitle = (): string => V.cat === "amps" ? t("crumb.amps") : V.cat ? label(V.cat) : t("crumb.items");
-
-export function renderItems(): string {
-  const types = itemTypes(idx), amps = [...idx.AMPS].sort((a, b) => a[0].localeCompare(b[0]));
-  const row = (hash: string, name: string, current: boolean, count: number): SideRow =>
-    ({ hash, label: name, current, tail: String(count) });
-  const side = sideNav(t("cat.aria"), t("cat.types"), [
-    row("items", t("cat.all"), !V.cat, idx.NAMES.length + amps.length),
-    ...types.map(([type, names]) => row(typeHash(type), label(type), V.cat === type, names.length)),
-    row("amps", t("crumb.amps"), V.cat === "amps", amps.length),
-  ]);
-  const sec = (hash: string, name: string, n: number, body: string): string =>
-    `<section class="cat-s">${V.cat ? "" : `<h2><a href="#${hash}">${esc(name)}</a> <span class="note">${n}</span></h2>`}<ul class="srows cat-l">${body}</ul></section>`;
-  const shown = types.filter(([k]) => !V.cat || k === V.cat);
-  return `<div class="arcs">${side}<div class="arc-main">
-    <header class="arc-h"><h1>${esc(catTitle())}</h1></header>
-    <label class="field-i cat-f">${icon("search", 14)}<input class="field" id="catq" type="search" autocomplete="off" spellcheck="false" placeholder="${esc(t("cat.filter"))}" aria-label="${esc(t("cat.filter"))}"></label>
-    <p class="empty" id="catnone" role="status" hidden>${t("cat.none")}</p>
-    ${shown.map(([k, l]) => sec(typeHash(k), label(k), l.length, l.map(n => stampRow(n, esc(rarityName(n)))).join(""))).join("")}
-    ${!V.cat || V.cat === "amps" ? sec("amps", t("crumb.amps"), amps.length, amps.map(([a, l]) => `<li><span class="srow cat-a"><span class="sn">${ampLink(a)}</span><span class="ss">${tn("ampPage.weaponsN", new Set(l.map(x => x.weapon)).size)}</span></span></li>`).join("")) : ""}
-  </div></div>`;
-}
-export function bindItems(): void {
-  const q = $<HTMLInputElement>("#catq");
-  q.oninput = () => {
-    const s = q.value.trim().toLowerCase();
-    let any = false;
-    for (const sec of document.querySelectorAll<HTMLElement>(".cat-s")) {
-      let n = 0;
-      for (const li of sec.querySelectorAll<HTMLElement>("li")) { li.hidden = !li.querySelector(".sn")!.textContent!.toLowerCase().includes(s); if (!li.hidden) n++; }
-      sec.hidden = !n; any ||= n > 0;
-    }
-    $("#catnone").hidden = any;
-  };
-}
 
 /** Działy strony: strona główna i strona błędu. */
 export function sections(): string {
