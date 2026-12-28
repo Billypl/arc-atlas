@@ -1,9 +1,9 @@
 /* ---------- „Dodaj do Listy” z dowolnego miejsca ---------- */
-import { calcAdd } from "../calc/calc";
-import type { Qty } from "../data/types";
-import { t, tn } from "../i18n";
-import { CALC, saveCalc } from "../state/calc";
-import { esc } from "./common";
+import { calcAdd } from "../game/list";
+import type { Qty } from "../game/types";
+import { t, tn } from "./i18n";
+import { CALC, saveCalc } from "./settings/list";
+import { esc } from "./dom";
 import { listChanged } from "./page";
 import { toast } from "./toast";
 

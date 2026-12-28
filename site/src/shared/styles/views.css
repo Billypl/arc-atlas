@@ -1,0 +1,44 @@
+/* Części wspólne dla kilku stron: nagłówek strony, okruszki, spisy i karty działów. Reszta stylów jest przy swoich funkcjach. */
+.page { container: page / inline-size; }
+
+.head { display: grid; gap: 0; }
+.crumb { display: flex; flex-wrap: wrap; gap: 0 6px; }
+.crumb a { color: var(--muted); text-decoration: none; }
+.crumb a:hover { color: var(--ink); text-decoration: underline; }
+.crumb.back a { display: inline-flex; align-items: center; gap: 6px; }
+.crumb .flip svg { transform: scaleX(-1); }
+.acts { display: flex; flex-wrap: wrap; gap: var(--s-2); padding-bottom: 2px; justify-content: end; }
+.tabs { margin-top: 24px; }
+.head + .tabs[hidden] + .panel { padding-top: var(--s-6); }
+.morebar .cv { transition: transform var(--dur) var(--ease-out); }
+.morebar .cv.dn { transform: rotate(90deg); }
+.morebar .cv.up { transform: rotate(-90deg); }
+.morebar { padding-top: var(--s-3); }
+body[data-view="list"] .page { max-width: 1440px; }
+.clink { flex: 1 1 280px; min-width: 0; height: 32px; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--rad); background: var(--ground); color: var(--ink); font-size: 12px; }
+.nostamp { flex: none; width: 38px; }
+.nw { white-space: nowrap; display: inline-flex; gap: 4px; align-items: baseline; max-width: 100%; }
+.nw .it { white-space: normal; }
+.nw b { font-weight: 750; }
+
+/* single-column grids: the column may shrink below its content (long names, nowrap bands) instead of widening the page */
+.sec, .blk, .srows { grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- strony działów: nagłówek, spis i karty ---------- */
+body:is([data-view="arcs"], [data-view="items"], [data-view="machines"], [data-view="places"]) .page { max-width: 1440px; }
+.srows.cat-l { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); column-gap: var(--s-6); }
+.srows.cat-l > li:first-child .srow { border-top: 0; }
+.cat-l li[hidden] { display: none; }
+.cat-l small { font-size: var(--fs-sm); font-weight: 500; color: var(--muted); }
+.hnav ul, .pl-all { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: var(--s-3); }
+.pl-all { grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); }
+.hnav a, .pl-all a { display: flex; flex-wrap: wrap; align-content: start; align-items: baseline; gap: var(--s-1) var(--s-2); height: 100%; padding: var(--s-3) var(--s-4); background: var(--surface); border: 1px solid var(--line); border-radius: var(--rad); text-decoration: none; }
+.hnav a:hover, .pl-all a:hover { border-color: var(--line-strong); background: var(--raised); }
+.hnav b, .pl-all b { font-size: var(--fs-md); font-weight: 800; }
+.hnav .hp, .pl-all .hp, .hnav .d { color: var(--muted); font-size: var(--fs-sm); }
+.hnav .d, .pl-all .d { flex-basis: 100%; }
+.pl-all .hp { flex-basis: 100%; }
+.disp { display: grid; gap: var(--s-2); justify-items: start; }
+.disp .dlbl { font-weight: 700; }
+.arc-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-6); }
+.arc-h h1 { font-size: var(--fs-display); font-weight: 900; font-stretch: var(--wd-display); line-height: var(--lh-tight); text-transform: uppercase; letter-spacing: -.005em; }

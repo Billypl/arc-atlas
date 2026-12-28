@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Dzieli tłumaczenia z `dotnet run -- locres …` na kategorie gry.
+"""Dzieli tłumaczenia z `dotnet run --project ../exporter -- locres …` na kategorie gry.
 
 Wejście:  out/PioneerGame/Content/Localization/(Game|Shared)/<lang>/*.json
 Wyjście:  out/i18n/<kategoria>.json  = {namespace: {key: {en, pl, de, …}}}
@@ -19,7 +19,8 @@ DST = HERE / "out/i18n"
 # (kategoria, regex na namespace) — kolejność ma znaczenie
 RULES = [
     ("cosmetics", r"ST_(Customization_|CHARACTERCUSTOMIZATIONOPTIONS|CharacterSkins|Character_|EMOTES|ItemSkins|WeaponStencils)"),
-    ("items", r"ST_(ITEMNAMES|ItemNames_|ItemDescriptions|ItemCategory|ItemDisplayTags|ItemStats_|InfoRows_|ArmorStats|QualityTiers|Rarity|WeaponMods|SpecialTrinkets|Currency)"),
+    ("items", r"ST_(ITEMNAMES|ItemNames_|ItemDescriptions|ItemCategory|ItemDisplayTags|ItemStats_|InfoRows_|ArmorStats|QualityTiers"
+              r"|Rarity|WeaponMods|SpecialTrinkets|Currency)"),
     ("quests", r"ST_(Quests|QuestInteractions|RaiderProjects|Mastery|CommunityEvents|XPScoreActions)$"),
     ("crafting", r"ST_(CHAMBERSTATIONS|Chambers|WorkbenchScreen|FieldCrafting|Outpost|StashProgression)"),
     ("skills", r"ST_(CharacterSkills|SkillTrees|CharacterAttributeDescriptions)"),
@@ -44,7 +45,7 @@ def category(ns: str) -> str:
 
 def main() -> int:
     if not SRC.is_dir():
-        print(f"brak {SRC} — najpierw: dotnet run -- locres …", file=sys.stderr)
+        print(f"brak {SRC} — najpierw: dotnet run --project ../exporter -- locres …", file=sys.stderr)
         return 1
     # {ns: {key: {lang: text}}}
     merged: dict[str, dict[str, dict[str, str]]] = {}

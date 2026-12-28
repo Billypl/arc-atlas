@@ -1,6 +1,6 @@
 /* ---------- zmiana wartości: znak i kolor ---------- */
-import { LOWER_KEYS, type StatKey } from "../../calc/loadout";
-import { numLocale } from "../../i18n";
+import { LOWER_KEYS, type StatKey } from "../../game/weapon-stats/stats";
+import { numLocale } from "../../shared/i18n";
 
 const EPSILON = 1e-9;
 

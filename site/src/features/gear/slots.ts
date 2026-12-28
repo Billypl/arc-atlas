@@ -1,6 +1,7 @@
 /* ---------- sloty na mody ---------- */
-import { ampLink, esc } from "../../shared/common";
-import type { AmpFx } from "../../data/types";
+import { ampLink } from "../../shared/links";
+import { esc } from "../../shared/dom";
+import type { AmpFx } from "../../game/types";
 import { t } from "./texts";
 
 /** W kolejności, w jakiej pokazujemy je na broni. */

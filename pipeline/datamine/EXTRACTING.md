@@ -26,18 +26,19 @@ Domyślne wartości klas AS (np. BaseBurnRate dla Bantama i Stiletto) są w naty
 `keys/`, `out/` i pliki pośrednie są w `.gitignore` — do repo trafiają tylko gotowe `gamedata.json`
 (statystyki broni) i `data.json`. Lokalizacje pobiera się osobno (patrz niżej).
 
-## 1. Narzędzie `Program.cs` (CUE4Parse)
+## 1. Eksporter (`pipeline/exporter`, C#, CUE4Parse)
 
-Jeden mały program z czterema trybami. Kluczowe ustawienia (już w kodzie):
+Jeden program dla danych wiki i mapy łupu; wszystkie polecenia są opisane na początku `Program.cs`.
+Kluczowe ustawienia (już w kodzie, `Files/`):
 
 - `TheiaFileProvider` — **nie** zwykły `DefaultFileProvider`. Embark szyfruje strony paczek dodatkowymi
   plikami `.ucas.meta`/`.pak.meta`; zwykły provider daje śmieci w danych globalnych.
 - `provider.ReadScriptData = true` — każe czytać **bytecode funkcji blueprintów**. Bez tego funkcje
   (np. `ModifyWeaponAttributes` amplifikacji) są puste. To jest źródło prawdy, patrz niżej.
 
-Tryby (`cd pipeline/datamine`, potem `~/.dotnet/dotnet run -- <tryb> <regex> [outDir]`):
+Polecenia (`cd pipeline/datamine`, potem `~/.dotnet/dotnet run --project ../exporter -- <polecenie> <regex> [outDir]`):
 
-| Tryb | Co robi |
+| Polecenie | Co robi |
 |---|---|
 | `list <regex>` | wypisuje ścieżki plików w paczkach pasujące do wzorca (do rozeznania) |
 | `json <regex> [out]` | ładuje pakiety `.uasset` i zapisuje ich eksporty jako JSON do `out/` |
@@ -45,7 +46,7 @@ Tryby (`cd pipeline/datamine`, potem `~/.dotnet/dotnet run -- <tryb> <regex> [ou
 | `locres <regex> [out]` | tłumaczenia z `.locres` → JSON `{namespace: {key: tekst}}` |
 
 Zamiast regexu można podać `@plik` z listą dokładnych ścieżek (po jednej w linii) — tak `map_loot.py`
-dociąga tysiące siatek i klas naraz. Tryb `json` eksportuje też mapy (`.umap`).
+dociąga tysiące siatek i klas naraz. `json` eksportuje też mapy (`.umap`).
 
 Regex działa na pełnej ścieżce w paczce, bez rozróżniania wielkości liter.
 
@@ -54,7 +55,7 @@ Regex działa na pełnej ścieżce w paczce, bez rozróżniania wielkości liter
 ```bash
 cd pipeline/datamine
 # a) eksport plików broni, modów i amplifikacji do out/ (JSON)
-~/.dotnet/dotnet run -- json 'Items/(Firearms|Launchers|WeaponMod|Melee)/(?!.*/(T_|SK_|SM_|MI_|M_|CntrlRig|WABP|ABP|A_|AS_|AM_|BS_|NS_|Skins/))[^.]*\.uasset$'
+~/.dotnet/dotnet run --project ../exporter -- json 'Items/(Firearms|Launchers|WeaponMod|Melee)/(?!.*/(T_|SK_|SM_|MI_|M_|CntrlRig|WABP|ABP|A_|AS_|AM_|BS_|NS_|Skins/))[^.]*\.uasset$'
 # b) złóż gamedata.json z tego eksportu
 python3 extract.py           # zapisze ../../data/gamedata.json
 # c) dołóż dane z gry do data.json (reszta pól pochodzi z wiki)
@@ -85,7 +86,7 @@ np. `DoubleActionFirearm`) — wtedy `BaseBurnRate` nie ma w plikach i zużycie 
   gra część zestawów ignoruje (Vulcano „Clip Size”, Bantam „Fire Rate”).
 - Mody i amplifikacje (`ModifyWeaponAttributes`). Obok jest gotowy wynik `BakedModifiersDelta`, ale przy
   części amplifikacji **nieaktualny** (Bettina Bigger Mag: brak +15 magazynku). Prawdę ma bytecode.
-- `kismet.py` to mały dekompilator tego bytecode'u (tokeny `EX_*` → czytelne linie). `extract.py` czyta z niego
+- `kismet.py` to mały dekompilator tego bytecode'u (tokeny `EX_*` → czytelne linie). `extract.py` (kod w `weapon_data/`) czyta z niego
   operacje przez `bytecode_ops(...)`.
 - Opis amplifikacji „jak w grze” jest osobno w `DA_Upgrade_*` → `ItemEffectData` (to samo kopiuje wiki).
   `extract.py` porównuje opis z tym, co faktycznie robi kod, i gdy się różnią, do UI idzie wartość z kodu.
@@ -94,13 +95,13 @@ np. `DoubleActionFirearm`) — wtedy `BaseBurnRate` nie ma w plikach i zużycie 
 
 Dla każdej broni m.in.: `id`, `damage`, `rpm`, `mag`, `reload`, `shots[]` (wytrzymałość I–IV), `burn[]`,
 `burnMissing`, `falloff`, `recoil`, `disp`, `lv` (wartości na poziomach), `amps` (opis vs kod). Mody: efekty
-z kodu. `fetch_data.py` (`merge_gamedata*`) nakłada to na dane z wiki: wytrzymałość bierze z gry, a RPM/mag/
+z kodu. `fetch_data.py` (`arcwiki/gamedata.py`) nakłada to na dane z wiki: wytrzymałość bierze z gry, a RPM/mag/
 przeładowanie tylko tam, gdzie wiki nie podaje (bo w plikach to wartości bazowe).
 
 ## 4. Odświeżenie po łatce
 
 1. Nowy `aes.txt` (jeśli się zmienił), nowy `.usmap`, wpis w `keys/VERSION`.
-2. `dotnet run -- json …` → `python3 extract.py` → `python3 ../wiki/fetch_data.py`.
+2. `dotnet run --project ../exporter -- json …` → `python3 extract.py` → `python3 ../wiki/fetch_data.py`.
 3. `npx tsc --noEmit -p .` i `npx vitest run` w katalogu głównym; `python3 -m unittest tests.test_parsers tests.test_extract`.
 
 ## 5. Lokalizacje (tłumaczenia)
@@ -122,7 +123,7 @@ Języki: `de es fr it ja ko-KR pl pt-BR ru tr uk zh-Hans zh-Hant` oraz `en` (źr
 ```bash
 cd pipeline/datamine
 # wszystkie języki, Game + Shared
-~/.dotnet/dotnet run -- locres 'PioneerGame/Content/Localization/(Game|Shared)/[^/]+/(Game|Shared)\.locres$'
+~/.dotnet/dotnet run --project ../exporter -- locres 'PioneerGame/Content/Localization/(Game|Shared)/[^/]+/(Game|Shared)\.locres$'
 # wynik: out/PioneerGame/Content/Localization/Game/<lang>/Game.json itd.
 ```
 
@@ -169,7 +170,7 @@ Przydatne przestrzenie nazw: `ST_ItemNames_Firearms`, `ST_ItemNames_*` (inne kat
 
 ### Propozycja potoku dla strony
 
-1. `dotnet run -- locres …` pobiera wszystkie języki do `out/.../<lang>/*.json`.
+1. `dotnet run --project ../exporter -- locres …` pobiera wszystkie języki do `out/.../<lang>/*.json`.
 2. Skrypt w Pythonie (wzorem `extract.py`) czyta potrzebne namespace'y ze wszystkich języków i składa
    `i18n-game.json` w postaci `{ key: { en, pl, de, … } }` albo `{ lang: { key: tekst } }`.
 3. `fetch_data.py` (albo osobny krok) dokłada tłumaczenia do `data.json`, a UI pokazuje nazwy w języku strony.
@@ -183,13 +184,13 @@ lokalizacji przez `DA_UIMetaData_*` tej broni — przy eksporcie statystyk warto
 ```bash
 cd pipeline/datamine
 # a) mapy: główny .umap + komórki World Partition (~6,5 GB JSON, ~4 min) + kwadraty map z gry
-~/.dotnet/dotnet run -- json 'Pioneer/Maps/(BuriedCity_01|FrozenTrail_01|MountainCompound|RivenTides_01|Spaceport_01|TheBlueGate_01|TheDam_02)/[^/]+_P(/_Generated_/[^/]+)?\.umap$' out/maps
-~/.dotnet/dotnet run -- json 'Pioneer/Maps/[^/]+/DA_[^/]*MapWidgetMetaData[^/]*\.uasset$' out/maps
+~/.dotnet/dotnet run --project ../exporter -- json 'Pioneer/Maps/(BuriedCity_01|FrozenTrail_01|MountainCompound|RivenTides_01|Spaceport_01|TheBlueGate_01|TheDam_02)/[^/]+_P(/_Generated_/[^/]+)?\.umap$' out/maps
+~/.dotnet/dotnet run --project ../exporter -- json 'Pioneer/Maps/[^/]+/DA_[^/]*MapWidgetMetaData[^/]*\.uasset$' out/maps
 # b) DA pojemników, ping info, aktywności łupu (punkt startowy dla zasobów)
-~/.dotnet/dotnet run -- json '/(DA_LootContainer|BP_SocketContainer|BP_SalvageContainer|DA_PingInfo)_[^/]*\.uasset$|Interactables/LootActivity/[^/]*\.uasset$' out/assets
+~/.dotnet/dotnet run --project ../exporter -- json '/(DA_LootContainer|BP_SocketContainer|BP_SalvageContainer|DA_PingInfo)_[^/]*\.uasset$|Interactables/LootActivity/[^/]*\.uasset$' out/assets
 # c) skan → lista brakujących siatek/klas/instancji poziomów → eksport; powtarzać, aż refs.txt pusty (3–4 razy)
 python3 map_loot.py scan
-~/.dotnet/dotnet bin/Debug/net10.0/Datamine.dll json @out/maploot/refs.txt out/assets
+~/.dotnet/dotnet ../exporter/bin/Debug/net10.0/Exporter.dll json @out/maploot/refs.txt out/assets
 # d) wynik (potrzebuje też out/i18n z sekcji 5)
 python3 map_loot.py build    # → out/maploot/<Mapa>.json + out/maploot/summary.md
 ```
@@ -243,8 +244,8 @@ Wynik: `enemies.json` (w repo, dane widoku `#arcs`) i `assets/models/<id>.bin` (
 ```sh
 cd pipeline/datamine
 D=~/.dotnet/dotnet
-$D run -c Release -- json 'Content/Pioneer/Enemies/.*/(DA_Balancing_C_|DA_EnemyMetaData_|DA_EnemyType_|C_|CS_|CSSC_|CSSM_)[^/]*\.uasset$' out/enemies
-$D run -c Release -- skel 'Content/Pioneer/Enemies/(?!.*Enemies_Archive).*/SK_[^/]*(?<!_Skeleton|_PhysicsAsset)\.uasset$' out/skel
+$D run --project ../exporter -c Release -- json 'Content/Pioneer/Enemies/.*/(DA_Balancing_C_|DA_EnemyMetaData_|DA_EnemyType_|C_|CS_|CSSC_|CSSM_)[^/]*\.uasset$' out/enemies
+$D run --project ../exporter -c Release -- skel 'Content/Pioneer/Enemies/(?!.*Enemies_Archive).*/SK_[^/]*(?<!_Skeleton|_PhysicsAsset)\.uasset$' out/skel
 python3 enemies.py      # potrzebuje też out/i18n z §5 (nazwy EN/PL)
 ```
 
@@ -258,15 +259,15 @@ python3 enemies.py      # potrzebuje też out/i18n z §5 (nazwy EN/PL)
   `BoneNameToPartResistanceGroup` (klasa: Armor, WeakPoint, Critical, Fragile, Sturdy, Normal). Trójkąt modelu należy do części,
   której kość ma największą wagę; kość bez tagów bierze je od rodzica.
 - **Co odpada:** `C_*.HealthService.ChainDestructionEventDefinitions` (np. zniszczony przegub Bastiona urywa dolną część nogi).
-- **Model:** gra ma gotowe LOD-y; `SkelExport.cs` bierze najdokładniejszy do 23 000 trójkątów (`SKEL_TRIS`), bez tekstur.
+- **Model:** gra ma gotowe LOD-y; `exporter/Models/SkelExport.cs` bierze najdokładniejszy do 23 000 trójkątów (`SKEL_TRIS`), bez tekstur.
   `enemies.py` pomija naklejki i ekrany, skleja wierzchołki i zapisuje pozycje w 16 bitach: 30–220 KB na model.
 - **Wyjątki:** Tick to jedna część (bryła statyczna), a widoczny model ze szkieletem jest w `Client_Only_SkeletalMesh`.
   Frigate Cannon ma wszędzie 999999 HP, czyli jest nie do zniszczenia.
 
 - **Mnożniki na klasy części** są po stronie broni (`BP_Item_*`), nie przeciwnika: `AiArmorDamageMultiplier` (pancerz) i
   `AIWeakSpotDamageMultiplier` (słaby punkt) → `arcArmor`, `arcWeak` w `gamedata.json`. Brak wartości liczymy jako 1:
-  dla pancerza zgadza się to z wiki, dla słabych punktów to założenie. Strzały na część liczy z nich `src/calc/ttk.ts`.
-- **Łup** nie pochodzi z gry, tylko z sekcji „Loot” na wiki (`fetch_arcs` w `fetch_data.py` → `arcs` w `data.json`).
+  dla pancerza zgadza się to z wiki, dla słabych punktów to założenie. Strzały na część liczy z nich `src/game/time-to-kill.ts`.
+- **Łup** nie pochodzi z gry, tylko z sekcji „Loot” na wiki (`fetch_arcs` w `pipeline/wiki/arcwiki/loot.py` → `arcs` w `data.json`).
 
 Czego nie ma w paczkach: mnożników dla pozostałych klas (Critical, Fragile, Sturdy; liczymy ×1) i tego, ile obrażeń
 w część przechodzi na kadłub (liczy to zaszyfrowany AngelScript; `AiArmorPropagationMultiplier` broni jest pewnie częścią
@@ -279,7 +280,7 @@ Wynik: `places.json` (w repo, dane stron `#place-<id>`). Potrzebuje też wynikó
 ```sh
 cd pipeline/datamine
 D=~/.dotnet/dotnet
-$D run -c Release -- json 'Interactables/(Frigate|FlyingPlatforms|CollectorTransmitterPanel)/(.*/)?(BP|DA|LI)_[^/]*\.(uasset|umap)$|Interactables/(Harvester_01|Extractor)/BP_[^/]*\.uasset$|Session/BP_WaveSpawnSequence_[^/]*\.uasset$|EnemyGroupTables/.*EGT_[^/]*\.uasset$|MapConditions/.*DA_[^/]*\.uasset$|POI/FrozenTrail/Walker_01/.*(LI_Walker|BP_|GE_)[^/]*\.(uasset|umap)$' out/places
+$D run --project ../exporter -c Release -- json 'Interactables/(Frigate|FlyingPlatforms|CollectorTransmitterPanel)/(.*/)?(BP|DA|LI)_[^/]*\.(uasset|umap)$|Interactables/(Harvester_01|Extractor)/BP_[^/]*\.uasset$|Session/BP_WaveSpawnSequence_[^/]*\.uasset$|EnemyGroupTables/.*EGT_[^/]*\.uasset$|MapConditions/.*DA_[^/]*\.uasset$|POI/FrozenTrail/Walker_01/.*(LI_Walker|BP_|GE_)[^/]*\.(uasset|umap)$' out/places
 python3 places.py
 ```
 
@@ -304,21 +305,21 @@ python3 places.py
   w publicznym repo `NobodyByName/ARES-Server` (GPL-3.0; położenie, nazwa i tabela przeciwników). Wszystkie 20 id zgadza się z id w naszym
   `CollectorRoutes`, a położenia 8 hydr (X, Y) z niezależną mapą allthings.how. Trasy i losowanie (2 z 6) bierzemy z plików gry.
   `drop` to odległość do najbliższej powierzchni w modelu: spawner „Snap” przyczepia maszynę do powierzchni, ale której, nie wiemy na pewno
-  (wieżyczki). Skład grup (`SQUAD` w `place_models.py`) pochodzi z tabel `EGT_StaticWorld_*`.
-- **Ruchome maszyny** (`MOVES`): krzywe `C_Collector_*` z `MovingPlatforms/Collector`, przesunięcie w osi bryły `PlatformMesh`. Co i kiedy je
+  (wieżyczki). Skład grup (`SQUADS` w `place3d/catalog/emperor.py`) pochodzi z tabel `EGT_StaticWorld_*`.
+- **Ruchome maszyny** (`MOVES`, tamże): krzywe `C_Collector_*` z `MovingPlatforms/Collector`, przesunięcie w osi bryły `PlatformMesh`. Co i kiedy je
   uruchamia, jest w AngelScripcie, więc fazy względem siebie nie znamy. Prasy, tłok i filar ruszają w grze po wyzwoleniu, wózki jeżdżą same.
   Pod koniec drogi obrysy pras nachodzą na siebie o ok. 4 m; czy gra zatrzymuje je wcześniej, nie sprawdzono.
 - **Kolejność sal:** z drzwi `BP_InteractiveDoor_Walker_01` w poziomach tras. `bAllowTriggerFromSideA/B` mówi, z której strony się otwierają
   (A to strona +X drzwi), `bIsExitDoor` to wyjście do szybu, a drzwi bez flagi są zamknięte. Co jest po obu stronach, sprawdziło wypełnianie
   wokselowe brył: w 1A i 3A do ostatniej sali wchodzi się prawym skrzydłem, w 2B i 3B lewym, a przejście lasery–magazyn w 1A i 3B
-  zastawia ściana ładunków. Wynik to `path` w `ROUTES` (`place_models.py`); po zmianie poziomów trzeba go sprawdzić od nowa.
+  zastawia ściana ładunków. Wynik to `path` w `ROUTES` (`place3d/catalog/emperor.py`); po zmianie poziomów trzeba go sprawdzić od nowa.
 - **Lasery:** `BP_Collector_Laser_01` (12 promieni na pierścieniu) i `_02` (12 pojedynczych). Ruch jest w krzywych `C_Collector_Laser_02` (obrót 360°/25 s)
   i `C_Collector_Laser_01` (5,8 m w 3 s, powrót do 8 s), numery są zamienione. Osłony to `BP_LaserBlocker`: jeden układ w 1A/1B/2A, drugi w 2B/3A/3B.
   Obrażenia: `DamagePerBeam` 5 na promień i `GE_Burning` (1,125 co 0,1 s przez 1,5 s, bez kumulacji). Klasa AS `AWalkerLaser` ma
   `IsBeamBlockedBeforeTarget_Server` i `IsLaserBlockerHit`, więc promień zatrzymany przez `BlockerBox` nie rani tego, co za nim. Wartości domyślnych
   `bBeamEmitterAtPositiveAxisEnd` i `bOnlyDesignatedBlockersClip` nie odczytamy (StaticJIT): nie wiemy, od którego końca świeci promień ani czy
   zatrzymują go też zwykłe ściany.
-- **Kroki na fregacie** (`STEPS`): sieć to `PowerOutSoftConnections` w `LI_FrigateBlockout_Packed`. Do przekaźnika `BP_FrigateHatchRelay` (6 par klap)
+- **Kroki na fregacie** (`ORDER` w `place3d/catalog/frigate.py`): sieć to `PowerOutSoftConnections` w `LI_FrigateBlockout_Packed`. Do przekaźnika `BP_FrigateHatchRelay` (6 par klap)
   dochodzi 6 wejść: `BP_Frigate_BreachableCore` (4 rdzenie po trzech przyciskach) i 5 grup z górnego pokładu (12 rdzeni). Przekaźnik otwiera
   `BP_FrigateHull_Gate_02`, a ta zasila zatrzaski. Dwa pozostałe rdzenie atrium otwierają `BP_Frigate_CargoGate_01`, która zasila bębny
   (`BP_Frigate_CargoRatchet`). Każdy zatrzask zasila też jedna para rdzeni z wnętrza. Wcześniejsze „ładownia po 18 rdzeniach” było błędne.
@@ -327,7 +328,7 @@ python3 places.py
 - **Sala z celami:**
   W trasach 1A i 2B `BP_CoolingApparatusPlatform_01` losuje 4 z 35 `BP_SignalWeakPoint` (grupy 3, 9, 9 i 14, po jednym z grupy). Niestabilny pojemnik: `GE_WalkerPayload_Explosive` (60 obrażeń, 3 m).
 - **Czego nie ma:** HP żółtych celów kombajnu i słabych punktów w cesarzu (wartość domyślna z AngelScriptu) oraz zawartości pojemników.
-  Łup jest z wiki (`fetch_places` w `fetch_data.py` → `places` w `data.json`).
+  Łup jest z wiki (`fetch_places` w `pipeline/wiki/arcwiki/loot.py` → `places` w `data.json`).
 
 ## 9. Modele 3D miejsc
 
@@ -336,22 +337,23 @@ Wynik: `assets/models/place-<id>.bin` (poza repo, jak modele ARC) i `place-model
 ```sh
 cd pipeline/datamine
 D=~/.dotnet/dotnet
-$D run -c Release -- scene '/(LI_FrigateBlockout_Packed|LI_Walker_01_Int_04|LI_Walker_(Route_[123][AB]|Maze_0[123])|11X09U0CD11KIH9CBHFDHDU9U|C48LQWXF8WBMY4V0K37ZMQD94)\.umap$|/(BP_CollectorTransmitterPanel|BP_ARC_CargoShip|BP_ProbeCrashed_02|BP_Husk_BaronHead_WA|BP_DeforesterHusk|BP_ARCHusk_Medium_WA|BP_ARCHusk_Small_WA)\.uasset$' out/scene
-$D run -c Release -- skel '/SK_Probe_02\.uasset$' out/scene/skel
+$D run --project ../exporter -c Release -- scene '/(LI_FrigateBlockout_Packed|LI_Walker_01_Int_04|LI_Walker_(Route_[123][AB]|Maze_0[123])|11X09U0CD11KIH9CBHFDHDU9U|C48LQWXF8WBMY4V0K37ZMQD94)\.umap$|/(BP_CollectorTransmitterPanel|BP_ARC_CargoShip|BP_ProbeCrashed_02|BP_Husk_BaronHead_WA|BP_DeforesterHusk|BP_ARCHusk_Medium_WA|BP_ARCHusk_Small_WA)\.uasset$' out/scene
+$D run --project ../exporter -c Release -- skel '/SK_Probe_02\.uasset$' out/scene/skel
 python3 place_models.py            # albo z id, np. python3 place_models.py frigate
 ```
 
-- **`scene`** (`SceneExport.cs`) składa bryły statyczne poziomu albo blueprintu: wartości z szablonów, instancje, zagnieżdżone poziomy
+- **`scene`** (`exporter/Models/SceneExport.cs`) składa bryły statyczne poziomu albo blueprintu: wartości z szablonów, instancje, zagnieżdżone poziomy
   i gniazda. Biblioteka pomija `AttachSocketName`, a wiszą na nim m.in. cele kombajnu: bez tego wszystkie leżą w jednym punkcie.
 - **Skąd co jest:** kombajn to komórka Zapory `11X0…`, kadłub i nogi cesarza to komórka Przełęczy `C48L…` (nazwy komórek zmieniają się
   z buildem: szukaj `BP_HarvesterHull_C` i `SM_FZT_Walker_01_Ext_Body_A` w `out/maps`), wnętrze cesarza to `LI_Walker_01_Int_04`.
   Asesor to szkielet `SK_Probe_02`.
-- **Części** wybiera tabela `PLACES` w `place_models.py` po klasie aktora albo nazwie bryły; reszta to kadłub. Efekty, światła, naklejki
+- **Opis miejsca** to plik w `place3d/catalog/`: sceny, części, pokoje, trasy, ruch, lasery i kroki. Kod, który składa model, jest w `place3d/`.
+- **Części** (`parts`) wybiera wzorzec na klasę aktora albo nazwę bryły; reszta to kadłub. Efekty, światła, naklejki
   i śnieg są pomijane. Budżet trójkątów dzieli się według rozmiaru bryły.
 - **Warianty:** trasy i labirynty cesarza to osobne pliki `assets/models/place-emperor-<route|maze>-<nazwa>.bin`, w skali modelu głównego.
   Strona pobiera tylko wybrane (listy „Trasa” i „Labirynt” obok modelu). W budżecie trójkątów wariant liczy się ułamkiem.
 - **Lasery:** osobny plik `assets/models/place-emperor-lasers.bin` (obudowy, które się ruszają), a promienie i ruch są w `lasers` w JSON-ie.
-- **Pomieszczenia:** tabela `ROOMS` w `place_models.py`. Obrys pokoju liczy się z jego brył (`SM_FZT_WalkerInterior_*`), a miejsce
+- **Pomieszczenia:** `ROOMS` w `place3d/catalog/emperor.py`. Obrys pokoju liczy się z jego brył (`SM_FZT_WalkerInterior_*`), a miejsce
   startu kamery „od środka” jest wpisane ręcznie w metrach: po zmianie poziomu w grze trzeba je obejrzeć. Nazwy pokoi są nasze.
 - **Uproszczenia:** przy ładunku kombajnu model pokazuje
   przekaźnik (`BP_CollectorTransmitterPanel`), a przy sondzie wersję rozbitą.
@@ -388,7 +390,7 @@ są zaszyfrowane szyfrem strumieniowym XOR opartym na SplitMix64 z hardcodowanym
 ```bash
 cd pipeline/datamine
 # wyciąg plików cache (raw, żeby CUE4Parse nie próbował ich deserializować)
-~/.dotnet/dotnet run -- raw 'PioneerGame/Script/(PrecompiledScript|Binds)\.Cache$'
+~/.dotnet/dotnet run --project ../exporter -- raw 'PioneerGame/Script/(PrecompiledScript|Binds)\.Cache$'
 # deszyfrowanie
 python3 decrypt_cache.py out/PioneerGame/Script/PrecompiledScript.Cache
 python3 decrypt_cache.py out/PioneerGame/Script/Binds.Cache

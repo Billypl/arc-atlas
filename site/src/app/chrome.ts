@@ -1,12 +1,12 @@
 /* ---------- stałe teksty strony: nagłówek, stopka, przyciski ---------- */
 // Teksty w index.html: data-i18n (treść), data-i18n-placeholder / -title / -aria-label (atrybuty).
-import type { Data } from "../data/types";
-import { getLang, numLocale, t, tn } from "../i18n";
-import { getDisplay } from "../state/display";
-import { isLight } from "../state/theme";
-import { renderBase } from "../ui/base";
-import { $, esc } from "../shared/common";
-import { renderFilters } from "../ui/filters";
+import type { Data } from "../game/types";
+import { getLang, numLocale, t, tn } from "../shared/i18n";
+import { getDisplay } from "../shared/settings/display";
+import { isLight } from "../shared/settings/theme";
+import { renderBase } from "../features/drawers/base";
+import { renderFilters } from "../features/drawers/filters";
+import { $, esc } from "../shared/dom";
 import { icon } from "../shared/icons";
 import { idx } from "../shared/view";
 
@@ -65,10 +65,14 @@ function dataDate(text: string): string {
   return format.format(new Date(Date.UTC(year, month - 1, day)));
 }
 
+export function renderDrawers(): void {
+  renderFilters();
+  renderBase();
+}
+
 export function renderChrome(): void {
   applyStatic();
   $("#stamp").textContent = t("stamp", { date: dataDate(idx.D.fetched) });
   $("#foot").innerHTML = `<p>${footer(idx.D)}</p>`;
-  renderFilters();
-  renderBase();
+  renderDrawers();
 }

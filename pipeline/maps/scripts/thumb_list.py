@@ -30,11 +30,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATAMINE = ROOT.parent / "datamine"
 sys.path.insert(0, str(DATAMINE))
-import map_loot as ml  # noqa: E402  (class chains, asset dumps, UE transforms)
+from maploot.assets import class_chain, loot_container_das  # noqa: E402
+from maploot.files import ASSETS, CACHE, DST  # noqa: E402
+from maploot.transforms import IDENT, affine, mul, rel_props, rot_rotator, vec, xform  # noqa: E402
 
 OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "scenes/_thumbs"
 MAPS = ["TheDam_02", "Spaceport_01", "BuriedCity_01", "TheBlueGate_01", "RivenTides_01", "FrozenTrail_01", "MountainCompound"]
-CONTENT = ml.ASSETS / "PioneerGame/Content"
+CONTENT = ASSETS / "PioneerGame/Content"
 # set dressing that comes with some blueprints (the grass and twigs around a Raider Cache)
 DRESSING = re.compile(r"Scatter|Grass|Twigs?_|Leaves|Decal|Puddle|_Dirt_|Signage|Dune|Debris|_Volume_", re.I)
 MESH_TYPES = {"StaticMeshComponent", "EmbarkStaticMeshComponent", "InstancedStaticMeshComponent",
@@ -63,7 +65,7 @@ def mesh_path(ref) -> str | None:
 def components(cls_path: str) -> dict[str, dict]:
     """component name → {"t": type, "p": merged properties, "parent": name | None}; parents first, children override"""
     comps: dict[str, dict] = {}
-    for exp in reversed(ml.class_chain(cls_path, missing)):
+    for exp in reversed(class_chain(cls_path, missing)):
         nodes = {e["Name"]: e for e in exp if e["Type"] == "SCS_Node"}
         for e in exp:
             outer = (e.get("Outer") or {}).get("ObjectName", "")
@@ -99,11 +101,11 @@ def socket_xf(mesh: str | None, name: str):
     for e in SOCKETS.get(mesh or "", []):
         p = e.get("Properties") or {}
         if str(p.get("SocketName", e["Name"])).lower() == name.lower():
-            return ml.affine(ml.rot_rotator(p.get("RelativeRotation") or {}), ml.vec(p.get("RelativeScale"), 1.0),
-                             ml.vec(p.get("RelativeLocation")))
+            return affine(rot_rotator(p.get("RelativeRotation") or {}), vec(p.get("RelativeScale"), 1.0),
+                          vec(p.get("RelativeLocation")))
     if mesh in SOCKETS:
         missing.add(f"socket {name} on {mesh.rsplit('/', 1)[-1]}")
-    return ml.IDENT
+    return IDENT
 
 
 def visible(c) -> bool:
@@ -111,7 +113,7 @@ def visible(c) -> bool:
     return p.get("bVisible", True) is not False and not p.get("bHiddenInGame")
 
 
-def bp_parts(cls_path: str, base=ml.IDENT) -> list[dict]:
+def bp_parts(cls_path: str, base=IDENT) -> list[dict]:
     comps = components(cls_path)
     memo: dict[str, tuple] = {}
 
@@ -119,11 +121,11 @@ def bp_parts(cls_path: str, base=ml.IDENT) -> list[dict]:
         if name not in memo:
             c = comps.get(name)
             if c is None:
-                return ml.IDENT
-            local = ml.rel_props(c["p"])
+                return IDENT
+            local = rel_props(c["p"])
             if c.get("socket") and c["parent"] in comps:  # attached to a socket of the parent's mesh
-                local = ml.mul(socket_xf(mesh_path(comps[c["parent"]]["p"].get("StaticMesh")), c["socket"]), local)
-            memo[name] = ml.mul(world(c["parent"], depth + 1), local) if c["parent"] and depth < 16 else local
+                local = mul(socket_xf(mesh_path(comps[c["parent"]]["p"].get("StaticMesh")), c["socket"]), local)
+            memo[name] = mul(world(c["parent"], depth + 1), local) if c["parent"] and depth < 16 else local
         return memo[name]
 
     def shown(name, depth=0):  # hidden parents (the open crate under the closed one) hide their children
@@ -137,9 +139,9 @@ def bp_parts(cls_path: str, base=ml.IDENT) -> list[dict]:
         mp = mesh_path(c["p"].get("StaticMesh"))
         if not mp or DRESSING.search(mp.rsplit("/", 1)[-1]) or not shown(name):
             continue
-        insts = [ml.xform(i["TransformData"]) for i in c["p"].get("PerInstanceSMData") or [] if i.get("TransformData")]
-        for it in insts or [ml.IDENT]:
-            parts.append({"mesh": mp, "xf": ml.mul(base, ml.mul(world(name), it)), "comp": name})
+        insts = [xform(i["TransformData"]) for i in c["p"].get("PerInstanceSMData") or [] if i.get("TransformData")]
+        for it in insts or [IDENT]:
+            parts.append({"mesh": mp, "xf": mul(base, mul(world(name), it)), "comp": name})
     return parts
 
 
@@ -168,7 +170,7 @@ def mesh_use() -> Counter:
     n = Counter()
     rx = re.compile(r"StaticMesh'(SM_[^']+)'")
     for m in MAPS:
-        f = ml.CACHE / f"{m}.json"
+        f = CACHE / f"{m}.json"
         if f.exists():
             n.update(rx.findall(f.read_text(encoding="utf-8")))
     return n
@@ -181,7 +183,7 @@ def main():
     groups: dict[str, dict] = {}
     for m in MAPS:
         f = ROOT / f"public/data/{m}.json"
-        src = ml.DST / f"{m}.json"
+        src = DST / f"{m}.json"
         if not f.exists() or not src.exists():
             continue
         cls = {g["id"]: g.get("class") for g in json.loads(src.read_text(encoding="utf-8"))["groups"]}
@@ -189,7 +191,7 @@ def main():
             groups.setdefault(g["id"], {"kind": g["kind"], "tag": g.get("tag"), "class": cls.get(g["id"]), "maps": []})["maps"].append(m)
 
     hosts, host_socks = socket_hosts()
-    das = ml.loot_container_das()
+    das = loot_container_das()
     use = mesh_use() if any(len(hosts.get(g["tag"], [])) > 1 for g in groups.values() if g["tag"]) else Counter()
     manifest, skipped = {}, {}
     for gid, g in sorted(groups.items()):
@@ -198,7 +200,7 @@ def main():
             hs = hosts.get(g["tag"]) or []
             if hs:
                 mp = max(hs, key=lambda h: use[h.rsplit("/", 1)[-1]])
-                parts.append({"mesh": mp, "xf": ml.IDENT, "comp": "host"})
+                parts.append({"mesh": mp, "xf": IDENT, "comp": "host"})
                 # every loot socket of the host gets its container (a locker bank has a door per socket, a kitchen
                 # counter lids with other tags): without them the picture shows open holes. Only the group's own
                 # parts count as "the opening" the camera faces.
@@ -206,8 +208,8 @@ def main():
                     cls = g["class"] if tag == g["tag"] else (das.get(tag) or [None])[0]
                     if not cls:
                         continue
-                    at = ml.affine(ml.rot_rotator(sock.get("RelativeRotation") or {}), ml.vec(sock.get("RelativeScale"), 1.0),
-                                   ml.vec(sock.get("RelativeLocation")))
+                    at = affine(rot_rotator(sock.get("RelativeRotation") or {}), vec(sock.get("RelativeScale"), 1.0),
+                                vec(sock.get("RelativeLocation")))
                     for p in bp_parts(cls, at):
                         if p["mesh"] != mp:
                             parts.append(p if tag == g["tag"] else {**p, "comp": "other"})

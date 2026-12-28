@@ -2,7 +2,7 @@
 """Miejsca z łupem ARC (fregata, upadły cesarz, kombajn, sondy, wraki): mapy, HP tego, co trzeba rozbić, i fale obrońców.
 
 Użycie (po krokach z EXTRACTING.md §5, §6 i §8):  python3 places.py
-Zapisuje:  ../../data/places.json   dane na stronę (w repo); opisy „jak wejść” są w src/i18n (place.*), łup w data.json.
+Zapisuje:  ../../data/places.json   dane na stronę (w repo); opisy „jak wejść” są w site/src (teksty place.*), łup w data.json.
 
 Skąd co jest:
 - nazwy       out/i18n (klucz z tabeli PLACES);
@@ -88,7 +88,12 @@ def scan_maps(words: set[str]) -> dict[str, set[str]]:
 def loot_maps(cls: str) -> list[str]:
     """Mapy, na których pojemnik tej klasy naprawdę stoi albo może się pojawić (wynik map_loot.py)."""
     rx = re.compile(rf"/{re.escape(cls)}\.\d+$")
-    return [m for m in MAPS if any(rx.search(g["class"]) for g in json.loads((OUT / f"maploot/{m}.json").read_text(encoding="utf-8"))["groups"])]
+
+    def has_it(m: str) -> bool:
+        groups_there = json.loads((OUT / f"maploot/{m}.json").read_text(encoding="utf-8"))["groups"]
+        return any(rx.search(g["class"]) for g in groups_there)
+
+    return [m for m in MAPS if has_it(m)]
 
 
 def harvester_count(cls: str) -> int:

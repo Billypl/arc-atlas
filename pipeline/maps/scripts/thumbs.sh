@@ -5,12 +5,12 @@
 #   FORCE=1 scripts/thumbs.sh          render again over existing pictures
 #   scripts/thumbs.sh <group id> …     render only these (always overwrites)
 #
-# Needs the exporter built from this repo (`dotnet build exporter`, for the `sockets` mode) and Blender 5.3.
+# Needs the exporter built from this repo (`dotnet build ../exporter`, for the `sockets` mode) and Blender 5.3.
 # Output: public/thumbs/<group id>.webp + index.json. Details: docs/PIPELINE.md, "Object thumbnails".
 set -euo pipefail
 cd "$(dirname "$0")/.."
 D=scenes/_thumbs
-EXPORTER=${EXPORTER:-"$HOME/.dotnet/dotnet exporter/bin/Debug/net10.0/Exporter.dll"}
+EXPORTER=${EXPORTER:-"$HOME/.dotnet/dotnet ../exporter/bin/Debug/net10.0/Exporter.dll"}
 BLENDER=${BLENDER:-"$HOME/opt/blender-5.3.0-linux-x64/blender"}
 
 python3 scripts/thumb_list.py "$D"

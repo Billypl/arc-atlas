@@ -1,7 +1,7 @@
 /* ---------- statystyki broni jako tekst: nazwy, wartości i ostrzeżenia ---------- */
-import { STAT_KEYS, type StatKey, type StatRow, type Warn } from "../calc/loadout";
-import { numLocale, t } from "../i18n";
-import { esc } from "./common";
+import { STAT_KEYS, type StatKey, type StatRow, type Warn } from "../game/weapon-stats/stats";
+import { numLocale, t } from "./i18n";
+import { esc } from "./dom";
 
 const SPACED_UNITS = new Set(["s", "kg", "m"]);
 

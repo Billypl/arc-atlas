@@ -1,7 +1,7 @@
 /* ---------- panel: modyfikatory bez wartości bazowej ---------- */
 // Odrzut, prędkość pocisku…: wiki nie podaje ich bazy, więc pokazujemy sumę z poziomu, modów i amplifikacji.
-import type { Modifier, Other, Result } from "../../calc/loadout";
-import { esc } from "../../shared/common";
+import type { Modifier, Other, Result } from "../../game/weapon-stats/stats";
+import { esc } from "../../shared/dom";
 import { signed, tone } from "./change";
 import { t } from "./texts";
 

@@ -1,6 +1,5 @@
 // Pilnuje zasad importów z CLAUDE.md: app → features → shared → game, funkcje nie importują siebie nawzajem,
 // pliki nie importują się w kółko, a spoza src/ wolno sięgać tylko do data/.
-// Stare foldery mają przypisaną warstwę do czasu przeniesienia.
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,9 +7,7 @@ import { describe, expect, it } from "vitest";
 
 const SRC = fileURLToPath(new URL("../src", import.meta.url));
 const REPO = fileURLToPath(new URL("../..", import.meta.url));
-const TARGET_LAYERS = { app: 4, features: 2, shared: 1, game: 0 };
-const OLD_LAYERS = { ui: 3, state: 1, i18n: 1, calc: 0, data: 0 };
-const LAYER: Record<string, number> = { ...TARGET_LAYERS, ...OLD_LAYERS };
+const LAYER: Record<string, number> = { app: 3, features: 2, shared: 1, game: 0 };
 const IMPORT = /(?:\bfrom\s*|\bimport\s*\(?\s*|\bimport\.meta\.glob(?:<[^(]*>)?\(\s*)["'](\.[^"']+)["']/g;
 
 type Graph = Map<string, string[]>;
@@ -20,7 +17,7 @@ export function broken(from: string, to: string): string | null {
   const source = relative("site/src", from).split(sep);
   const target = relative("site/src", to).split(sep);
   if (target[0] === "..") return to.startsWith("data" + sep) ? null : "outside src/ only data/ may be imported";
-  if (target[0] === "styles" || target[0] === "assets" || source.length === 1) return null;
+  if (source.length === 1) return null;
   if (source[0] === "features" && target[0] === "features" && source[1] !== target[1]) return "features must not import each other";
   return LAYER[source[0]] >= LAYER[target[0]] ? null : `${source[0]} must not import ${target[0]}`;
 }
@@ -66,16 +63,15 @@ describe("import rules", () => {
     expect(inSite("features/a/x.ts", "features/b/y.ts")).toBe(true);
     expect(inSite("game/x.ts", "features/a/y.ts")).toBe(true);
     expect(inSite("game/x.ts", "shared/y.ts")).toBe(true);
-    expect(inSite("calc/x.ts", "i18n/y.ts")).toBe(true);
-    expect(inSite("ui/x.ts", "app/y.ts")).toBe(true);
-    expect(inSite("features/a/x.ts", "ui/y.ts")).toBe(true);
-    expect(broken("site/src/ui/x.ts", "pipeline/maps/x.json")).not.toBeNull();
+    expect(inSite("shared/x.ts", "app/y.ts")).toBe(true);
+    expect(inSite("features/a/x.ts", "app/y.ts")).toBe(true);
+    expect(broken("site/src/shared/x.ts", "pipeline/maps/x.json")).not.toBeNull();
 
     expect(inSite("features/a/x.ts", "features/a/y.ts")).toBe(false);
     expect(inSite("features/a/x.ts", "game/y.ts")).toBe(false);
     expect(inSite("shared/x.ts", "game/y.ts")).toBe(false);
-    expect(inSite("app/x.ts", "ui/y.ts")).toBe(false);
-    expect(broken("site/src/ui/x.ts", "data/places.json")).toBeNull();
+    expect(inSite("app/x.ts", "features/a/y.ts")).toBe(false);
+    expect(broken("site/src/shared/x.ts", "data/places.json")).toBeNull();
   });
 
   it("finds a circle of imports", () => {

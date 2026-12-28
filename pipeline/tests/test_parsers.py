@@ -1,4 +1,4 @@
-"""Testy parserów tekstu z wiki (fetch_data.py) na zapisanych stronach z tests/fixtures/.
+"""Testy parserów tekstu z wiki (pipeline/wiki/arcwiki) na zapisanych stronach z tests/fixtures/.
 
     python3 -m unittest discover tests          # offline, na fixturach
     ARC_LIVE=1 python3 -m unittest discover tests  # do tego te same parsery na aktualnych stronach wiki
@@ -16,9 +16,10 @@ from unittest import mock
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent / "wiki"))
-import fetch_data as f  # noqa: E402
+from arcwiki import amplified, api, crafting, gamedata, icons, images, loot, sources, text, weapons  # noqa: E402
 
 FIX = HERE / "fixtures"
+DATA = HERE.parent.parent / "data"
 LIVE = os.environ.get("ARC_LIVE") == "1"
 
 
@@ -28,41 +29,41 @@ def fixture(name):
 
 class SmallHelpers(unittest.TestCase):
     def test_parse_ingredients(self):
-        self.assertEqual(f.parse_ingredients("Chemicals:3, Plastic Parts:3"), [["Chemicals", 3], ["Plastic Parts", 3]])
-        self.assertEqual(f.parse_ingredients("Anvil I:1:1"), [["Anvil I", 1]])  # resztki ":N" z ulepszeń broni
-        self.assertEqual(f.parse_ingredients("Fabric"), [["Fabric", 1]])
-        self.assertEqual(f.parse_ingredients(""), [])
-        self.assertEqual(f.parse_ingredients(None), [])
+        self.assertEqual(crafting.parse_ingredients("Chemicals:3, Plastic Parts:3"), [["Chemicals", 3], ["Plastic Parts", 3]])
+        self.assertEqual(crafting.parse_ingredients("Anvil I:1:1"), [["Anvil I", 1]])  # resztki ":N" z ulepszeń broni
+        self.assertEqual(crafting.parse_ingredients("Fabric"), [["Fabric", 1]])
+        self.assertEqual(crafting.parse_ingredients(""), [])
+        self.assertEqual(crafting.parse_ingredients(None), [])
 
     def test_norm_station(self):
-        self.assertEqual(f.norm_station("Gunsmith III"), "Gunsmith 3")
-        self.assertEqual(f.norm_station("Workbench"), "Workbench 1")
-        self.assertEqual(f.norm_station(" Medical Lab 1 "), "Medical Lab 1")
-        self.assertIsNone(f.norm_station("  "))
+        self.assertEqual(crafting.norm_station("Gunsmith III"), "Gunsmith 3")
+        self.assertEqual(crafting.norm_station("Workbench"), "Workbench 1")
+        self.assertEqual(crafting.norm_station(" Medical Lab 1 "), "Medical Lab 1")
+        self.assertIsNone(crafting.norm_station("  "))
 
     def test_num(self):
-        self.assertEqual(f.num("12"), 12)
-        self.assertEqual(f.num("x", default=1), 1)
-        self.assertEqual(f.num("0.5", float), 0.5)
+        self.assertEqual(text.num("12"), 12)
+        self.assertEqual(text.num("x", default=1), 1)
+        self.assertEqual(text.num("0.5", float), 0.5)
 
     def test_clean_src(self):
-        self.assertEqual(f.clean_src("Sold by [[Lance]] ({{Price|900}})"), "Sold by [[Lance]] (900 Coins)")
-        self.assertEqual(f.clean_src("[[File:x.png|20px]] '''Bold'''<br>next"), "Bold, next")
-        self.assertEqual(f.clean_src("Quests: {{Sourced from quests}}"), "Quests")
+        self.assertEqual(text.clean_src("Sold by [[Lance]] ({{Price|900}})"), "Sold by [[Lance]] (900 Coins)")
+        self.assertEqual(text.clean_src("[[File:x.png|20px]] '''Bold'''<br>next"), "Bold, next")
+        self.assertEqual(text.clean_src("Quests: {{Sourced from quests}}"), "Quests")
 
 
 class Sources(unittest.TestCase):
     def test_flat_with_price(self):
         # Crafting i Quests są pomijane (mamy je z Cargo), cena z {{Price}} staje się tekstem.
-        self.assertEqual(f.parse_sources(fixture("item_Adrenaline_Shot.wiki")),
+        self.assertEqual(sources.parse_sources(fixture("item_Adrenaline_Shot.wiki")),
                          [["Scavenging", []], ["Sold by [[Lance]] (900 Coins)", []]])
 
     def test_price_with_limit(self):
-        self.assertEqual(f.parse_sources(fixture("item_Advanced_Camera.wiki")),
+        self.assertEqual(sources.parse_sources(fixture("item_Advanced_Camera.wiki")),
                          [["Sold by [[Shani]] (3,000 Coins, 3 per day)", []], ["Free [[Reward Pass]]", []]])
 
     def test_nesting(self):
-        src = f.parse_sources(fixture("item_ARC_Circuitry.wiki"))
+        src = sources.parse_sources(fixture("item_ARC_Circuitry.wiki"))
         self.assertEqual(len(src), 1)
         top, kids = src[0]
         self.assertEqual(top, "Scavenging")
@@ -71,20 +72,20 @@ class Sources(unittest.TestCase):
         self.assertEqual(len(kids[0][1]), 8)
 
     def test_no_section(self):
-        self.assertEqual(f.parse_sources("Just text.\n== Trivia ==\n* nope"), [])
+        self.assertEqual(sources.parse_sources("Just text.\n== Trivia ==\n* nope"), [])
 
     def test_skipped_children_are_skipped(self):
         text = "== Sources ==\n* Crafting\n** [[Workbench]]\n* Scavenging\n== Next ==\n"
-        self.assertEqual(f.parse_sources(text), [["Scavenging", []]])
+        self.assertEqual(sources.parse_sources(text), [["Scavenging", []]])
 
 
 class AmpEffects(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rows = f.parse_amp_effects(fixture("Amplified_Weapons.wiki"))
+        cls.rows = amplified.parse_amp_effects(fixture("Amplified_Weapons.wiki"))
 
     def test_one_per_weapon_and_amp(self):
-        amps, _ = f.parse_amplified(fixture("Amplified_Weapons.wiki"))
+        amps, _ = amplified.parse_amplified(fixture("Amplified_Weapons.wiki"))
         self.assertEqual({(r["weapon"], r["amp"]) for r in self.rows}, {(a["weapon"], a["amp"]) for a in amps})
         self.assertEqual(len(self.rows), len({(r["weapon"], r["amp"]) for r in self.rows}))
 
@@ -108,7 +109,7 @@ class Mods(unittest.TestCase):
                  "function": "40% Reduced Horizontal Recoil @ 30% Reduced ADS Speed @  @  @  @",
                  "compatible weapons": "Ferro, Kettle, Il Toro"},
                 {"name": "", "slot": "Stock", "function": "", "compatible weapons": ""}]
-        self.assertEqual(f.parse_mods(rows), [{"name": "Angled Grip III", "slot": "Underbarrel",
+        self.assertEqual(weapons.parse_mods(rows), [{"name": "Angled Grip III", "slot": "Underbarrel",
                                                "fx": ["40% Reduced Horizontal Recoil", "30% Reduced ADS Speed"],
                                                "weapons": ["Ferro", "Kettle", "Il Toro"]}])
 
@@ -127,7 +128,7 @@ class WeaponsTable(unittest.TestCase):
 |}"""
 
     def test_fire_rate_per_weapon_without_level(self):
-        self.assertEqual(f.parse_weapons_table(self.TEXT), {"Ferro": "20 RPM", "Equalizer": "600 RPM"})
+        self.assertEqual(weapons.parse_weapons_table(self.TEXT), {"Ferro": "20 RPM", "Equalizer": "600 RPM"})
 
 
 class Repair(unittest.TestCase):
@@ -147,17 +148,17 @@ class Repair(unittest.TestCase):
 
 == Recycling ==
 """
-        self.assertEqual(f.parse_repair(text), {
+        self.assertEqual(weapons.parse_repair(text), {
             "I": {"in": [["Metal Parts", 3], ["Rubber Parts", 2]], "dur": "+50"},
             "IV": {"in": [["Mechanical Components", 2], ["Simple Gun Parts", 2]], "dur": "+65"},
         })
-        self.assertEqual(f.parse_repair("no section"), {})
+        self.assertEqual(weapons.parse_repair("no section"), {})
 
 
 class Amplified(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.amps, cls.levels = f.parse_amplified(fixture("Amplified_Weapons.wiki"))
+        cls.amps, cls.levels = amplified.parse_amplified(fixture("Amplified_Weapons.wiki"))
 
     def test_counts(self):
         self.assertEqual(len(self.amps), 44)
@@ -179,7 +180,7 @@ class Amplified(unittest.TestCase):
 class AmpResearch(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.rows = f.parse_amp_research(fixture("Amplified_Research.wiki"))
+        cls.rows = amplified.parse_amp_research(fixture("Amplified_Research.wiki"))
 
     def test_count(self):
         self.assertEqual(len(self.rows), 28)
@@ -203,24 +204,24 @@ class Icons(unittest.TestCase):
     """Ikony przedmiotów: nazwy plików z wiki, odpowiedzi imageinfo / pageimages (tests/fixtures/icons_*.json)."""
 
     def test_file_name(self):
-        self.assertEqual(f.file_name("File:ARC_Alloy.png"), "ARC Alloy.png")
-        self.assertEqual(f.file_name("ARC Alloy.png"), "ARC Alloy.png")
-        self.assertEqual(f.file_name(" file:x_y.png "), "X y.png")  # MediaWiki: pierwsza litera wielka
-        self.assertIsNone(f.file_name(""))
-        self.assertIsNone(f.file_name(None))
+        self.assertEqual(images.file_name("File:ARC_Alloy.png"), "ARC Alloy.png")
+        self.assertEqual(images.file_name("ARC Alloy.png"), "ARC Alloy.png")
+        self.assertEqual(images.file_name(" file:x_y.png "), "X y.png")  # MediaWiki: pierwsza litera wielka
+        self.assertIsNone(images.file_name(""))
+        self.assertIsNone(images.file_name(None))
 
     def test_icon_slug(self):
-        self.assertEqual(f.icon_slug("ARC Alloy.png"), "arc-alloy")
-        self.assertEqual(f.icon_slug("Leviathan's Crown Ship Model.png"), "leviathan-s-crown-ship-model")
-        self.assertEqual(f.icon_slug("Mk. 3 (Healing).webp"), "mk-3-healing")
-        self.assertEqual(f.icon_slug("Café.png"), "cafe")
+        self.assertEqual(icons.icon_slug("ARC Alloy.png"), "arc-alloy")
+        self.assertEqual(icons.icon_slug("Leviathan's Crown Ship Model.png"), "leviathan-s-crown-ship-model")
+        self.assertEqual(icons.icon_slug("Mk. 3 (Healing).webp"), "mk-3-healing")
+        self.assertEqual(icons.icon_slug("Café.png"), "cafe")
 
     def test_weapon_base(self):
-        self.assertEqual(f.weapon_base("Anvil IV"), "Anvil")
-        self.assertEqual(f.weapon_base("Aphelion"), "Aphelion")
+        self.assertEqual(text.weapon_base("Anvil IV"), "Anvil")
+        self.assertEqual(text.weapon_base("Aphelion"), "Aphelion")
 
     def test_parse_imageinfo(self):
-        info = f.parse_imageinfo(json.loads(fixture("icons_imageinfo.json"))["query"])
+        info = images.parse_imageinfo(json.loads(fixture("icons_imageinfo.json"))["query"])
         self.assertEqual(set(info), {"ARC Alloy.png", "Chemicals.png"})  # Anvil V.png nie istnieje
         a = info["ARC Alloy.png"]
         self.assertEqual(a["sha1"], "e198439562409532d80e534a97fb6dddd884e9de")
@@ -229,21 +230,21 @@ class Icons(unittest.TestCase):
 
     def test_parse_pageimages(self):
         asked = ["Anvil_V", "Anvil", "Kettle", "Nonexistent_page_xyz"]
-        pimg = f.parse_pageimages(json.loads(fixture("icons_pageimages.json"))["query"], asked)
+        pimg = images.parse_pageimages(json.loads(fixture("icons_pageimages.json"))["query"], asked)
         self.assertEqual(pimg, {"Anvil": "Anvil IV.png", "Kettle": "Kettle IV.png"})
 
     def test_pick_image(self):
         cargo = {"ARC Alloy": "ARC Alloy.png"}
         own = {"Anvil I.png"}
         pimg = {"Anvil": "Anvil IV.png", "Aphelion": "Aphelion.png"}
-        self.assertEqual(f.pick_image("ARC Alloy", cargo, own, pimg), "ARC Alloy.png")
-        self.assertEqual(f.pick_image("Anvil I", cargo, own, pimg), "Anvil I.png")      # plik nazwany jak przedmiot
-        self.assertEqual(f.pick_image("Anvil V", cargo, own, pimg), "Anvil IV.png")     # strona broni bez poziomu
-        self.assertEqual(f.pick_image("Aphelion", cargo, own, pimg), "Aphelion.png")    # obrazek strony
-        self.assertIsNone(f.pick_image("Nothing", cargo, own, pimg))
+        self.assertEqual(images.pick_image("ARC Alloy", cargo, own, pimg), "ARC Alloy.png")
+        self.assertEqual(images.pick_image("Anvil I", cargo, own, pimg), "Anvil I.png")      # plik nazwany jak przedmiot
+        self.assertEqual(images.pick_image("Anvil V", cargo, own, pimg), "Anvil IV.png")     # strona broni bez poziomu
+        self.assertEqual(images.pick_image("Aphelion", cargo, own, pimg), "Aphelion.png")    # obrazek strony
+        self.assertIsNone(images.pick_image("Nothing", cargo, own, pimg))
 
     def test_icon_names_stable_and_unique(self):
-        names = f.icon_names(["A b.png", "A-b.png", "C.png"], {"A-b.png": "0123456789abcdef"},
+        names = icons.icon_names(["A b.png", "A-b.png", "C.png"], {"A-b.png": "0123456789abcdef"},
                              {"C.png": {"name": "c-old"}})
         self.assertEqual(names["A b.png"], "a-b")
         self.assertEqual(names["A-b.png"], "a-b-01234567")
@@ -272,21 +273,21 @@ class IconSync(unittest.TestCase):
         return dl
 
     def run_sync(self, fail=()):
-        with mock.patch.object(f, "imageinfo", self.info), mock.patch.object(f, "download", self.fake_download(fail)):
-            return f.sync_icons({"ARC Alloy": "ARC Alloy.png", "Chemicals": "Chemicals.png"}, self.dir)
+        with mock.patch.object(icons, "imageinfo", self.info), mock.patch.object(icons, "download", self.fake_download(fail)):
+            return icons.sync_icons({"ARC Alloy": "ARC Alloy.png", "Chemicals": "Chemicals.png"}, self.dir)
 
     def test_download_then_skip_unchanged(self):
         ok = self.run_sync()
         self.assertEqual(ok, {"ARC Alloy.png": "arc-alloy.webp", "Chemicals.png": "chemicals.webp"})
-        self.assertEqual(len(self.calls), 2 * len(f.ICON_SIZES))
-        for w in f.ICON_SIZES:
+        self.assertEqual(len(self.calls), 2 * len(icons.ICON_SIZES))
+        for w in icons.ICON_SIZES:
             self.assertTrue((self.dir / str(w) / "arc-alloy.webp").is_file())
         self.calls.clear()
         self.assertEqual(self.run_sync(), ok)
         self.assertEqual(self.calls, [])  # nic się nie zmieniło na wiki
         self.sha["Chemicals.png"] = "s2-new"
         self.run_sync()
-        self.assertEqual(len(self.calls), len(f.ICON_SIZES))  # tylko zmieniony plik
+        self.assertEqual(len(self.calls), len(icons.ICON_SIZES))  # tylko zmieniony plik
 
     def test_unused_size_dir_removed(self):
         (self.dir / "7").mkdir(parents=True)
@@ -306,12 +307,12 @@ class IconSync(unittest.TestCase):
         ok = self.run_sync(fail=("Chemicals",))
         self.assertNotIn("Chemicals.png", ok)
         self.assertIn("ARC Alloy.png", ok)
-        for w in f.ICON_SIZES:
+        for w in icons.ICON_SIZES:
             self.assertFalse((self.dir / str(w) / "chemicals.webp").exists())
 
     def test_foreign_thumb_host_rejected(self):
         with self.assertRaises(ValueError):
-            f.download("https://example.com/x.webp", self.dir / "x.webp")
+            icons.download("https://example.com/x.webp", self.dir / "x.webp")
 
 
 @unittest.skipUnless(LIVE, "ustaw ARC_LIVE=1, żeby sprawdzić aktualne strony wiki")
@@ -319,30 +320,48 @@ class LiveWiki(unittest.TestCase):
     """Te same parsery na stronach pobranych teraz: pusty albo niepełny wynik znaczy, że wiki zmieniła format."""
 
     def test_amplified_weapons(self):
-        amps, levels = f.parse_amplified(f.wikitext("Amplified Weapons"))
+        amps, levels = amplified.parse_amplified(api.wikitext("Amplified Weapons"))
         self.assertGreaterEqual(len(amps), 30)
         self.assertGreaterEqual(len(levels), 10)
         self.assertGreater(sum(1 for a in amps if a["research"]), len(amps) // 2)
 
     def test_amplified_research(self):
-        rows = f.parse_amp_research(f.wikitext("Amplified Research"))
+        rows = amplified.parse_amp_research(api.wikitext("Amplified Research"))
         self.assertGreaterEqual(len(rows), 20)
         self.assertTrue(any(r["item"] == "Research Points" for r in rows))
         self.assertTrue(all(r["unlocks"] for r in rows))
 
     def test_item_sources(self):
-        pages = f.pages_wikitext(["Adrenaline Shot", "ARC Circuitry"])
-        self.assertIn(["Scavenging", []], f.parse_sources(pages["Adrenaline Shot"]))
-        circ = f.parse_sources(pages["ARC Circuitry"])
+        pages = api.pages_wikitext(["Adrenaline Shot", "ARC Circuitry"])
+        self.assertIn(["Scavenging", []], sources.parse_sources(pages["Adrenaline Shot"]))
+        circ = sources.parse_sources(pages["ARC Circuitry"])
         self.assertTrue(circ and circ[0][1], circ)
 
     def test_item_images(self):
-        imgs = f.item_images(["ARC Alloy", "Anvil I", "Anvil V"], {"ARC Alloy": "ARC Alloy.png"})
+        imgs = images.item_images(["ARC Alloy", "Anvil I", "Anvil V"], {"ARC Alloy": "ARC Alloy.png"})
         self.assertEqual(imgs["ARC Alloy"], "ARC Alloy.png")
         self.assertEqual(imgs["Anvil I"], "Anvil I.png")
         self.assertTrue(imgs.get("Anvil V"), imgs)  # z obrazka strony „Anvil”
-        info = f.imageinfo(["ARC Alloy.png"], f.ICON_SIZES[0])
-        self.assertIn(f"/{f.ICON_SIZES[0]}px-", info["ARC Alloy.png"]["thumb"])
+        info = images.imageinfo(["ARC Alloy.png"], icons.ICON_SIZES[0])
+        self.assertIn(f"/{icons.ICON_SIZES[0]}px-", info["ARC Alloy.png"]["thumb"])
+
+
+class LootPages(unittest.TestCase):
+    """Łup przeciwników i miejsc: czyta data/enemies.json i data/places.json, a gdy wiki nie odpowie, zostawia poprzedni."""
+
+    PAGES = {"Tick": "== Loot ==\n{{ItemGrid | ARC Alloy | Nieznany}}", "Harvester": "== Loot ==\n{{ILink|ARC Alloy}}"}
+
+    def test_fetched(self):
+        with mock.patch.object(loot, "pages_wikitext", return_value=self.PAGES):
+            arcs = loot.fetch_arcs({"ARC Alloy": {}}, [], DATA)
+            places = loot.fetch_places({"ARC Alloy": {}}, [], DATA)
+        self.assertEqual(next(a for a in arcs if a["name"]["en"] == "Tick")["loot"], ["ARC Alloy"])
+        self.assertEqual([p["loot"] for p in places if p.get("wiki") == "Harvester"], [["ARC Alloy"]])
+
+    def test_previous_data_stay_without_the_wiki(self):
+        with mock.patch.object(loot, "pages_wikitext", side_effect=OSError("no network")):
+            self.assertEqual(loot.fetch_arcs({}, ["previous"], DATA), ["previous"])
+            self.assertEqual(loot.fetch_places({}, ["previous"], DATA), ["previous"])
 
 
 class GameData(unittest.TestCase):
@@ -361,7 +380,7 @@ class GameData(unittest.TestCase):
              "Il Toro": {"stats": {"reloadtime": []}},
              "Rascal": {"rpm": "13.7", "stats": {}},
              "Hullcracker": {"rpm": "20.3", "stats": {"firerate": ["20.3"]}}}
-        f.merge_gamedata(w, self.GAME)
+        gamedata.merge_gamedata(w, self.GAME)
         fe = w["Ferro"]
         # wytrzymałość z gry zastępuje wiki, RPM z wiki zostaje, brakujące przeładowanie z gry
         self.assertEqual(fe["stats"]["durability"], ["152", "169", "190", "217"])
@@ -389,7 +408,7 @@ class GameData(unittest.TestCase):
             "hidden": ["+2s Reload Time"]}}}}}
         ampfx = [{"weapon": "Rattler V", "amp": "Drum Mag", "fx": ["+40 Magazine Size", "30% Increased Max Shot Dispersion"]},
                  {"weapon": "Rattler V", "amp": "Inna", "fx": ["+1 X"]}]
-        f.merge_gamedata_amps(ampfx, game)
+        gamedata.merge_gamedata_amps(ampfx, game)
         a = ampfx[0]
         # wartość z kodu zastępuje opis, para [opis, kod] i ukryte efekty idą do UI
         self.assertEqual(a["fx"], ["+40 Magazine Size", "50% Increased Max Shot Dispersion"])
@@ -397,7 +416,7 @@ class GameData(unittest.TestCase):
         self.assertEqual(a["game"]["hidden"], ["+2s Reload Time"])
         self.assertNotIn("game", ampfx[1])
         # drugi raz (poprzednie data.json) nic nie psuje
-        f.merge_gamedata_amps(ampfx, game)
+        gamedata.merge_gamedata_amps(ampfx, game)
         self.assertEqual(a["fx"], ["+40 Magazine Size", "50% Increased Max Shot Dispersion"])
         self.assertEqual(len(a["game"]["changed"]), 1)
 
@@ -405,7 +424,7 @@ class GameData(unittest.TestCase):
         game = {"mods": {"Muzzle Brake III": {"mods": {"HorizontalRecoil": {"AddMultiply": 0.75}, "VerticalRecoil": {"AddMultiply": 0.75}}}}}
         mods = [{"name": "Muzzle Brake III", "fx": ["25% Reduced Horizontal Recoil Control", "25% Reduced Vertical Recoil Control", "20% Increased Durability Burn Rate"]},
                 {"name": "Inny", "fx": ["25% Reduced Horizontal Recoil Control"]}]
-        f.merge_gamedata_mods(mods, game)
+        gamedata.merge_gamedata_mods(mods, game)
         self.assertEqual(mods[0]["fx"], ["25% Reduced Horizontal Recoil", "25% Reduced Vertical Recoil", "20% Increased Durability Burn Rate"])
         # bez danych z gry opis zostaje
         self.assertEqual(mods[1]["fx"], ["25% Reduced Horizontal Recoil Control"])

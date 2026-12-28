@@ -49,6 +49,12 @@ print(f'{len(ids)} spots, {len(groups)} different scenes, {len(todo)} to render'
 t0, n, failed = time.monotonic(), 0, []
 
 
+def finished(k, log, picture):
+    """section.py got to the end: it has printed the spot's id, and the picture is there"""
+    spot = json.load(open(f'scenes/{MAP}/{k}.json'))['id']
+    return any(line.startswith('SECTION ' + spot) for line in open(log, errors='replace')) and os.path.exists(picture)
+
+
 def one(g):
     global n
     k = g[0]
@@ -60,7 +66,7 @@ def one(g):
             SAVE_BLEND=blend, NORENDER='1')
         if os.path.exists(blend):
             run(blend, '--python', 'scripts/lookdev/section.py', '--', f'scenes/{MAP}/{k}.json', FLOORS, os.path.abspath(tmp))
-    ok = any(l.startswith('SECTION ' + json.load(open(f'scenes/{MAP}/{k}.json'))['id']) for l in open(log, errors='replace')) and os.path.exists(tmp)
+    ok = finished(k, log, tmp)
     for x in (blend, blend + '1'):
         if os.path.exists(x):
             os.remove(x)
@@ -74,7 +80,8 @@ def one(g):
     else:
         failed.append(k)
     el = time.monotonic() - t0
-    print(f'[{n}/{len(todo)}] {"" if ok else "FAILED, see " + log + " "}{k} {time.monotonic() - t:.0f}s  ({el:.0f}s elapsed, {el / n:.1f}s each)', flush=True)
+    result = k if ok else f'FAILED, see {log} {k}'
+    print(f'[{n}/{len(todo)}] {result} {time.monotonic() - t:.0f}s  ({el:.0f}s elapsed, {el / n:.1f}s each)', flush=True)
 
 
 with ThreadPoolExecutor(int(os.environ.get('JOBS', 3))) as ex:

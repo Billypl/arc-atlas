@@ -1,0 +1,25 @@
+/* Strona maszyny: model obok tabeli części. */
+.arc-view { position: sticky; top: calc(var(--top-h) + var(--stripe-h) + var(--s-4)); display: grid; gap: var(--s-3); min-width: 0; }
+.arc-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2); }
+.arc-bar .btn[aria-pressed="true"] { background: var(--amber); color: var(--on-amber); border-color: var(--amber); }
+.arc-leg > span { display: inline-flex; align-items: center; gap: 6px; }
+.arc-t tr.tough td, .arc-t tr.tough .arc-p { color: var(--muted); }
+.arc-t tr.tough b { font-weight: 600; }
+.arc-t tbody tr.hot { background: var(--raised); }
+.arc-p { display: inline-flex; align-items: center; gap: 10px; min-height: 24px; padding: 0 6px; border: 0; background: none; border-radius: var(--rad-sm); text-align: left; font-weight: 650; }
+.arc-p:hover .nm { text-decoration: underline; text-underline-offset: 3px; }
+.arc-p[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+.arc-t tr.tough .arc-p[aria-pressed="true"] { color: var(--ground); }
+.arc-n { padding-left: 26px; font-size: var(--fs-sm); color: var(--muted); }
+.arc-tag { font-weight: 700; }
+.arc-tag.weak { color: var(--accent); }
+.arc-tag.crit { color: var(--raid); }
+.arc-p[aria-pressed="true"] .arc-x { color: inherit; }
+
+@media (pointer: coarse) {
+  .arc-p { min-height: 36px; }
+}
+
+@media (max-width: 799px) {
+  .arc-view { position: static; }
+}

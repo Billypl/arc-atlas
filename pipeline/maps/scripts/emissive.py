@@ -4,7 +4,7 @@
     python3 scripts/emissive.py
 
 Scans the exported mesh metadata (public/assets3d/m/*.json) for material instances whose parent is one of the
-light-geometry masters, dumps each instance with `exporter json` and keeps its LightColor / LightIntensity
+light-geometry masters, dumps each instance with `exporter show` and keeps its LightColor / LightIntensity
 (or EmissiveColor / EmissiveIntensity). Writes public/data/emissive.json  {MI name: {parent, color [r,g,b] linear,
 intensity, off}}. "_off" instances are lamps switched off in this lighting setup: listed, but not lit.
 """
@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FILELIST = ROOT.parent / "datamine/out-all.txt"
-EXPORTER = [str(Path.home() / ".dotnet/dotnet"), str(ROOT / "exporter/bin/Debug/net10.0/Exporter.dll"), "json"]
+EXPORTER = [str(Path.home() / ".dotnet/dotnet"), str(ROOT.parent / "exporter/bin/Debug/net10.0/Exporter.dll"), "show"]
 PARENTS = re.compile(r"\|(M_MasterLight_\w+|M_BlockoutPreset_Glow|M_SoundTrap_IndicatorLight|M_LightGeo_\w+|M_LightPortal_\w+)$")
 
 

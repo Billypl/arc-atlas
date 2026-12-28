@@ -1,8 +1,9 @@
 /* ---------- broń: wartości, których wiki nie podaje, z plików gry ---------- */
 // Spadek obrażeń z odległością, odrzut, rozrzut i zużycie paska na strzał.
-import type { GameInfo } from "../../data/types";
+import type { GameInfo } from "../../game/types";
 import type { Weapon } from "../../game/weapon";
-import { esc, fmt } from "../../shared/common";
+import { esc } from "../../shared/dom";
+import { fmt } from "../../shared/format";
 import { burnText, gameLevelTable } from "./game-levels";
 import { levelColumns, section, tableRow } from "./section";
 import { t } from "./texts";

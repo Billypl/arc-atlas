@@ -1,0 +1,26 @@
+/* Wspólne strony maszyny i strony miejsca: tabela celów, wybór broni, sekcje i łup. */
+.arc-hp { color: var(--muted); }
+.arc-hp b { color: var(--ink); font-size: var(--fs-2xl); font-weight: 900; font-stretch: var(--wd-cond); margin-right: 2px; }
+.arc-cols { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); gap: var(--s-6); align-items: start; }
+.arc-data { display: grid; gap: var(--s-6); min-width: 0; }
+.arc-t td { padding: 6px var(--s-3) 6px 0; }
+.arc-t td:last-child { padding-right: 0; }
+.arc-t td:first-child { width: 100%; }
+.arc-t th:first-child { padding-left: 6px; }
+.arc-x { color: var(--muted); font-weight: 500; white-space: nowrap; }
+.arc-t td.num, .arc-t th.num { white-space: nowrap; vertical-align: top; }
+.arc-gun { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); }
+.arc-gun .note { flex-basis: 100%; }
+.arc-atk .arc-loot { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px var(--s-4); }
+.arc-atk { display: grid; gap: var(--s-2); }
+.arc-atk h2 { font-size: var(--fs-md); font-weight: 750; }
+.arc-atk ul { list-style: none; display: grid; gap: 2px; }
+.arc-atk .m { color: var(--muted); }
+
+@media (pointer: coarse) {
+  .arc-t td.num { padding-top: 13px; }
+}
+
+@media (max-width: 799px) {
+  .arc-cols { grid-template-columns: minmax(0, 1fr); }
+}

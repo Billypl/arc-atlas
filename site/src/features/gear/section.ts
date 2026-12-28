@@ -1,7 +1,6 @@
 /* ---------- sekcja zakładki i tabela poziomów ---------- */
-import { levelOf } from "../../calc/loadout";
-import type { Weapon } from "../../game/weapon";
-import { esc } from "../../shared/common";
+import { levelOf, type Weapon } from "../../game/weapon";
+import { esc } from "../../shared/dom";
 
 /** Sekcja z nagłówkiem; `body` zaczyna się od nowej linii pod nim. */
 export function section(id: string, title: string, body: string): string {

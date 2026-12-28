@@ -14,6 +14,7 @@ The rules for changing the code are in [CLAUDE.md](CLAUDE.md).
 | `data/` | the JSON files the site reads, written by the pipeline and committed |
 | `pipeline/wiki/` | recipes, items and icons from [arcraiders.wiki](https://arcraiders.wiki/) |
 | `pipeline/datamine/` | weapon stats, ARC machines and places from the game files ([how](pipeline/datamine/EXTRACTING.md)) |
+| `pipeline/exporter/` | the C# program that reads the packed game files, for both of the others ([commands](pipeline/exporter/Program.cs)) |
 | `pipeline/maps/` | loot map data, map images and spot renders ([README](pipeline/maps/README.md)) |
 | `assets/` | icons, 3D models, map images and renders: generated locally, not committed |
 | `docs/` | [details of the crafting part](docs/atlas.md) (in Polish) |

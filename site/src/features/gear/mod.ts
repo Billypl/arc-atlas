@@ -1,12 +1,13 @@
 /* ---------- zakładka Uzbrojenie na stronie moda ---------- */
 // Co robi, porównanie poziomów tej samej rodziny (Angled Grip I / II / III) i bronie, do których pasuje.
-import { weaponBase } from "../../data/index";
-import type { Mod } from "../../data/types";
-import { slug } from "../../data/util";
+import { weaponBase } from "../../game/items";
+import type { Mod } from "../../game/types";
+import { slug } from "../../game/names";
 import { ampBlocksSlot } from "../../game/addons";
 import { parseFx, type Fx } from "../../game/effects";
 import { LEVELS, lowestLevel } from "../../game/weapon";
-import { esc, stamp } from "../../shared/common";
+import { esc } from "../../shared/dom";
+import { stamp } from "../../shared/stamp";
 import { fxList } from "../../shared/effects";
 import { idx } from "../../shared/view";
 import { tone } from "./change";

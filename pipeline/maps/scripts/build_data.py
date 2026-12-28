@@ -56,19 +56,19 @@ def main():
 
     mats = MAPS_PUB / "materials.json"
     if a.game or not mats.exists():
-        run("textures", [dotnet(), "run", "--project", "exporter", "--", "textures"])
+        run("textures", [dotnet(), "run", "--project", "../exporter", "--", "textures"])
     else:
         print("== textures: kept (public/maps exists; --game re-exports)")
 
     items = paths.CACHE / "items-raw.json"
     if a.game or not items.exists():
-        run("items", [dotnet(), "run", "--project", "exporter", "--", "items"])
+        run("items", [dotnet(), "run", "--project", "../exporter", "--", "items"])
     else:
         print("== items: kept (cache/items-raw.json exists; --game re-exports)")
 
     masks = paths.CACHE / "level-masks.json"
     if a.force or stale(masks, mats, *MAPS_PUB.glob("*.webp")):
-        run("masks", [dotnet(), "run", "--project", "exporter", "--", "masks"])
+        run("masks", [dotnet(), "run", "--project", "../exporter", "--", "masks"])
     else:
         print("== masks: up to date")
 

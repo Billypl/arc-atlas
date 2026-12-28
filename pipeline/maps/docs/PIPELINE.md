@@ -72,7 +72,7 @@ The in-game map square comes from `DA_*_MapWidgetMetaData` (`WorldPosition`, `Wo
 
 The player's build is cooked without some classes, so their assets exist only on Embark's servers. The list is in
 `PioneerGame/Config/DefaultEngine.ini`, `[/Script/UnrealEd.CookerSettings]`. Read it with
-`dotnet run --project exporter -- raw PioneerGame/Config/DefaultEngine.ini <out>`; the file is UTF-8 with BOM and
+`dotnet run --project ../exporter -- file PioneerGame/Config/DefaultEngine.ini <out>`; the file is UTF-8 with BOM and
 CRLF line ends, so use `grep -a`. Checked in builds 26619995 (frozen) and 27111993 (live), which are identical here.
 
 `+ClassesExcludedOnDedicatedClient` (stripped from the client):
@@ -127,7 +127,7 @@ What client data does give: **which items can appear in socket containers** (`DA
     `BrushComponent0` repeat within a cell.
   - Counts: Stella Montis 96 UnderGround + 68 surface; Spaceport 12 and Blue Gate 53, all UnderGround (outside
     them the surface map shows).
-  - Rules in `scripts/import_data.py`: inside an UnderGround volume → that layer. It wins where both kinds
+  - Rules in `scripts/loot_data/levels.py`: inside an UnderGround volume → that layer. It wins where both kinds
     overlap: 488 of 489 such spots on Stella Montis have a plan drawn only on the upper image. Inside a surface
     volume → the map layer. On maps with UnderGround volumes only, outside them → the map layer.
   - Result: Stella Montis 2195 upper / 953 lower, Spaceport 247 underground, Blue Gate 1212 underground.
@@ -153,7 +153,7 @@ What client data does give: **which items can appear in socket containers** (`DA
      `--game`, because they need the paks);
   2. level masks;
   3. map-layer volumes;
-  4. `scripts/import_data.py`, which slims `out/maploot/*.json` into `public/data`.
+  4. `scripts/import_data.py` (code in `loot_data/`), which slims `out/maploot/*.json` into `public/data`.
 
   `--force` reruns every step. `scripts/paths.py` finds the datamine output next to the checkout or next to the
   main checkout when run from a git worktree; `ARC_DATAMINE_OUT` overrides it.
@@ -161,7 +161,7 @@ What client data does give: **which items can appear in socket containers** (`DA
   - **Export:** `exporter items` reads every `DA_Item_*`: its `StaticLootPlacement[] {SocketTag, ExcludeTags}` and,
     from the `DA_UIMetaData_*` beside it, the name key, `QualityLevel` (1–5 = Common…Legendary) and icon. The
     result is 986 items; the 274 that can be placed get 96 px WebP icons in `public/icons`.
-  - **Import:** `import_data.py` names them from `<datamine out>/i18n/items.json`; the string-table namespace has to
+  - **Import:** `loot_data/items.py` names them from `<datamine out>/i18n/items.json`; the string-table namespace has to
     be matched case-insensitively. Items with the same English name are merged, leaving 243 entries in
     `data/items.json`.
   - **Matching:** a socket group gets `can` = the items whose SocketTag is its tag or a parent of it, with no
@@ -184,7 +184,7 @@ What client data does give: **which items can appear in socket containers** (`DA
 (origin distance; the renderer culls exactly by bounds at 60 m) and nearby landscape proxies. It loads the scan
 cache once and buckets instances on a 100 m grid (753 Dam scenes in ~45 s).
 
-**Meshes** (`MeshExport.cs`): `sm.TryConvert(out StaticMeshDto, EMeshQuality.Highest)` → LOD0 vertices,
+**Meshes** (`../exporter/Meshes/`): `sm.TryConvert(out StaticMeshDto, EMeshQuality.Highest)` → LOD0 vertices,
 indices, sections. CUE4Parse API notes (v1.2.2): DTO types are `StaticMeshDto` / `MeshLodDto<MeshVertex>`;
 `MeshVertex.Position/Normal(FVector4)/Uv`; materials via `cm.Materials[section.MaterialIndex].Material`
 (`FPackageIndex.Load<UMaterialInterface>()`). Texture decode: `UTexture2D.Decode(new ExportOptions())` →
@@ -284,6 +284,21 @@ places the camera and x-rays every shot of a batch without rendering (times the 
 `RAYCAST=scene` uses Blender's `scene.ray_cast` instead of `scripts/raycast.py`; `RAYCAST=check` runs both and
 prints `RCDIFF` lines where they disagree (the run then follows `scene.ray_cast`).
 
+The code is in `scripts/spot_render/`; `scripts/blender/` holds what the thumbnails use too (reading meshes and textures,
+node trees, decals, the tint blend). Each knob is read and explained in the module that uses it.
+
+| Modules of `spot_render/` | What they do |
+|---|---|
+| `batch.py`, `spot.py`, `map_data.py` | builds the spots one after another; one spot's scene file and objects; files shared by a map |
+| `landscape.py`, `terrain.py`, `ground.py`, `grass.py` | landscape components near the spot, their mesh, paint layers and scattered grass |
+| `near.py`, `far.py`, `placing.py`, `models.py`, `spline.py`, `instancing.py` | meshes around the spot, the background, each instance once |
+| `loot.py`, `highlight.py`, `markers.py`, `lights.py`, `sky.py` | the loot model and how it stands out, beam and ring, lamps, sun and haze |
+| `materials.py`, `outputs.py`, `plants.py`, `detail.py`, `tarmac.py`, `lamps.py`, `swatches.py`, `world_color.py` | materials |
+| `shoot.py`, `shot.py`, `rays.py`, `kinds.py`, `indoors.py` | one picture step by step; what is known about its surroundings |
+| `sight.py`, `footing.py`, `eye_camera.py`, `top_camera.py` | choosing the camera |
+| `cutaway.py`, `top_cut.py`, `cut_geometry.py`, `unroof.py`, `xray.py` | what is cut, hidden or made see-through |
+| `cycles.py`, `exposure.py`, `picture.py` | render settings, auto exposure, the render and its grade |
+
 - **GPU in WSL2**: CUDA works on the RTX card; OptiX fails to initialise (error 7804) — use `DEVICE=CUDA`.
   Default 64 samples + OIDN denoise (was 128 until 2026-12-09, see `docs/RENDER_SPEEDUP.md` Phase 4).
 - **Axes**: UE → Blender is (x, −y, z)/100. Mirror applied to vertex data (flip y, reverse triangle winding) and to
@@ -343,7 +358,7 @@ prints `RCDIFF` lines where they disagree (the run then follows `scene.ray_cast`
   with probability = layer weight, not on visibility holes or slopes > ~41°, aligned to the ground normal with a
   random yaw; then instanced with geometry nodes (one point cloud + Instance on Points per mesh — 55k instances
   build in 0.5 s). Ground clutter gets the world-colour tint (in the game it blends with the ground via RVT).
-  Inspect assets with `exporter json <package>` (raw export JSON).
+  Inspect assets with `exporter show <package>` (raw export JSON).
 - **Mid/far tree ring**: the near scene stops at 60 m and the far list only had meshes ≥ 25 m, so the distance had
   no trees. `scene.py far` now also lists every tree instance on the map (`TREE_RX`, ≥ 4 m; 14k on The Dam) under
   `"trees"`; the renderer instances those within 1.5 km (`TREE_RANGE`).
@@ -365,7 +380,7 @@ prints `RCDIFF` lines where they disagree (the run then follows `scene.ray_cast`
   writes `t/<name>_<i>.webp`): slice 0 is the close-up texture again at 2048 px, slice 1 a coarser rock detail.
   `DETAIL2` (default 1, chosen over 0.5 in review) blends slice 1 tiled `DETAIL2_TILE` 4× as a second layer: albedo overlay around
   its mean 0.44, normals mixed by weight. No measurable render cost.
-- **Blueprint templates for lamps**: level entries of BP lamps hold overrides only; `World.templates()` (map_loot,
+- **Blueprint templates for lamps**: level entries of BP lamps hold overrides only; `World.templates()` (`maploot/world.py`,
   class chain from the exported BP JSON) gives the component template — intensity, `IntensityUnits` (most are
   Lumens, median 50 lm), colour, cone. Positions already came through `KEEP`. 7.7k of 9.2k BP actors on The Dam
   have templates; 29 BP assets (audio, AI) are not exported.
@@ -403,7 +418,7 @@ prints `RCDIFF` lines where they disagree (the run then follows `scene.ray_cast`
   unchanged. The first version put the mask on every material, driven by view-layer attributes. It worked, but
   every shot took about 3× longer (about 1.5–2 min instead of about 30 s). Per-occluder copies cost nothing
   measurable.
-- **Indoor camera height from the room floor** (`floor_at`): `ground_at` only accepts terrain. Under an
+- **Indoor camera height from the room floor** (`Footing.floor`): `Footing.terrain` only accepts terrain. Under an
   underground complex the terrain is floors below, so the eye clamped to spot − 1.5 m + 1.7 m and ended up about
   20 cm above the floor, looking into a wall. Indoors the eye height now comes from the first solid hit going down
   from 2 m above the spot. Higher eyes exposed two more bugs:
@@ -459,7 +474,7 @@ prints `RCDIFF` lines where they disagree (the run then follows `scene.ray_cast`
     get the full score:
     - visible share of up to 4 points (foot and middle);
     - a 3×3 grid of view rays, penalising a solid hit closer than 2.5 m or a tree within 6 m;
-    - no ground under the camera: −800, because `ground_out` clamps to 1.5 m under the spot, so a candidate beside
+    - no ground under the camera: −800, because `Footing.outdoors` clamps to 1.5 m under the spot, so a candidate beside
       the dam crest floated in the air looking at the parapet's outer face (130);
     - more than 1.5 m below the spot;
     - a tree as the first thing in front of the target.
@@ -493,8 +508,8 @@ prints `RCDIFF` lines where they disagree (the run then follows `scene.ray_cast`
 - **Third review** (switches in brackets restore the round-2 behaviour):
   - *Loot model on the points* (`LOOT=scenes/_thumbs/thumbs.json`, off by default): the object the spawner spawns
     (the thumbnail manifest from `scripts/thumb_list.py`, §6c) is placed on every point with the point's own
-    rotation. map_loot keeps positions only; `scripts/spot_xforms.py <Map>` reruns its build with `apply`/`rnd`
-    wrapped so each rounded point remembers its 3×3 matrix → `scenes/<Map>/_xforms.json` (14 k points, 6 s).
+    rotation. map_loot keeps positions only; `scripts/spot_xforms.py <Map>` reruns its build with
+    its own `place` function, so each rounded point remembers its 3×3 matrix → `scenes/<Map>/_xforms.json` (14 k points, 6 s).
     Loot objects are named `loot_*` and are not solid: the camera search, roof test and x-ray ignore them (the roof
     test hit the backpack on 71 and called the spot indoors), except the near-cover grid (156 put the camera right
     behind a weapon case). The beam starts 0.25 m above the model and the ring goes around it. The model also
@@ -623,9 +638,9 @@ prints `RCDIFF` lines where they disagree (the run then follows `scene.ray_cast`
   5. Back up `public/assets3d` files before re-exporting (they are not in git), and compare the old and new
      metadata. A full before/after on the sample uses the old metadata plus a frozen HEAD renderer.
 - **Benchmark from a frozen copy:** `run.py` starts a new Blender per batch, and each reads the renderer anew.
-  Editing `blender_render.py` during a 30-minute run mixes versions (it happened once). Copy it to
-  `scripts/_bench_<tag>.py` (git-ignored via `.git/info/exclude`; it must sit in `scripts/` for `ROOT` and the
-  `raycast` import) and pass `--script scripts/_bench_<tag>.py`.
+  Editing it during a 30-minute run mixes versions (it happened once). Copy the whole `scripts/` folder next to it,
+  `cp -r scripts _scripts_<tag>` (listed in `.git/info/exclude`; the scripts find their files from the folder above
+  them), and pass `--script _scripts_<tag>/blender_render.py`.
 - **Historical cost** (RTX 5070 Ti, CUDA, 1280×720, 128 spp + OIDN, one shot per process): 34–35 s per shot on average with
   `scripts/bench/run.py` (an earlier "70 s, 22 shots in 26 min" was wrong; see `docs/RENDER_SPEEDUP.md`). Outdoor shots with grass and the tree ring take longest. About half of each shot is single-threaded
   Python scene building on the CPU (mesh load, instancers, ray-cast camera search); the GPU is at 99 % only
@@ -639,12 +654,12 @@ prints `RCDIFF` lines where they disagree (the run then follows `scene.ray_cast`
   - grass is scattered once per view (different radius and random points), two collections;
   - **grass tint per view:** a mesh scattered as grass is loaded tinted, and so are its near/far placements. The
     eye's grass set is larger, so a bush that is grass only in eye gets an untinted copy for top
-    (`grass_split`). Without it, foliage in 3 of 20 cluster tops changed by up to 30/255;
+    (`Placer.grass_view`). Without it, foliage in 3 of 20 cluster tops changed by up to 30/255;
   - the cut-away nodes are inserted for top and removed after it; the indoor test runs per view (they disagree
     on some spots, e.g. 76, and that is kept). The cut-away goes only into the materials the spot's objects use,
-    as one shared node group per spot (`apply_cutaway`): cutting every cached material of the batch made the top
+    as shared node groups per spot (`cutaway.py`): cutting every cached material of the batch made the top
     view and the end of a spot slower with each spot (4 → 15 s and 2 → 9 s by the 8th spot).
-  - Between spots `end_spot()` removes the spot's objects with one `bpy.data.batch_remove` (removing ~7000
+  - Between spots `clear_spot()` removes the spot's objects with one `bpy.data.batch_remove` (removing ~7000
     objects one by one took ~35 s per spot) and purges orphans; meshes, materials, images and node groups
     stay cached with fake users. A spot rendered after others matches it rendered alone (≥ 94 dB).
 - **Ray casts** (camera search, indoor test, unroofing, tree hiding, x-ray) go through `scripts/raycast.py`
@@ -668,7 +683,7 @@ A picture of each sidebar group's game model, alone, so a player knows what "Wal
 looks like. ~205 objects over all 7 maps; the whole chain takes ~2.5 min, the render itself ~70 s.
 
 ```sh
-dotnet build exporter            # once: the `sockets` mode is new
+dotnet build ../exporter            # once: the `sockets` mode is new
 scripts/thumbs.sh                # resolve → export missing meshes → render; FORCE=1 to redo existing pictures
 scripts/thumbs.sh BP_RaiderCache_WA BP_SocketContainer_Gvt_BinTrash_01_A   # just these (overwrites)
 ```
@@ -709,27 +724,28 @@ scripts/thumbs.sh BP_RaiderCache_WA BP_SocketContainer_Gvt_BinTrash_01_A   # jus
   script-built); they are skipped and listed by the script. Nature sockets show the host plant or tree (resin →
   pine, moss → fallen log): the tag's host *is* what the player looks for.
 
-**Rendering (`scripts/thumbs.py`):**
+**Rendering (`scripts/thumbs.py`, code in `scripts/thumbnail/`):**
 
-- Mesh/material loading is a trimmed copy of `blender_render.py` (that file builds a scene on import): base
-  colour, prop tint swatches, decals, glass, glowing bulbs; no lidar tint, fog or cut-away.
-- **Prop tint, all rows** (thumbs only so far; `blender_render.py` still knows row 0 alone): most props have a
+- Materials (`materials.py`): base colour, prop tint swatches, decals, glass, glowing bulbs; no lidar tint, fog or
+  cut-away. Reading meshes and textures, node trees, decals and the tint blend are in `scripts/blender/`, shared
+  by the scripts that run in Blender.
+- **Prop tint, all rows** (`swatches.py`; thumbs only so far; `spot_render/swatches.py` still knows row 0 alone): most props have a
   neutral grey `CR` texture and get their colour from the tint, so a missed tint means a grey thumbnail. Three gaps
   in the old copy, which left 42 of 205 objects grey (red tool trolley, blue suitcase, beige fridges):
   - *Other atlas rows*: `CA_Prop_Colors` has 31 `CurveLinearColor` rows (`CC_Prop_Colors`, `CC_Blue_Colors_01`,
     `CC_OffWhite_Colors_01`, car / bus / container palettes, …); `Swatch Curve` is the row index (suitcase 14 =
-    blue). Dumped once with `exporter json` per curve into `scripts/prop_colors.json` (keys per channel; most are
+    blue). Dumped once with `exporter show` per curve into `scripts/prop_colors.json` (keys per channel; most are
     constant 0.1 apart, a few rows use other spacing and linear keys). Caveat: the JSON dump of a fixed array
     writes `FloatCurves`, `FloatCurves[1]`, `FloatCurves[2]` as separate keys.
   - *Packed mask*: XEM / XAM-materials have no `Mask` texture; the tint mask is the `Packed Mask` R (X = tint,
     G = emissive or AO, B = metal), measured on the trolley / freezer / closet textures.
   - *`Use Swatch Colors` = false*: the instance's `Tint` vector is the colour itself (suitcase, fridge).
-- **Studio:** grey world (ambient 0.9) + three sun lamps aimed relative to the camera (key upper left, fill right,
+- **Studio** (`studio.py`): grey world (ambient 0.9) + three sun lamps aimed relative to the camera (key upper left, fill right,
   rim behind) — suns, so a 30 cm medkit and a 10 m bus are lit alike. AgX Medium High Contrast, exposure −0.5
   (the prop textures are pale), transparent film, 32 spp + OIDN.
 - **Framing:** three-quarter view (38° off the front, 24° up), 28° lens; the camera distance is solved from the
   actual vertices (not bounding boxes) so the object fills 92 % of the frame, then centred with lens shift.
-- **Which side is the front:** props are axis-aligned, so the choice is ±X/±Y. A geometric guess (the group's
+- **Which side is the front** (`front.py`, `probe.py`): props are axis-aligned, so the choice is ±X/±Y. A geometric guess (the group's
   lid/door/drawer flush with a face; else the thin side of a panel; else the pivot, which sits at the back of
   wall props) gets a 15 % bonus, then four 64 px / 4 spp probe renders score each side by the mean luminance
   gradient inside the silhouette × √coverage, and the busiest side wins. Plain back panels and edge-on views lose.
@@ -742,7 +758,7 @@ scripts/thumbs.sh BP_RaiderCache_WA BP_SocketContainer_Gvt_BinTrash_01_A   # jus
 - **Pure black faces** (a crate side, switchgear fronts): props close walls with two coincident, opposite-facing
   planes; in Cycles each shadows the other. Fix: back faces are transparent to every ray (`Backfacing` → mix with
   Transparent), like UE's one-sided materials. That needs the exported triangle order kept as is: after the y
-  mirror it is already counter-clockwise from outside. `blender_render.py` reverses it ("mirror → reverse
+  mirror it is already counter-clockwise from outside. The spot renderer reverses it ("mirror → reverse
   winding"), which flips every face to back-facing — harmless there because it never culls.
 - **Shader-thickened cables** (`M_SplineThicken`) are flat cards in the mesh: a black slab across a panel. Hidden,
   and left out of the framing (as are decals and `M_LightGeo/Portal` helper cards).
@@ -845,7 +861,7 @@ only. Not the game's hour of day; approved 2026-12-24, both are the defaults now
   legacy falloff, intensity x (1 - (d/radius)^2)^8 with the default exponent. The 164 spots near such lamps were rendered again.
 - *Small faults fixed the same day* (only the spots they touch were rendered again):
   - The "flat grey plates" in the flooded hall were water lilies: `M_South_Swamp_WaterLilyCluster_01` samples its texture in
-    the base material, so the exporter finds none. `BASE_TEX` in `blender_render.py` names such textures by root material.
+    the base material, so the exporter finds none. `BASE_TEXTURES` in `spot_render/materials.py` names such textures by root material.
   - The "brown void beyond the terrain edge" was mostly our own cut: at 2.5 m above the spot it sliced off every hillside
     too. Terrain and rocks are now cut only when they cover a point or stand above the cut on 7 of 16 samples around the
     spot (a room sunk in the ground, 146, 101: there the void is right, keeping the land hid the room). `LAND_KEEP=0`: old.
@@ -864,7 +880,7 @@ Three top views had come out worse with the 2026-12-19 rules (`ActorSpawner_106`
 `BP_SocketContainer_Raider_FruitBasket_…_1197214704`, `GameModeLocationMarker_…_1188171090`). Causes and fixes:
 
 - Tree trunks and bush stems are `M_Nature_01_TreeTrunk`, so `\|M_Nature` took them for rocks: kept with the land they stood
-  as bare branches without leaves, and a trunk over a point cut all land and rocks open. `ROCK_RE` leaves them out; they are
+  as bare branches without leaves, and a trunk over a point cut all land and rocks open. `ROCK` in `kinds.py` leaves them out; they are
   cut with their leaves. `TRUNK_ROCK=1`: old.
 - The terrain runs on inside buildings, under their roofs. Its faces above the cut (within 50 m) with a building over **and**
   under them are deleted from a copy of the mesh. `LAND_ROOFED=0`: old. ~2 s where there is much land above the cut.
@@ -880,17 +896,17 @@ as occluders); its previous shot is kept, a new render brings the fault back.
 - 210 spots (183 spawners, 27 tube stations). No landscape, no landscape grass, no trees: `grass.py` and the landscape
   export have nothing to do. 1189 meshes to export; the building is so dense that 12 spots at 60 m need almost all of them.
 - Lighting presets: NightSM, SnowyDay, DefaultDay, EmergencyEve. The renderer falls back to `DefaultDay`.
-- Snow piles (`M_SnowPile_01/02`) have no colour texture: `FLAT_COLOR` in `blender_render.py`. The indoor sand
-  (`M_MeshTerrain`) has `Layer01_Color/Normal`, tiled 10 times and tinted: `TILED`, and two names added in `MeshExport.cs`.
+- Snow piles (`M_SnowPile_01/02`) have no colour texture: `FLAT_COLORS` in `spot_render/materials.py`. The indoor sand
+  (`M_MeshTerrain`) has `Layer01_Color/Normal`, tiled 10 times and tinted: `TILED`, and two names added in the exporter's `Materials/`.
   Before that both were flat grey.
 - A sample exported with a small mesh radius lacks floors: their origins lie 32-45 m from the spot.
 
-Found on the 12-spot check (2026-12-24), all in `blender_render.py`:
+Found on the 12-spot check (2026-12-24), all in the renderer:
 
 - Doubled objects: the per-spot list and the big-mesh list name the same instance, and x.5 rounded to two different
-  centimetres, so floors were built twice; coincident faces render as black saw teeth. `already_placed()` compares with a
+  centimetres, so floors were built twice; coincident faces render as black saw teeth. `Placer.is_repeat()` compares with a
   tolerance, and the same place with another rotation is no longer dropped. The Dam was rendered before this fix.
-- `top_skip` hides near meshes above the spot before the roof test of the top view; where nothing else hung over the spot
+- The top view hides near meshes (`not_in_top`) above the spot before the roof test of the top view; where nothing else hung over the spot
   (tube stations) it counted as outdoors and the walls hid it. The roof found by the eye view is now used (`eye_roof`).
 - `SM_Occluders_X_*`, `SM_MCP_Lightblocker*`, `SM_MCP_Assembly_Occluder*` block light but are not seen (removed entirely,
   blue skylight leaked through the walls). `SM_StaticCloudsSphere` is left out (no sky otherwise), except on the Dam.
@@ -919,23 +935,23 @@ Stella Montis sections 2026-12-24: 193 spots, 0 failed; looked at on contact she
 
 What the 16-spot check of Riven Tides turned up; all of it is in the pipeline now:
 
-- **Weather preset**: each map uses its own clear daylight one (`DAY` in `blender_render.py`); the first in the file is a night.
+- **Weather preset**: each map uses its own clear daylight one (`DAY` in `spot_render/sky.py`); the first in the file is a night.
 - **Black shade everywhere**: the lighthouse glow is -321985540 in the game files, a light sink that ate the sky light of the
   whole map. `emissive.py` replaces values outside 0–1000. To find such a thing: hide halves of the objects, measure.
 - **Cloud spheres** (`SM_StaticCloudsSphere`, one per weather) are left out of the background too.
 - **Terrain tiles** are 252 m on the Dam, 508 m on Riven Tides, 504 m on Frozen Trail: read from the proxy name
   (`scene.py`). Before, spots hung in the air over the sea.
 - **Paint layers lie on each other** (dirt is at 100 % under the dunes): `ground_layers.py` keeps what is visible.
-- **Ground textures** of the new layers are matched by name (`LayerTextures` in `MeshExport.cs`); their brightness comes from the
+- **Ground textures** of the new layers are matched by name (the exporter's `Landscape/LayerTextures.cs`); their brightness comes from the
   in-game map image (`ground_albedo.py`), because the material graph that tints them is not in the cook. Grass types: `grass.py`.
 - **Textures were multiplied by their alpha** (found on Spaceport: black stones). The game keeps height, roughness or metal in the
   alpha of colour and normal maps; `SKBitmap.Decode(bytes)` premultiplies, and the WebP encoder drops the colour where alpha is 0.
   It caused black stones, coloured dots and black blocks on rocks, 150 normal maps that were plain green (props shaded wrong) and
-  ground textures several times too dark. `exporter/Tex.cs` reads and shrinks the raw channels; `Exporter retex <t> <out> <part>
+  ground textures several times too dark. `../exporter/Textures/Pixels.cs` reads and shrinks the raw channels; `Exporter retex <t> <out> <part>
   <parts>` exports every texture again (5 parts at once: 4 min). The Dam, Stella Montis and Riven Tides pictures of
   before 2026-12-25 05:00 were made with the old textures.
 - **Ground gain** is measured for every layer of every map now (`ground_albedo.py`), the Dam included.
 - Blue Gate's terrain colour map starts at section (-2016, -2016) (`ORIGIN` in `ground_layers.py`).
 - Frozen Trail: its rocks name their textures `0. CS` / `0. NOH`; snow lies on faces that look up (slope mask, a guess); snow
   piles and clumps have no texture, only a colour.
-- Backdrop meshes without a texture of their own take the parent material's one (`MeshExport.cs`, Blue Gate's western mountains).
+- Backdrop meshes without a texture of their own take the parent material's one (`Meshes/MeshExport.cs`, Blue Gate's western mountains).

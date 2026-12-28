@@ -155,6 +155,12 @@ def classify(pts, near):
                 levels=[[round((l['z'] - z1) / 100, 1), l.get('no', 'roof'), l['on']] for l in lv])
 
 
+def describe(g):
+    """one group of points, for -v"""
+    ground_known = 'G' if g.get('gr') else '-'
+    return f"{g['n']} pts, {g['out']} out, {g['cov']} covered, {g.get('of')} floors {ground_known} {g.get('levels')}"
+
+
 if __name__ == '__main__':
     src, mid = sys.argv[1:3]
     res = {}
@@ -171,7 +177,7 @@ if __name__ == '__main__':
         if m:
             res[sid] = m
         if '-v' in sys.argv:
-            print(sid[:45], ' || '.join(f"{g['n']} pts, {g['out']} out, {g['cov']} covered, {g.get('of')} floors {'G' if g.get('gr') else '-'} {g.get('levels')}" for g in m) or 'unknown')
+            print(sid[:45], ' || '.join(describe(g) for g in m) or 'unknown')
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
     json.dump(res, open(f'{root}/public/data/{mid}.floors.json', 'w'), separators=(',', ':'))
     print(f'{len(res)} spots')

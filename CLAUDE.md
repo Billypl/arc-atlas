@@ -8,7 +8,7 @@ One site (crafting atlas + loot map) and the pipeline that prepares its data. Se
 ```
 site/src/
   app/        start, routes, header, the list of features
-  features/   one folder per feature: items, graph, loot-map, machines, places, gear, loot-list, base, search, …
+  features/   one folder per feature: home, items, gear, graph, machines, places, loot-list, drawers, loot-map, …
   shared/     what features share: item links and stamps, icons, 3D, language, theme, saved settings
   game/       pure logic without DOM or texts: recipes, worth, time to kill, spot counts
 ```
@@ -20,39 +20,31 @@ site/src/
 3. **The site and the pipeline meet only in `data/`** (and in the untracked `assets/`, fetched at run time). The site never
    imports from `pipeline/`, and the pipeline never reads `site/`. A change to a file's format changes both sides and a test
    in the same commit.
-4. **A feature keeps its view, styles, texts and tests in its own folder.** Adding one means a new folder and one entry in
-   the list in `app/`, which gives it a route and a menu item.
+4. **A feature keeps its view, styles, texts and tests in its own folder.** Adding one means a new folder, one entry in
+   `app/pages.ts` with its address, and a link in the header if it is a section of its own.
 5. **No separate npm packages.** It is one site.
 
 `site/tests/architecture.test.ts` checks rules 1–3 for the site, and that no files import each other in a
 circle. Don't loosen it to make a change pass: move the code.
 
-### Where the move stands
+### How the site fits together
 
-The code still sits mostly in the old folders. Until a file is moved, the test treats them as layers:
+- `app/pages.ts` is the one list of pages: address, menu section, title and what draws the panel. `route.ts` reads the
+  addresses from it, and a test checks that the header menu in `index.html` has a link for every section.
+- A view never imports `app/`. To redraw or to go to another address it calls `shared/page.ts`, which `app/start.ts` plugs
+  into at start.
 
-| Now | Target |
-|---|---|
-| `ui/` | split into `features/*` and `shared/` |
-| `calc/`, `data/` | `game/` |
-| `state/`, `i18n/`, `styles/` | `shared/`, with each feature's texts and styles moving to the feature |
-| `features/loot-map/`, `features/encyclopedia/` | already there; still plain JS, English only, with their own look |
-
-`app/` is done: `start.ts` wires everything up, `router.ts` turns the address into state, `pages.ts` lists what each view draws.
-A view never imports `app/`. To redraw or to go to another address it calls `shared/page.ts`, which `app/` plugs into at start.
-
-`features/gear/` is done, and the example to follow for the next feature:
+`features/gear/` is the example to follow for a new feature:
 
 - its rules are pure functions in `game/` (`addons.ts`, `effects.ts`, `weapon.ts`), each with a test next to it
 - `gear.ts` is the entry with `renderGear` and `bindGear`; the other files are named after a part of the view
 - texts are in `texts/{en,pl}.ts`; `texts/index.ts` joins them with the shared ones through `withTexts()`
-- styles are in `gear.css`, imported by the entry; what other pages also use went to `shared/` with its own small CSS file
+- styles are in `gear.css`, imported by the entry; what other pages also use is in `shared/` with its own small CSS file
 
-Order: 1. move feature by feature (loot map to TypeScript on the way), 2. shared header, theme and Polish for the loot map,
-3. merge the two C# exporters (`pipeline/datamine`, `pipeline/maps/exporter`).
+`features/loot-map/` and `features/encyclopedia/` are still English only, with their own header and look.
+They build DOM elements with `el()` from `shared/el.ts`; the other features write HTML as text.
 
-- New code goes to the target folders, not to `ui/`.
-- Keep moves and behaviour changes in separate commits. The site works after every commit.
+Keep moves and behaviour changes in separate commits. The site works after every commit.
 
 ## Small files by splitting, never by squeezing
 

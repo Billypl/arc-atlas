@@ -1,5 +1,5 @@
-// English texts of the Loadout tab. Shared with other pages, so in src/i18n: stat.*, warn.*, slotgrp.*, gear.fx.*.
-import type { Plural } from "../../../i18n";
+// English texts of the Loadout tab. Shared with other pages, so in src/shared/i18n: stat.*, warn.*, slotgrp.*, gear.fx.*.
+import type { Plural } from "../../../shared/i18n";
 
 export const en = {
   // mods and amplifications

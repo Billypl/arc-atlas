@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATAMINE = ROOT.parent / "datamine"
 sys.path.insert(0, str(DATAMINE))
-import map_loot as ml  # noqa: E402
+from maploot.files import CACHE, map_files  # noqa: E402
 
 DEFAULTS = {"Intensity": 10.0, "Temperature": 6500.0, "bUseTemperature": False}
 
@@ -30,9 +30,9 @@ def color(c, default=(1.0, 1.0, 1.0)):
 
 def main():
     mid = sys.argv[1]
-    data = json.loads((ml.CACHE / f"{mid}.json").read_text(encoding="utf-8"))
+    data = json.loads((CACHE / f"{mid}.json").read_text(encoding="utf-8"))
     cells = {r["f"]: k for k, r in data["objs"].items() if r["t"] == "Pioneer_Sky_C" and r.get("f")}
-    gen = ml.map_files(mid)[-1].parent
+    gen = map_files(mid)[-1].parent
     presets = {}
     for cell, actor in cells.items():
         layers = data["cell_layers"].get(cell) or ["default"]

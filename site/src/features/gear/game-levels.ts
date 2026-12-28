@@ -1,8 +1,10 @@
 /* ---------- wartości z plików gry na kolejnych poziomach broni ---------- */
-import { computeStats, type Result, type StatKey } from "../../calc/loadout";
-import type { GameInfo, GameLvKey } from "../../data/types";
+import { computeStats } from "../../game/weapon-stats/compute";
+import type { Result, StatKey } from "../../game/weapon-stats/stats";
+import type { GameInfo, GameLvKey } from "../../game/types";
 import type { Weapon } from "../../game/weapon";
-import { esc, fmt } from "../../shared/common";
+import { esc } from "../../shared/dom";
+import { fmt } from "../../shared/format";
 import { tableRow, type LevelColumn } from "./section";
 import { t } from "./texts";
 

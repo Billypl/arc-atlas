@@ -1,6 +1,6 @@
 /* ---------- link do broni z dodatkami ---------- */
 // #kettle-v;lo=angled-grip-iii,x-rounds; po wczytaniu hash wraca do samego przedmiotu.
-import { slug } from "../../data/util";
+import { slug } from "../../game/names";
 import { decodeLoadout, encodeLoadout, type Loadout } from "../../game/addons";
 import { weaponOf, type Weapon } from "../../game/weapon";
 import { toast } from "../../shared/toast";

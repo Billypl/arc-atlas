@@ -1,7 +1,7 @@
 /* ---------- zakładka Uzbrojenie na stronie broni ---------- */
-import { slug } from "../../data/util";
+import { slug } from "../../game/names";
 import { weaponLevels, weaponOf, type Weapon } from "../../game/weapon";
-import { esc } from "../../shared/common";
+import { esc } from "../../shared/dom";
 import { idx } from "../../shared/view";
 import { gameFilesSection } from "./game-files";
 import { panelBody } from "./panel";

@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 MAP=$1
-EXP="$HOME/.dotnet/dotnet exporter/bin/Debug/net10.0/Exporter.dll"
+EXP="$HOME/.dotnet/dotnet ../exporter/bin/Debug/net10.0/Exporter.dll"
 python3 scripts/lighting.py "$MAP"
 # far background: big meshes + tree ring; meshes not exported yet are listed, exported, then the list re-read
 python3 scripts/scene.py "$MAP" far

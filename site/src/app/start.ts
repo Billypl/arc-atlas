@@ -1,23 +1,22 @@
 /* ---------- start strony: podpięcie nagłówka i zdarzeń, wczytanie data.json ---------- */
-import { buildIndex } from "../data/index";
-import { loadLoot } from "../data/loot";
-import type { Data } from "../data/types";
-import { t } from "../i18n";
+import { buildIndex } from "../game/data-index";
+import { loadLoot } from "../shared/loot-map";
+import type { Data } from "../game/types";
+import { t } from "../shared/i18n";
 import { connectPage } from "../shared/page";
-import { bindBasePanel } from "../ui/base";
-import { bindGo } from "../ui/catalog";
-import { $, esc } from "../shared/common";
-import { refreshList } from "../ui/dock";
-import { bindFilters } from "../ui/filters";
+import { bindBase } from "../features/drawers/base";
+import { bindFilters } from "../features/drawers/filters";
+import { bindHeaderSearch } from "../features/home/search/field";
+import { bindGo } from "../shared/side-nav";
+import { $, esc } from "../shared/dom";
 import { icon } from "../shared/icons";
-import { bindScroll } from "../ui/scroll";
-import { bindSearch } from "../ui/search";
-import { bindTreeToggle } from "../ui/uses";
+import { bindScroll } from "../shared/scroll-memory";
+import { bindTreeToggle } from "../features/items/uses/tree";
 import { idx, setIndex, setLoot } from "../shared/view";
-import { applyStatic, renderChrome } from "./chrome";
+import { applyStatic, renderChrome, renderDrawers } from "./chrome";
 import { bindDisclosures } from "./disclosures";
 import { bindMenu } from "./menu";
-import { render, renderItemHead, renderPanel } from "./render";
+import { refreshList, render, renderItemHead, renderPanel } from "./render";
 import { openAddress } from "./router";
 import { bindSwitches } from "./switches";
 import { bindTabs } from "./tabs";
@@ -32,9 +31,9 @@ function bindSkipLink(): void {
 
 function bindHeader(): void {
   bindFilters();
-  bindBasePanel();
+  bindBase();
   bindTreeToggle();
-  bindSearch();
+  bindHeaderSearch();
   bindTabs();
   bindMenu();
   bindDisclosures();
@@ -80,7 +79,7 @@ function showLoadError(err: Error): void {
 }
 
 export function start(): void {
-  connectPage({ render, renderPanel, reopen: () => openAddress(true), listChanged: refreshList });
+  connectPage({ render, renderPanel, renderDrawers, reopen: () => openAddress(true), listChanged: refreshList });
   applyStatic();
   $("#stamp").textContent = t("stamp.loading");
   bindHeader();

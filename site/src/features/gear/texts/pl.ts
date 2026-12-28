@@ -1,5 +1,5 @@
 // Polskie teksty zakładki Uzbrojenie: te same klucze i zmienne co w en.ts.
-import { pf, type Translation } from "../../../i18n";
+import { pf, type Translation } from "../../../shared/i18n";
 import type { en } from "./en";
 
 export const pl: Translation<typeof en> = {

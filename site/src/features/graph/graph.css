@@ -1,0 +1,87 @@
+/* Graf przedmiotu i mapa przepisów. */
+.gwrap { position: relative; height: min(72vh, 760px); min-height: 380px; overflow: hidden; border: 1px solid var(--line); border-radius: var(--rad); background: var(--sunk); }
+.gwrap > svg { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.gwrap > svg:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--rad); }
+.gwrap > svg.drag { cursor: grabbing; }
+/* solid backing: nothing on the map or graph shows through between the zoom buttons */
+.gtools { position: absolute; right: 6px; top: 6px; display: flex; gap: 4px; z-index: 2; padding: 4px; background: var(--sunk); border-radius: var(--rad); }
+.gtools .btn { width: 34px; height: 34px; padding: 0; background: var(--surface); }
+@media (pointer: coarse) { .gtools .btn { width: 44px; height: 44px; } }
+.gkeys { position: absolute; left: 12px; bottom: 8px; margin: 0; font-size: 11px; color: var(--muted); pointer-events: none; opacity: 0; transition: opacity var(--dur) var(--ease-out); }
+.gwrap:focus-within .gkeys { opacity: 1; }
+.gstate { position: absolute; left: 24px; top: 24px; margin: 0; font-weight: 650; color: var(--muted); }
+.gstate.err { color: var(--raid); }
+.e { fill: none; stroke-width: 1.6; transition: opacity .15s; }
+.e.craft { stroke: var(--muted); stroke-opacity: .55; }
+.e.recycling { stroke: var(--base); }
+.e.salvaging { stroke: var(--raid); stroke-dasharray: 5 4; }
+.e.down { stroke-dasharray: 5 4; }
+.dlab { font: 750 12px var(--font); font-stretch: 85%; letter-spacing: .06em; paint-order: stroke; stroke: var(--sunk); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; transition: opacity .15s; }
+.dlab.recycling { fill: var(--base); } .dlab.salvaging { fill: var(--raid); }
+svg.dim .dlab:not(.hl) { opacity: .14; }
+.mk-craft { fill: var(--muted); } .mk-recycling { fill: var(--base); } .mk-salvaging { fill: var(--raid); }
+.elab { font: 750 11px var(--font); font-stretch: 85%; fill: var(--ink); paint-order: stroke; stroke: var(--sunk); stroke-width: 4px; stroke-linejoin: round; opacity: 0; pointer-events: none; transition: opacity .15s; }
+.g-small .elab { opacity: .85; }
+svg.dim.g-small .elab:not(.hl) { opacity: .14; }
+.n { cursor: pointer; transition: opacity .15s; }
+.n rect.box { fill: var(--surface); stroke: var(--line-strong); stroke-width: 1; }
+.n:hover rect.box { stroke: var(--ink); }
+.n text { font: 600 13px var(--font); font-stretch: 100%; fill: var(--ink); }
+.n.root rect.box { fill: var(--ink); stroke: var(--ink); }
+.n.root text { font: 850 14px var(--font); fill: var(--ground); }
+.gd { fill: var(--rc, var(--r-common)); }
+.n.root .gd { stroke: var(--ground); stroke-width: 1.5; }
+.ghd { font: 650 10px var(--font); letter-spacing: .1em; text-transform: uppercase; fill: var(--muted); }
+/* backing under the side captions, so the edge fans pass behind them rather than through */
+.gbk { fill: var(--sunk); pointer-events: none; }
+.gar { fill: none; stroke: var(--muted); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+/* selected chain: amber */
+svg.dim .n:not(.hl), svg.dim .e:not(.hl) { opacity: .14; }
+svg.dim .e.craft.hl { stroke: var(--accent); stroke-opacity: .95; stroke-width: 2; }
+svg.dim .e.hl:not(.craft) { stroke-width: 2.2; }
+svg.dim .n.hl rect.box { stroke: var(--accent); stroke-width: 1.5; }
+svg.dim .n.sel rect.box { stroke-width: 3; }
+svg.dim .n.root.hl rect.box { stroke: var(--accent); }
+svg.dim .elab.hl { opacity: 1; }
+svg.dim .mk-craft { fill: var(--accent); }
+.gwrap.map { height: min(78vh, 900px); }
+.me { fill: none; stroke: var(--muted); stroke-opacity: .22; stroke-width: 1; vector-effect: non-scaling-stroke; }
+.me.recycling { stroke: var(--base); stroke-opacity: .25; stroke-dasharray: 3 3; }
+.mn { cursor: pointer; }
+.mn .shp { stroke: var(--sunk); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.mn .shp.rar-none { stroke: var(--line-strong); }
+/* labels keep their screen size at any zoom (--k = current zoom, set by the map); which labels show is decided
+   in map/labels.ts (no overlaps, nothing under the zoom buttons): .lab */
+.mn text { font: 600 11px var(--font); font-size: calc(12px / var(--k, 1)); fill: var(--ink); paint-order: stroke; stroke: var(--sunk); stroke-width: calc(3px / var(--k, 1)); stroke-linejoin: round; display: none; pointer-events: none; }
+.mn.lab text { display: block; }
+.mhd { font-size: calc(12px / var(--k, 1)); }
+svg.dim .mn:not(.hl):not(.hv) { opacity: .15; }
+svg.dim .me:not(.hl):not(.hv) { stroke-opacity: .05; }
+svg.dim .me.hl { stroke: var(--accent); stroke-opacity: .9; stroke-width: 1.8; }
+svg.dim .me.recycling.hl { stroke: var(--base); }
+svg.dim .me.hv { stroke: var(--ink); stroke-opacity: .8; stroke-width: 1.6; stroke-dasharray: 4 3; }
+.mn.hv:not(.pin) .shp { stroke: var(--ink); stroke-width: 2; }
+.mn.hvo:not(.pin) .shp { stroke-width: 3; }
+.mn.hvo text { font-weight: 750; }
+.mn.pin .shp { stroke: var(--accent); stroke-width: 3.5; }
+.mn.pin text { font-weight: 800; font-size: calc(14px / var(--k, 1)); }
+/* card for the selected item (graph and map) */
+.minfo {
+  position: absolute; left: 10px; top: 10px; z-index: 2;
+  display: grid; gap: 4px; justify-items: start; padding: 12px 40px 12px 14px;
+  max-width: min(320px, calc(100% - 150px));
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--rad); box-shadow: var(--shadow-pop);
+}
+.mi-n { display: flex; gap: 8px; align-items: center; font-weight: 850; font-stretch: var(--wd-semi); font-size: var(--fs-lg); line-height: 1.15; }
+.mi-n b { font-weight: inherit; overflow-wrap: anywhere; }
+.mi-f { font-size: 12.5px; color: var(--muted); }
+.mi-h { font-size: 12.5px; color: var(--ink); border-top: 1px dashed var(--line); padding-top: 4px; margin-top: 2px; }
+.minfo #mopen { margin-top: 6px; }
+.mi-x { position: absolute; right: 4px; top: 4px; }
+@container page (max-width: 560px) {
+  .minfo { left: 8px; right: 8px; top: auto; bottom: 8px; max-width: none; }
+  .gtools { right: 4px; top: 4px; }
+}
+
+.vhead h1 { font-size: clamp(36px, 5cqi, 56px); font-weight: 900; font-stretch: var(--wd-display); line-height: var(--lh-tight); text-transform: uppercase; }
+.vhead { display: grid; gap: var(--s-2); }

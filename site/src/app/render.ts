@@ -1,16 +1,14 @@
 /* ---------- rysowanie strony: ramka, nagłówek, panel i dok ---------- */
 import type { PanelMode } from "../shared/page";
-import { $ } from "../shared/common";
-import { renderDock, renderListCount } from "../ui/dock";
-import { renderHead } from "../ui/head";
-import { sectionOf, type Route } from "../ui/route";
+import { $ } from "../shared/dom";
+import { renderDock } from "../features/loot-list/dock/dock";
+import { CALC } from "../shared/settings/list";
+import { renderHead } from "../features/items/page/head";
 import { V } from "../shared/view";
 import { PAGES } from "./pages";
 import { paintTabs } from "./tabs";
 
 const SITE = "ARC Raiders Crafting Atlas";
-
-let current: Route = { view: "home", id: "" };
 
 export function renderPanel(mode?: PanelMode): void {
   PAGES[V.view].draw($("#panel"), mode);
@@ -38,13 +36,19 @@ function paintTitle(title: string): void {
 
 /** Zaznacza dział w nagłówku: „page”, gdy to dokładnie ta strona, „true”, gdy strona w tym dziale. */
 function markSection(): void {
-  const section = sectionOf(current);
+  const section = PAGES[V.view].section?.();
   const address = "#" + location.hash.slice(1);
   for (const link of document.querySelectorAll<HTMLElement>("#top [data-sec]")) {
     const isHere = link.getAttribute("href") === address;
     if (link.dataset.sec === section) link.setAttribute("aria-current", isHere ? "page" : "true");
     else link.removeAttribute("aria-current");
   }
+}
+
+/** Liczba celów Listy w obu wejściach do niej: przycisku w pasku (< 1100 px) i linku w nawigacji (≥ 1100 px). */
+function paintListCount(): void {
+  const { length } = CALC.list;
+  for (const id of ["#lcount", "#ncount"]) $(id).textContent = length ? String(length) : "";
 }
 
 export function render(): void {
@@ -63,11 +67,12 @@ export function render(): void {
   }
   renderPanel();
   renderDock();
-  renderListCount();
+  paintListCount();
 }
 
-/** Rysuje stronę spod nowego adresu. */
-export function show(route: Route): void {
-  current = route;
-  render();
+/** Po każdej zmianie Listy: dok, licznik i strona, która ją pokazuje (pełna Lista, strona główna). */
+export function refreshList(): void {
+  renderDock();
+  paintListCount();
+  if (V.view === "list" || V.view === "home") renderPanel();
 }

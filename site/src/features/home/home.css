@@ -1,0 +1,29 @@
+/* Strona główna, strona błędu i duże pole wyszukiwarki. */
+.home { display: grid; gap: var(--s-8); padding-top: var(--s-6); }
+.hsearch-w { display: grid; gap: var(--s-4); max-width: 760px; }
+.lede { font-size: var(--fs-lg); line-height: 1.4; max-width: 60ch; text-wrap: pretty; }
+.hgrid { display: grid; gap: var(--s-8); grid-template-columns: minmax(0, 1fr); align-items: start; }
+@container page (min-width: 900px) {
+  .hgrid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: var(--s-9); }
+}
+.hcol { display: grid; gap: var(--s-8); align-content: start; min-width: 0; }
+.hsec { display: grid; gap: var(--s-3); align-content: start; min-width: 0; }
+.hsec-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-3); }
+.hsec-h h2 { font-size: var(--fs-xl); font-weight: 900; font-stretch: var(--wd-cond); text-transform: uppercase; letter-spacing: .015em; line-height: 1.05; margin-right: auto; }
+.hsec-h .btn { align-self: center; }
+.hsec > .sub { color: var(--muted); max-width: 60ch; }
+.hsec > .empty { padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
+.hsec .next { margin: var(--s-1) 0; padding-inline: var(--s-4); }
+.upgs { list-style: none; display: grid; gap: var(--s-6); }
+.upg { display: grid; gap: var(--s-2); }
+.upg-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-3); }
+.upg-n { font-weight: 900; font-stretch: var(--wd-cond); font-size: var(--fs-lg); text-transform: uppercase; letter-spacing: .02em; }
+.upg-l { color: var(--muted); font-size: var(--fs-sm); margin-right: auto; }
+.miss { font-size: var(--fs-xl); font-weight: 900; font-stretch: var(--wd-cond); text-transform: uppercase; }
+.search.big { flex: none; width: 100%; min-width: 0; }
+.search.big > .ic { left: 16px; }
+.search.big input { height: 56px; padding: 0 16px 0 48px; font-size: var(--fs-lg); background: var(--surface); border-color: var(--line-strong); }
+.search.big input::-webkit-search-cancel-button { -webkit-appearance: none; }
+.search.big .sugg { max-height: min(480px, 56vh); }
+@media (max-width: 1099px) { body[data-view="home"] #searchbox { visibility: hidden; } }
+.home, .hcol, .hsec, .upgs, .upg { grid-template-columns: minmax(0, 1fr); }

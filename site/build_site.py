@@ -10,7 +10,7 @@ data.json i icons/ z dist/ nie są kopiowane: na Pi pisze je kontener (data/data
 je pod /data.json i /icons/).
 models/ (geometria ARC z plików gry) też nie: strona pokazuje wtedy same dane, bez modelu 3D.
 Mapy łupu zwykły build nie zawiera wcale (patrz vite.config.ts).
-fetch_data.py i pliki z gry, które czyta (FETCH), trafiają do app/, skąd kontener odświeża data.json.
+fetch_data.py z modułami (MODULES) i plikami z gry, które czyta (FETCH), trafia do app/, skąd kontener odświeża data.json.
 --no-build: użyj istniejącego dist/ bez uruchamiania `npm run build`.
 """
 import html
@@ -30,7 +30,9 @@ DEFAULT = Path.home() / "dev/private-homelab/services/games/arc-atlas"
 META = {
     'property="og:url"': '<meta property="og:url" content="URL">',
 }
-# Skrypt i dane z plików gry, których szuka obok siebie: bez nich odświeżenie na Pi zgubiłoby statystyki, maszyny i miejsca.
+# Skrypt z jego modułami i dane z plików gry, których szuka obok siebie: bez nich odświeżenie na Pi zgubiłoby statystyki,
+# maszyny i miejsca.
+MODULES = "pipeline/wiki/arcwiki"
 FETCH = ("pipeline/wiki/fetch_data.py", "data/gamedata.json", "data/enemies.json", "data/places.json")
 GENERATED = "<!-- Wygenerowane przez build_site.py z projektu arc-atlas: nie edytuj tutaj. -->\n"
 
@@ -68,8 +70,11 @@ def main():
     (app / "app").mkdir(parents=True, exist_ok=True)
     for f in FETCH:
         shutil.copy2(REPO / f, app / "app" / Path(f).name)
+    modules = app / "app" / Path(MODULES).name
+    shutil.rmtree(modules, ignore_errors=True)
+    shutil.copytree(REPO / MODULES, modules, ignore=shutil.ignore_patterns("__pycache__"))
     files = sorted(str(p.relative_to(app)) for p in web.rglob("*") if p.is_file())
-    print(f"Zapisano {web} ({', '.join(files)}) i {app / 'app'} ({', '.join(FETCH)})")
+    print(f"Zapisano {web} ({', '.join(files)}) i {app / 'app'} ({', '.join((*FETCH, MODULES))})")
 
 
 if __name__ == "__main__":

@@ -1,6 +1,6 @@
 # Handoff: ARC Raiders loot map + path-traced spot renders
 
-> Written in the former arc-maploot repo. Paths like `scripts/`, `public/`, `scenes/` and `exporter/` are relative to
+> Written in the former arc-maploot repo. Paths like `scripts/`, `public/` and `scenes/` are relative to
 > `pipeline/maps/`; the viewer is now `site/src/features/loot-map/`.
 
 State as of 2026-12-13. Read this file first, then:
@@ -13,7 +13,7 @@ State as of 2026-12-13. Read this file first, then:
 - Each spot gets two renders, eye level and from above. They are rebuilt from the game files and path-traced in
   Blender Cycles. The loot object itself stands on each point, painted magenta, with a beam above it.
 - Data extraction (map_loot, datamine) lives in `pipeline/datamine`.
-- The C# exporter for meshes, landscape and JSON dumps is `exporter/`.
+- The C# exporter for meshes, landscape and JSON dumps is `../exporter/`, shared with the wiki data (`../datamine/`).
 
 ## Rules the user set (keep them)
 
@@ -150,7 +150,7 @@ scripts/render_map.sh TheDam_02
 
 | File | Role |
 |---|---|
-| `scripts/blender_render.py` | the renderer (scene build, loot models, materials, lights, camera, x-ray, AE, grade) |
+| `scripts/blender_render.py`, `spot_render/` | the renderer (scene build, loot models, materials, lights, camera, x-ray, AE, grade); its modules: PIPELINE §6b |
 | `scripts/spot_xforms.py` | per-point 3×3 rotations for loot models (`_xforms.json`) |
 | `scripts/scene.py` | spot scenes (`<Map> spawn|placed|far|<id>|x,y,z`), lights from umap + BP templates |
 | `scripts/lighting.py`, `grass.py`, `emissive.py` | map lighting preset, grass types per paint layer, emissive MI table |
@@ -158,7 +158,7 @@ scripts/render_map.sh TheDam_02
 | `scripts/shoot_blender.sh`, `render_map.sh` | viewer shots, full per-map chain |
 | `scripts/lookdev/` | sample sheet scripts and spot lists |
 | `scripts/thumbs.sh`, `thumb_list.py`, `thumbs.py` | tooltip pictures of each object (PIPELINE §6c) |
-| `exporter/Program.cs` | `meshes`, `landscape`, `matparams`, `texarray`, `json <package>`, `sockets` modes (CUE4Parse) |
+| `../exporter/Program.cs` | `meshes`, `landscape`, `matparams`, `texarray`, `show <package>`, `sockets` modes (CUE4Parse) |
 | `site/src/features/loot-map/main.js` | viewer; `shots()` builds the render card |
 | `docs/PIPELINE.md`, `docs/RENDER_SPEEDUP.md` | full recipe; timing plan and measurements |
 

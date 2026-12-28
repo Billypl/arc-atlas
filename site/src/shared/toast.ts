@@ -1,8 +1,8 @@
 /* ---------- toast ---------- */
 // Jeden komunikat naraz (role=status, aria-live=polite w index.html). Z „Cofnij” zostaje 8 s, inne 6 s;
 // najechanie albo fokus wstrzymuje zniknięcie.
-import { t } from "../i18n";
-import { $, esc } from "./common";
+import { t } from "./i18n";
+import { $, esc } from "./dom";
 import { icon } from "./icons";
 import { V } from "./view";
 

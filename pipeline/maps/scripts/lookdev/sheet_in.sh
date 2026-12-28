@@ -2,10 +2,22 @@
 # 5 indoor spots × eye/top → sheet_in_$1.jpg (rows = spots, left eye, right top)
 S=${S:-/tmp/lookdev}; L=$(dirname "$(readlink -f "$0")")
 cd "$(dirname "$0")/../.."
-mkdir -p $S/bl/in_$1
-for sc in $(cat $L/indoor.txt); do id=$(basename $sc .json | cut -c1-40)
+OUT=$S/bl/in_$1
+SPOTS=$(cat $L/indoor.txt)
+source $L/render.sh
+
+picture() {  # <scene> <view>
+  echo $OUT/$(basename $1 .json | cut -c1-40).$2.jpg
+}
+
+pictures() {
+  for sc in $SPOTS; do echo $(picture $sc eye) $(picture $sc top); done
+}
+
+mkdir -p $OUT
+for sc in $SPOTS; do
   for v in eye top; do
-    ~/opt/blender-5.3.0-linux-x64/blender -b --factory-startup -P scripts/blender_render.py -- $sc $v $S/bl/in_$1/$id.$v.jpg ${SAMPLES:-128} 2>&1 | grep -i "traceback\|error\|auto exposure\|emiss"
+    render $sc $v $(picture $sc $v) | grep -i "traceback\|error\|auto exposure\|emiss"
   done
 done
-montage $(for sc in $(cat $L/indoor.txt); do id=$(basename $sc .json | cut -c1-40); echo $S/bl/in_$1/$id.eye.jpg $S/bl/in_$1/$id.top.jpg; done) -tile 2x5 -geometry 640x360+4+4 $S/sheet_in_$1.jpg
+montage $(pictures) -tile 2x5 -geometry 640x360+4+4 $S/sheet_in_$1.jpg

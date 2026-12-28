@@ -1,0 +1,191 @@
+// Kształt data.json (zapisuje go fetch_data.py z ARC Raiders Wiki).
+
+/** [przedmiot, ile sztuk] */
+export type Qty = [name: string, qty: number];
+
+/** Sekcja „Sources” ze strony wiki jako drzewo: [tekst z linkami [[...]], dzieci]. */
+export type SrcNode = [text: string, children: SrcNode[]];
+
+export interface Item {
+  rarity?: string | null;
+  type?: string | null;
+  value?: number | null;
+  weight?: number | null;
+  stack?: number | null;
+  /** Research Points, które daje przedmiot. */
+  rp?: number;
+  src?: SrcNode[];
+  /** Strefy łupu. */
+  loc?: string[];
+  /** Plik obrazka przedmiotu na wiki („ARC Alloy.png”). */
+  img?: string;
+  /** Miniatura w icons/<rozmiar>/ (np. „arc-alloy.webp”); tylko gdy fetch_data.py ma oba rozmiary. */
+  icon?: string;
+}
+
+export interface Recipe {
+  out: string;
+  qty: number;
+  in: Qty[];
+  /** „Gunsmith 3”, „Workbench 1”, „Inventory” (craft w rajdzie). */
+  stations: string[];
+  blueprint: string | null;
+  skill: string | null;
+  amplified?: boolean;
+}
+
+export type RecycleType = "recycling" | "salvaging";
+
+export interface Recycle {
+  type: RecycleType;
+  in: string;
+  out: Qty[];
+}
+
+export interface Upgrade {
+  station: string;
+  level: number;
+  item: string;
+  qty: number;
+}
+
+export interface ProjectItem {
+  project: string;
+  stage: number;
+  item: string;
+  qty: number;
+}
+
+export interface QuestItem {
+  quest: string;
+  item: string;
+  qty: number;
+}
+
+export interface Amp {
+  weapon: string;
+  amp: string;
+  item: string;
+  qty: number;
+  research: string | null;
+  requires: string | null;
+}
+
+export interface Research {
+  project: string;
+  unlocks: string;
+  item: string;
+  qty: number;
+  task?: string[];
+}
+
+export interface Reward {
+  item: string;
+  qty: number;
+  quest?: string;
+  project?: string;
+  stage?: number | null;
+  grant?: boolean;
+}
+
+/** Mod broni (tabela Cargo weaponMods). */
+export interface Mod {
+  name: string;
+  /** „Muzzle”, „Underbarrel”, „Light-Mag”, „Stock”… */
+  slot: string | null;
+  /** efekty w brzmieniu wiki, np. „20% Reduced Horizontal Recoil”, „+5 Magazine Size” */
+  fx: string[];
+  /** bronie bez poziomu („Kettle”) */
+  weapons: string[];
+}
+
+/** Co amplifikacja robi na jednej broni V (strona Amplified Weapons). */
+export interface AmpFx {
+  weapon: string;
+  amp: string;
+  desc: string;
+  fx: string[];
+  /** amplifikacje albo sloty modów („Magazine Mod”), których nie da się z nią połączyć */
+  conflicts: string[];
+  /** z kodu gry: linie opisu, które kod liczy inaczej ([opis w grze, wartość z kodu], fx ma już wartość z kodu)
+   *  i efekty, których opis nie wymienia (poza kalkulatorem) */
+  game?: { changed?: [string, string][]; hidden?: string[] };
+}
+
+/** Strona broni na wiki (infobox i bonusy z ulepszeń), klucz: broń bez poziomu („Kettle”). */
+/** Dane z plików gry (pipeline/datamine → gamedata.json → fetch_data.py). Kąty w stopniach. */
+export interface GameInfo {
+  ver?: string;
+  /** zużycie paska wytrzymałości na strzał, poziomy I–IV */
+  burn?: number[];
+  /** [metry, mnożnik obrażeń] */
+  falloff?: [number, number][];
+  rpm?: number;
+  burst?: number;
+  rpmFill?: boolean;
+  /** mnożnik obrażeń na pancerz ARC i na słabe punkty ARC; brak: 1 */
+  arcArmor?: number;
+  arcWeak?: number;
+  reloadFill?: boolean;
+  /** BaseBurnRate oszacowany z klasy AS (StaticJIT), nie z BP */
+  burnEstimated?: boolean;
+  /** wartości na poziomach I–IV tak, jak liczy je gra: rpm, mag, reload (s), dispRec; mnożniki (hrecoil, dispGain,
+   *  dispMax); przesunięcia względem bazy (cooldown w s, velocity w m/s) */
+  lv?: Partial<Record<GameLvKey, number[]>>;
+  /** odrzut: pionowo v° w n strzałach, poziomo do h°, celując × ads */
+  recoil?: { v: number; n: number; h: number; ads?: number };
+  /** rozrzut (°): z biodra w postawach, celując × ads, przyrost na strzał, maksimum, powrót °/s */
+  disp?: { stand?: number; crouch?: number; move?: number; sprint?: number; ads?: number; gain?: number; max?: number; rec?: number };
+}
+export type GameLvKey = "rpm" | "mag" | "reload" | "hrecoil" | "dispGain" | "dispMax" | "dispRec" | "cooldown" | "velocity";
+
+export interface WeaponInfo {
+  type?: string;
+  ammo?: string;
+  mode?: string;
+  /** przebicie pancerza ARC, np. „Very Weak (0.2x)” */
+  arc?: string;
+  trait?: string;
+  /** szybkostrzelność z tabeli na stronie Weapons (poziom I), gdy infoboks nie podaje RPM */
+  rpm?: string;
+  /** wartości z plików gry (pipeline/datamine): wersja, zużycie paska na strzał na poziomach, spadek obrażeń [m, mnożnik] */
+  game?: GameInfo;
+  /** naprawa na poziomie („I”…„IV”): koszt i ile przywraca („+50”, punkty paska wytrzymałości) */
+  repair?: Record<string, { in: Qty[]; dur: string }>;
+  /** statystyka -> wartości jak na wiki: jedna (wszystkie poziomy) albo po jednej na poziom (null: wiki nie podaje) */
+  stats: Record<string, (string | null)[]>;
+  /** poziom ("2".."4") -> bonusy względem poziomu I, np. „25% Increased Fire Rate” */
+  perks?: Record<string, string[]>;
+}
+
+export interface Data {
+  source: string;
+  fetched: string;
+  items: Record<string, Item>;
+  recipes: Recipe[];
+  recycle: Recycle[];
+  upgrades: Upgrade[];
+  projects: ProjectItem[];
+  quests: QuestItem[];
+  amps?: Amp[];
+  research?: Research[];
+  rewards?: Reward[];
+  mods?: Mod[];
+  ampfx?: AmpFx[];
+  weapons?: Record<string, WeaponInfo>;
+  arcs?: ArcLoot[];
+  places?: PlaceLoot[];
+}
+
+/** Przeciwnik ARC: nazwy i łup ze strony wiki. Szczegóły (części, HP) są w enemies.json, ładowanym tylko w widoku ARC. */
+export interface ArcLoot {
+  id: string;
+  name: { en: string; pl: string };
+  loot: string[];
+}
+
+/** Miejsce z łupem (fregata, kombajn, wraki…): alias = inne nazwy z wiki, wiki = tytuł strony. Reszta jest w places.json. */
+export interface PlaceLoot extends ArcLoot {
+  alias: string[];
+  wiki?: string;
+}
