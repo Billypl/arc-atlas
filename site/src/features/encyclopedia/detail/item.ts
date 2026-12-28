@@ -26,7 +26,7 @@ function itemFacts(item: Item): HTMLElement {
 }
 
 const tableRow = (hit: TableHit): HTMLElement =>
-  el("li", {}, el("strong", {}, tableName(hit.table)), " ", el("span", { class: "stack-range" }, `${stack(hit)} szt.`));
+  el("li", {}, el("strong", {}, tableName(hit.table)), " ", el("span", { class: "stack-range" }, `× ${stack(hit)}`));
 
 const containerRow = ({ thumb, name }: Container): HTMLElement =>
   el("div", { class: "container-mini" },

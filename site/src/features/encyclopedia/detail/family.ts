@@ -12,7 +12,7 @@ const SHOWN_ITEMS = 40;
 const SHOWN_EXAMPLES = 8;
 
 const entryRow = (entry: TableEntry): HTMLElement =>
-  el("li", {}, el("span", {}, entryName(entry)), " ", el("span", { class: "stack-range" }, `${stack(entry)} szt.`));
+  el("li", {}, el("span", {}, entryName(entry)), " ", el("span", { class: "stack-range" }, `× ${stack(entry)}`));
 
 function table(id: string): Children[] {
   const entries = encyclopedia.lootTables.find(known => known.id === id)?.entries;

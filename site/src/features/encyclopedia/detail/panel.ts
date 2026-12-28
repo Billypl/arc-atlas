@@ -6,8 +6,12 @@ import { selectItem } from "../selection";
 /** As long as the slide in items.css. */
 const SLIDE = 200;
 
+/** Hides the panel after it has slid out. */
+let hiding: ReturnType<typeof setTimeout>;
+
 export function openPanel(...content: Children[]): void {
   const panel = $("#detail");
+  clearTimeout(hiding);
   $("#detail-body").replaceChildren(...nodes(content));
   panel.hidden = false;
   requestAnimationFrame(() => panel.classList.add("open"));
@@ -16,7 +20,8 @@ export function openPanel(...content: Children[]): void {
 export function closePanel(): void {
   const panel = $("#detail");
   panel.classList.remove("open");
-  setTimeout(() => {
+  clearTimeout(hiding);
+  hiding = setTimeout(() => {
     panel.hidden = true;
   }, SLIDE);
   selectItem(null);
