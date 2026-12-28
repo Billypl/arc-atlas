@@ -1,0 +1,21 @@
+/* Podgląd 3D na stronie maszyny i miejsca. */
+.arc-stage { position: relative; height: clamp(300px, 58vh, 620px); background: var(--arc-stage); border: 1px solid var(--line); border-radius: var(--rad); overflow: hidden; }
+.arc-stage canvas { position: absolute; inset: 0; display: block; cursor: grab; }
+.arc-stage canvas:active { cursor: grabbing; }
+.arc-stage canvas:focus-visible { outline-offset: -2px; }
+.arc-msg { position: absolute; inset: 0; display: grid; place-items: center; padding: var(--s-4); pointer-events: none; text-align: center; }
+.arc-tip { position: absolute; left: var(--s-3); top: var(--s-3); max-width: calc(100% - 2 * var(--s-3)); display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--s-2); padding: 6px var(--s-3); background: var(--raised); border: 1px solid var(--line-strong); border-radius: var(--rad); font-weight: 650; pointer-events: none; }
+.arc-tip b { font-size: var(--fs-lg); font-weight: 900; font-stretch: var(--wd-cond); }
+.arc-tip .m { color: var(--muted); }
+
+/* kolor części: na modelu, w tabeli i w legendzie */
+.arc-sw { flex: none; width: 10px; height: 10px; border-radius: var(--rad-sm); background: var(--arc-body); }
+.arc-sw.weak { background: var(--arc-weak); }
+.arc-sw.crit { background: var(--arc-crit); }
+.arc-sw.armor { background: var(--arc-armor); }
+.arc-sw.loot { background: var(--arc-loot); }
+.arc-sw.use { background: var(--arc-use); }
+
+@media (max-width: 799px) {
+  .arc-stage { height: 46vh; min-height: 260px; }
+}

@@ -1,22 +1,24 @@
-import { curveAt, hitBox, slideAt } from "../src/game/motion";
-import { seek, SPAN } from "../src/shared/viewer/timeline";
+import { curveAt, hitBox, slideAt } from "../../game/motion";
+import { seek, SPAN } from "../../shared/viewer/timeline";
 import { describe, expect, it } from "vitest";
-import { buildIndex } from "../src/game/data-index";
-import type { Data } from "../src/game/types";
-import type { Enemies } from "../src/game/machine-types";
-import type { PlaceModel, Places } from "../src/game/place-types";
-import { slug } from "../src/game/names";
-import { en } from "../src/shared/i18n/en";
-import { pl } from "../src/shared/i18n/pl";
-import rawData from "../../data/data.json";
-import rawEnemies from "../../data/enemies.json";
-import rawPlaces from "../../data/places.json";
-import publicModels from "../../data/place-models.json";
-import { STEP_PARTS, TONE, chosen, countOf, marks, roomOrder, slots } from "../src/ui/places";
-import { foes } from "../src/game/place-machines";
+import { buildIndex } from "../../game/data-index";
+import type { Data } from "../../game/types";
+import type { Enemies } from "../../game/machine-types";
+import type { PlaceModel, Places } from "../../game/place-types";
+import { slug } from "../../game/names";
+import { en } from "./texts/en";
+import { pl } from "./texts/pl";
+import rawData from "../../../../data/data.json";
+import rawEnemies from "../../../../data/enemies.json";
+import rawPlaces from "../../../../data/places.json";
+import publicModels from "../../../../data/place-models.json";
+import { chosen, countOf, marks, roomOrder, slots } from "../../game/place-layout";
+import { foes } from "../../game/place-machines";
+import { TONE } from "./parts";
+import { STEP_PARTS } from "./steps";
 
 /** Pełny opis modeli z data/local/ (poza repo); bez niego testujemy ten z repo, w którym nie ma położeń stałych maszyn. */
-const full = Object.values(import.meta.glob<{ default: unknown }>("../../data/local/place-models.json", { eager: true }))[0]?.default;
+const full = Object.values(import.meta.glob<{ default: unknown }>("../../../../data/local/place-models.json", { eager: true }))[0]?.default;
 const rawModels = full ?? publicModels;
 
 const { places, maps } = rawPlaces as unknown as Places;

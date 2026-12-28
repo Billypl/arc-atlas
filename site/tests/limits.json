@@ -17,10 +17,6 @@
     "wide": 24,
     "packed": 4
   },
-  "src/ui/arcs.ts": {
-    "wide": 18,
-    "packed": 1
-  },
   "src/ui/base.ts": {
     "wide": 12,
     "packed": 16
@@ -30,8 +26,8 @@
     "packed": 48
   },
   "src/ui/catalog.ts": {
-    "wide": 11,
-    "packed": 3
+    "wide": 7,
+    "packed": 2
   },
   "src/ui/dock.ts": {
     "wide": 17,
@@ -45,10 +41,6 @@
     "lines": 420,
     "wide": 30,
     "packed": 76
-  },
-  "src/ui/gun.ts": {
-    "wide": 4,
-    "packed": 7
   },
   "src/ui/head.ts": {
     "wide": 15,
@@ -65,11 +57,6 @@
   "src/ui/overview.ts": {
     "wide": 2,
     "packed": 1
-  },
-  "src/ui/places.ts": {
-    "lines": 495,
-    "wide": 69,
-    "packed": 39
   },
   "src/ui/raid.ts": {
     "wide": 2,

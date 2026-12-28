@@ -5,7 +5,7 @@ import type { Data } from "../game/types";
 import { t } from "../shared/i18n";
 import { connectPage } from "../shared/page";
 import { bindBasePanel } from "../ui/base";
-import { bindGo } from "../ui/catalog";
+import { bindGo } from "../shared/side-nav";
 import { $, esc } from "../shared/dom";
 import { refreshList } from "../ui/dock";
 import { bindFilters } from "../ui/filters";

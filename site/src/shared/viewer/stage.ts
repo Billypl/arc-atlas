@@ -5,6 +5,7 @@
 import { $ } from "../dom";
 import { t } from "../i18n";
 import type { ModelSource, Viewer, ViewerEvents } from "./viewer";
+import "./stage.css";
 
 export let viewer: Viewer | null = null;
 

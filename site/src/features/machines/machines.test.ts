@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
-import type { Enemies } from "../src/game/machine-types";
-import { en } from "../src/shared/i18n/en";
-import raw from "../../data/enemies.json";
+import type { Enemies } from "../../game/machine-types";
+import { en } from "./texts/en";
+import raw from "../../../../data/enemies.json";
 
 const { enemies } = raw as unknown as Enemies;
 

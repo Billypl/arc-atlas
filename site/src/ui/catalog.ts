@@ -5,25 +5,23 @@ import { $, ampLink, esc, rarityName, stampRow } from "../shared/common";
 import { icon } from "../shared/icons";
 import { itemTypes } from "../game/item-types";
 import { typeHash } from "../shared/route";
+import { sideNav, type SideRow } from "../shared/side-nav";
 import { bindHomeSearch } from "./search";
 import { V, idx } from "../shared/view";
 
 const label = (type: string): string => type === "Other" ? t("filters.other") : type;
 
-type Row = [hash: string, label: string, on: boolean, tail?: string];
-/** Lista działu: na komputerze z boku, na telefonie pole wyboru (przewijany pasek ukrywał większość pozycji). */
-export function sideNav(aria: string, head: string, rows: Row[]): string {
-  return `<nav class="arc-list" aria-label="${esc(aria)}"><div class="arc-scroll"><h2>${esc(head)}</h2><ul>${
-    rows.map(([h, l, on, n = ""]) => `<li><a href="#${h}"${on ? ' aria-current="page"' : ""}><span>${esc(l)}</span>${n ? `<span class="hp">${n}</span>` : ""}</a></li>`).join("")}</ul></div>
-    <span class="selw side-sel"><select class="field" data-go aria-label="${esc(aria)}">${rows.map(([h, l, on, n = ""]) => `<option value="${h}"${on ? " selected" : ""}>${esc(l)}${n ? ` · ${n}` : ""}</option>`).join("")}</select><span class="cv" aria-hidden="true">${icon("chevron", 12)}</span></span></nav>`;
-}
-
 export const catTitle = (): string => V.cat === "amps" ? t("crumb.amps") : V.cat ? label(V.cat) : t("crumb.items");
 
 export function renderItems(): string {
   const types = itemTypes(idx), amps = [...idx.AMPS].sort((a, b) => a[0].localeCompare(b[0]));
-  const side = sideNav(t("cat.aria"), t("cat.types"), [["items", t("cat.all"), !V.cat, String(idx.NAMES.length + amps.length)],
-    ...types.map(([k, l]): Row => [typeHash(k), label(k), V.cat === k, String(l.length)]), ["amps", t("crumb.amps"), V.cat === "amps", String(amps.length)]]);
+  const row = (hash: string, name: string, current: boolean, count: number): SideRow =>
+    ({ hash, label: name, current, tail: String(count) });
+  const side = sideNav(t("cat.aria"), t("cat.types"), [
+    row("items", t("cat.all"), !V.cat, idx.NAMES.length + amps.length),
+    ...types.map(([type, names]) => row(typeHash(type), label(type), V.cat === type, names.length)),
+    row("amps", t("crumb.amps"), V.cat === "amps", amps.length),
+  ]);
   const sec = (hash: string, name: string, n: number, body: string): string =>
     `<section class="cat-s">${V.cat ? "" : `<h2><a href="#${hash}">${esc(name)}</a> <span class="note">${n}</span></h2>`}<ul class="srows cat-l">${body}</ul></section>`;
   const shown = types.filter(([k]) => !V.cat || k === V.cat);
@@ -71,4 +69,3 @@ export function renderMissing(): string {
   return `<div class="home"><div class="hsearch-w"><h1 class="miss">${t("miss.title")}</h1><p>${t("miss.text", { hash: `<code>#${esc(V.miss)}</code>` })}</p>${searchBox()}</div>${sections()}</div>`;
 }
 export function bindMissing(): void { bindHomeSearch(); }
-export const bindGo = (): void => { $("#panel").addEventListener("change", e => { const s = (e.target as HTMLElement).closest<HTMLSelectElement>("select[data-go]"); if (s) location.hash = s.value; }); };

@@ -1,0 +1,25 @@
+/* Strona działu: lista z boku (na telefonie pole wyboru) i treść obok. */
+.arcs { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: var(--s-7); align-items: start; }
+.arc-list { position: sticky; top: calc(var(--top-h) + var(--stripe-h) + var(--s-4)); }
+.arc-scroll { max-height: calc(100vh - var(--top-h) - var(--s-8)); overflow: auto; position: relative; }
+.arc-list ul { list-style: none; }
+.arc-list h2 { padding: 0 var(--s-3) var(--s-2); font-size: var(--fs-sm); font-weight: 650; color: var(--muted); }
+.arc-list a { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); min-height: 32px; padding: 0 var(--s-3); border-radius: var(--rad); text-decoration: none; font-weight: 600; }
+.arc-list a:hover { background: var(--surface); }
+.arc-list a[aria-current] { background: var(--raised); box-shadow: inset 0 0 0 1px var(--line-strong); font-weight: 800; }
+.arc-list a:focus-visible { outline-offset: -2px; }
+.side-sel { display: none; }
+.arc-list .hp { color: var(--muted); font-weight: 500; font-size: var(--fs-sm); }
+.arc-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-5); min-width: 0; }
+
+@media (pointer: coarse) {
+  .arc-list a { min-height: 44px; }
+}
+
+@media (max-width: 1099px) {
+  .arcs { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+  .arc-list { position: static; min-width: 0; }
+  .arc-scroll { display: none; }
+  .side-sel { display: flex; }
+  .side-sel select.field { width: 100%; height: 44px; font-size: var(--fs-md); }
+}

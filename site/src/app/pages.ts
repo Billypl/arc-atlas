@@ -1,16 +1,18 @@
 /* ---------- spis stron: co rysuje panel dla każdego widoku ---------- */
 import { bindGear, renderGear } from "../features/gear/gear";
+import { bindMachines, renderMachines } from "../features/machines/list";
+import { bindMachine, renderMachine } from "../features/machines/machine";
+import { bindPlaces, renderPlaces } from "../features/places/list";
+import { bindPlace, renderPlace } from "../features/places/place";
 import { t } from "../shared/i18n";
 import { renderPanel, type PanelMode } from "../shared/page";
 import { renderAmpPage } from "../ui/amp";
-import { bindArcs, bindMachines, renderArcs, renderMachines } from "../ui/arcs";
 import { bindCalc, renderCalc } from "../ui/calc";
 import { bindItems, bindMissing, catTitle, renderItems, renderMissing } from "../ui/catalog";
 import { bindGraph, renderGraphShell } from "../ui/graph";
 import { bindHome, renderHome } from "../ui/home";
 import { bindMap, renderMapShell } from "../ui/map";
 import { bindOverview, renderOverview } from "../ui/overview";
-import { bindPlace, bindPlaces, renderPlace, renderPlaces } from "../ui/places";
 import { V, type View } from "../shared/view";
 import { currentTab } from "./tabs";
 
@@ -37,7 +39,7 @@ function view(html: () => string, bind: (panel: HTMLElement) => void): Draw {
 // Widoki z danymi doczytywanymi osobno proszą o narysowanie jeszcze raz, gdy dane dojdą.
 const redraw = (): void => renderPanel();
 
-const drawMachine = view(renderArcs, () => bindArcs(redraw));
+const drawMachine = view(renderMachine, () => bindMachine(redraw));
 const drawPlace = view(renderPlace, () => bindPlace(redraw));
 const drawGraph = view(renderGraphShell, bindGraph);
 const drawGear = view(() => renderGear(V.cur), panel => bindGear(panel, V.cur));
