@@ -37,11 +37,6 @@
     "wide": 3,
     "packed": 9
   },
-  "src/ui/graph.ts": {
-    "lines": 420,
-    "wide": 30,
-    "packed": 76
-  },
   "src/ui/head.ts": {
     "wide": 15,
     "packed": 4
@@ -50,17 +45,9 @@
     "wide": 7,
     "packed": 2
   },
-  "src/ui/map.ts": {
-    "wide": 16,
-    "packed": 50
-  },
   "src/ui/overview.ts": {
     "wide": 2,
     "packed": 1
-  },
-  "src/ui/raid.ts": {
-    "wide": 2,
-    "packed": 3
   },
   "src/ui/search.ts": {
     "wide": 14,
@@ -68,7 +55,7 @@
   },
   "src/ui/sources.ts": {
     "wide": 27,
-    "packed": 14
+    "packed": 13
   },
   "src/ui/uses.ts": {
     "wide": 13,

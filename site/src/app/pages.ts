@@ -1,5 +1,7 @@
 /* ---------- spis stron: co rysuje panel dla każdego widoku ---------- */
 import { bindGear, renderGear } from "../features/gear/gear";
+import { bindGraph, renderGraph } from "../features/graph/item/graph";
+import { bindMap, renderMap } from "../features/graph/map/map";
 import { bindMachines, renderMachines } from "../features/machines/list";
 import { bindMachine, renderMachine } from "../features/machines/machine";
 import { bindPlaces, renderPlaces } from "../features/places/list";
@@ -9,9 +11,7 @@ import { renderPanel, type PanelMode } from "../shared/page";
 import { renderAmpPage } from "../ui/amp";
 import { bindCalc, renderCalc } from "../ui/calc";
 import { bindItems, bindMissing, catTitle, renderItems, renderMissing } from "../ui/catalog";
-import { bindGraph, renderGraphShell } from "../ui/graph";
 import { bindHome, renderHome } from "../ui/home";
-import { bindMap, renderMapShell } from "../ui/map";
 import { bindOverview, renderOverview } from "../ui/overview";
 import { V, type View } from "../shared/view";
 import { currentTab } from "./tabs";
@@ -41,7 +41,7 @@ const redraw = (): void => renderPanel();
 
 const drawMachine = view(renderMachine, () => bindMachine(redraw));
 const drawPlace = view(renderPlace, () => bindPlace(redraw));
-const drawGraph = view(renderGraphShell, bindGraph);
+const drawGraph = view(renderGraph, bindGraph);
 const drawGear = view(() => renderGear(V.cur), panel => bindGear(panel, V.cur));
 
 const drawItem: Draw = (panel, mode) => {
@@ -56,7 +56,7 @@ export const PAGES: Record<View, Page> = {
   items: { draw: view(renderItems, bindItems), title: catTitle },
   item: { draw: drawItem, hasHead: true, hasDock: true },
   amp: { draw: renderAmpPage, hasHead: true, hasDock: true },
-  map: { draw: view(renderMapShell, bindMap), title: () => t("map.title"), hasDock: true },
+  map: { draw: view(renderMap, bindMap), title: () => t("map.title"), hasDock: true },
   list: { draw: view(renderCalc, bindCalc), title: () => t("list.title") },
   places: { draw: view(renderPlaces, () => bindPlaces(redraw)), title: () => t("place.title") },
   machines: { draw: view(renderMachines, () => bindMachines(redraw)), title: () => t("arc.title") },

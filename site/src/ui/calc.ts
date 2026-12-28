@@ -18,7 +18,7 @@ import {
 } from "../shared/common";
 import { albumLegend, clearList, haveField, missingLine, nextBand, refreshList, resetHaveAll, slotMark, undoable } from "./dock";
 import { icon } from "../shared/icons";
-import { bindRaid, raidToggle } from "./raid";
+import { bindRaid, raidToggle } from "../shared/raid-toggle";
 import { shareLink } from "../shared/share";
 import { V, idx } from "../shared/view";
 

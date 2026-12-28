@@ -71,6 +71,16 @@ export function sourcePaths(idx: Index, target: string, opt: SourceOpts, isShown
 export const pathCmp = (key: SortKey) => (a: SourcePath, b: SourcePath): number =>
   (b[key] ?? -1) - (a[key] ?? -1) || a.steps.length - b.steps.length || b.yield - a.yield;
 
+/** Najlepsza ścieżka z każdego przedmiotu, od najlepszej. */
+export function bestPaths(paths: SourcePath[], compare: (a: SourcePath, b: SourcePath) => number): SourcePath[] {
+  const best = new Map<string, SourcePath>();
+  for (const path of paths) {
+    const known = best.get(path.src);
+    if (!known || compare(path, known) < 0) best.set(path.src, path);
+  }
+  return [...best.values()].sort(compare);
+}
+
 /** Wszystkie przedmioty osiągalne w górę (do czego trafia `name`, przechodnio). */
 export function descendants(idx: Index, name: string, isShown: IsShown): Set<string> {
   const seen = new Set<string>();

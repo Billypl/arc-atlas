@@ -1,5 +1,5 @@
 /* ---------- sources ---------- */
-import { SORT_KEYS, pathCmp, sourcePaths, type SortKey, type SourcePath } from "../game/sources";
+import { SORT_KEYS, bestPaths, pathCmp, type SortKey } from "../game/sources";
 import type { Qty, SrcNode } from "../game/types";
 import { slug } from "../game/names";
 import { getLang, t, tn } from "../shared/i18n";
@@ -7,11 +7,8 @@ import { opt, saveOpt, type Options } from "../shared/settings/options";
 import { renderPanel } from "../shared/page";
 import { $opt, CAP, bp, capBar, capped, esc, fmt, help, link, moreOpts, needBadges, rarityText, recipe, stations, vis, wikiUrl } from "../shared/common";
 import { icon } from "../shared/icons";
+import { curSourcePaths, sortLabel } from "../shared/recycling-paths";
 import { V, idx } from "../shared/view";
-
-/** Etykieta miary sortowania (przyciski i legenda grafu). */
-export const sortLabel = (k: SortKey): string => t(k === "per" ? "sort.per" : k === "val" ? "sort.val" : "sort.kg");
-export const curSourcePaths = (): SourcePath[] => sourcePaths(idx, V.cur, opt, vis);
 
 /** Lewa kolumna Przeglądu („Skąd się bierze”): crafting, łup i nagrody, recykling i rozbiórka. */
 export function renderSources(): { html: string; count: number } {
@@ -19,11 +16,7 @@ export function renderSources(): { html: string; count: number } {
   let paths = curSourcePaths();
   const key = opt.sort;
   const cmp = pathCmp(key);
-  if (opt.best) {
-    const best = new Map<string, SourcePath>();
-    for (const p of paths) { const o = best.get(p.src); if (!o || cmp(p, o) < 0) best.set(p.src, p); }
-    paths = [...best.values()];
-  }
+  if (opt.best) paths = bestPaths(paths, cmp);
   paths.sort(cmp);
   const srcCount = new Set(paths.map(p => p.src)).size;
   const max = Math.max(...paths.map(p => p[key] ?? 0), 0) || 1;
