@@ -24,11 +24,3 @@ export const opt: Options = store.merged<Options>("arc-opt", {
   raid: false,
 });
 export const saveOpt = (): void => store.set("arc-opt", opt);
-
-// Skróty dla plików, które jeszcze są w ui/: znikną razem z nim. Nowy kod importuje wprost z osobnych plików.
-export * from "./camera";
-export * from "./graph";
-export * from "./gun";
-export * from "./hidden";
-export * from "./map";
-export * from "./tab";

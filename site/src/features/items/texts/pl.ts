@@ -165,4 +165,5 @@ export const pl: Translation<typeof en> = {
   "ampPage.wiki": "wiki:",
   "facts.stats": "Statystyki",
   "loot.places": "Znajdziesz w",
+  "loot.rewards.count": pf("{n} źródło", "{n} źródła", "{n} źródeł"),
 };

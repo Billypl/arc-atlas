@@ -1,9 +1,14 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildIndex } from "../game/data-index";
 import type { Data } from "../game/types";
 import { slug } from "../game/names";
 import { itemTypes } from "../game/item-types";
-import { resolve, sectionOf, typeHash } from "./route";
+import { typeHash } from "../shared/links";
+import { V } from "../shared/view";
+import { PAGES } from "./pages";
+import { resolve } from "./route";
+import { setView } from "./router";
 import rawData from "../../../data/data.json";
 
 const idx = buildIndex(rawData as unknown as Data);
@@ -26,8 +31,17 @@ describe("routes", () => {
     expect(resolve("", idx).view).toBe("home");
   });
   it("marks the section a page belongs to", () => {
-    const sec = (s: string) => sectionOf(resolve(s, idx));
+    const sec = (s: string) => {
+      setView(resolve(s, idx));
+      return PAGES[V.view].section?.() ?? "";
+    };
     expect(["chemicals", "items-key", "amps", "place-emperor", "places", "arc-bastion", "arcs", "map", "list", "", "nope"].map(sec))
       .toEqual(["items", "items", "items", "places", "places", "machines", "machines", "map", "list", "", ""]);
+  });
+  it("has a menu link in the header for every section, and no other", () => {
+    const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
+    const links = new Set([...html.matchAll(/data-sec="(\w+)"/g)].map(([, section]) => section));
+    const sections = Object.values(PAGES).map(page => page.section?.()).filter(Boolean);
+    expect(links).toEqual(new Set(sections));
   });
 });

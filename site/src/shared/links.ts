@@ -17,3 +17,6 @@ export const ampLink = (name: string): string =>
   idx.AMPS.has(name) ? `<a class="wl" href="#amp-${slug(name)}">${esc(name)}</a>` : esc(name);
 
 export const wikiUrl = (page: string): string => `https://arcraiders.wiki/wiki/${encodeURIComponent(page.replace(/ /g, "_"))}`;
+
+/** Adres katalogu z jednym rodzajem przedmiotów (bez #). */
+export const typeHash = (type: string): string => `items-${slug(type)}`;

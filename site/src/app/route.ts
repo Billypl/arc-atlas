@@ -1,8 +1,9 @@
 // Adres → widok (bez DOM, żeby dało się to sprawdzić w testach).
 import type { Index } from "../game/data-index";
 import { itemTypes } from "../game/item-types";
-import { slug } from "../game/names";
-import type { View } from "./view";
+import { typeHash } from "../shared/links";
+import type { View } from "../shared/view";
+import { PAGES } from "./pages";
 
 export interface Route {
   view: View;
@@ -14,19 +15,10 @@ const TYPE = "items-";
 const MACHINE = "arc-";
 const PLACE = "place-";
 /** Tak strona maszyn poznaje, że ma pokazać miejsce. */
-const PLACE_ID = "place:";
+export const PLACE_ID = "place:";
 
-/** Hash katalogu z jednym rodzajem przedmiotów. */
-export const typeHash = (type: string): string => TYPE + slug(type);
-
-const FIXED: Record<string, View> = {
-  "": "home",
-  list: "list",
-  map: "map",
-  arcs: "machines",
-  places: "places",
-  items: "items",
-};
+/** Strony pod stałym adresem. */
+const FIXED = new Map(Object.entries(PAGES).map(([view, { address }]) => [address, view as View]));
 
 /** To, co w adresie jest po przedrostku; null: adres go nie ma. */
 const after = (hash: string, prefix: string): string | null => hash.startsWith(prefix) ? hash.slice(prefix.length) : null;
@@ -53,29 +45,11 @@ function resolveEncounter(hash: string, idx: Index): Route | null {
 
 /** Dokąd prowadzi hash (bez #). Nieznany adres to „missing”, nie strona główna. */
 export function resolve(hash: string, idx: Index): Route {
-  if (Object.hasOwn(FIXED, hash)) return { view: FIXED[hash], id: "" };
+  const fixed = FIXED.get(hash);
+  if (fixed) return { view: fixed, id: "" };
   if (hash === "amps") return { view: "items", id: "amps" };
   return resolveItem(hash, idx)
     ?? resolveType(hash, idx)
     ?? resolveEncounter(hash, idx)
     ?? { view: "missing", id: hash };
-}
-
-export type Section = "items" | "places" | "machines" | "map" | "list" | "";
-
-/** Dział zaznaczony w nagłówku. */
-export function sectionOf({ view, id }: Route): Section {
-  switch (view) {
-    case "item":
-    case "amp":
-    case "items":
-      return "items";
-    case "arcs":
-      return id.startsWith(PLACE_ID) ? "places" : "machines";
-    case "home":
-    case "missing":
-      return "";
-    default:
-      return view;
-  }
 }

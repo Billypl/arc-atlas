@@ -4,13 +4,13 @@ import { loadLoot } from "../shared/loot-map";
 import type { Data } from "../game/types";
 import { t } from "../shared/i18n";
 import { connectPage } from "../shared/page";
-import { bindBasePanel } from "../ui/base";
+import { bindBase } from "../features/drawers/base";
+import { bindFilters } from "../features/drawers/filters";
+import { bindHeaderSearch } from "../features/home/search/field";
 import { bindGo } from "../shared/side-nav";
 import { $, esc } from "../shared/dom";
-import { bindFilters } from "../ui/filters";
 import { icon } from "../shared/icons";
 import { bindScroll } from "../shared/scroll-memory";
-import { bindSearch } from "../ui/search";
 import { bindTreeToggle } from "../features/items/uses/tree";
 import { idx, setIndex, setLoot } from "../shared/view";
 import { applyStatic, renderChrome, renderDrawers } from "./chrome";
@@ -31,9 +31,9 @@ function bindSkipLink(): void {
 
 function bindHeader(): void {
   bindFilters();
-  bindBasePanel();
+  bindBase();
   bindTreeToggle();
-  bindSearch();
+  bindHeaderSearch();
   bindTabs();
   bindMenu();
   bindDisclosures();

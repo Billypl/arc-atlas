@@ -13,25 +13,6 @@
     "wide": 1,
     "packed": 8
   },
-  "src/ui/base.ts": {
-    "wide": 11,
-    "packed": 12
-  },
-  "src/ui/catalog.ts": {
-    "wide": 3
-  },
-  "src/ui/filters.ts": {
-    "wide": 3,
-    "packed": 9
-  },
-  "src/ui/home.ts": {
-    "wide": 7,
-    "packed": 2
-  },
-  "src/ui/search.ts": {
-    "wide": 14,
-    "packed": 18
-  },
   "vite.config.ts": {
     "wide": 3,
     "packed": 3

@@ -1,10 +1,11 @@
 // Pole „Dodaj przedmiot…”: wyszukiwarka wśród przedmiotów, które da się wytworzyć.
 import { calcAdd } from "../../../game/list";
+import { score } from "../../../game/name-score";
 import { Combobox, type Suggestions } from "../../../shared/combobox";
 import { $, $opt, esc } from "../../../shared/dom";
 import { icon } from "../../../shared/icons";
 import { rarity, typeOf } from "../../../shared/items";
-import { markText, score } from "../../../shared/match";
+import { markText } from "../../../shared/match";
 import { CALC } from "../../../shared/settings/list";
 import { stamp } from "../../../shared/stamp";
 import { idx } from "../../../shared/view";

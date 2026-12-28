@@ -13,7 +13,7 @@ export interface Suggestion {
 
 export interface Suggestions {
   rows: Suggestion[];
-  /** wiersz nad pozycjami, którego nie da się wybrać: że nic nie pasuje */
+  /** wiersz nad pozycjami, którego nie da się wybrać: że nic nie pasuje; bez niego pusta lista się nie otwiera */
   none?: string;
 }
 
@@ -55,6 +55,7 @@ export class Combobox {
     const query = input.value.trim().toLowerCase();
     if (!query) return this.close();
     const { rows, none } = suggest(query, input.value);
+    if (!rows.length && !none) return this.close();
     this.rows = rows;
     this.active = 0;
     const items = rows.map(({ key, html, className }, index) => {

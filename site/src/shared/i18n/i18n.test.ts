@@ -17,14 +17,14 @@ test("pluralForm: polskie 1 / 2–4 / 5+ (12–14 to 5+), angielskie 1 / reszta"
 
 test("t i tn podstawiają zmienne w wybranym języku", () => {
   setLang("pl");
-  assert.equal(tn("loot.rewards.count", 1), "1 źródło");
-  assert.equal(tn("loot.rewards.count", 3), "3 źródła");
-  assert.equal(tn("loot.rewards.count", 7), "7 źródeł");
+  assert.equal(tn("foot.items", 1), "1 przedmiot");
+  assert.equal(tn("foot.items", 3), "3 przedmioty");
+  assert.equal(tn("foot.items", 7), "7 przedmiotów");
   assert.equal(t("stamp", { date: "2026-11-26" }), "dane z wiki: 2026-11-26");
   setLang("en");
-  assert.equal(tn("loot.rewards.count", 1), "1 source");
-  assert.equal(tn("loot.rewards.count", 3), "3 sources");
-  assert.equal(t("base.blueprints.count", { n: 2, total: 9 }), "2 of 9");
+  assert.equal(tn("foot.items", 1), "1 item");
+  assert.equal(tn("foot.items", 3), "3 items");
+  assert.equal(t("stamp.aria", { rarity: "Rare", v: 9 }), "Rare, value 9");
 });
 
 test("initialLang: zapisany wybór, potem język przeglądarki (pl*), domyślnie en", () => {

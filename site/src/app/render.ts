@@ -4,14 +4,11 @@ import { $ } from "../shared/dom";
 import { renderDock } from "../features/loot-list/dock/dock";
 import { CALC } from "../shared/settings/list";
 import { renderHead } from "../features/items/page/head";
-import { sectionOf, type Route } from "../shared/route";
 import { V } from "../shared/view";
 import { PAGES } from "./pages";
 import { paintTabs } from "./tabs";
 
 const SITE = "ARC Raiders Crafting Atlas";
-
-let current: Route = { view: "home", id: "" };
 
 export function renderPanel(mode?: PanelMode): void {
   PAGES[V.view].draw($("#panel"), mode);
@@ -39,7 +36,7 @@ function paintTitle(title: string): void {
 
 /** Zaznacza dział w nagłówku: „page”, gdy to dokładnie ta strona, „true”, gdy strona w tym dziale. */
 function markSection(): void {
-  const section = sectionOf(current);
+  const section = PAGES[V.view].section?.();
   const address = "#" + location.hash.slice(1);
   for (const link of document.querySelectorAll<HTMLElement>("#top [data-sec]")) {
     const isHere = link.getAttribute("href") === address;
@@ -78,10 +75,4 @@ export function refreshList(): void {
   renderDock();
   paintListCount();
   if (V.view === "list" || V.view === "home") renderPanel();
-}
-
-/** Rysuje stronę spod nowego adresu. */
-export function show(route: Route): void {
-  current = route;
-  render();
 }

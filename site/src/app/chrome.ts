@@ -4,9 +4,9 @@ import type { Data } from "../game/types";
 import { getLang, numLocale, t, tn } from "../shared/i18n";
 import { getDisplay } from "../shared/settings/display";
 import { isLight } from "../shared/settings/theme";
-import { renderBase } from "../ui/base";
+import { renderBase } from "../features/drawers/base";
+import { renderFilters } from "../features/drawers/filters";
 import { $, esc } from "../shared/dom";
-import { renderFilters } from "../ui/filters";
 import { icon } from "../shared/icons";
 import { idx } from "../shared/view";
 

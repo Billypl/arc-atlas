@@ -164,4 +164,5 @@ export const en = {
   "ampPage.wiki": "wiki:",
   "facts.stats": "Stats",
   "loot.places": "Found in",
+  "loot.rewards.count": { one: "{n} source", other: "{n} sources" } as Plural,
 } as const;

@@ -1,8 +1,6 @@
-/* Widoki: strona przedmiotu, zakładki (przegląd: skąd się bierze i do czego idzie; graf), dok Listy i pełna Lista, mapa,
-   strona amplifikacji. */
+/* Części wspólne dla kilku stron: nagłówek strony, okruszki, spisy i karty działów. Reszta stylów jest przy swoich funkcjach. */
 .page { container: page / inline-size; }
 
-/* ---------- item page: head ---------- */
 .head { display: grid; gap: 0; }
 .crumb { display: flex; flex-wrap: wrap; gap: 0 6px; }
 .crumb a { color: var(--muted); text-decoration: none; }
@@ -18,46 +16,15 @@
 .morebar { padding-top: var(--s-3); }
 body[data-view="list"] .page { max-width: 1440px; }
 .clink { flex: 1 1 280px; min-width: 0; height: 32px; padding: 0 8px; border: 1px solid var(--line); border-radius: var(--rad); background: var(--ground); color: var(--ink); font-size: 12px; }
-
-.vhead h1 { font-size: clamp(36px, 5cqi, 56px); font-weight: 900; font-stretch: var(--wd-display); line-height: var(--lh-tight); text-transform: uppercase; }
-.vhead { display: grid; gap: var(--s-2); }
 .nostamp { flex: none; width: 38px; }
 .nw { white-space: nowrap; display: inline-flex; gap: 4px; align-items: baseline; max-width: 100%; }
 .nw .it { white-space: normal; }
 .nw b { font-weight: 750; }
 
-/* ---------- home: search first ---------- */
-.home { display: grid; gap: var(--s-8); padding-top: var(--s-6); }
-.hsearch-w { display: grid; gap: var(--s-4); max-width: 760px; }
-.lede { font-size: var(--fs-lg); line-height: 1.4; max-width: 60ch; text-wrap: pretty; }
-.search.big { flex: none; width: 100%; min-width: 0; }
-.search.big > .ic { left: 16px; }
-.search.big input { height: 56px; padding: 0 16px 0 48px; font-size: var(--fs-lg); background: var(--surface); border-color: var(--line-strong); }
-.search.big input::-webkit-search-cancel-button { -webkit-appearance: none; }
-.search.big .sugg { max-height: min(480px, 56vh); }
-@media (max-width: 1099px) { body[data-view="home"] #searchbox { visibility: hidden; } }
-.hgrid { display: grid; gap: var(--s-8); grid-template-columns: minmax(0, 1fr); align-items: start; }
-@container page (min-width: 900px) { @media (max-width: 1099px) { body[data-view="home"] #searchbox { visibility: hidden; } }
-.hgrid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: var(--s-9); }
-}
-.hcol { display: grid; gap: var(--s-8); align-content: start; min-width: 0; }
-.hsec { display: grid; gap: var(--s-3); align-content: start; min-width: 0; }
-.hsec-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-3); }
-.hsec-h h2 { font-size: var(--fs-xl); font-weight: 900; font-stretch: var(--wd-cond); text-transform: uppercase; letter-spacing: .015em; line-height: 1.05; margin-right: auto; }
-.hsec-h .btn { align-self: center; }
-.hsec > .sub { color: var(--muted); max-width: 60ch; }
-.hsec > .empty { padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); }
-.hsec .next { margin: var(--s-1) 0; padding-inline: var(--s-4); }
-.upgs { list-style: none; display: grid; gap: var(--s-6); }
-.upg { display: grid; gap: var(--s-2); }
-.upg-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-3); }
-.upg-n { font-weight: 900; font-stretch: var(--wd-cond); font-size: var(--fs-lg); text-transform: uppercase; letter-spacing: .02em; }
-.upg-l { color: var(--muted); font-size: var(--fs-sm); margin-right: auto; }
-
 /* single-column grids: the column may shrink below its content (long names, nowrap bands) instead of widening the page */
-.home, .hcol, .hsec, .sec, .blk, .srows, .upgs, .upg { grid-template-columns: minmax(0, 1fr); }
+.sec, .blk, .srows { grid-template-columns: minmax(0, 1fr); }
 
-/* ---------- strony działów i nagłówek strony ---------- */
+/* ---------- strony działów: nagłówek, spis i karty ---------- */
 body:is([data-view="arcs"], [data-view="items"], [data-view="machines"], [data-view="places"]) .page { max-width: 1440px; }
 .srows.cat-l { grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); column-gap: var(--s-6); }
 .srows.cat-l > li:first-child .srow { border-top: 0; }
@@ -71,8 +38,6 @@ body:is([data-view="arcs"], [data-view="items"], [data-view="machines"], [data-v
 .hnav .hp, .pl-all .hp, .hnav .d { color: var(--muted); font-size: var(--fs-sm); }
 .hnav .d, .pl-all .d { flex-basis: 100%; }
 .pl-all .hp { flex-basis: 100%; }
-.miss { font-size: var(--fs-xl); font-weight: 900; font-stretch: var(--wd-cond); text-transform: uppercase; }
-.fbody { display: grid; gap: var(--s-7); }
 .disp { display: grid; gap: var(--s-2); justify-items: start; }
 .disp .dlbl { font-weight: 700; }
 .arc-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-6); }

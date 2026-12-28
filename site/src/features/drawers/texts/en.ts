@@ -1,0 +1,32 @@
+// The drawers: Filters and My base.
+import type { Plural } from "../../../shared/i18n";
+
+export const en = {
+  "filters.note": "Hidden categories drop out of search, the trees, the rankings and the graphs. The Items section always shows them.",
+  "filters.hideAll": "Hide all",
+  "filters.lone": "No crafting or recycling",
+  "filters.lone.title": "Items that aren't used in crafting, recycling, upgrades, projects, quests or amplifications. They only show up in search.",
+  "filters.hiddenCount": { one: "{n} hidden", other: "{n} hidden" } as Plural,
+  "base.onBadge": "on",
+  "base.use": "Use my base in the crafting chain, the loot list and recipes",
+  "base.always": "The Workbench and in-raid crafting always count.",
+  "base.stations": "Stations",
+  "base.stations.note": "your level",
+  "base.level.aria": "{st}: your level",
+  "base.level.none": "don't have it",
+  "base.blueprints": "Blueprints",
+  "base.blueprints.count": "{n} of {total}",
+  "base.bpSearch": "Search blueprints or items",
+  "base.bpSearch.aria": "Search blueprints",
+  "base.selectAll": "select all",
+  "base.selectShown": "select shown",
+  "base.clearAll": "clear all",
+  "base.clearShown": "clear shown",
+  "base.bp.unlocks": "Unlocks: {items}",
+  "base.bp.none": "Nothing matches “{q}”.",
+  "base.level.n": "level {n}",
+  "filters.cats": "Categories",
+  "filters.searchOnly": "Search only",
+  "filters.shownOf": { one: "{n} of {total} shown", other: "{n} of {total} shown" } as Plural,
+  "filters.allShown": "Everything is shown",
+} as const;

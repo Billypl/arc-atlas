@@ -261,17 +261,6 @@ details > summary::-webkit-details-marker { display: none; }
 .selw select.field:hover { border-color: var(--line-strong); }
 @media (pointer: coarse) { .selw select.field { height: 44px; } }
 
-/* ---------- switch (My base on / off) ---------- */
-.switch { display: flex; align-items: flex-start; gap: var(--s-3); cursor: pointer; padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--rad); background: var(--sunk); }
-.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
-.switch .sw { flex: none; width: 36px; height: 20px; margin-top: 1px; border-radius: 10px; border: 1.5px solid var(--line-strong); background: var(--ground); position: relative; transition: background-color var(--dur) var(--ease-out), border-color var(--dur) var(--ease-out); }
-.switch .sw::after { content: ""; position: absolute; left: 2px; top: 2px; width: 13px; height: 13px; border-radius: 50%; background: var(--muted); transition: transform var(--dur) var(--ease-out), background-color var(--dur) var(--ease-out); }
-.switch input:checked + .sw { background: var(--ink); border-color: var(--ink); }
-.switch input:checked + .sw::after { transform: translateX(16px); background: var(--ground); }
-.switch input:focus-visible + .sw { outline: 2px solid var(--accent); outline-offset: 2px; }
-.switch .swt { display: grid; gap: 2px; }
-.switch .swt b { font-weight: 700; }
-
 /* ---------- chips (categories, blueprints): on = filled with a check, off = empty box ---------- */
 .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
 .chip {

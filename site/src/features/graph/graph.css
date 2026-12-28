@@ -82,3 +82,6 @@ svg.dim .me.hv { stroke: var(--ink); stroke-opacity: .8; stroke-width: 1.6; stro
   .minfo { left: 8px; right: 8px; top: auto; bottom: 8px; max-width: none; }
   .gtools { right: 4px; top: 4px; }
 }
+
+.vhead h1 { font-size: clamp(36px, 5cqi, 56px); font-weight: 900; font-stretch: var(--wd-display); line-height: var(--lh-tight); text-transform: uppercase; }
+.vhead { display: grid; gap: var(--s-2); }
