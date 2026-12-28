@@ -11,6 +11,7 @@ except ImportError:
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "maps/scripts"))
 from blender.colors import kelvin, srgb  # noqa: E402
+from spot_render.hidden import is_hidden  # noqa: E402
 from spot_render.spline import bend  # noqa: E402
 
 PIPE = np.array([[0, 1, 0], [5, 0, 1], [10, -1, 0]], np.float32)  # 10 cm along X
@@ -56,6 +57,16 @@ class Colors(unittest.TestCase):
         red, green, blue = kelvin(10000)
         self.assertTrue(blue == 1 and red < green < 1)
         self.assertEqual(kelvin(1500)[2], 0)
+
+
+class Hidden(unittest.TestCase):
+    def test_quest_volumes_and_flat_decals(self):
+        for path in ("/Game/Tools/1M_Cube", "/Game/Tools/1M_Cube#2", "/Game/Decals/SM_DecalMesh_01", "/Game/Decals/SM_DecalMesh_01_B#1"):
+            self.assertTrue(is_hidden(path), path)
+
+    def test_objects_with_a_similar_name_stay(self):
+        for path in ("/Game/Props/11M_Cube", "/Game/Props/1M_Cube_Wood", "/Game/Decals/SM_DecalMesh_010", "/Game/Decals/SM_DecalMesh_01_Bin"):
+            self.assertFalse(is_hidden(path), path)
 
 
 if __name__ == "__main__":
