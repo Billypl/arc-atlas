@@ -1,25 +1,42 @@
 #!/usr/bin/env python3
-"""  scripts/bench/decisions.py <bench_dir_a> <bench_dir_b>
+"""Compares the camera/x-ray/indoor decisions per spot+view between two bench output dirs (batch logs).
 
-compare camera/x-ray/indoor decisions per spot+view between two bench output dirs (batch logs)"""
-import sys, glob, re, collections
-def load(d):
+  scripts/bench/decisions.py <bench_dir_a> <bench_dir_b>
+"""
+import collections
+import glob
+import re
+import sys
+
+DECISION = re.compile(r'(camera |x-ray:|indoor|roof|top:|indoor walls)')
+
+
+def load(folder):
+    """spot → its decisions, without the times at the end of the lines"""
     out = collections.defaultdict(list)
-    for f in glob.glob(f'{d}/log/batch*.txt'):
+    for file in glob.glob(f'{folder}/log/batch*.txt'):
         spot = None
-        for l in open(f):
-            m = re.match(r'spot \d+/\d+ (\S+)', l)
-            if m: spot = m.group(1); continue
-            if re.match(r'(camera |x-ray:|indoor|roof|top:|indoor walls)', l):
-                out[spot].append(re.sub(r'\s+[\d.]+s$', '', l.strip()))
+        for line in open(file):
+            start = re.match(r'spot \d+/\d+ (\S+)', line)
+            if start:
+                spot = start.group(1)
+            elif DECISION.match(line):
+                out[spot].append(re.sub(r'\s+[\d.]+s$', '', line.strip()))
     return out
+
+
+def show(spot, before, after):
+    print('==', spot)
+    for x, y in zip(before, after):
+        if x != y:
+            print('  -', x, '\n  +', y)
+    if len(before) != len(after):
+        print('  len', len(before), len(after))
+
+
 a, b = load(sys.argv[1]), load(sys.argv[2])
-same = diff = 0
-for k in sorted(set(a) & set(b)):
-    if a[k] == b[k]: same += 1; continue
-    diff += 1
-    print('==', k)
-    for x, y in zip(a[k], b[k]):
-        if x != y: print('  -', x, '\n  +', y)
-    if len(a[k]) != len(b[k]): print('  len', len(a[k]), len(b[k]))
-print(f'spots same {same}, differ {diff}, only in one: {len(set(a) ^ set(b))}')
+both = sorted(set(a) & set(b))
+different = [spot for spot in both if a[spot] != b[spot]]
+for spot in different:
+    show(spot, a[spot], b[spot])
+print(f'spots same {len(both) - len(different)}, differ {len(different)}, only in one: {len(set(a) ^ set(b))}')

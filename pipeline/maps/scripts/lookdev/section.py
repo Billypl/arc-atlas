@@ -135,7 +135,9 @@ SUN_AZ = math.radians(float(os.environ.get('SUN_AZ', 15)))
 for ob in [o for o in sc.objects if o.type == 'LIGHT' and o.data.type == 'SUN' and not o.hide_render]:
     d_ = ob.matrix_world.to_quaternion() @ Vector((0, 0, -1))
     off = (math.atan2(d_.y, d_.x) - math.atan2(look.y, look.x) + math.pi) % (2 * math.pi) - math.pi
-    print(f'SECTION sun {ob.name} energy {ob.data.energy:.2f} travels {math.degrees(off):+.0f} deg off the view, height {math.degrees(math.asin(-d_.z)):.0f}', flush=True)
+    height = math.degrees(math.asin(-d_.z))
+    print(f'SECTION sun {ob.name} energy {ob.data.energy:.2f} travels {math.degrees(off):+.0f} deg off the view, '
+          f'height {height:.0f}', flush=True)
     if os.environ.get('SUN_OPEN', '1') == '1' and abs(off) > math.radians(30):
         flat, az = math.hypot(d_.x, d_.y), math.atan2(look.y, look.x) + math.copysign(SUN_AZ, off)
         q_ = Vector((math.cos(az) * flat, math.sin(az) * flat, d_.z)).to_track_quat('-Z', 'Y')
@@ -174,7 +176,8 @@ def exposure():
     fill = 0.2126 * 0.05 + 0.7152 * 0.055 + 0.0722 * 0.065  # the flat cut fill renders as exactly this
     lit = lum[(lum > 0.004) & (lum < 4.0) & (np.abs(lum - fill) > 0.002)]  # not black, not open sky, not the fill
     avg = float(np.exp(np.mean(np.log(lit)))) if len(lit) > 50 else 0.05
-    ev = min(float(os.environ.get('AE_MAX', 5.0)), max(-1.0, float(os.environ.get('AE_STRENGTH', 0.75)) * math.log2(float(os.environ.get('AE_TARGET', 0.08)) / avg)))
+    strength, target = float(os.environ.get('AE_STRENGTH', 0.75)), float(os.environ.get('AE_TARGET', 0.08))
+    ev = min(float(os.environ.get('AE_MAX', 5.0)), max(-1.0, strength * math.log2(target / avg)))
     print(f'SECTION exposure: log-avg {avg:.4f} -> {ev:+.2f} EV', flush=True)
     return ev
 

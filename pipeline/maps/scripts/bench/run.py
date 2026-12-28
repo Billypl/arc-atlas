@@ -37,6 +37,13 @@ env = dict(os.environ, PROF='1')
 gpu = subprocess.Popen(['nvidia-smi', '--query-gpu=utilization.gpu,memory.used', '--format=csv,noheader,nounits',
                         '-lms', '250'], stdout=open(os.path.join(a.out, 'gpu.csv'), 'w'), stderr=subprocess.DEVNULL)
 rec = open(os.path.join(a.out, 'shots.jsonl'), 'w')
+
+
+def batch_picture(scene):
+    """where Blender writes the pictures of a spot; {view} stays for eye / top"""
+    return os.path.join(os.path.abspath(a.out), os.path.basename(scene)[:-5] + '.{view}.' + a.ext)
+
+
 t_start = time.monotonic()
 running = {}  # pid → (shot, start, popen)
 todo = list(shots)
@@ -50,11 +57,11 @@ try:
                 lst = os.path.join(os.path.abspath(a.out), 'log', sid + '.list')
                 with open(lst, 'w') as f:
                     for x in sc:
-                        f.write(f"{x} both {os.path.join(os.path.abspath(a.out), os.path.basename(x)[:-5] + '.{view}.' + a.ext)}\n")
+                        f.write(f'{x} both {batch_picture(x)}\n')
                 log = open(os.path.join(a.out, 'log', f'{sid}.txt'), 'w')
                 p = subprocess.Popen([BLENDER, '-b', '--factory-startup', '-P', a.script, '--', '@' + lst, a.samples],
                                      cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
-                running[p.pid] = ((sid, v, [os.path.join(os.path.abspath(a.out), os.path.basename(x)[:-5] + '.{view}.' + a.ext) for x in sc]), time.monotonic(), p)
+                running[p.pid] = ((sid, v, [batch_picture(x) for x in sc]), time.monotonic(), p)
                 continue
             sid = os.path.basename(sc)[:-5]
             img = os.path.join(os.path.abspath(a.out), f'{sid}.{{view}}.{a.ext}' if v == 'both' else f'{sid}.{v}.{a.ext}')

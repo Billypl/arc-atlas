@@ -31,35 +31,8 @@
     "wide": 2,
     "packed": 8
   },
-  "pipeline/maps/scripts/bench/decisions.py": {
-    "packed": 2
-  },
-  "pipeline/maps/scripts/bench/run.py": {
-    "wide": 1
-  },
   "pipeline/maps/scripts/blender_render.py": {
     "lines": 3044,
     "wide": 21
-  },
-  "pipeline/maps/scripts/floors.py": {
-    "wide": 1
-  },
-  "pipeline/maps/scripts/floors_scan.py": {
-    "wide": 1
-  },
-  "pipeline/maps/scripts/ground_albedo.py": {
-    "wide": 3
-  },
-  "pipeline/maps/scripts/lookdev/section.py": {
-    "wide": 2
-  },
-  "pipeline/maps/scripts/lookdev/sheet_bl.sh": {
-    "wide": 2
-  },
-  "pipeline/maps/scripts/lookdev/sheet_in.sh": {
-    "wide": 2
-  },
-  "pipeline/maps/scripts/sections.py": {
-    "wide": 2
   }
 }

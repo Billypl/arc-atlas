@@ -4,8 +4,8 @@
   python3 scripts/floors.py out/floors <map>      # classify → public/data/<map>.floors.json
 
 For each point of the spot: a 9 × 9 grid of downward rays (2 m apart) and a ring of 64 (12–40 m) to find the ground
-around the building, and how many of 8 horizontal rays meet a wall within 25 m. Every hit is kept as [z rel. to the point (cm), top face?, kind t|s], so the classification
-can be tuned without building the scenes again.
+around the building, and how many of 8 horizontal rays meet a wall within 25 m. Every hit is kept as
+[z rel. to the point (cm), top face?, kind t|s], so the classification can be tuned without building the scenes again.
 """
 import json, math, os, re
 from mathutils import Vector
