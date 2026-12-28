@@ -11,15 +11,6 @@
     "wide": 4,
     "packed": 4
   },
-  "pipeline/datamine/enemies.py": {
-    "wide": 3
-  },
-  "pipeline/datamine/locres_split.py": {
-    "wide": 1
-  },
-  "pipeline/datamine/places.py": {
-    "wide": 1
-  },
   "pipeline/maps/exporter/ItemsExport.cs": {
     "wide": 3,
     "packed": 2

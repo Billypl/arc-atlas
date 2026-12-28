@@ -88,7 +88,12 @@ def scan_maps(words: set[str]) -> dict[str, set[str]]:
 def loot_maps(cls: str) -> list[str]:
     """Mapy, na których pojemnik tej klasy naprawdę stoi albo może się pojawić (wynik map_loot.py)."""
     rx = re.compile(rf"/{re.escape(cls)}\.\d+$")
-    return [m for m in MAPS if any(rx.search(g["class"]) for g in json.loads((OUT / f"maploot/{m}.json").read_text(encoding="utf-8"))["groups"])]
+
+    def has_it(m: str) -> bool:
+        groups_there = json.loads((OUT / f"maploot/{m}.json").read_text(encoding="utf-8"))["groups"]
+        return any(rx.search(g["class"]) for g in groups_there)
+
+    return [m for m in MAPS if has_it(m)]
 
 
 def harvester_count(cls: str) -> int:

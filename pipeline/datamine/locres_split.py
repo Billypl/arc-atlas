@@ -19,7 +19,8 @@ DST = HERE / "out/i18n"
 # (kategoria, regex na namespace) — kolejność ma znaczenie
 RULES = [
     ("cosmetics", r"ST_(Customization_|CHARACTERCUSTOMIZATIONOPTIONS|CharacterSkins|Character_|EMOTES|ItemSkins|WeaponStencils)"),
-    ("items", r"ST_(ITEMNAMES|ItemNames_|ItemDescriptions|ItemCategory|ItemDisplayTags|ItemStats_|InfoRows_|ArmorStats|QualityTiers|Rarity|WeaponMods|SpecialTrinkets|Currency)"),
+    ("items", r"ST_(ITEMNAMES|ItemNames_|ItemDescriptions|ItemCategory|ItemDisplayTags|ItemStats_|InfoRows_|ArmorStats|QualityTiers"
+              r"|Rarity|WeaponMods|SpecialTrinkets|Currency)"),
     ("quests", r"ST_(Quests|QuestInteractions|RaiderProjects|Mastery|CommunityEvents|XPScoreActions)$"),
     ("crafting", r"ST_(CHAMBERSTATIONS|Chambers|WorkbenchScreen|FieldCrafting|Outpost|StashProgression)"),
     ("skills", r"ST_(CharacterSkills|SkillTrees|CharacterAttributeDescriptions)"),

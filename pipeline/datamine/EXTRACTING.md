@@ -94,7 +94,7 @@ np. `DoubleActionFirearm`) — wtedy `BaseBurnRate` nie ma w plikach i zużycie 
 
 Dla każdej broni m.in.: `id`, `damage`, `rpm`, `mag`, `reload`, `shots[]` (wytrzymałość I–IV), `burn[]`,
 `burnMissing`, `falloff`, `recoil`, `disp`, `lv` (wartości na poziomach), `amps` (opis vs kod). Mody: efekty
-z kodu. `fetch_data.py` (`merge_gamedata*`) nakłada to na dane z wiki: wytrzymałość bierze z gry, a RPM/mag/
+z kodu. `fetch_data.py` (`arcwiki/gamedata.py`) nakłada to na dane z wiki: wytrzymałość bierze z gry, a RPM/mag/
 przeładowanie tylko tam, gdzie wiki nie podaje (bo w plikach to wartości bazowe).
 
 ## 4. Odświeżenie po łatce
@@ -266,7 +266,7 @@ python3 enemies.py      # potrzebuje też out/i18n z §5 (nazwy EN/PL)
 - **Mnożniki na klasy części** są po stronie broni (`BP_Item_*`), nie przeciwnika: `AiArmorDamageMultiplier` (pancerz) i
   `AIWeakSpotDamageMultiplier` (słaby punkt) → `arcArmor`, `arcWeak` w `gamedata.json`. Brak wartości liczymy jako 1:
   dla pancerza zgadza się to z wiki, dla słabych punktów to założenie. Strzały na część liczy z nich `src/game/time-to-kill.ts`.
-- **Łup** nie pochodzi z gry, tylko z sekcji „Loot” na wiki (`fetch_arcs` w `fetch_data.py` → `arcs` w `data.json`).
+- **Łup** nie pochodzi z gry, tylko z sekcji „Loot” na wiki (`fetch_arcs` w `pipeline/wiki/arcwiki/loot.py` → `arcs` w `data.json`).
 
 Czego nie ma w paczkach: mnożników dla pozostałych klas (Critical, Fragile, Sturdy; liczymy ×1) i tego, ile obrażeń
 w część przechodzi na kadłub (liczy to zaszyfrowany AngelScript; `AiArmorPropagationMultiplier` broni jest pewnie częścią
@@ -327,7 +327,7 @@ python3 places.py
 - **Sala z celami:**
   W trasach 1A i 2B `BP_CoolingApparatusPlatform_01` losuje 4 z 35 `BP_SignalWeakPoint` (grupy 3, 9, 9 i 14, po jednym z grupy). Niestabilny pojemnik: `GE_WalkerPayload_Explosive` (60 obrażeń, 3 m).
 - **Czego nie ma:** HP żółtych celów kombajnu i słabych punktów w cesarzu (wartość domyślna z AngelScriptu) oraz zawartości pojemników.
-  Łup jest z wiki (`fetch_places` w `fetch_data.py` → `places` w `data.json`).
+  Łup jest z wiki (`fetch_places` w `pipeline/wiki/arcwiki/loot.py` → `places` w `data.json`).
 
 ## 9. Modele 3D miejsc
 
