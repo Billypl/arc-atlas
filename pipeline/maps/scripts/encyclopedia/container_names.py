@@ -18,12 +18,8 @@ CONTAINER_NAMES = {
     "Frigate.Hatches": {"en": "Frigate Hatches", "pl": "Włazy fregaty"},
 }
 
-# containers of activities, added when the export has no blueprint for them: id -> name
-ACTIVITY_CONTAINERS = {
-    "Frigate.Hatches": {"en": "Frigate Hatches", "pl": "Luki fregate"},
-    "Collector.Hatch": {"en": "Collector Hatch", "pl": "Luk kolektora"},
-    "Collector.Payload": {"en": "Collector Payload", "pl": "Ładunek kolektora"},
-}
+# containers of activities, added when the export has no blueprint for them
+ACTIVITY_CONTAINERS = ("Frigate.Hatches", "Collector.Hatch", "Collector.Payload")
 
 # Frigate.Hatches has no picture
 CONTAINER_THUMBS = {

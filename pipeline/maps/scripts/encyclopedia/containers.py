@@ -66,10 +66,10 @@ def dynamic_containers(tables_of: dict[str, list[str]]) -> list[dict]:
             plain = short_id.replace(".", " ")
             name = CONTAINER_NAMES.get(short_id, {"en": plain, "pl": plain})
             found[short_id] = container(short_id, name, loot_type, props, tables_of.get(loot_type, []))
-    for short_id, name in ACTIVITY_CONTAINERS.items():
+    for short_id in ACTIVITY_CONTAINERS:
         if short_id not in found:
             loot_type = f"Loot.Activity.{short_id}"
-            found[short_id] = container(short_id, name, loot_type, {}, tables_of.get(loot_type, []))
+            found[short_id] = container(short_id, CONTAINER_NAMES[short_id], loot_type, {}, tables_of.get(loot_type, []))
     result = sorted(found.values(), key=lambda c: c["id"])
     print(f"  containers: {len(result)} dynamic container types found, {sum('thumb' in c for c in result)} with thumbnails")
     return result

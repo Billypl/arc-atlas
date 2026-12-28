@@ -43,7 +43,6 @@ def build() -> dict:
             "containerCount": len(containers),
             "staticContainerFamilyCount": len(families),
             "lootTableCount": len(tables),
-            "datamineDir": str(DATAMINE),
         },
     }
 
