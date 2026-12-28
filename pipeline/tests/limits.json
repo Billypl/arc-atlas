@@ -61,8 +61,5 @@
   },
   "pipeline/maps/scripts/sections.py": {
     "wide": 2
-  },
-  "pipeline/maps/scripts/thumbs.py": {
-    "lines": 634
   }
 }

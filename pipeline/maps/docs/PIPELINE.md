@@ -709,11 +709,12 @@ scripts/thumbs.sh BP_RaiderCache_WA BP_SocketContainer_Gvt_BinTrash_01_A   # jus
   script-built); they are skipped and listed by the script. Nature sockets show the host plant or tree (resin →
   pine, moss → fallen log): the tag's host *is* what the player looks for.
 
-**Rendering (`scripts/thumbs.py`):**
+**Rendering (`scripts/thumbs.py`, code in `scripts/thumbnail/`):**
 
-- Mesh/material loading is a trimmed copy of `blender_render.py` (that file builds a scene on import): base
-  colour, prop tint swatches, decals, glass, glowing bulbs; no lidar tint, fog or cut-away.
-- **Prop tint, all rows** (thumbs only so far; `blender_render.py` still knows row 0 alone): most props have a
+- Materials (`materials.py`): base colour, prop tint swatches, decals, glass, glowing bulbs; no lidar tint, fog or
+  cut-away. Reading meshes and textures, node trees, decals and the tint blend are in `scripts/blender/`, shared
+  by the scripts that run in Blender.
+- **Prop tint, all rows** (`swatches.py`; thumbs only so far; `blender_render.py` still knows row 0 alone): most props have a
   neutral grey `CR` texture and get their colour from the tint, so a missed tint means a grey thumbnail. Three gaps
   in the old copy, which left 42 of 205 objects grey (red tool trolley, blue suitcase, beige fridges):
   - *Other atlas rows*: `CA_Prop_Colors` has 31 `CurveLinearColor` rows (`CC_Prop_Colors`, `CC_Blue_Colors_01`,
@@ -724,12 +725,12 @@ scripts/thumbs.sh BP_RaiderCache_WA BP_SocketContainer_Gvt_BinTrash_01_A   # jus
   - *Packed mask*: XEM / XAM-materials have no `Mask` texture; the tint mask is the `Packed Mask` R (X = tint,
     G = emissive or AO, B = metal), measured on the trolley / freezer / closet textures.
   - *`Use Swatch Colors` = false*: the instance's `Tint` vector is the colour itself (suitcase, fridge).
-- **Studio:** grey world (ambient 0.9) + three sun lamps aimed relative to the camera (key upper left, fill right,
+- **Studio** (`studio.py`): grey world (ambient 0.9) + three sun lamps aimed relative to the camera (key upper left, fill right,
   rim behind) — suns, so a 30 cm medkit and a 10 m bus are lit alike. AgX Medium High Contrast, exposure −0.5
   (the prop textures are pale), transparent film, 32 spp + OIDN.
 - **Framing:** three-quarter view (38° off the front, 24° up), 28° lens; the camera distance is solved from the
   actual vertices (not bounding boxes) so the object fills 92 % of the frame, then centred with lens shift.
-- **Which side is the front:** props are axis-aligned, so the choice is ±X/±Y. A geometric guess (the group's
+- **Which side is the front** (`front.py`, `probe.py`): props are axis-aligned, so the choice is ±X/±Y. A geometric guess (the group's
   lid/door/drawer flush with a face; else the thin side of a panel; else the pivot, which sits at the back of
   wall props) gets a 15 % bonus, then four 64 px / 4 spp probe renders score each side by the mean luminance
   gradient inside the silhouette × √coverage, and the busiest side wins. Plain back panels and edge-on views lose.
