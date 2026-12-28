@@ -1,10 +1,10 @@
 /* ---------- rysowanie strony: ramka, nagłówek, panel i dok ---------- */
 import type { PanelMode } from "../shared/page";
-import { $ } from "../ui/common";
+import { $ } from "../shared/common";
 import { renderDock, renderListCount } from "../ui/dock";
 import { renderHead } from "../ui/head";
 import { sectionOf, type Route } from "../ui/route";
-import { V } from "../ui/view";
+import { V } from "../shared/view";
 import { PAGES } from "./pages";
 import { paintTabs } from "./tabs";
 

@@ -4,11 +4,11 @@ import type { SimulationLinkDatum, SimulationNodeDatum } from "d3-force";
 import { t, tn } from "../i18n";
 import { M, hidden, saveMap } from "../state/options";
 import { go, renderPanel } from "../shared/page";
-import { $, $opt, esc, help, rarity, rarityDot, rarityLegend, rarityShape, typeOf } from "./common";
-import { icon } from "./icons";
+import { $, $opt, esc, help, rarity, rarityDot, rarityLegend, rarityShape, typeOf } from "../shared/common";
+import { icon } from "../shared/icons";
 import { zoomTools } from "./graph";
 import { panZoom } from "./panzoom";
-import { V, idx } from "./view";
+import { V, idx } from "../shared/view";
 import { slug } from "../data/util";
 
 interface MapNode extends SimulationNodeDatum {

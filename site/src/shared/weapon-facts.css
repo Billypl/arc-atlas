@@ -1,0 +1,4 @@
+/* head facts: weapon stats */
+.wsts { display: flex; flex-wrap: wrap; gap: 2px var(--s-4); }
+.wst b { font-variant-numeric: tabular-nums; }
+.wst .lo-w { margin-left: 2px; }

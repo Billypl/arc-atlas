@@ -10,6 +10,8 @@ export interface Page {
   renderPanel(mode?: PanelMode): void;
   /** ten sam adres jeszcze raz, od góry strony */
   reopen(): void;
+  /** Lista się zmieniła: dok, licznik i strony, które ją pokazują */
+  listChanged(): void;
 }
 
 let page: Page | null = null;
@@ -24,6 +26,10 @@ export function render(): void {
 
 export function renderPanel(mode?: PanelMode): void {
   page?.renderPanel(mode);
+}
+
+export function listChanged(): void {
+  page?.listChanged();
 }
 
 /** Przechodzi pod adres (bez #). */

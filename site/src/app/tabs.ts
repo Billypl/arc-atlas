@@ -1,9 +1,9 @@
 /* ---------- tabs: ARIA tablist with arrow keys, Home and End ---------- */
+import { gearKind } from "../features/gear/kind";
 import { renderPanel } from "../shared/page";
 import { TABS, saveTab, type Tab } from "../state/options";
-import { $ } from "../ui/common";
-import { gearKind } from "../ui/gear";
-import { V } from "../ui/view";
+import { $ } from "../shared/common";
+import { V } from "../shared/view";
 
 // Zakładka „Uzbrojenie” jest tylko dla broni i modów: wybrana na innym przedmiocie pokazuje Przegląd,
 // ale zostaje zapamiętana na następną broń.

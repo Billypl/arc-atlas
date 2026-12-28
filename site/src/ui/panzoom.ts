@@ -2,7 +2,7 @@
 // Mysz: kółko przybliża w punkcie kursora, przeciąganie przesuwa. Dotyk: przeciąganie i szczypanie.
 // Klawiatura (fokus na SVG): strzałki przesuwają, + / − przybliżają, 0 dopasowuje całość.
 // Klik / dotknięcie bez przesunięcia to onTap (element pod palcem pasujący do sel albo null, gdy tło).
-import { $ } from "./common";
+import { $ } from "../shared/common";
 
 export interface BBox { x0: number; x1: number; y0: number; y1: number }
 export interface PanZoom {

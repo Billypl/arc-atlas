@@ -3,7 +3,7 @@
 import type { Model3D, Mover } from "../data/types";
 import { t } from "../i18n";
 import type { Tone, Viewer, ViewerEvents } from "./arc3d";
-import { $ } from "./common";
+import { $ } from "../shared/common";
 
 export let viewer: Viewer | null = null;
 

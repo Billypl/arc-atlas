@@ -2,10 +2,10 @@
 import { t } from "../i18n";
 import { BASE, BASE_BP, saveBase } from "../state/base";
 import { render } from "../shared/page";
-import { $, $opt, esc } from "./common";
+import { $, $opt, esc } from "../shared/common";
 import { bindDrawer, openDrawer } from "./drawer";
-import { icon } from "./icons";
-import { V, idx } from "./view";
+import { icon } from "../shared/icons";
+import { V, idx } from "../shared/view";
 
 // Przełącznik w panelach (drzewo, Lista): włącza bazę; przy pierwszym włączeniu, gdy nic nie jest ustawione, otwiera szufladę.
 export const baseToggle = (): string => `<label class="ctl" for="baseon" title="${esc(t("base.toggle.title"))}"><input type="checkbox" id="baseon" ${BASE.on ? "checked" : ""}> ${t("base.toggle")}</label><button class="btn sm" data-openbase>${t("base.setup")}</button>`;

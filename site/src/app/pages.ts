@@ -1,17 +1,17 @@
 /* ---------- spis stron: co rysuje panel dla każdego widoku ---------- */
+import { bindGear, renderGear } from "../features/gear/gear";
 import { t } from "../i18n";
 import { renderPanel, type PanelMode } from "../shared/page";
 import { renderAmpPage } from "../ui/amp";
 import { bindArcs, bindMachines, renderArcs, renderMachines } from "../ui/arcs";
 import { bindCalc, renderCalc } from "../ui/calc";
 import { bindItems, bindMissing, catTitle, renderItems, renderMissing } from "../ui/catalog";
-import { bindGear, renderGear } from "../ui/gear";
 import { bindGraph, renderGraphShell } from "../ui/graph";
 import { bindHome, renderHome } from "../ui/home";
 import { bindMap, renderMapShell } from "../ui/map";
 import { bindOverview, renderOverview } from "../ui/overview";
 import { bindPlace, bindPlaces, renderPlace, renderPlaces } from "../ui/places";
-import { V, type View } from "../ui/view";
+import { V, type View } from "../shared/view";
 import { currentTab } from "./tabs";
 
 type Draw = (panel: HTMLElement, mode?: PanelMode) => void;
@@ -40,7 +40,7 @@ const redraw = (): void => renderPanel();
 const drawMachine = view(renderArcs, () => bindArcs(redraw));
 const drawPlace = view(renderPlace, () => bindPlace(redraw));
 const drawGraph = view(renderGraphShell, bindGraph);
-const drawGear = view(() => renderGear(V.cur), bindGear);
+const drawGear = view(() => renderGear(V.cur), panel => bindGear(panel, V.cur));
 
 const drawItem: Draw = (panel, mode) => {
   const tab = currentTab();

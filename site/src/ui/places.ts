@@ -3,14 +3,14 @@
 import type { Place, PlaceModel, Places } from "../data/types";
 import { getLang, t } from "../i18n";
 import { lootList, loadEnemies, loadFailed, loading, scrollSide, sideList } from "./arcs";
-import { $opt, esc, fmt, help, link, wikiUrl } from "./common";
+import { $opt, esc, fmt, help, link, wikiUrl } from "../shared/common";
 import { bindGun, gun, gunPicker, killCells } from "./gun";
-import { icon } from "./icons";
+import { icon } from "../shared/icons";
 import { showModel, stageHtml, viewer } from "./stage";
 import { seek, slideAt, SPAN, SPAN_ALL } from "./lasers";
 import type { Tone } from "./arc3d";
 import { CAM, type Cam, cam, saveCam } from "../state/options";
-import { V, idx } from "./view";
+import { V, idx } from "../shared/view";
 
 type Key = Parameters<typeof t>[0];
 let data: Places | null = null;

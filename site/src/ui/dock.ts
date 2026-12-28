@@ -1,35 +1,35 @@
-/* ---------- Loot list: dock on the right (≥1200 px), add-to-list and its toast ---------- */
+/* ---------- Loot list: dock on the right (≥1200 px) ---------- */
 // Dok to skrót pełnej listy lootu (#list): co zbierać najpierw, cele i album materiałów. Wpisanie „mam” w albumie
 // działa tak samo jak na pełnej stronie. Dok można zwinąć do wąskiej szyny po prawej (arc-dock); cała szyna jest
 // przyciskiem, który go rozwija.
-import { calcAdd, calcRun, type CalcState, type Raw } from "../calc/calc";
+import { calcRun, type CalcState, type Raw } from "../calc/calc";
 import { albumSlots, missingKinds, nextToGather } from "../calc/list";
 import { clearCalc, resetHave, restoreCalc, snapCalc } from "../calc/undo";
-import type { Qty } from "../data/types";
 import { slug } from "../data/util";
 import { t, tn } from "../i18n";
 import { CALC, saveCalc, savePrevCalc } from "../state/calc";
 import { dockCollapsed, setDockCollapsed } from "../state/dock";
 import { opt } from "../state/options";
+import { addToList } from "../shared/add-to-list";
 import { renderPanel } from "../shared/page";
-import { $, $opt, esc, fmt, lack, link, recipe, stamp } from "./common";
-import { icon } from "./icons";
-import { shareLink } from "./share";
-import { V, idx } from "./view";
-
-/** Dodaje pozycje do Listy bez zmiany strony i pokazuje komunikat z linkiem do Listy. */
-export function addToList(items: Qty[], label?: string): void {
-  for (const [n, q] of items) calcAdd(CALC, n, q);
-  saveCalc();
-  refreshList();
-  toast(items.length === 1 ? t("toast.added", { item: `<b>${esc(label || items[0][0])}</b>` }) : tn("toast.addedN", items.length));
-}
+import { $, $opt, esc, fmt, lack, link, recipe, stamp } from "../shared/common";
+import { icon } from "../shared/icons";
+import { shareLink } from "../shared/share";
+import { toast } from "../shared/toast";
+import { V, idx } from "../shared/view";
 
 /** Po każdej zmianie Listy: dok, licznik w nagłówku i pełna strona albo strona główna, jeśli są otwarte. */
 export function refreshList(): void {
   renderDock();
   renderListCount();
   if (V.view === "list" || V.view === "home") renderPanel();
+}
+
+/** Po „Cofnij” fokus nie może zostać na znikającym komunikacie: wraca do akcji Listy (dok albo pełna strona). */
+function focusListActions(): void {
+  const dockAction = $opt(dockCollapsed() ? "#drail" : "#dmore");
+  const target = $opt("#cclear") || dockAction || $opt("#main");
+  target?.focus();
 }
 
 /**
@@ -46,6 +46,7 @@ export function undoable(msg: string, change: (c: CalcState) => void, keepPrev =
     undo: () => {
       restoreCalc(CALC, snap); saveCalc(); refreshList();
       toast(t("toast.restored"));
+      focusListActions();
     },
   });
 }
@@ -188,36 +189,4 @@ function bindDock(): void {
       if (el) { el.focus(); el.select(); }
     }, 0);
   });
-}
-
-/* ---------- toast ---------- */
-// Jeden komunikat naraz (role=status, aria-live=polite w index.html). Z „Cofnij” zostaje 8 s, inne 6 s;
-// najechanie albo fokus wstrzymuje zniknięcie.
-interface ToastOpts { undo?: () => void }
-let toastTimer = 0;
-export function toast(msg: string, o: ToastOpts = {}): void {
-  const el = $("#toast");
-  const hide = () => { el.classList.remove("show"); toastTimer = window.setTimeout(() => { if (!el.classList.contains("show")) el.innerHTML = ""; }, 400); };
-  window.clearTimeout(toastTimer);
-  const action = o.undo
-    ? `<button class="btn sm" data-undo>${icon("undo", 14)}${t("toast.undo")}</button>`
-    : V.view === "list" ? "" : `<a class="btn sm" href="#list">${t("toast.open")}</a>`;
-  el.innerHTML = `<span class="msg">${o.undo ? "" : icon("check", 16)}${msg}</span>${action}<button class="btn sm ghost ico" data-dismiss aria-label="${esc(t("toast.close"))}">${icon("close", 14)}</button>`;
-  requestAnimationFrame(() => el.classList.add("show"));
-  const ms = o.undo ? 8000 : 6000;
-  const arm = () => { window.clearTimeout(toastTimer); toastTimer = window.setTimeout(hide, ms); };
-  arm();
-  el.onmouseenter = () => window.clearTimeout(toastTimer);
-  el.onmouseleave = arm;
-  el.querySelectorAll<HTMLElement>("a, button").forEach(b => { b.onfocus = () => window.clearTimeout(toastTimer); b.onblur = arm; });
-  el.onclick = e => {
-    const b = (e.target as Element).closest("button, a"); if (!b) return;
-    if (b.hasAttribute("data-undo") && o.undo) {
-      o.undo();
-      // fokus nie może zostać na znikającym komunikacie: wraca do akcji Listy (dok albo pełna strona)
-      ($opt("#cclear") || $opt(dockCollapsed() ? "#drail" : "#dmore") || $opt("#main"))?.focus();
-      return;
-    }
-    hide();
-  };
 }

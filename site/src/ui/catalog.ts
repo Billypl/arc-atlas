@@ -1,11 +1,11 @@
 /* ---------- katalog (#items, #items-<rodzaj>, #amps) i strona „nie ma takiej strony” ---------- */
 // Pokazuje wszystko, także kategorie ukryte w Filtrach i przedmioty bez craftingu: to jedyny pełny spis.
 import { t, tn } from "../i18n";
-import { $, ampLink, esc, rarityName, stampRow } from "./common";
-import { icon } from "./icons";
+import { $, ampLink, esc, rarityName, stampRow } from "../shared/common";
+import { icon } from "../shared/icons";
 import { itemTypes, typeHash } from "./route";
 import { bindHomeSearch } from "./search";
-import { V, idx } from "./view";
+import { V, idx } from "../shared/view";
 
 const label = (type: string): string => type === "Other" ? t("filters.other") : type;
 

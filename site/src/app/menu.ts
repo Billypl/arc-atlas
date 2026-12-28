@@ -1,6 +1,6 @@
 /* ---------- phone menu (⋯): the header tools as a pop-over ---------- */
-import { $, $opt } from "../ui/common";
-import { icon } from "../ui/icons";
+import { $, $opt } from "../shared/common";
+import { icon } from "../shared/icons";
 
 const isOpen = (tools: HTMLElement): boolean => tools.classList.contains("open");
 

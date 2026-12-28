@@ -2,9 +2,9 @@
 import { gunAt, killPart, type Gun, type Target } from "../calc/ttk";
 import { t } from "../i18n";
 import { ARCGUN, saveArcGun } from "../state/options";
-import { $, $opt, esc, fmt } from "./common";
-import { icon } from "./icons";
-import { idx } from "./view";
+import { $, $opt, esc, fmt } from "../shared/common";
+import { icon } from "../shared/icons";
+import { idx } from "../shared/view";
 
 const ROMAN = ["I", "II", "III", "IV"];
 const levelsOf = (w: string): number => ROMAN.filter(l => idx.ITEMS[`${w} ${l}`]).length || 1;

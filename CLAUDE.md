@@ -9,12 +9,13 @@ One site (crafting atlas + loot map) and the pipeline that prepares its data. Se
 site/src/
   app/        start, routes, header, the list of features
   features/   one folder per feature: items, graph, loot-map, machines, places, gear, loot-list, base, search, …
-  game/       pure logic without DOM: recipes, worth, time to kill, spot counts
-  shared/     buttons, icons, 3D, language, theme, saved settings
+  shared/     what features share: item links and stamps, icons, 3D, language, theme, saved settings
+  game/       pure logic without DOM or texts: recipes, worth, time to kill, spot counts
 ```
 
-1. **Imports only go down:** `app → features → game → shared`.
-2. **Features don't import each other.** What two features need goes down to `game/` or `shared/`; to show another feature,
+1. **Imports only go down:** `app → features → shared → game`. `game/` imports nothing above it: an item link in `shared/` has
+   to know the game data, while a calculation never needs a button.
+2. **Features don't import each other.** What two features need goes down to `shared/` or `game/`; to show another feature,
    link to its address. Example: the item page takes "On the map" counts from `game/` and links to the loot map.
 3. **The site and the pipeline meet only in `data/`** (and in the untracked `assets/`, fetched at run time). The site never
    imports from `pipeline/`, and the pipeline never reads `site/`. A change to a file's format changes both sides and a test
@@ -39,6 +40,13 @@ The code still sits mostly in the old folders. Until a file is moved, the test t
 
 `app/` is done: `start.ts` wires everything up, `router.ts` turns the address into state, `pages.ts` lists what each view draws.
 A view never imports `app/`. To redraw or to go to another address it calls `shared/page.ts`, which `app/` plugs into at start.
+
+`features/gear/` is done, and the example to follow for the next feature:
+
+- its rules are pure functions in `game/` (`addons.ts`, `effects.ts`, `weapon.ts`), each with a test next to it
+- `gear.ts` is the entry with `renderGear` and `bindGear`; the other files are named after a part of the view
+- texts are in `texts/{en,pl}.ts`; `texts/index.ts` joins them with the shared ones through `withTexts()`
+- styles are in `gear.css`, imported by the entry; what other pages also use went to `shared/` with its own small CSS file
 
 Order: 1. move feature by feature (loot map to TypeScript on the way), 2. shared header, theme and Polish for the loot map,
 3. merge the two C# exporters (`pipeline/datamine`, `pipeline/maps/exporter`).

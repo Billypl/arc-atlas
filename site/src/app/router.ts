@@ -4,14 +4,13 @@
 // #list (pełna Lista), #calc=… (Lista z linku; po wczytaniu hash przechodzi na #list), #arcs i #arc-<id> (maszyny),
 // #places i #place-<id> (miejsca z łupem).
 import { slug } from "../data/util";
-import { t } from "../i18n";
+import { gearKind } from "../features/gear/kind";
+import { applyLoadout } from "../features/gear/link";
 import { RECENT, noteRecent } from "../state/recent";
 import { importCalc } from "../ui/calc";
-import { toast } from "../ui/dock";
-import { applyLoadout, gearKind } from "../ui/gear";
 import { resolve, type Route } from "../ui/route";
 import { settleScroll } from "../ui/scroll";
-import { V, idx } from "../ui/view";
+import { V, idx } from "../shared/view";
 import { parseAddress } from "./address";
 import { closeMenu } from "./menu";
 import { show } from "./render";
@@ -39,12 +38,11 @@ function setItem(name: string): void {
 
 /** Zakłada dodatki z linku na broń i otwiera Uzbrojenie; hash wraca potem do samej broni. */
 function openLoadout(name: string, path: string, code: string): void {
-  const unknown = applyLoadout(name, code);
+  applyLoadout(name, code);
   selectTab("gear");
   try {
     history.replaceState(null, "", "#" + path);
   } catch { /* zostaje hash z linkiem */ }
-  if (unknown) setTimeout(() => toast(t("lo.linkBad", { n: unknown })), 0);
 }
 
 /** Mapa i Lista pokazują „bieżący” przedmiot: bez otwartego żadnego to ostatnio oglądany albo Chemicals. */

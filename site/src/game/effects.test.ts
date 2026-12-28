@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blocksSlot, parseFx } from "../src/ui/gear";
+import { parseFx } from "./effects";
 
 describe("parseFx", () => {
   it("reads percent effects and judges them by the stat", () => {
@@ -16,15 +16,5 @@ describe("parseFx", () => {
   });
   it("leaves text without a number neutral", () => {
     expect(parseFx("Converts to burst")).toEqual({ val: "", stat: "Converts to burst", good: null });
-  });
-});
-
-describe("blocksSlot", () => {
-  it("maps Conflicts slot names to mod slots", () => {
-    expect(blocksSlot("Magazine Mod", "Light-Mag")).toBe(true);
-    expect(blocksSlot("Magazine Mod", "Shotgun-Mag")).toBe(true);
-    expect(blocksSlot("Magazine Mod", "Stock")).toBe(false);
-    expect(blocksSlot("Stock Mod", "Stock")).toBe(true);
-    expect(blocksSlot("X-Rounds", "Stock")).toBe(false);
   });
 });

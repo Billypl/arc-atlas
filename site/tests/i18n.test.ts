@@ -8,12 +8,35 @@ import { pl } from "../src/i18n/pl";
 const vars = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map(m => m[1]).sort();
 const texts = (v: unknown): string[] => typeof v === "string" ? [v] : Object.values(v as Record<string, string>);
 
-test("pl i en: te same klucze, ten sam rodzaj wpisu i te same zmienne", () => {
-  assert.deepEqual(Object.keys(pl).sort(), Object.keys(en).sort());
-  for (const k of Object.keys(en) as (keyof typeof en)[]) {
-    assert.equal(typeof pl[k], typeof en[k], k);
-    const want = [...new Set(texts(en[k]).flatMap(vars))].sort();
-    for (const s of texts(pl[k])) for (const v of vars(s)) assert.ok(want.includes(v) || v === "n", `${k}: {${v}}`);
+type Dictionary = Record<string, unknown>;
+
+/** Słowniki funkcji: features/<nazwa>/texts/{en,pl}.ts, po folderze texts/. */
+function featureTexts(lang: "en" | "pl"): Record<string, Dictionary> {
+  const files = import.meta.glob<Record<string, Dictionary>>("../src/features/*/texts/*.ts", { eager: true });
+  const suffix = `/${lang}.ts`;
+  const own = Object.entries(files).filter(([path]) => path.endsWith(suffix));
+  return Object.fromEntries(own.map(([path, module]) => [path.slice(0, -suffix.length), module[lang]]));
+}
+
+function checkPair(english: Dictionary, polish: Dictionary): void {
+  assert.deepEqual(Object.keys(polish).sort(), Object.keys(english).sort());
+  for (const k of Object.keys(english)) {
+    assert.equal(typeof polish[k], typeof english[k], k);
+    const want = [...new Set(texts(english[k]).flatMap(vars))].sort();
+    for (const s of texts(polish[k])) for (const v of vars(s)) assert.ok(want.includes(v) || v === "n", `${k}: {${v}}`);
+  }
+}
+
+test("pl i en: te same klucze, ten sam rodzaj wpisu i te same zmienne", () => checkPair(en, pl));
+
+test("teksty funkcji: oba języki, bez kluczy, które są już we wspólnych", () => {
+  const english = featureTexts("en");
+  const polish = featureTexts("pl");
+  assert.ok(Object.keys(english).length > 0);
+  assert.deepEqual(Object.keys(polish), Object.keys(english));
+  for (const [feature, own] of Object.entries(english)) {
+    checkPair(own, polish[feature]);
+    assert.deepEqual(Object.keys(own).filter(k => k in en), [], feature);
   }
 });
 

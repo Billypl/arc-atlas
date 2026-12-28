@@ -64,7 +64,8 @@ function codeFiles(): string[] {
   const args = ["ls-files", "--cached", "--others", "--exclude-standard", "--deduplicate", "--", "*.ts", "*.js", "*.mjs"];
   const all = execFileSync("git", args, { cwd: SITE, encoding: "utf8" }).split("\n").filter(Boolean);
   const deleted = execFileSync("git", ["ls-files", "--deleted"], { cwd: SITE, encoding: "utf8" }).split("\n");
-  return all.filter(name => !deleted.includes(name) && !name.startsWith("tests/") && !/(^|\/)(en|pl)\.ts$/.test(name));
+  const isExempt = (name: string): boolean => /^tests\/|\.test\.ts$|(^|\/)(en|pl)\.ts$/.test(name);
+  return all.filter(name => !deleted.includes(name) && !isExempt(name));
 }
 
 function current(): Record<string, Counts> {

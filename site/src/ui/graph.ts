@@ -5,12 +5,12 @@ import { push, slug } from "../data/util";
 import { t, tn } from "../i18n";
 import { G, opt, saveGraph } from "../state/options";
 import { go, renderPanel } from "../shared/page";
-import { $, $opt, desc, esc, fmt, help, moreOpts, rarity, rarityDot, rarityLegend, rarityShape, recipe, vis } from "./common";
+import { $, $opt, desc, esc, fmt, help, moreOpts, rarity, rarityDot, rarityLegend, rarityShape, recipe, vis } from "../shared/common";
 import { panZoom } from "./panzoom";
 import { curSourcePaths, sortLabel } from "./sources";
-import { V, idx } from "./view";
+import { V, idx } from "../shared/view";
 import { raidToggle, bindRaid } from "./raid";
-import { icon } from "./icons";
+import { icon } from "../shared/icons";
 
 type Side = "c" | "l" | "r" | "d";
 type EdgeKind = "craft" | RecycleType;

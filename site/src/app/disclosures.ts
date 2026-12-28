@@ -1,6 +1,6 @@
 /* ---------- "How does this work?" and "More options": remember open / closed ---------- */
 import { setHelpOpen } from "../state/help";
-import { V } from "../ui/view";
+import { V } from "../shared/view";
 
 function rememberOpen(details: HTMLDetailsElement): void {
   const { help, more } = details.dataset;

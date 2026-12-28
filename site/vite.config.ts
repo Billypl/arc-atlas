@@ -62,5 +62,5 @@ export default defineConfig({
     outDir: "dist", emptyOutDir: true,
     rollupOptions: { input: { main: at("index.html"), ...(LOOT ? { loot: at("loot/index.html"), items: at("loot/items.html") } : {}) } },
   },
-  test: { include: ["tests/**/*.test.ts"] },
+  test: { include: ["tests/**/*.test.ts", "src/**/*.test.ts"] },
 });

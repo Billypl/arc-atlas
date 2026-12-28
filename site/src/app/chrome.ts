@@ -5,10 +5,10 @@ import { getLang, numLocale, t, tn } from "../i18n";
 import { getDisplay } from "../state/display";
 import { isLight } from "../state/theme";
 import { renderBase } from "../ui/base";
-import { $, esc } from "../ui/common";
+import { $, esc } from "../shared/common";
 import { renderFilters } from "../ui/filters";
-import { icon } from "../ui/icons";
-import { idx } from "../ui/view";
+import { icon } from "../shared/icons";
+import { idx } from "../shared/view";
 
 type TextKey = Parameters<typeof t>[0];
 
