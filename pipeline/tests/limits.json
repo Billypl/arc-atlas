@@ -17,10 +17,6 @@
   "pipeline/datamine/locres_split.py": {
     "wide": 1
   },
-  "pipeline/datamine/place_models.py": {
-    "lines": 546,
-    "wide": 27
-  },
   "pipeline/datamine/places.py": {
     "wide": 1
   },

@@ -304,21 +304,21 @@ python3 places.py
   w publicznym repo `NobodyByName/ARES-Server` (GPL-3.0; położenie, nazwa i tabela przeciwników). Wszystkie 20 id zgadza się z id w naszym
   `CollectorRoutes`, a położenia 8 hydr (X, Y) z niezależną mapą allthings.how. Trasy i losowanie (2 z 6) bierzemy z plików gry.
   `drop` to odległość do najbliższej powierzchni w modelu: spawner „Snap” przyczepia maszynę do powierzchni, ale której, nie wiemy na pewno
-  (wieżyczki). Skład grup (`SQUAD` w `place_models.py`) pochodzi z tabel `EGT_StaticWorld_*`.
-- **Ruchome maszyny** (`MOVES`): krzywe `C_Collector_*` z `MovingPlatforms/Collector`, przesunięcie w osi bryły `PlatformMesh`. Co i kiedy je
+  (wieżyczki). Skład grup (`SQUADS` w `place3d/catalog/emperor.py`) pochodzi z tabel `EGT_StaticWorld_*`.
+- **Ruchome maszyny** (`MOVES`, tamże): krzywe `C_Collector_*` z `MovingPlatforms/Collector`, przesunięcie w osi bryły `PlatformMesh`. Co i kiedy je
   uruchamia, jest w AngelScripcie, więc fazy względem siebie nie znamy. Prasy, tłok i filar ruszają w grze po wyzwoleniu, wózki jeżdżą same.
   Pod koniec drogi obrysy pras nachodzą na siebie o ok. 4 m; czy gra zatrzymuje je wcześniej, nie sprawdzono.
 - **Kolejność sal:** z drzwi `BP_InteractiveDoor_Walker_01` w poziomach tras. `bAllowTriggerFromSideA/B` mówi, z której strony się otwierają
   (A to strona +X drzwi), `bIsExitDoor` to wyjście do szybu, a drzwi bez flagi są zamknięte. Co jest po obu stronach, sprawdziło wypełnianie
   wokselowe brył: w 1A i 3A do ostatniej sali wchodzi się prawym skrzydłem, w 2B i 3B lewym, a przejście lasery–magazyn w 1A i 3B
-  zastawia ściana ładunków. Wynik to `path` w `ROUTES` (`place_models.py`); po zmianie poziomów trzeba go sprawdzić od nowa.
+  zastawia ściana ładunków. Wynik to `path` w `ROUTES` (`place3d/catalog/emperor.py`); po zmianie poziomów trzeba go sprawdzić od nowa.
 - **Lasery:** `BP_Collector_Laser_01` (12 promieni na pierścieniu) i `_02` (12 pojedynczych). Ruch jest w krzywych `C_Collector_Laser_02` (obrót 360°/25 s)
   i `C_Collector_Laser_01` (5,8 m w 3 s, powrót do 8 s), numery są zamienione. Osłony to `BP_LaserBlocker`: jeden układ w 1A/1B/2A, drugi w 2B/3A/3B.
   Obrażenia: `DamagePerBeam` 5 na promień i `GE_Burning` (1,125 co 0,1 s przez 1,5 s, bez kumulacji). Klasa AS `AWalkerLaser` ma
   `IsBeamBlockedBeforeTarget_Server` i `IsLaserBlockerHit`, więc promień zatrzymany przez `BlockerBox` nie rani tego, co za nim. Wartości domyślnych
   `bBeamEmitterAtPositiveAxisEnd` i `bOnlyDesignatedBlockersClip` nie odczytamy (StaticJIT): nie wiemy, od którego końca świeci promień ani czy
   zatrzymują go też zwykłe ściany.
-- **Kroki na fregacie** (`STEPS`): sieć to `PowerOutSoftConnections` w `LI_FrigateBlockout_Packed`. Do przekaźnika `BP_FrigateHatchRelay` (6 par klap)
+- **Kroki na fregacie** (`ORDER` w `place3d/catalog/frigate.py`): sieć to `PowerOutSoftConnections` w `LI_FrigateBlockout_Packed`. Do przekaźnika `BP_FrigateHatchRelay` (6 par klap)
   dochodzi 6 wejść: `BP_Frigate_BreachableCore` (4 rdzenie po trzech przyciskach) i 5 grup z górnego pokładu (12 rdzeni). Przekaźnik otwiera
   `BP_FrigateHull_Gate_02`, a ta zasila zatrzaski. Dwa pozostałe rdzenie atrium otwierają `BP_Frigate_CargoGate_01`, która zasila bębny
   (`BP_Frigate_CargoRatchet`). Każdy zatrzask zasila też jedna para rdzeni z wnętrza. Wcześniejsze „ładownia po 18 rdzeniach” było błędne.
@@ -346,12 +346,13 @@ python3 place_models.py            # albo z id, np. python3 place_models.py frig
 - **Skąd co jest:** kombajn to komórka Zapory `11X0…`, kadłub i nogi cesarza to komórka Przełęczy `C48L…` (nazwy komórek zmieniają się
   z buildem: szukaj `BP_HarvesterHull_C` i `SM_FZT_Walker_01_Ext_Body_A` w `out/maps`), wnętrze cesarza to `LI_Walker_01_Int_04`.
   Asesor to szkielet `SK_Probe_02`.
-- **Części** wybiera tabela `PLACES` w `place_models.py` po klasie aktora albo nazwie bryły; reszta to kadłub. Efekty, światła, naklejki
+- **Opis miejsca** to plik w `place3d/catalog/`: sceny, części, pokoje, trasy, ruch, lasery i kroki. Kod, który składa model, jest w `place3d/`.
+- **Części** (`parts`) wybiera wzorzec na klasę aktora albo nazwę bryły; reszta to kadłub. Efekty, światła, naklejki
   i śnieg są pomijane. Budżet trójkątów dzieli się według rozmiaru bryły.
 - **Warianty:** trasy i labirynty cesarza to osobne pliki `assets/models/place-emperor-<route|maze>-<nazwa>.bin`, w skali modelu głównego.
   Strona pobiera tylko wybrane (listy „Trasa” i „Labirynt” obok modelu). W budżecie trójkątów wariant liczy się ułamkiem.
 - **Lasery:** osobny plik `assets/models/place-emperor-lasers.bin` (obudowy, które się ruszają), a promienie i ruch są w `lasers` w JSON-ie.
-- **Pomieszczenia:** tabela `ROOMS` w `place_models.py`. Obrys pokoju liczy się z jego brył (`SM_FZT_WalkerInterior_*`), a miejsce
+- **Pomieszczenia:** `ROOMS` w `place3d/catalog/emperor.py`. Obrys pokoju liczy się z jego brył (`SM_FZT_WalkerInterior_*`), a miejsce
   startu kamery „od środka” jest wpisane ręcznie w metrach: po zmianie poziomu w grze trzeba je obejrzeć. Nazwy pokoi są nasze.
 - **Uproszczenia:** przy ładunku kombajnu model pokazuje
   przekaźnik (`BP_CollectorTransmitterPanel`), a przy sondzie wersję rozbitą.
