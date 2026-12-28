@@ -21,10 +21,6 @@
     "lines": 751,
     "wide": 5
   },
-  "pipeline/datamine/parse_asmodules.py": {
-    "wide": 2,
-    "packed": 84
-  },
   "pipeline/datamine/place_models.py": {
     "lines": 546,
     "wide": 27
