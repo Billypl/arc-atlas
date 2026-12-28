@@ -41,10 +41,6 @@
     "lines": 3044,
     "wide": 21
   },
-  "pipeline/maps/scripts/export_encyclopedia.py": {
-    "lines": 1146,
-    "wide": 3
-  },
   "pipeline/maps/scripts/floors.py": {
     "wide": 1
   },
