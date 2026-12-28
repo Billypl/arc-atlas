@@ -20,7 +20,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATAMINE = ROOT.parent / "datamine"
 sys.path.insert(0, str(DATAMINE))
-import map_loot as ml  # noqa: E402  (World, transforms, cache paths)
+from maploot.files import CACHE, map_files  # noqa: E402
+from maploot.transforms import IDENT, mul, xform  # noqa: E402
+from maploot.world import MESH_COMPONENTS, World  # noqa: E402
 
 
 WATER_PLANE = "/Game/Pioneer/Environment/Toolkit/RiverTool/Assets/SM_WaterPlane_32x32.SM_WaterPlane_32x32"
@@ -55,7 +57,7 @@ def spline_tag(p) -> str:
 def raw_splines(mid: str) -> dict:
     """(cell, actor, component) → properties of every SplineMeshComponent (the scan cache drops SplineParams)"""
     out = {}
-    for f in ml.map_files(mid):
+    for f in map_files(mid):
         try:
             text = f.read_text(encoding="utf-8")
             arr = json.loads(text) if "SplineMeshComponent" in text else []
@@ -75,13 +77,13 @@ class MapIndex:
     CELL = 10000
 
     def __init__(self, mid: str):
-        data = json.loads((ml.CACHE / f"{mid}.json").read_text(encoding="utf-8"))
-        w = ml.World(data, set())
+        data = json.loads((CACHE / f"{mid}.json").read_text(encoding="utf-8"))
+        w = World(data, set())
         self.grid: dict[tuple, list] = {}
         bends = raw_splines(mid)
         lost = 0
         for k, r in w.objs.items():
-            if r["t"] not in ml.MESH_COMPONENTS and r["t"] != "EmbarkStaticMeshComponent":
+            if r["t"] not in MESH_COMPONENTS and r["t"] != "EmbarkStaticMeshComponent":
                 continue
             sm = w.props(k).get("StaticMesh")
             if sm is None and r["o"].startswith("BP_WaterPlane") and k.endswith(".StaticMeshComponent0"):
@@ -95,13 +97,13 @@ class MapIndex:
                 else:
                     lost += 1
             cw = w.world(k)
-            for it in [ml.xform(t) for t in r.get("inst", [])] or [ml.IDENT]:
-                xf = ml.mul(cw, it)
+            for it in [xform(t) for t in r.get("inst", [])] or [IDENT]:
+                xf = mul(cw, it)
                 key = (int(xf[1][0] // self.CELL), int(xf[1][1] // self.CELL))
                 self.grid.setdefault(key, []).append((path, xf))
         if lost:
             print(f"{mid}: {lost} spline meshes without parameters (left straight)")
-        main_umap = ml.map_files(mid)[-1].parent.parent.name  # e.g. TheDam_02_P (cells live in <main>/_Generated_)
+        main_umap = map_files(mid)[-1].parent.parent.name  # e.g. TheDam_02_P (cells live in <main>/_Generated_)
         self.proxies = {}
         for k, r in w.objs.items():
             if r["t"] != "LandscapeComponent" or r["o"] in self.proxies:
@@ -120,7 +122,7 @@ class MapIndex:
         lights, street lights). Missing values fall back to UE defaults; cells in alternative data layers
         (night lighting, round variants other than the standard one) are skipped."""
         out = []
-        for f in ml.map_files(mid):
+        for f in map_files(mid):
             try:
                 arr = json.loads(f.read_text(encoding="utf-8"))
             except (OSError, ValueError):

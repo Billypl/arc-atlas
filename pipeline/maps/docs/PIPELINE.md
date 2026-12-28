@@ -365,7 +365,7 @@ prints `RCDIFF` lines where they disagree (the run then follows `scene.ray_cast`
   writes `t/<name>_<i>.webp`): slice 0 is the close-up texture again at 2048 px, slice 1 a coarser rock detail.
   `DETAIL2` (default 1, chosen over 0.5 in review) blends slice 1 tiled `DETAIL2_TILE` 4× as a second layer: albedo overlay around
   its mean 0.44, normals mixed by weight. No measurable render cost.
-- **Blueprint templates for lamps**: level entries of BP lamps hold overrides only; `World.templates()` (map_loot,
+- **Blueprint templates for lamps**: level entries of BP lamps hold overrides only; `World.templates()` (`maploot/world.py`,
   class chain from the exported BP JSON) gives the component template — intensity, `IntensityUnits` (most are
   Lumens, median 50 lm), colour, cone. Positions already came through `KEEP`. 7.7k of 9.2k BP actors on The Dam
   have templates; 29 BP assets (audio, AI) are not exported.
@@ -493,8 +493,8 @@ prints `RCDIFF` lines where they disagree (the run then follows `scene.ray_cast`
 - **Third review** (switches in brackets restore the round-2 behaviour):
   - *Loot model on the points* (`LOOT=scenes/_thumbs/thumbs.json`, off by default): the object the spawner spawns
     (the thumbnail manifest from `scripts/thumb_list.py`, §6c) is placed on every point with the point's own
-    rotation. map_loot keeps positions only; `scripts/spot_xforms.py <Map>` reruns its build with `apply`/`rnd`
-    wrapped so each rounded point remembers its 3×3 matrix → `scenes/<Map>/_xforms.json` (14 k points, 6 s).
+    rotation. map_loot keeps positions only; `scripts/spot_xforms.py <Map>` reruns its build with
+    its own `place` function, so each rounded point remembers its 3×3 matrix → `scenes/<Map>/_xforms.json` (14 k points, 6 s).
     Loot objects are named `loot_*` and are not solid: the camera search, roof test and x-ray ignore them (the roof
     test hit the backpack on 71 and called the spot indoors), except the near-cover grid (156 put the camera right
     behind a weapon case). The beam starts 0.25 m above the model and the ring goes around it. The model also

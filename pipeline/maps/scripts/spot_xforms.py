@@ -3,8 +3,8 @@
 
     python3 scripts/spot_xforms.py [Map …]     → scenes/<Map>/_xforms.json
 
-map_loot's build keeps positions only. This reruns its build for the map with `apply` / `rnd` wrapped so each
-rounded point remembers the 3×3 matrix it came from, then writes {"x,y,z": [9 floats, row-major UE]} for every
+map_loot's build keeps positions only. This reruns its build for the map with a `place` that remembers, for each
+rounded point, the 3×3 matrix it came from, then writes {"x,y,z": [9 floats, row-major UE]} for every
 spawner point (and spawner root) and every group point. The renderer looks points up by their rounded position.
 """
 import json
@@ -14,41 +14,35 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATAMINE = ROOT.parent / "datamine"
 sys.path.insert(0, str(DATAMINE))
-import map_loot as ml  # noqa: E402
+from maploot.assets import loot_container_das  # noqa: E402
+from maploot.build import build_map  # noqa: E402
+from maploot.files import CACHE  # noqa: E402
+from maploot.names import load_i18n  # noqa: E402
+from maploot.transforms import rounded_point  # noqa: E402
 
 
-class P(list):
-    R = None
+class Turned(list):
+    """A point that knows the matrix (rotation with scale) it was placed with."""
+
+    def __init__(self, point, matrix):
+        super().__init__(point)
+        self.matrix = matrix
 
 
-_apply = ml.apply
-
-
-def apply(a, p):
-    out = P(_apply(a, p))
-    out.R = a[0]
-    return out
-
-
-def rnd(p):
-    out = P(round(c) for c in p)
-    out.R = getattr(p, 'R', None)
-    return out
-
-
-ml.apply, ml.rnd = apply, rnd
+def place(xf, p):
+    return Turned(rounded_point(xf, p), xf[0])
 
 
 def main():
     maps = sys.argv[1:] or ["TheDam_02"]
-    das, i18n, missing = ml.loot_container_das(), ml.load_i18n(), set()
+    das, i18n, missing = loot_container_das(), load_i18n(), set()
     for mid in maps:
-        res = ml.build_map(mid, json.loads((ml.CACHE / f"{mid}.json").read_text(encoding="utf-8")), das, i18n, missing)
+        data = json.loads((CACHE / f"{mid}.json").read_text(encoding="utf-8"))
+        res = build_map(mid, data, das, i18n, missing, place)
         out = {}
 
         def put(p):
-            if getattr(p, 'R', None) is not None:
-                out[','.join(map(str, p))] = [round(v, 5) for row in p.R for v in row]
+            out[','.join(map(str, p))] = [round(v, 5) for row in p.matrix for v in row]
 
         for s in res["spawners"]:
             put(s["pos"])

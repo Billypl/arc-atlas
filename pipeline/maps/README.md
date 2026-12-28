@@ -20,7 +20,7 @@ Paths are relative to `pipeline/maps/`; `public/` there is a link to `assets/loo
 
 Sources:
 
-- **Points and spawn rules** — `map_loot.py` in `pipeline/datamine` (section 6 of `EXTRACTING.md`).
+- **Points and spawn rules** — `map_loot.py` in `pipeline/datamine` (code in `maploot/`; section 6 of `EXTRACTING.md`).
 - **Textures** — `exporter/` (CUE4Parse). The AES key, `.usmap` and Oodle/Zlib libraries come from `ARC_KEYS`,
   the paks from `ARC_PAKS`; both default to the frozen copy of build 26619995 (`/mnt/d/ArcRaiders-backup/build-26619995`).
 - **Layer placement** — `MapOuter` / `UndergroundOuter` in `MI_UI_InGameMap_*` is a rectangle (x, y, width, height)

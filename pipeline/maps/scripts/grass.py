@@ -19,7 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATAMINE = ROOT.parent / "datamine"
 sys.path.insert(0, str(DATAMINE))
-import map_loot as ml  # noqa: E402
+from maploot.files import map_files  # noqa: E402
 
 EXPORTER = [str(Path.home() / ".dotnet/dotnet"), str(ROOT / "exporter/bin/Debug/net10.0/Exporter.dll"), "json"]
 
@@ -72,7 +72,7 @@ def rng(v):
 def main():
     mid = sys.argv[1]
     mats = set()
-    for f in ml.map_files(mid):
+    for f in map_files(mid):
         mats |= set(re.findall(r'"LandscapeMaterial": \{\s*"ObjectName": "[^"]*",\s*"ObjectPath": "([^"]+)"',
                                f.read_text(encoding="utf-8")))
     types = {}
