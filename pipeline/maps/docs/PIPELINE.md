@@ -576,6 +576,9 @@ node trees, decals, the tint blend). Each knob is read and explained in the modu
     the 76 × 45 m boxes over the spillway (132) were flat grey walls and roofs. Now shadow-only (no camera,
     diffuse, glossy or transmission rays), not solids, and the ray caster skips every object hidden from the
     camera (these and the cut twins).
+  - *Never drawn* (`spot_render/hidden.py`): `1M_Cube`, the invisible quest volumes (up to 145 m long, grey walls on
+    Blue Gate), and `SM_DecalMesh_01*`, flat decals whose material is an override in the level that the scenes don't
+    carry (plain grey plates over walls and roads). Pictures rendered before this still show them.
 
 ### Viewer integration
 
