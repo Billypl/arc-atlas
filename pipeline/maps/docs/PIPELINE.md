@@ -72,7 +72,7 @@ The in-game map square comes from `DA_*_MapWidgetMetaData` (`WorldPosition`, `Wo
 
 The player's build is cooked without some classes, so their assets exist only on Embark's servers. The list is in
 `PioneerGame/Config/DefaultEngine.ini`, `[/Script/UnrealEd.CookerSettings]`. Read it with
-`dotnet run --project ../exporter -- raw PioneerGame/Config/DefaultEngine.ini <out>`; the file is UTF-8 with BOM and
+`dotnet run --project ../exporter -- file PioneerGame/Config/DefaultEngine.ini <out>`; the file is UTF-8 with BOM and
 CRLF line ends, so use `grep -a`. Checked in builds 26619995 (frozen) and 27111993 (live), which are identical here.
 
 `+ClassesExcludedOnDedicatedClient` (stripped from the client):
@@ -358,7 +358,7 @@ node trees, decals, the tint blend). Each knob is read and explained in the modu
   with probability = layer weight, not on visibility holes or slopes > ~41°, aligned to the ground normal with a
   random yaw; then instanced with geometry nodes (one point cloud + Instance on Points per mesh — 55k instances
   build in 0.5 s). Ground clutter gets the world-colour tint (in the game it blends with the ground via RVT).
-  Inspect assets with `exporter json <package>` (raw export JSON).
+  Inspect assets with `exporter show <package>` (raw export JSON).
 - **Mid/far tree ring**: the near scene stops at 60 m and the far list only had meshes ≥ 25 m, so the distance had
   no trees. `scene.py far` now also lists every tree instance on the map (`TREE_RX`, ≥ 4 m; 14k on The Dam) under
   `"trees"`; the renderer instances those within 1.5 km (`TREE_RANGE`).
@@ -734,7 +734,7 @@ scripts/thumbs.sh BP_RaiderCache_WA BP_SocketContainer_Gvt_BinTrash_01_A   # jus
   in the old copy, which left 42 of 205 objects grey (red tool trolley, blue suitcase, beige fridges):
   - *Other atlas rows*: `CA_Prop_Colors` has 31 `CurveLinearColor` rows (`CC_Prop_Colors`, `CC_Blue_Colors_01`,
     `CC_OffWhite_Colors_01`, car / bus / container palettes, …); `Swatch Curve` is the row index (suitcase 14 =
-    blue). Dumped once with `exporter json` per curve into `scripts/prop_colors.json` (keys per channel; most are
+    blue). Dumped once with `exporter show` per curve into `scripts/prop_colors.json` (keys per channel; most are
     constant 0.1 apart, a few rows use other spacing and linear keys). Caveat: the JSON dump of a fixed array
     writes `FloatCurves`, `FloatCurves[1]`, `FloatCurves[2]` as separate keys.
   - *Packed mask*: XEM / XAM-materials have no `Mask` texture; the tint mask is the `Packed Mask` R (X = tint,

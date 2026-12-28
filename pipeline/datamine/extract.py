@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Składa gamedata.json z eksportu CUE4Parse (pipeline/datamine/out).
 
-Najpierw: cd pipeline/datamine && dotnet run -- json '<wzorzec>' (patrz README.md).
+Najpierw: cd pipeline/datamine && dotnet run --project ../exporter -- json '<wzorzec>' (patrz README.md).
 Wynik: <repo>/data/gamedata.json, który fetch_data.py dokłada do data.json. Czytanie broni jest w weapon_data/.
 """
 import json
@@ -44,7 +44,7 @@ def game_version() -> str:
 
 def main() -> int:
     if not ITEMS.exists():
-        print("brak eksportu: uruchom najpierw `dotnet run -- json ...` (README.md)", file=sys.stderr)
+        print("brak eksportu: uruchom najpierw `dotnet run --project ../exporter -- json ...` (README.md)", file=sys.stderr)
         return 1
     data = {"version": game_version(), "weapons": weapons(), "mods": mods()}
     GAMEDATA.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

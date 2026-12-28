@@ -1,4 +1,4 @@
-// skel <lista|regex> <outDir>: geometria modeli ze szkieletem (USkeletalMesh), bez materiałów i tekstur.
+// skel <pliki> <outDir>: geometria modeli ze szkieletem (USkeletalMesh), bez materiałów i tekstur.
 //   <outDir>/<nazwa>.json  {path, bones:[{name,parent}], lods:[liczba trójkątów], lod, verts, sections:[{first,faces,mat}]}
 //   <outDir>/<nazwa>.bin   f32 pos[3] na wierzchołek (cm, osie UE), potem u16 kość o największej wadze, potem u32 indeksy
 // LOD: najdokładniejszy, który ma najwyżej SKEL_TRIS trójkątów (domyślnie 23000); gdy żaden, to najmniejszy.
@@ -13,6 +13,7 @@ static class SkelExport
 {
     public static void Run(IFileProvider provider, IEnumerable<string> paths, string outDir)
     {
+        provider.ReadScriptData = true;
         Directory.CreateDirectory(outDir);
         var max = int.Parse(Environment.GetEnvironmentVariable("SKEL_TRIS") ?? "23000");
         foreach (var k in paths.Where(p => p.EndsWith(".uasset")))

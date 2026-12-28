@@ -9,9 +9,9 @@ Trzy źródła na każdej mapie:
             aktywność (`ActivityNode`) losuje, ile z nich zadziała (min/max) i w jakich wariantach rundy.
 
 Użycie (z pipeline/datamine):
-  dotnet run -- json '<regex map>' out/maps        # komórki + główne .umap (patrz EXTRACTING.md)
+  dotnet run --project ../exporter -- json '<regex map>' out/maps        # komórki + główne .umap (patrz EXTRACTING.md)
   python3 map_loot.py scan                         # → out/maploot/cache/*.json + out/maploot/refs.txt
-  dotnet run -- json @out/maploot/refs.txt out/assets
+  dotnet run --project ../exporter -- json @out/maploot/refs.txt out/assets
   python3 map_loot.py scan                         # drugi raz: dociąga rodziców klas (aż refs pusty)
   python3 map_loot.py build                        # → out/maploot/<Mapa>.json + summary.md
   (opcjonalnie drugi argument: lista map po przecinku, np. `scan TheDam_02,Spaceport_01`)

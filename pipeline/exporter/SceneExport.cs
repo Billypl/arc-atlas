@@ -1,10 +1,10 @@
-// scene <lista|regex> <outDir>: bryły statyczne całego poziomu (.umap) albo blueprintu (.uasset), złożone tak jak w grze.
+// scene <pliki> <outDir>: bryły statyczne całego poziomu (.umap) albo blueprintu (.uasset), złożone tak jak w grze.
 //   <outDir>/<nazwa>.json    {path, parts:[{mesh, cls, name, m:[16]}]}   m: macierz UE (wiersze, wektor wierszowy, cm)
 //   <outDir>/mesh/<bryła>.json {path, lods:[{tris, at, verts, sections:[{first,faces,mat}]}]}
 //   <outDir>/mesh/<bryła>.bin  LOD-y po kolei: od bajtu `at` f32 pos[3] na wierzchołek, potem u32 indeksy
 // cls to klasa aktora (blueprint), więc po niej widać, co jest rdzeniem, a co kadłubem. Zagnieżdżone poziomy
 // (LevelInstance) i aktorzy-dzieci (ChildActorComponent) są rozwijane. LOD-y powyżej SCENE_TRIS
-// (domyślnie 25000) są pomijane; który trafi do modelu, decyduje places_models.py.
+// (domyślnie 25000) są pomijane; który trafi do modelu, decyduje place3d.
 using CUE4Parse.FileProvider;
 using CUE4Parse.UE4.Assets.Exports;
 using CUE4Parse.UE4.Assets.Exports.Actor;
@@ -28,6 +28,7 @@ sealed class SceneExport(IFileProvider provider, string outDir)
 
     public static void Run(IFileProvider provider, IEnumerable<string> paths, string outDir)
     {
+        provider.ReadScriptData = true;
         PropertyUtil.SearchPropertyInTemplate = true; // komponent w poziomie zapisuje tylko to, co różni go od blueprintu
         Directory.CreateDirectory(Path.Combine(outDir, "mesh"));
         foreach (var k in paths.Distinct())

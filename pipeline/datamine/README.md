@@ -5,14 +5,14 @@ Czyta paczki gry z dysku przez CUE4Parse. Gra nie musi działać, więc anti-che
 1. Wrzuć do `keys/` klucz (`aes.txt`) i mapowania (`ArcRaiders.usmap`) z
    https://github.com/ARC-Data-Raiders/DataRaiders/tree/main/Unpacking. Po każdej łatce weź nowe
    i wpisz wersję do `keys/VERSION`.
-2. Eksport (potrzebny .NET 10; domyślnie czyta kopię buildu 26619995, ścieżki zmieniają `ARC_PAKS` i `ARC_KEYS`):
-   `~/.dotnet/dotnet run -- json 'Items/(Firearms|Launchers|WeaponMod|Melee)/(?!.*/(T_|SK_|SM_|MI_|M_|CntrlRig|WABP|ABP|A_|AS_|AM_|BS_|NS_|Skins/))[^.]*\.uasset$'`
+2. Eksport programem [`../exporter`](../exporter/Program.cs) (potrzebny .NET 10; domyślnie czyta kopię buildu 26619995, ścieżki zmieniają `ARC_PAKS` i `ARC_KEYS`):
+   `~/.dotnet/dotnet run --project ../exporter -- json 'Items/(Firearms|Launchers|WeaponMod|Melee)/(?!.*/(T_|SK_|SM_|MI_|M_|CntrlRig|WABP|ABP|A_|AS_|AM_|BS_|NS_|Skins/))[^.]*\.uasset$'`
 3. `python3 extract.py` zapisze `../../data/gamedata.json`.
 4. `python3 ../wiki/fetch_data.py` dołoży te dane do `data.json`.
 
-Inne tryby: `dotnet run -- list <regex>` wypisuje ścieżki, `dotnet run -- raw <regex>` zapisuje pliki ini/json/csv
-bez zmian, a `dotnet run -- locres <regex>` wyciąga tłumaczenia z `.locres` do JSON.
-`dotnet run -- skel <regex>` zapisuje geometrię modeli ze szkieletem, a `python3 enemies.py` robi z niej i z danych
+Inne polecenia eksportera (`dotnet run --project ../exporter -- …`): `list <regex>` wypisuje ścieżki,
+`raw <regex>` zapisuje pliki ini/json/csv bez zmian, a `locres <regex>` wyciąga tłumaczenia z `.locres` do JSON.
+`skel <regex>` zapisuje geometrię modeli ze szkieletem, a `python3 enemies.py` robi z niej i z danych
 balansu `../../data/enemies.json` i `../../assets/models/` (przeciwnicy ARC, EXTRACTING.md §7).
 `python3 places.py` robi `../../data/places.json` (fregata, cesarz, kombajn, wraki; EXTRACTING.md §8),
 a `python3 place_models.py` ich modele 3D (§9).

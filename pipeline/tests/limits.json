@@ -1,16 +1,4 @@
 {
-  "pipeline/datamine/Program.cs": {
-    "wide": 2,
-    "packed": 8
-  },
-  "pipeline/datamine/SceneExport.cs": {
-    "wide": 9,
-    "packed": 4
-  },
-  "pipeline/datamine/SkelExport.cs": {
-    "wide": 4,
-    "packed": 4
-  },
   "pipeline/exporter/ItemsExport.cs": {
     "wide": 3,
     "packed": 2
@@ -23,9 +11,13 @@
     "wide": 34,
     "packed": 28
   },
-  "pipeline/exporter/Program.cs": {
-    "wide": 5,
-    "packed": 8
+  "pipeline/exporter/SceneExport.cs": {
+    "wide": 9,
+    "packed": 4
+  },
+  "pipeline/exporter/SkelExport.cs": {
+    "wide": 4,
+    "packed": 4
   },
   "pipeline/exporter/Tex.cs": {
     "wide": 2,
