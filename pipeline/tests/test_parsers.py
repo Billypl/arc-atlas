@@ -345,6 +345,24 @@ class LiveWiki(unittest.TestCase):
         self.assertIn(f"/{f.ICON_SIZES[0]}px-", info["ARC Alloy.png"]["thumb"])
 
 
+class LootPages(unittest.TestCase):
+    """Łup przeciwników i miejsc: czyta data/enemies.json i data/places.json, a gdy wiki nie odpowie, zostawia poprzedni."""
+
+    PAGES = {"Tick": "== Loot ==\n{{ItemGrid | ARC Alloy | Nieznany}}", "Harvester": "== Loot ==\n{{ILink|ARC Alloy}}"}
+
+    def test_fetched(self):
+        with mock.patch.object(f, "pages_wikitext", return_value=self.PAGES):
+            arcs = f.fetch_arcs({"ARC Alloy": {}}, [])
+            places = f.fetch_places({"ARC Alloy": {}}, [])
+        self.assertEqual(next(a for a in arcs if a["name"]["en"] == "Tick")["loot"], ["ARC Alloy"])
+        self.assertEqual([p["loot"] for p in places if p.get("wiki") == "Harvester"], [["ARC Alloy"]])
+
+    def test_previous_data_stay_without_the_wiki(self):
+        with mock.patch.object(f, "pages_wikitext", side_effect=OSError("no network")):
+            self.assertEqual(f.fetch_arcs({}, ["previous"]), ["previous"])
+            self.assertEqual(f.fetch_places({}, ["previous"]), ["previous"])
+
+
 class GameData(unittest.TestCase):
     GAME = {"version": "2.6.0", "weapons": {
         "Ferro": {"shots": [152, 169, 190, 217], "burn": [0.0066, 0.006, 0.0053, 0.0046], "rpm": 50.0,

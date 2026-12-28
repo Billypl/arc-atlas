@@ -723,7 +723,7 @@ def parse_arc_loot(text: str) -> list:
 def fetch_arcs(items: dict, prev: list) -> list:
     """Przeciwnicy ARC (nazwy z enemies.json) i łup z ich stron na wiki; bez pliku albo wiki zostają poprzednie dane."""
     try:
-        enemies = json.loads(DATA / "enemies.json".read_text(encoding="utf-8"))["enemies"]
+        enemies = json.loads((DATA / "enemies.json").read_text(encoding="utf-8"))["enemies"]
         pages = pages_wikitext([e["name"]["en"] for e in enemies])
     except Exception as e:  # noqa: BLE001 – dodatek, nie może zatrzymać pobierania
         print(f"UWAGA: przeciwnicy ARC: {e}; zostawiam poprzednie dane.")
@@ -779,7 +779,7 @@ def place_sources(items: dict, names: set) -> list:
 def fetch_places(items: dict, prev: list) -> list:
     """Miejsca (places.json) i ich łup: strona miejsca na wiki + źródła przedmiotów; bez pliku albo wiki zostają poprzednie dane."""
     try:
-        places = json.loads(DATA / "places.json".read_text(encoding="utf-8"))["places"]
+        places = json.loads((DATA / "places.json").read_text(encoding="utf-8"))["places"]
         names = {p["id"]: [p["name"]["en"], *PLACE_ALIASES.get(p["id"], [])] for p in places}
         pages = pages_wikitext([n for ns in names.values() for n in ns])
     except Exception as e:  # noqa: BLE001 – dodatek, nie może zatrzymać pobierania
