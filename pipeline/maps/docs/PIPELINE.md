@@ -72,7 +72,7 @@ The in-game map square comes from `DA_*_MapWidgetMetaData` (`WorldPosition`, `Wo
 
 The player's build is cooked without some classes, so their assets exist only on Embark's servers. The list is in
 `PioneerGame/Config/DefaultEngine.ini`, `[/Script/UnrealEd.CookerSettings]`. Read it with
-`dotnet run --project exporter -- raw PioneerGame/Config/DefaultEngine.ini <out>`; the file is UTF-8 with BOM and
+`dotnet run --project ../exporter -- raw PioneerGame/Config/DefaultEngine.ini <out>`; the file is UTF-8 with BOM and
 CRLF line ends, so use `grep -a`. Checked in builds 26619995 (frozen) and 27111993 (live), which are identical here.
 
 `+ClassesExcludedOnDedicatedClient` (stripped from the client):
@@ -683,7 +683,7 @@ A picture of each sidebar group's game model, alone, so a player knows what "Wal
 looks like. ~205 objects over all 7 maps; the whole chain takes ~2.5 min, the render itself ~70 s.
 
 ```sh
-dotnet build exporter            # once: the `sockets` mode is new
+dotnet build ../exporter            # once: the `sockets` mode is new
 scripts/thumbs.sh                # resolve → export missing meshes → render; FORCE=1 to redo existing pictures
 scripts/thumbs.sh BP_RaiderCache_WA BP_SocketContainer_Gvt_BinTrash_01_A   # just these (overwrites)
 ```
@@ -947,7 +947,7 @@ What the 16-spot check of Riven Tides turned up; all of it is in the pipeline no
 - **Textures were multiplied by their alpha** (found on Spaceport: black stones). The game keeps height, roughness or metal in the
   alpha of colour and normal maps; `SKBitmap.Decode(bytes)` premultiplies, and the WebP encoder drops the colour where alpha is 0.
   It caused black stones, coloured dots and black blocks on rocks, 150 normal maps that were plain green (props shaded wrong) and
-  ground textures several times too dark. `exporter/Tex.cs` reads and shrinks the raw channels; `Exporter retex <t> <out> <part>
+  ground textures several times too dark. `../exporter/Tex.cs` reads and shrinks the raw channels; `Exporter retex <t> <out> <part>
   <parts>` exports every texture again (5 parts at once: 4 min). The Dam, Stella Montis and Riven Tides pictures of
   before 2026-12-25 05:00 were made with the old textures.
 - **Ground gain** is measured for every layer of every map now (`ground_albedo.py`), the Dam included.

@@ -21,7 +21,7 @@ DATAMINE = ROOT.parent / "datamine"
 sys.path.insert(0, str(DATAMINE))
 from maploot.files import map_files  # noqa: E402
 
-EXPORTER = [str(Path.home() / ".dotnet/dotnet"), str(ROOT / "exporter/bin/Debug/net10.0/Exporter.dll"), "json"]
+EXPORTER = [str(Path.home() / ".dotnet/dotnet"), str(ROOT.parent / "exporter/bin/Debug/net10.0/Exporter.dll"), "json"]
 
 # paint layer (LayerInfo name without suffix) → grass type; Embark's names, matched by hand
 LAYER_GRASS = {

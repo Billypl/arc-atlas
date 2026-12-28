@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 FILELIST = ROOT.parent / "datamine/out-all.txt"
-EXPORTER = [str(Path.home() / ".dotnet/dotnet"), str(ROOT / "exporter/bin/Debug/net10.0/Exporter.dll"), "json"]
+EXPORTER = [str(Path.home() / ".dotnet/dotnet"), str(ROOT.parent / "exporter/bin/Debug/net10.0/Exporter.dll"), "json"]
 PARENTS = re.compile(r"\|(M_MasterLight_\w+|M_BlockoutPreset_Glow|M_SoundTrap_IndicatorLight|M_LightGeo_\w+|M_LightPortal_\w+)$")
 
 

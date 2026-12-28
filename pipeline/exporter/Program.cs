@@ -1,11 +1,11 @@
 // Game asset exporter for the loot map.
-//   dotnet run --project exporter -- textures [regex] [outDir]   in-game map textures → WebP + materials.json
-//   dotnet run --project exporter -- meshes <listFile> <outDir>   static meshes (LOD0) + base-colour textures for 3D renders
-//   dotnet run --project exporter -- json <package>               dump a package's exports as JSON
-//   dotnet run --project exporter -- items [outFile] [iconDir]    items: socket placement, name keys, icons (search by item)
-//   dotnet run --project exporter -- raw <path> <outFile>         a file as stored (e.g. PioneerGame/Config/DefaultEngine.ini)
-//   dotnet run --project exporter -- sockets <listFile> <outFile> static mesh sockets per mesh (thumbnail part placement)
-//   dotnet run --project exporter -- masks [outFile]              where each level image has a drawn plan (cache/level-masks.json)
+//   dotnet run --project ../exporter -- textures [regex] [outDir]   in-game map textures → WebP + materials.json
+//   dotnet run --project ../exporter -- meshes <listFile> <outDir>   static meshes (LOD0) + base-colour textures for 3D renders
+//   dotnet run --project ../exporter -- json <package>               dump a package's exports as JSON
+//   dotnet run --project ../exporter -- items [outFile] [iconDir]    items: socket placement, name keys, icons (search by item)
+//   dotnet run --project ../exporter -- raw <path> <outFile>         a file as stored (e.g. PioneerGame/Config/DefaultEngine.ini)
+//   dotnet run --project ../exporter -- sockets <listFile> <outFile> static mesh sockets per mesh (thumbnail part placement)
+//   dotnet run --project ../exporter -- masks [outFile]              where each level image has a drawn plan (cache/level-masks.json)
 // AES key, .usmap and Oodle/Zlib libraries come from ARC_KEYS, game paks from ARC_PAKS. Both default to the frozen
 // copy of build 26619995 (/mnt/d/ArcRaiders-backup/build-26619995), so a game update does not change the data under us.
 using System.Text.RegularExpressions;
@@ -21,7 +21,7 @@ using CUE4Parse_Conversion.Options;
 using CUE4Parse_Conversion.Textures;
 using SkiaSharp;
 
-var repo = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../.."));
+var repo = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../maps"));
 if (args.ElementAtOrDefault(0) == "masks") { LevelMasks.Run(repo, args.ElementAtOrDefault(1)); return; }  // no game files needed
 var keys = Environment.GetEnvironmentVariable("ARC_KEYS") ?? "/mnt/d/ArcRaiders-backup/build-26619995/keys";
 var paks = Environment.GetEnvironmentVariable("ARC_PAKS") ?? "/mnt/d/ArcRaiders-backup/build-26619995/Paks";

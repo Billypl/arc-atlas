@@ -1,6 +1,6 @@
 // Items for "search by item" (issue #12): every DA_Item_* with where it can be placed in socket containers, plus its
 // UI metadata (name key, quality, category tags, icon), and the icons of the items that can be placed as small WebPs.
-//   dotnet run --project exporter -- items [outFile] [iconDir]   (cache/items-raw.json, public/icons)
+//   dotnet run --project ../exporter -- items [outFile] [iconDir]   (cache/items-raw.json, public/icons)
 //
 // The link item → container is the item's own `StaticLootPlacement[] {SocketTag, ExcludeTags}`: it can appear in a
 // socket container whose tag is SocketTag or a child of it, unless an ExcludeTag matches. There are no odds in client
