@@ -284,6 +284,21 @@ places the camera and x-rays every shot of a batch without rendering (times the 
 `RAYCAST=scene` uses Blender's `scene.ray_cast` instead of `scripts/raycast.py`; `RAYCAST=check` runs both and
 prints `RCDIFF` lines where they disagree (the run then follows `scene.ray_cast`).
 
+The code is in `scripts/spot_render/`; `scripts/blender/` holds what the thumbnails use too (reading meshes and textures,
+node trees, decals, the tint blend). Each knob is read and explained in the module that uses it.
+
+| Modules of `spot_render/` | What they do |
+|---|---|
+| `batch.py`, `spot.py`, `map_data.py` | builds the spots one after another; one spot's scene file and objects; files shared by a map |
+| `landscape.py`, `terrain.py`, `ground.py`, `grass.py` | landscape components near the spot, their mesh, paint layers and scattered grass |
+| `near.py`, `far.py`, `placing.py`, `models.py`, `spline.py`, `instancing.py` | meshes around the spot, the background, each instance once |
+| `loot.py`, `highlight.py`, `markers.py`, `lights.py`, `sky.py` | the loot model and how it stands out, beam and ring, lamps, sun and haze |
+| `materials.py`, `outputs.py`, `plants.py`, `detail.py`, `tarmac.py`, `lamps.py`, `swatches.py`, `world_color.py` | materials |
+| `shoot.py`, `shot.py`, `rays.py`, `kinds.py`, `indoors.py` | one picture step by step; what is known about its surroundings |
+| `sight.py`, `footing.py`, `eye_camera.py`, `top_camera.py` | choosing the camera |
+| `cutaway.py`, `top_cut.py`, `cut_geometry.py`, `unroof.py`, `xray.py` | what is cut, hidden or made see-through |
+| `cycles.py`, `exposure.py`, `picture.py` | render settings, auto exposure, the render and its grade |
+
 - **GPU in WSL2**: CUDA works on the RTX card; OptiX fails to initialise (error 7804) — use `DEVICE=CUDA`.
   Default 64 samples + OIDN denoise (was 128 until 2026-12-09, see `docs/RENDER_SPEEDUP.md` Phase 4).
 - **Axes**: UE → Blender is (x, −y, z)/100. Mirror applied to vertex data (flip y, reverse triangle winding) and to
@@ -403,7 +418,7 @@ prints `RCDIFF` lines where they disagree (the run then follows `scene.ray_cast`
   unchanged. The first version put the mask on every material, driven by view-layer attributes. It worked, but
   every shot took about 3× longer (about 1.5–2 min instead of about 30 s). Per-occluder copies cost nothing
   measurable.
-- **Indoor camera height from the room floor** (`floor_at`): `ground_at` only accepts terrain. Under an
+- **Indoor camera height from the room floor** (`Footing.floor`): `Footing.terrain` only accepts terrain. Under an
   underground complex the terrain is floors below, so the eye clamped to spot − 1.5 m + 1.7 m and ended up about
   20 cm above the floor, looking into a wall. Indoors the eye height now comes from the first solid hit going down
   from 2 m above the spot. Higher eyes exposed two more bugs:
@@ -459,7 +474,7 @@ prints `RCDIFF` lines where they disagree (the run then follows `scene.ray_cast`
     get the full score:
     - visible share of up to 4 points (foot and middle);
     - a 3×3 grid of view rays, penalising a solid hit closer than 2.5 m or a tree within 6 m;
-    - no ground under the camera: −800, because `ground_out` clamps to 1.5 m under the spot, so a candidate beside
+    - no ground under the camera: −800, because `Footing.outdoors` clamps to 1.5 m under the spot, so a candidate beside
       the dam crest floated in the air looking at the parapet's outer face (130);
     - more than 1.5 m below the spot;
     - a tree as the first thing in front of the target.
@@ -623,9 +638,9 @@ prints `RCDIFF` lines where they disagree (the run then follows `scene.ray_cast`
   5. Back up `public/assets3d` files before re-exporting (they are not in git), and compare the old and new
      metadata. A full before/after on the sample uses the old metadata plus a frozen HEAD renderer.
 - **Benchmark from a frozen copy:** `run.py` starts a new Blender per batch, and each reads the renderer anew.
-  Editing `blender_render.py` during a 30-minute run mixes versions (it happened once). Copy it to
-  `scripts/_bench_<tag>.py` (git-ignored via `.git/info/exclude`; it must sit in `scripts/` for `ROOT` and the
-  `raycast` import) and pass `--script scripts/_bench_<tag>.py`.
+  Editing it during a 30-minute run mixes versions (it happened once). Copy the whole `scripts/` folder next to it,
+  `cp -r scripts _scripts_<tag>` (listed in `.git/info/exclude`; the scripts find their files from the folder above
+  them), and pass `--script _scripts_<tag>/blender_render.py`.
 - **Historical cost** (RTX 5070 Ti, CUDA, 1280×720, 128 spp + OIDN, one shot per process): 34–35 s per shot on average with
   `scripts/bench/run.py` (an earlier "70 s, 22 shots in 26 min" was wrong; see `docs/RENDER_SPEEDUP.md`). Outdoor shots with grass and the tree ring take longest. About half of each shot is single-threaded
   Python scene building on the CPU (mesh load, instancers, ray-cast camera search); the GPU is at 99 % only
@@ -639,12 +654,12 @@ prints `RCDIFF` lines where they disagree (the run then follows `scene.ray_cast`
   - grass is scattered once per view (different radius and random points), two collections;
   - **grass tint per view:** a mesh scattered as grass is loaded tinted, and so are its near/far placements. The
     eye's grass set is larger, so a bush that is grass only in eye gets an untinted copy for top
-    (`grass_split`). Without it, foliage in 3 of 20 cluster tops changed by up to 30/255;
+    (`Placer.grass_view`). Without it, foliage in 3 of 20 cluster tops changed by up to 30/255;
   - the cut-away nodes are inserted for top and removed after it; the indoor test runs per view (they disagree
     on some spots, e.g. 76, and that is kept). The cut-away goes only into the materials the spot's objects use,
-    as one shared node group per spot (`apply_cutaway`): cutting every cached material of the batch made the top
+    as shared node groups per spot (`cutaway.py`): cutting every cached material of the batch made the top
     view and the end of a spot slower with each spot (4 → 15 s and 2 → 9 s by the 8th spot).
-  - Between spots `end_spot()` removes the spot's objects with one `bpy.data.batch_remove` (removing ~7000
+  - Between spots `clear_spot()` removes the spot's objects with one `bpy.data.batch_remove` (removing ~7000
     objects one by one took ~35 s per spot) and purges orphans; meshes, materials, images and node groups
     stay cached with fake users. A spot rendered after others matches it rendered alone (≥ 94 dB).
 - **Ray casts** (camera search, indoor test, unroofing, tree hiding, x-ray) go through `scripts/raycast.py`
@@ -714,7 +729,7 @@ scripts/thumbs.sh BP_RaiderCache_WA BP_SocketContainer_Gvt_BinTrash_01_A   # jus
 - Materials (`materials.py`): base colour, prop tint swatches, decals, glass, glowing bulbs; no lidar tint, fog or
   cut-away. Reading meshes and textures, node trees, decals and the tint blend are in `scripts/blender/`, shared
   by the scripts that run in Blender.
-- **Prop tint, all rows** (`swatches.py`; thumbs only so far; `blender_render.py` still knows row 0 alone): most props have a
+- **Prop tint, all rows** (`swatches.py`; thumbs only so far; `spot_render/swatches.py` still knows row 0 alone): most props have a
   neutral grey `CR` texture and get their colour from the tint, so a missed tint means a grey thumbnail. Three gaps
   in the old copy, which left 42 of 205 objects grey (red tool trolley, blue suitcase, beige fridges):
   - *Other atlas rows*: `CA_Prop_Colors` has 31 `CurveLinearColor` rows (`CC_Prop_Colors`, `CC_Blue_Colors_01`,
@@ -743,7 +758,7 @@ scripts/thumbs.sh BP_RaiderCache_WA BP_SocketContainer_Gvt_BinTrash_01_A   # jus
 - **Pure black faces** (a crate side, switchgear fronts): props close walls with two coincident, opposite-facing
   planes; in Cycles each shadows the other. Fix: back faces are transparent to every ray (`Backfacing` → mix with
   Transparent), like UE's one-sided materials. That needs the exported triangle order kept as is: after the y
-  mirror it is already counter-clockwise from outside. `blender_render.py` reverses it ("mirror → reverse
+  mirror it is already counter-clockwise from outside. The spot renderer reverses it ("mirror → reverse
   winding"), which flips every face to back-facing — harmless there because it never culls.
 - **Shader-thickened cables** (`M_SplineThicken`) are flat cards in the mesh: a black slab across a panel. Hidden,
   and left out of the framing (as are decals and `M_LightGeo/Portal` helper cards).
@@ -846,7 +861,7 @@ only. Not the game's hour of day; approved 2026-12-24, both are the defaults now
   legacy falloff, intensity x (1 - (d/radius)^2)^8 with the default exponent. The 164 spots near such lamps were rendered again.
 - *Small faults fixed the same day* (only the spots they touch were rendered again):
   - The "flat grey plates" in the flooded hall were water lilies: `M_South_Swamp_WaterLilyCluster_01` samples its texture in
-    the base material, so the exporter finds none. `BASE_TEX` in `blender_render.py` names such textures by root material.
+    the base material, so the exporter finds none. `BASE_TEXTURES` in `spot_render/materials.py` names such textures by root material.
   - The "brown void beyond the terrain edge" was mostly our own cut: at 2.5 m above the spot it sliced off every hillside
     too. Terrain and rocks are now cut only when they cover a point or stand above the cut on 7 of 16 samples around the
     spot (a room sunk in the ground, 146, 101: there the void is right, keeping the land hid the room). `LAND_KEEP=0`: old.
@@ -865,7 +880,7 @@ Three top views had come out worse with the 2026-12-19 rules (`ActorSpawner_106`
 `BP_SocketContainer_Raider_FruitBasket_…_1197214704`, `GameModeLocationMarker_…_1188171090`). Causes and fixes:
 
 - Tree trunks and bush stems are `M_Nature_01_TreeTrunk`, so `\|M_Nature` took them for rocks: kept with the land they stood
-  as bare branches without leaves, and a trunk over a point cut all land and rocks open. `ROCK_RE` leaves them out; they are
+  as bare branches without leaves, and a trunk over a point cut all land and rocks open. `ROCK` in `kinds.py` leaves them out; they are
   cut with their leaves. `TRUNK_ROCK=1`: old.
 - The terrain runs on inside buildings, under their roofs. Its faces above the cut (within 50 m) with a building over **and**
   under them are deleted from a copy of the mesh. `LAND_ROOFED=0`: old. ~2 s where there is much land above the cut.
@@ -881,17 +896,17 @@ as occluders); its previous shot is kept, a new render brings the fault back.
 - 210 spots (183 spawners, 27 tube stations). No landscape, no landscape grass, no trees: `grass.py` and the landscape
   export have nothing to do. 1189 meshes to export; the building is so dense that 12 spots at 60 m need almost all of them.
 - Lighting presets: NightSM, SnowyDay, DefaultDay, EmergencyEve. The renderer falls back to `DefaultDay`.
-- Snow piles (`M_SnowPile_01/02`) have no colour texture: `FLAT_COLOR` in `blender_render.py`. The indoor sand
+- Snow piles (`M_SnowPile_01/02`) have no colour texture: `FLAT_COLORS` in `spot_render/materials.py`. The indoor sand
   (`M_MeshTerrain`) has `Layer01_Color/Normal`, tiled 10 times and tinted: `TILED`, and two names added in `MeshExport.cs`.
   Before that both were flat grey.
 - A sample exported with a small mesh radius lacks floors: their origins lie 32-45 m from the spot.
 
-Found on the 12-spot check (2026-12-24), all in `blender_render.py`:
+Found on the 12-spot check (2026-12-24), all in the renderer:
 
 - Doubled objects: the per-spot list and the big-mesh list name the same instance, and x.5 rounded to two different
-  centimetres, so floors were built twice; coincident faces render as black saw teeth. `already_placed()` compares with a
+  centimetres, so floors were built twice; coincident faces render as black saw teeth. `Placer.is_repeat()` compares with a
   tolerance, and the same place with another rotation is no longer dropped. The Dam was rendered before this fix.
-- `top_skip` hides near meshes above the spot before the roof test of the top view; where nothing else hung over the spot
+- The top view hides near meshes (`not_in_top`) above the spot before the roof test of the top view; where nothing else hung over the spot
   (tube stations) it counted as outdoors and the walls hid it. The roof found by the eye view is now used (`eye_roof`).
 - `SM_Occluders_X_*`, `SM_MCP_Lightblocker*`, `SM_MCP_Assembly_Occluder*` block light but are not seen (removed entirely,
   blue skylight leaked through the walls). `SM_StaticCloudsSphere` is left out (no sky otherwise), except on the Dam.
@@ -920,7 +935,7 @@ Stella Montis sections 2026-12-24: 193 spots, 0 failed; looked at on contact she
 
 What the 16-spot check of Riven Tides turned up; all of it is in the pipeline now:
 
-- **Weather preset**: each map uses its own clear daylight one (`DAY` in `blender_render.py`); the first in the file is a night.
+- **Weather preset**: each map uses its own clear daylight one (`DAY` in `spot_render/sky.py`); the first in the file is a night.
 - **Black shade everywhere**: the lighthouse glow is -321985540 in the game files, a light sink that ate the sky light of the
   whole map. `emissive.py` replaces values outside 0–1000. To find such a thing: hide halves of the objects, measure.
 - **Cloud spheres** (`SM_StaticCloudsSphere`, one per weather) are left out of the background too.

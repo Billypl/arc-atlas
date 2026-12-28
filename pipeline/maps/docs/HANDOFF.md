@@ -150,7 +150,7 @@ scripts/render_map.sh TheDam_02
 
 | File | Role |
 |---|---|
-| `scripts/blender_render.py` | the renderer (scene build, loot models, materials, lights, camera, x-ray, AE, grade) |
+| `scripts/blender_render.py`, `spot_render/` | the renderer (scene build, loot models, materials, lights, camera, x-ray, AE, grade); its modules: PIPELINE §6b |
 | `scripts/spot_xforms.py` | per-point 3×3 rotations for loot models (`_xforms.json`) |
 | `scripts/scene.py` | spot scenes (`<Map> spawn|placed|far|<id>|x,y,z`), lights from umap + BP templates |
 | `scripts/lighting.py`, `grass.py`, `emissive.py` | map lighting preset, grass types per paint layer, emissive MI table |

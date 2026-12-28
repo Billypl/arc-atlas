@@ -2,6 +2,9 @@
 
 Status: Phases 0 and 1 done (2026-12-08), results below. Later phases not started.
 
+Function names here are those of the one-file `blender_render.py` of that time; its code is now in `scripts/spot_render/`
+(PIPELINE.md §6b has a table of what is where).
+
 ## Goal and constraints
 
 - **Today:** measured 34–35 s per shot (Phase 0; the earlier "70 s" figure was wrong), 2 shots per spot,

@@ -30,9 +30,5 @@
   "pipeline/maps/exporter/Tex.cs": {
     "wide": 2,
     "packed": 8
-  },
-  "pipeline/maps/scripts/blender_render.py": {
-    "lines": 3044,
-    "wide": 21
   }
 }
