@@ -52,8 +52,8 @@ def python(folder: Path, *words: str) -> Step:
 
 
 def shell(folder: Path, *words: str, **env: str) -> Step:
-    settings = "".join(f"{name}={value} " for name, value in env.items())
-    return Step(f"{settings}{shown(folder, ['bash', *words])}", lambda: run(folder, ["bash", *words], env))
+    settings = [f"{name}={value}" for name, value in env.items()]  # after "cd … &&", or the program would not get them
+    return Step(shown(folder, [*settings, "bash", *words]), lambda: run(folder, ["bash", *words], env))
 
 
 def scan_maps() -> None:

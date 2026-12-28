@@ -38,7 +38,7 @@ python3 pipeline/game_files.py check
 | `maps` | weapons | minutes (the cells alone about 4), 8 GB | yes |
 | `models` | all of the above | under a minute | yes |
 | `loot-map` | weapons, maps | a minute | yes |
-| `render-input` | maps, loot-map | long, not measured; 13 GB | meshes yes; terrain can differ, see below |
+| `render-input` | maps, loot-map | long, not measured; 13 GB | meshes yes; a few textures and terrain tiles differ, see below |
 | `thumbnails` | render-input | minutes, graphics card | the same objects, different noise |
 | `encyclopedia` | loot-map, loot-tables, thumbnails | seconds | yes |
 | `pictures` | render-input | hours per map, graphics card | the same scenes, different noise |
@@ -48,12 +48,16 @@ python3 pipeline/game_files.py check
 **What was tried (2026-12-28).** In an empty folder with the keys, the map export and the thumbnails copied in, `weapons`,
 `machines`, `places`, `loot-tables`, `models`, `loot-map` and `encyclopedia` were made again: all the same as the ones in use,
 byte for byte, and so were the files they write to `data/`. Of `maps`, a sample was made again: 108 of 1355 cells, the scan of
-one map and the result for all seven; the same. `render-input` was compared on samples only (240 meshes), and `thumbnails` and
-`pictures` were not made again as a whole.
+one map and the result for all seven; the same. Of `render-input`, 120 meshes of 5992 and 6 terrain tiles of 114: every mesh and
+all the terrain shapes the same, one tile's text file with the same content in other bytes, and of 101 of their textures 98 the
+same. `thumbnails` and `pictures` were not made again.
 
 **Known differences**
 - Terrain tiles: the library that reads the game changes the order of paint layers now and then, so a tile can differ.
-- Ground textures in use were corrected afterwards with the exporter's `retex`; a new export matches them within 1 of 255.
+- Textures: a map's export packs them harder than the ones in use, so `textures_again.sh` has to follow it (it is among the
+  steps). After it two kinds still differ. One that both terrain and objects use has the size of whichever was exported first,
+  512 or 1024. And the exporter finds a texture by its name, which the game uses twice for 44 of the 3733: then it can be the
+  other one (issue #17).
 - The scans behind the floor numbers were made with an older renderer. New scans have other raw numbers; on the two spots
   tried the floor labels were the same.
 - Pictures rendered before a fix of the renderer show the old state (issue #17).

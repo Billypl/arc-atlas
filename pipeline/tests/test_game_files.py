@@ -73,6 +73,13 @@ class Checksums(Repository):
 
 
 class Catalog(unittest.TestCase):
+    def test_a_copied_command_keeps_its_settings(self):
+        """PREP=1 in front of cd would be lost, and render_map.sh would start rendering for hours"""
+        lines = [step.text for step in catalog.part("render-input").steps if "render_map.sh" in step.text]
+        self.assertEqual(len(lines), len(catalog.MAP_IDS))
+        for line in lines:
+            self.assertIn("&& PREP=1 bash scripts/render_map.sh", line)
+
     def test_a_part_comes_after_what_it_needs(self):
         before: set[str] = set()
         for part in catalog.PARTS:
