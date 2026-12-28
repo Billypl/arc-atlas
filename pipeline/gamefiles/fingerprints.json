@@ -1,0 +1,46 @@
+{
+ "encyclopedia": {
+  "files": 1,
+  "sha256": "9b5b640e45b40aefe9a99d307228f11e25d106fb4c6783bd3353d8367e6891da"
+ },
+ "loot-map": {
+  "files": 270,
+  "sha256": "22d2b861b086d296f1d9d27cd55fdce5bad373a703d2acfd15ef2aaa2596ac93"
+ },
+ "loot-tables": {
+  "files": 75,
+  "sha256": "07de42d8992e657f6a169ba16daef9870f028822f14ae3a1c7ff19bc142b8bb0"
+ },
+ "machines": {
+  "files": 278,
+  "sha256": "35b517445c5d93f059135de91335a1d3fe081408f0f00afceeb34ff9ee3a9a68"
+ },
+ "maps": {
+  "files": 9439,
+  "sha256": "02ee193a904b469398fc65f4f5a9eca4f3f364759aeae808b6ddc1f89973f9ba"
+ },
+ "models": {
+  "files": 48,
+  "sha256": "ecab82a1cb1600487a084bac8c168fa9b37a30384806600cc29dfdc9621a06f8"
+ },
+ "pictures": {
+  "files": 9752,
+  "sha256": "7ecdd44b6ff4ec88ffd032acc0a1ed4722301405188d363fd3db355757519b2d"
+ },
+ "places": {
+  "files": 1987,
+  "sha256": "b6958e6809d55e883fe9f8029abe7f47f25c53841e1ba2dd9c88d227a0c156aa"
+ },
+ "render-input": {
+  "files": 31655,
+  "sha256": "4f30e7bc75e66d74a78a314fcf0f2b5de47bbf2678f8fff3d13e26cde7fc00d3"
+ },
+ "thumbnails": {
+  "files": 206,
+  "sha256": "2096b6cfe767e8f74ee750bb447c8acfb106876bab2ce174ab673a409773fcf9"
+ },
+ "weapons": {
+  "files": 1452,
+  "sha256": "5a5bbec90a93364b7cf5a91281cabd5261aaf30d0a1e91b9819ca53e7dfcc6a7"
+ }
+}

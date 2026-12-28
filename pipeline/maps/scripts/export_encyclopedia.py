@@ -11,7 +11,6 @@ Writes public/data/encyclopedia.json. The code is in encyclopedia/.
 """
 import json
 import sys
-from datetime import datetime, timezone
 
 from encyclopedia.containers import container_assets, dynamic_containers, known_tables, static_containers
 from encyclopedia.exports import DATAMINE
@@ -38,7 +37,6 @@ def build() -> dict:
         "staticContainers": families,
         "lootTables": tables,
         "meta": {
-            "exportedAt": datetime.now(timezone.utc).isoformat(),
             "itemCount": len(items),
             "containerCount": len(containers),
             "staticContainerFamilyCount": len(families),

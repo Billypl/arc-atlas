@@ -9,4 +9,4 @@ dist/
 !/assets/loot/
 /assets/loot/*
 !/assets/loot/.gitkeep
-/data/local/
+/data/local

@@ -819,7 +819,8 @@ Second pass (Dec 2026):
 
 ## Floor labels ("Floor 2 of 3")
 
-The game has no floor numbers, so they are measured from the level geometry, per spot:
+The game has no floor numbers, so they are measured from the level geometry, per spot. `scripts/floors.sh <Map>` runs
+all of it, with the section pictures below; step by step:
 
 1. `FLOORS=<dir> blender -b --factory-startup -P scripts/blender_render.py -- @list 64` builds each spot's scene and,
    instead of rendering, stores vertical ray hits around every point (`scripts/floors_scan.py`; the list lines are
@@ -951,7 +952,7 @@ What the 16-spot check of Riven Tides turned up; all of it is in the pipeline no
   alpha of colour and normal maps; `SKBitmap.Decode(bytes)` premultiplies, and the WebP encoder drops the colour where alpha is 0.
   It caused black stones, coloured dots and black blocks on rocks, 150 normal maps that were plain green (props shaded wrong) and
   ground textures several times too dark. `../exporter/Textures/Pixels.cs` reads and shrinks the raw channels; `Exporter retex <t> <out> <part>
-  <parts>` exports every texture again (5 parts at once: 4 min). The Dam, Stella Montis and Riven Tides pictures of
+  <parts>` exports every texture again (5 parts at once: 4 min; `scripts/textures_again.sh` does it in place). The Dam, Stella Montis and Riven Tides pictures of
   before 2026-12-25 05:00 were made with the old textures.
 - **Ground gain** is measured for every layer of every map now (`ground_albedo.py`), the Dam included.
 - Blue Gate's terrain colour map starts at section (-2016, -2016) (`ORIGIN` in `ground_layers.py`).
