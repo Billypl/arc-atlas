@@ -78,12 +78,16 @@ def enemy(game: Game, skel: Path, code: str, class_path: str, text: dict, balanc
     return out, raw
 
 
-def save(enemies: list[dict], files: dict[str, bytes]) -> None:
+def save_models(files: dict[str, bytes], models: Path) -> None:
+    """Zapisuje modele i usuwa te po przeciwnikach, których już nie ma. Modele miejsc (place-*) należą do place_models.py."""
     for name, raw in files.items():
-        (MODELS / f"{name}.bin").write_bytes(raw)
-    for old in MODELS.glob("*.bin"):
-        if old.stem not in files:
+        (models / f"{name}.bin").write_bytes(raw)
+    for old in models.glob("*.bin"):
+        if old.stem not in files and not old.stem.startswith("place-"):
             old.unlink()
+
+
+def save_descriptions(enemies: list[dict]) -> None:
     version = KEYS / "VERSION"
     out = {"version": version.read_text().strip() if version.is_file() else "", "enemies": enemies}
     text = json.dumps(out, ensure_ascii=False, separators=(",", ":")).replace('{"id"', '\n{"id"')
@@ -108,7 +112,8 @@ def main() -> None:
         enemies.append(described)
         files[described["id"]] = raw
     enemies.sort(key=lambda e: e["name"]["en"])
-    save(enemies, files)
+    save_models(files, MODELS)
+    save_descriptions(enemies)
     print(f"{len(enemies)} enemies → enemies.json, models/ {sum(map(len, files.values())) / 1e6:.1f} MB")
 
 

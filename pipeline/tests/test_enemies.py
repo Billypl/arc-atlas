@@ -1,12 +1,14 @@
 """Zapytania o tagi i opis części z pipeline/datamine/enemy oraz spójność enemies.json (bez eksportu gry)."""
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "pipeline" / "datamine"))
 sys.path.insert(0, str(ROOT / "pipeline" / "wiki"))
+import enemies  # noqa: E402
 from enemy import tags  # noqa: E402
 from arcwiki import loot  # noqa: E402
 
@@ -36,6 +38,16 @@ class TagQuery(unittest.TestCase):
         rules = [{"IdentifierQuery": query(["ID.Leg"], [0, 1, 2, 1, 0]), "Health": h} for h in (10.0, 20.0)]
         with self.assertRaises(ValueError):
             tags.rule_hp(rules, [P + "ID.Leg"])
+
+
+class Models(unittest.TestCase):
+    def test_only_enemies_that_are_gone_are_removed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            models = Path(folder)
+            for name in ("gone", "place-frigate"):
+                (models / f"{name}.bin").write_bytes(b"old")
+            enemies.save_models({"hydra": b"new"}, models)
+            self.assertEqual({f.name for f in models.iterdir()}, {"hydra.bin", "place-frigate.bin"})
 
 
 class Loot(unittest.TestCase):
