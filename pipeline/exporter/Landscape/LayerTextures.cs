@@ -79,12 +79,7 @@ sealed class LayerTextures(IFileProvider provider)
     /// _CH and _CR textures keep height or roughness in alpha: dropped, so the renderer reads a plain colour.
     static SKBitmap WithoutAlpha(SKBitmap source)
     {
-        var opaque = new SKBitmap(source.Width, source.Height, SKColorType.Rgba8888, SKAlphaType.Opaque);
-        using (var canvas = new SKCanvas(opaque))
-        {
-            canvas.Clear(SKColors.Black);
-            canvas.DrawBitmap(source, 0, 0, new SKPaint { BlendMode = SKBlendMode.Src });
-        }
+        var opaque = source.Copy();
         Pixels.MapAlpha(opaque, _ => 255);
         return opaque;
     }
