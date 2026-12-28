@@ -2,9 +2,9 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import type { Raw } from "./crafting";
-import { albumSlots, missingKinds, nextToGather } from "./list-progress";
+import { albumSlots, missingKinds, missingWorth, nextToGather } from "./list-progress";
 import { verdict, worth } from "./verdict";
-import { buildIndex } from "./data-index";
+import { buildIndex, type Index } from "./data-index";
 import type { Data } from "./types";
 
 const idx = buildIndex({
@@ -73,4 +73,13 @@ test("albumSlots: stała kolejność według potrzeby, wklejony znaczek gdy mam 
 test("missingKinds: ile rodzajów brakuje", () => {
   assert.deepEqual(missingKinds([raw("Metal", 56, 20), raw("Rubber", 24, 24), raw("Spring", 8, 2)]), { missing: 2, total: 3 });
   assert.deepEqual(missingKinds([]), { missing: 0, total: 0 });
+});
+
+test("missingWorth: waga i wartość brakujących sztuk; bez wagi albo wartości suma jest „co najmniej”", () => {
+  const items = { ITEMS: { Metal: { weight: .5, value: 100 }, Rubber: { weight: null, value: 40 } } } as unknown as Pick<Index, "ITEMS">;
+  assert.deepEqual(missingWorth(items, [raw("Metal", 10, 4), raw("Rubber", 5, 5)]), {
+    weight: { sum: 3, isComplete: false },
+    value: { sum: 600, isComplete: true },
+  });
+  assert.deepEqual(missingWorth(items, [raw("Metal", 10, 4), raw("Unknown", 5, 0)]).value, { sum: 600, isComplete: false });
 });

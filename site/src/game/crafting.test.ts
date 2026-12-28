@@ -90,9 +90,9 @@ test("alternatywy: surowiec, który w całości idzie przez półprodukt", () =>
   const { calcRun } = load({ recipes: [r("Gun", [["Part", 2]]), r("Part", [["Bolt", 1]]), r("Bolt", [["Metal", 3]])] },
     { list: [["Gun", 1]] });
   const raw = byN(calcRun().raw);
-  assert.deepEqual(raw.Metal.alts.map(a => a.c.n), ["Bolt", "Part"]);
+  assert.deepEqual(raw.Metal.alts.map(a => a.n), ["Bolt", "Part"]);
   // Cel nie jest alternatywą (jego i tak trzeba zrobić).
-  assert.ok(!raw.Metal.alts.some(a => a.c.n === "Gun"));
+  assert.ok(!raw.Metal.alts.some(a => a.n === "Gun"));
 });
 
 test("alternatywy: brak, gdy surowiec idzie dwiema drogami", () => {
@@ -108,7 +108,7 @@ test("alternatywy przy częściowym zapasie półproduktu liczą resztę", () =>
   const { crafts, raw } = calcRun();
   assert.deepEqual([byN(crafts).Bolt.own, byN(crafts).Bolt.k], [1, 1]);
   assert.equal(byN(raw).Metal.need, 3);
-  assert.deepEqual(byN(raw).Metal.alts.map(a => a.c.n), ["Bolt", "Part"]);
+  assert.deepEqual(byN(raw).Metal.alts.map(a => a.n), ["Bolt", "Part"]);
 });
 
 test("przepis w rajdzie wybierany przełącznikiem", () => {

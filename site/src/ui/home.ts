@@ -13,7 +13,8 @@ import { RECENT } from "../shared/settings/recent";
 import { bindBaseToggle } from "../shared/base-toggle";
 import { $, $opt, esc, fmt, shown, stampRow, typeOf } from "../shared/common";
 import { toast } from "../shared/toast";
-import { nextBand, refreshList } from "./dock";
+import { nextBand } from "../shared/next-band";
+import { listChanged } from "../shared/page";
 import { searchBox, sections } from "./catalog";
 import { icon } from "../shared/icons";
 import { bindHomeSearch } from "./search";
@@ -79,7 +80,7 @@ export function bindHome(): void {
     const u = nextUpgrades(idx, BASE).find(x => x.station === b.dataset.upgadd);
     if (!u) return;
     for (const [n, q] of u.cost) calcAdd(CALC, n, q);
-    saveCalc(); refreshList();
+    saveCalc(); listChanged();
     toast(tn("toast.addedN", u.cost.length));
     $opt<HTMLElement>(`[data-upgadd="${CSS.escape(u.station)}"]`)?.focus();
   });

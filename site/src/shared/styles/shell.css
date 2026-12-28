@@ -221,48 +221,6 @@ html.locked { overflow: hidden; }
 .foot p { margin: 0; max-width: 110ch; }
 .foot a { color: var(--ink); }
 
-/* ---------- dock ---------- */
-/* The panel keeps its full width and is clipped by the dock while the column narrows or widens, so its text never
-   rewraps mid-transition; the rail is a button laid over it. Collapsing keeps the panel visible until the column
-   has closed, expanding shows it at once and fades the rail out. */
-.dock { display: none; }
-@media (min-width: 1200px) {
-  body:not([data-dock="off"]) .dock {
-    display: block; position: sticky; top: calc(var(--top-h) + var(--stripe-h) + env(safe-area-inset-top, 0px));
-    height: calc(100dvh - var(--top-h) - var(--stripe-h) - env(safe-area-inset-top, 0px));
-    overflow: hidden;
-    background: var(--surface); border-left: 1px solid var(--line);
-  }
-}
-.dpanel {
-  display: flex; flex-direction: column; width: calc(var(--dock-w) - 1px); height: 100%;
-  transition: visibility 0s;
-}
-.drail {
-  position: absolute; inset: 0; z-index: 2; width: 100%;
-  display: flex; flex-direction: column; align-items: center; gap: var(--s-3);
-  padding: 18px 0 var(--s-4); border: 0; border-radius: 0;
-  background: var(--surface); color: var(--muted);
-  visibility: hidden; opacity: 0;
-  transition: opacity 120ms var(--ease-out), visibility 0s linear 120ms, background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out);
-}
-.drail:hover { background: var(--raised); color: var(--ink); }
-.drail:focus-visible { outline-offset: -3px; border-radius: 0; }
-.drail .flip { transform: scaleX(-1); flex: none; }
-.drail .rl {
-  writing-mode: vertical-rl;
-  font-weight: 900; font-stretch: 72%; font-size: 17px; letter-spacing: .06em; line-height: 1;
-  text-transform: uppercase; white-space: nowrap; color: var(--ink);
-}
-.drail .n {
-  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
-  display: inline-grid; place-items: center;
-  font-size: 11px; font-weight: 750; background: var(--ink); color: var(--ground);
-}
-:root[data-dock-state="collapsed"] .dpanel { visibility: hidden; transition: visibility 0s linear var(--dock-dur); }
-:root[data-dock-state="collapsed"] .drail { visibility: visible; opacity: 1; transition: opacity var(--dock-dur) var(--ease-out), visibility 0s, background-color var(--dur) var(--ease-out), color var(--dur) var(--ease-out); }
-@media (prefers-reduced-motion: reduce) { .dpanel, .drail { transition-delay: 0s !important; } }
-
 /* ---------- toast ---------- */
 .toast {
   position: fixed; left: 0; right: 0; bottom: max(var(--s-5), env(safe-area-inset-bottom, 0px)); z-index: 60;

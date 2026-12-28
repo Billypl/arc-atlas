@@ -7,7 +7,7 @@ import { slug } from "../game/names";
 import { gearKind } from "../features/gear/kind";
 import { applyLoadout } from "../features/gear/link";
 import { RECENT, noteRecent } from "../shared/settings/recent";
-import { importCalc } from "../ui/calc";
+import { importList } from "../features/loot-list/page/shared-list";
 import { resolve, type Route } from "../shared/route";
 import { settleScroll } from "../shared/scroll-memory";
 import { V, idx } from "../shared/view";
@@ -56,7 +56,7 @@ function ensureItem(): void {
 export function openAddress(fromTop = false): void {
   closeMenu();
   const { path, loadout, list } = parseAddress(location.hash.slice(1));
-  if (list !== null) importCalc(list);
+  if (list !== null) importList(list);
   const route = resolve(path, idx);
   setView(route);
   if (route.view === "item") {

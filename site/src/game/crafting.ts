@@ -4,12 +4,6 @@ import type { CalcState } from "./list";
 import { recipe } from "./recipe";
 import type { Qty, Recipe } from "./types";
 
-/** „Albo”: półprodukt wyżej, który w całości zastępuje dany przedmiot. */
-export interface Alt {
-  c: Craft;
-  f: number;
-}
-
 interface Line {
   n: string;
   /** potrzeba łącznie */
@@ -18,7 +12,8 @@ interface Line {
   own: number;
   /** need - own */
   rest: number;
-  alts: Alt[];
+  /** „albo”: półprodukty wyżej, z których każdy w całości zastępuje ten przedmiot */
+  alts: Craft[];
 }
 
 /** Przedmiot do zdobycia (surowiec albo „zdobędę gotowe”). */
@@ -122,11 +117,10 @@ function sharesOf({ crafts, need }: Plan): Shares {
  * „Albo”: przy 190× Chemicals można napisać „albo 10× Crude Explosives, albo 3× Explosive Compound”. Tylko półprodukty,
  * przez które przechodzi całe zapotrzebowanie, bo „albo” znaczy wtedy naprawdę „zamiast”. Najbliższe pierwsze.
  */
-function alternatives({ n: name }: Line, shares: Shares, crafts: Map<string, Craft>): Alt[] {
+function alternatives({ n: name }: Line, shares: Shares, crafts: Map<string, Craft>): Craft[] {
   const above = [...(shares.get(name) || [])].filter(([other, share]) => other !== name && share > .999);
   const unfinished = above.map(([other]) => crafts.get(other)!).filter(craft => craft.rest > 0);
-  const nearest = unfinished.sort((a, b) => b.lvl - a.lvl).slice(0, MAX_ALTERNATIVES);
-  return nearest.map(craft => ({ c: craft, f: 1 }));
+  return unfinished.sort((a, b) => b.lvl - a.lvl).slice(0, MAX_ALTERNATIVES);
 }
 
 /** Rozpisuje listę. Crafty idą od najgłębszych półproduktów do celów, surowce od tych, których brakuje najwięcej. */

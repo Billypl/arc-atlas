@@ -5,13 +5,13 @@ import { bindMap, renderMap } from "../features/graph/map/map";
 import { renderAmpPage } from "../features/items/amp/page";
 import { bindCatalog, catalogTitle, renderCatalog } from "../features/items/catalog";
 import { bindOverview, renderOverview } from "../features/items/page/overview";
+import { bindListPage, renderListPage } from "../features/loot-list/page/page";
 import { bindMachines, renderMachines } from "../features/machines/list";
 import { bindMachine, renderMachine } from "../features/machines/machine";
 import { bindPlaces, renderPlaces } from "../features/places/list";
 import { bindPlace, renderPlace } from "../features/places/place";
 import { t } from "../shared/i18n";
 import { renderPanel, type PanelMode } from "../shared/page";
-import { bindCalc, renderCalc } from "../ui/calc";
 import { bindMissing, renderMissing } from "../ui/catalog";
 import { bindHome, renderHome } from "../ui/home";
 import { V, type View } from "../shared/view";
@@ -58,7 +58,7 @@ export const PAGES: Record<View, Page> = {
   item: { draw: drawItem, hasHead: true, hasDock: true },
   amp: { draw: renderAmpPage, hasHead: true, hasDock: true },
   map: { draw: view(renderMap, bindMap), title: () => t("map.title"), hasDock: true },
-  list: { draw: view(renderCalc, bindCalc), title: () => t("list.title") },
+  list: { draw: view(renderListPage, bindListPage), title: () => t("list.title") },
   places: { draw: view(renderPlaces, () => bindPlaces(redraw)), title: () => t("place.title") },
   machines: { draw: view(renderMachines, () => bindMachines(redraw)), title: () => t("arc.title") },
   arcs: {

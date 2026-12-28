@@ -1,7 +1,8 @@
 /* ---------- rysowanie strony: ramka, nagłówek, panel i dok ---------- */
 import type { PanelMode } from "../shared/page";
 import { $ } from "../shared/dom";
-import { renderDock, renderListCount } from "../ui/dock";
+import { renderDock } from "../features/loot-list/dock/dock";
+import { CALC } from "../shared/settings/list";
 import { renderHead } from "../features/items/page/head";
 import { sectionOf, type Route } from "../shared/route";
 import { V } from "../shared/view";
@@ -47,6 +48,12 @@ function markSection(): void {
   }
 }
 
+/** Liczba celów Listy w obu wejściach do niej: przycisku w pasku (< 1100 px) i linku w nawigacji (≥ 1100 px). */
+function paintListCount(): void {
+  const { length } = CALC.list;
+  for (const id of ["#lcount", "#ncount"]) $(id).textContent = length ? String(length) : "";
+}
+
 export function render(): void {
   const page = PAGES[V.view];
   const isItem = V.view === "item";
@@ -63,7 +70,14 @@ export function render(): void {
   }
   renderPanel();
   renderDock();
-  renderListCount();
+  paintListCount();
+}
+
+/** Po każdej zmianie Listy: dok, licznik i strona, która ją pokazuje (pełna Lista, strona główna). */
+export function refreshList(): void {
+  renderDock();
+  paintListCount();
+  if (V.view === "list" || V.view === "home") renderPanel();
 }
 
 /** Rysuje stronę spod nowego adresu. */

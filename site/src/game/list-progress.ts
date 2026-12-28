@@ -1,5 +1,6 @@
 // Lista (dok i pełna strona): co zbierać najpierw i stan „albumu” materiałów (bez DOM).
 import type { Raw } from "./crafting";
+import type { Index } from "./data-index";
 
 /** Miejsce w albumie: znaczek „wklejony”, gdy masz dość, puste miejsce z „mam / potrzeba”, gdy brakuje. */
 export interface Slot {
@@ -27,4 +28,22 @@ export function nextToGather(raw: Raw[]): Raw | null {
 /** Ile rodzajów materiałów jeszcze brakuje, z ilu. */
 export function missingKinds(raw: Raw[]): { missing: number; total: number } {
   return { missing: raw.filter(({ rest }) => rest > 0).length, total: raw.length };
+}
+
+export interface Sum {
+  sum: number;
+  /** false: przy którymś materiale tej liczby nie znamy, więc suma jest co najmniej taka */
+  isComplete: boolean;
+}
+
+/** Łączna waga i wartość tego, czego brakuje. */
+export function missingWorth(idx: Pick<Index, "ITEMS">, raw: Raw[]): { weight: Sum; value: Sum } {
+  const total = (field: "weight" | "value"): Sum => {
+    const known = raw.filter(({ n }) => idx.ITEMS[n]?.[field] != null);
+    return {
+      sum: known.reduce((sum, { n, rest }) => sum + idx.ITEMS[n][field]! * rest, 0),
+      isComplete: known.length === raw.length,
+    };
+  };
+  return { weight: total("weight"), value: total("value") };
 }

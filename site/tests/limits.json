@@ -17,16 +17,8 @@
     "wide": 11,
     "packed": 12
   },
-  "src/ui/calc.ts": {
-    "wide": 40,
-    "packed": 48
-  },
   "src/ui/catalog.ts": {
     "wide": 3
-  },
-  "src/ui/dock.ts": {
-    "wide": 17,
-    "packed": 14
   },
   "src/ui/filters.ts": {
     "wide": 3,
