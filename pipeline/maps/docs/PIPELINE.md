@@ -816,7 +816,8 @@ Second pass (Dec 2026):
 
 ## Floor labels ("Floor 2 of 3")
 
-The game has no floor numbers, so they are measured from the level geometry, per spot:
+The game has no floor numbers, so they are measured from the level geometry, per spot. `scripts/floors.sh <Map>` runs
+all of it, with the section pictures below; step by step:
 
 1. `FLOORS=<dir> blender -b --factory-startup -P scripts/blender_render.py -- @list 64` builds each spot's scene and,
    instead of rendering, stores vertical ray hits around every point (`scripts/floors_scan.py`; the list lines are
