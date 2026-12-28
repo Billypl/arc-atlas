@@ -3,7 +3,7 @@
 import type { Place, PlaceModel, Places } from "../game/place-types";
 import { getLang, t } from "../shared/i18n";
 import { lootList, loadEnemies, loadFailed, loading, scrollSide, sideList } from "./arcs";
-import { $opt, esc, fmt, help, link, wikiUrl } from "../shared/common";
+import { $opt, all, esc, fmt, help, link, wikiUrl } from "../shared/common";
 import { bindGun, gun, gunPicker, killCells } from "./gun";
 import { icon } from "../shared/icons";
 import { showModel, stageHtml, viewer } from "../shared/viewer/stage";
@@ -222,7 +222,7 @@ function goStep(p: Place, next: number | null): void {
   if (next !== null) { sel.clear(); if (room !== null) goTo(p, null, false); }
   step = next;
   if (box) { box.hidden = next === null; box.innerHTML = stepBox(m); }
-  each("#pl-steplist [data-step]", b => b.setAttribute("aria-pressed", String(Number(b.dataset.step) === step)));
+  all("#pl-steplist [data-step]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.step === String(step))));
   mark(p);
   viewer?.showStep(next === null ? null : m.steps![next]);
   if (next === null) viewer?.reset();
@@ -335,7 +335,7 @@ function markRoom(p: Place): void {
   if (seg) seg.innerHTML = lookSeg(m);
   if (had) seg?.querySelector<HTMLElement>("[aria-pressed=true]")?.focus({ preventScroll: true });
   if (c) { c.closest("label")!.hidden = room === null || inside; c.value = String(startCut(m) * 100); } // nowy pokój i wejście do środka zaczynają od całości
-  if (h) h.textContent = hint();
+  if (h) h.textContent = hint(m.parts.some(x => x.at));
   $opt(".pl-view")?.classList.toggle("in-room", room !== null); // liczby sztuk są dla całego modelu
 }
 function goTo(p: Place, next: number | null, within: boolean): void {
