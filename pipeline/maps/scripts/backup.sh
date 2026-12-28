@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Snapshot of the generated game data (all gitignored) into a restic repository.
+# Snapshot of the game files, which are not in the repository (pipeline/GAME_FILES.md), into a restic repository.
 # Only changed chunks are sent, every run is a snapshot you can go back to.
 #
 #   scripts/backup.sh            snapshot (tag "manual")
@@ -9,7 +9,8 @@
 #
 # Restore, e.g. one folder as of the latest snapshot:
 #   restic -r "$RESTIC_REPOSITORY" --password-file ~/.config/restic/arc.pass restore latest \
-#     --include "$PWD/assets/loot/data" --target /tmp/restore
+#     --include '*/arc-atlas-files/assets/loot/data' --target /tmp/restore
+# and compare it with the saved checksums: ARC_FILES=<restored folder> pipeline/game_files.py link, then check
 set -euo pipefail
 
 export RESTIC_REPOSITORY=${RESTIC_REPOSITORY:?set it to the restic repository, e.g. sftp:user@host:/path}
@@ -18,11 +19,10 @@ RESTIC=$(command -v restic || echo "$HOME/.local/bin/restic")
 
 here=$(cd "$(dirname "$(readlink -f "$0")")/../../.." && pwd -P)
 main=$(git -C "$here" worktree list --porcelain | sed -n '1s/^worktree //p') # in a worktree these are only links
-dm=${ARC_DATAMINE:-$main/pipeline/datamine}
-paths=()
-for p in "$main/assets" "$main"/assets/* "$main"/assets/loot/* "$main/data/local" "$main/pipeline/maps/scenes" "$dm/out" "$dm/keys"; do
-  [ -e "$p" ] && paths+=("$(readlink -f "$p")") # restic does not follow links
-done
+store=${ARC_FILES:-$main/../arc-atlas-files}
+[ -d "$store" ] || { echo "no $store: set ARC_FILES or run pipeline/game_files.py link" >&2; exit 1; }
+paths=("$(readlink -f "$store")")
+[ -d "$main/data/local" ] && paths+=("$main/data/local") # the only one that is not in the store
 # frozen game builds (paks + key per build), when present
 for b in /mnt/d/ArcRaiders-backup/build-*; do [ -d "$b" ] && [ "${ARC_PAKS_BACKUP:-1}" = 1 ] && paths+=("$b"); done
 

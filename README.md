@@ -16,7 +16,8 @@ The rules for changing the code are in [CLAUDE.md](CLAUDE.md).
 | `pipeline/datamine/` | weapon stats, ARC machines and places from the game files ([how](pipeline/datamine/EXTRACTING.md)) |
 | `pipeline/exporter/` | the C# program that reads the packed game files, for both of the others ([commands](pipeline/exporter/Program.cs)) |
 | `pipeline/maps/` | loot map data, map images and spot renders ([README](pipeline/maps/README.md)) |
-| `assets/` | icons, 3D models, map images and renders: generated locally, not committed |
+| `pipeline/game_files.py` | the files that are not committed: where they are and how to make them again ([how](pipeline/GAME_FILES.md)) |
+| `assets/` | icons, 3D models, map images and renders: links to a folder outside the repository |
 | `docs/` | [details of the crafting part](docs/atlas.md) (in Polish) |
 
 ## Run it
@@ -39,12 +40,13 @@ downloads the icons; the rest needs the game files.
 python3 -m unittest discover pipeline/tests   # Python tests, from the repository root
 ```
 
-In a new git worktree, link the untracked folders from the main checkout: `assets/*`, `data/local`, `pipeline/datamine/out`,
-`pipeline/datamine/keys`, `pipeline/maps/cache` and `pipeline/maps/scenes`.
+The files that are not committed live in a folder of their own, `../arc-atlas-files`. In a new clone or git worktree run
+`python3 pipeline/game_files.py link <that folder>`, and copy `data/local` from the main checkout if you need it.
 
 ## What stays out of git
 
-- **Game assets:** map images, icons, 3D models, renders, and the raw exports they come from.
+- **Game assets:** map images, icons, 3D models, renders, and the raw exports they come from. They are never published;
+  [pipeline/GAME_FILES.md](pipeline/GAME_FILES.md) says how to make the same files from your own copy of the game.
 - **Keys:** everything in `pipeline/datamine/keys/`, including the seed that `decrypt_cache.py` needs.
 - **Positions of the Emperor's fixed machines:** they come from a GPL-3.0 repository. The full `place-models.json` lives in
   `data/local/` and only the dev server uses it; the committed one leaves the positions out.
