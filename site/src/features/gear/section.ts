@@ -1,6 +1,5 @@
 /* ---------- sekcja zakładki i tabela poziomów ---------- */
-import { levelOf } from "../../game/weapon-stats/compute";
-import type { Weapon } from "../../game/weapon";
+import { levelOf, type Weapon } from "../../game/weapon";
 import { esc } from "../../shared/common";
 
 /** Sekcja z nagłówkiem; `body` zaczyna się od nowej linii pod nim. */

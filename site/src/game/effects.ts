@@ -1,6 +1,6 @@
 // Efekty modów i amplifikacji: wiki pisze „20% Reduced Horizontal Recoil”, my pokazujemy „−20% Horizontal Recoil”
 // z oznaczeniem, czy to zaleta, czy wada.
-import { LOWER_FX } from "./weapon-stats/compute";
+import { LOWER_FX } from "./weapon-stats/stats";
 
 export interface Fx {
   /** wartość ze znakiem („−20%”); pusta, gdy efekt jest samym opisem */

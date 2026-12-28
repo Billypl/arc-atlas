@@ -1,5 +1,5 @@
 // Werdykt „sprzedać czy przetworzyć” dla przedmiotu: wartość sprzedaży kontra wartość tego, co daje recykling
-// w bazie (bez DOM). Te same reguły co dawne podsumowanie: recykling wygrywa tylko, gdy daje więcej.
+// w bazie (bez DOM). Recykling wygrywa tylko, gdy daje więcej.
 // Gdy przedmiot jest potrzebny gdzie indziej (stoły, projekty, questy…), decyzją jest „zachowaj”, a sprzedaż
 // albo recykling zostaje radą na nadmiar.
 import type { Index } from "./data-index";
@@ -25,20 +25,25 @@ export interface Verdict {
 
 /** Łączna wartość listy przedmiotów; null, gdy któryś nie ma wartości. */
 export function worth(idx: Pick<Index, "ITEMS">, list: Qty[]): number | null {
-  let s = 0;
-  for (const [n, q] of list) {
-    const v = idx.ITEMS[n]?.value;
-    if (v == null) return null;
-    s += v * q;
+  let total = 0;
+  for (const [name, qty] of list) {
+    const value = idx.ITEMS[name]?.value;
+    if (value == null) return null;
+    total += value * qty;
   }
-  return s;
+  return total;
+}
+
+function surplusOf(sell: number | null, recycle: number | null): SurplusKind {
+  if (sell == null) return "none";
+  return recycle != null && recycle > sell ? "recycle" : "sell";
 }
 
 /** keep: do ilu rzeczy przedmiot jest potrzebny; 0 = do niczego, wtedy decyduje wartość. */
-export function verdict(idx: Pick<Index, "ITEMS" | "recFrom">, n: string, keep = 0): Verdict {
-  const sell = idx.ITEMS[n]?.value ?? null;
-  const row = (idx.recFrom.get(n) || []).find(r => r.type === "recycling");
-  const recycle = row ? worth(idx, row.out) : null;
-  const surplus: SurplusKind = sell == null ? "none" : recycle != null && recycle > sell ? "recycle" : "sell";
-  return { kind: keep > 0 ? "keep" : surplus, surplus, keep, sell, recycle, canRecycle: !!row };
+export function verdict(idx: Pick<Index, "ITEMS" | "recFrom">, name: string, keep = 0): Verdict {
+  const sell = idx.ITEMS[name]?.value ?? null;
+  const recycling = (idx.recFrom.get(name) || []).find(({ type }) => type === "recycling");
+  const recycle = recycling ? worth(idx, recycling.out) : null;
+  const surplus = surplusOf(sell, recycle);
+  return { kind: keep > 0 ? "keep" : surplus, surplus, keep, sell, recycle, canRecycle: !!recycling };
 }

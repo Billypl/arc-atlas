@@ -2,7 +2,8 @@
 // Trasa bez hasha. Pierwsza wizyta (nic nie zapisane) też ma sens: zamiast
 // „ostatnio oglądanych” są materiały, których używa najwięcej przepisów (policzone z danych wiki).
 import { nextUpgrades } from "../game/base";
-import { calcAdd, calcRun } from "../game/crafting";
+import { calcAdd } from "../game/list";
+import { calcRun } from "../game/crafting";
 import { missingKinds } from "../game/list-progress";
 import { t, tn } from "../i18n";
 import { BASE } from "../state/base";

@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { computeStats, levelOf, parseEffect, parsePiece, parseShot } from "./compute";
+import { levelOf } from "../weapon";
+import { computeStats } from "./compute";
+import { parseEffect } from "./effect";
+import { parsePiece, parseShot } from "./infobox";
 import type { WeaponInfo } from "../types";
 
 const kettle: WeaponInfo = {

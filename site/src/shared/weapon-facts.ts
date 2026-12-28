@@ -1,6 +1,7 @@
 /* ---------- wiersz „Statystyki” pod nazwą broni ---------- */
 // Wartości z wiki na tym poziomie, bez dodatków.
-import { computeStats, type Result, type StatKey, type StatRow } from "../game/weapon-stats/compute";
+import { computeStats } from "../game/weapon-stats/compute";
+import type { Result, StatKey, StatRow } from "../game/weapon-stats/stats";
 import { weaponOf } from "../game/weapon";
 import "./weapon-facts.css";
 import { esc, typeOf } from "./common";

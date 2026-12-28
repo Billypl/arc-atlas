@@ -3,8 +3,11 @@
 // Obrażenia trafienia = obrażenia strzału × mnożnik broni na klasę części (pliki gry: AiArmorDamageMultiplier na pancerz,
 // AIWeakSpotDamageMultiplier na słaby punkt). To szacunek: wzór gry jest zaszyfrowany, a spadku obrażeń z odległością,
 // modów, amplifikacji i tego, ile obrażeń przechodzi na kadłub, tu nie ma.
-import type { EnemyPart, WeaponInfo } from "./types";
-import { computeStats, type StatKey } from "./weapon-stats/compute";
+import { isUnbreakable } from "./machine-parts";
+import type { EnemyPart } from "./machine-types";
+import type { WeaponInfo } from "./types";
+import { computeStats } from "./weapon-stats/compute";
+import type { StatKey } from "./weapon-stats/stats";
 
 export interface Gun {
   /** obrażenia strzału (wszystkie śruciny trafiają) */
@@ -18,30 +21,49 @@ export interface Gun {
 }
 
 export function gunAt(info: WeaponInfo, level: number, levels: number): Gun | null {
-  const rows = computeStats(info, level, levels, []).rows;
-  const val = (k: StatKey) => rows.find(r => r.key === k)?.value ?? null;
-  const shot = val("shotdamage") ?? val("damage");
+  const { rows } = computeStats(info, level, levels, []);
+  const valueOf = (key: StatKey): number | null => rows.find(row => row.key === key)?.value ?? null;
+  const shot = valueOf("shotdamage") ?? valueOf("damage");
   if (!shot) return null;
-  const fr = rows.find(r => r.key === "firerate");
-  // brak wartości w plikach: domyślne 1 (wiki podaje 1x dla Rattlera, Arpeggio i Torrente, które jej nie mają)
-  return { shot, armor: info.game?.arcArmor ?? 1, weak: info.game?.arcWeak ?? 1, rpm: fr?.unit === " RPM" ? fr.value : null, mag: val("magsize"), reload: val("reloadtime") };
+  const rate = rows.find(row => row.key === "firerate");
+  return {
+    shot,
+    // brak wartości w plikach: domyślne 1 (wiki podaje 1x dla Rattlera, Arpeggio i Torrente, które jej nie mają)
+    armor: info.game?.arcArmor ?? 1,
+    weak: info.game?.arcWeak ?? 1,
+    rpm: rate?.unit === " RPM" ? rate.value : null,
+    mag: valueOf("magsize"),
+    reload: valueOf("reloadtime"),
+  };
 }
 
 /** Część maszyny albo cel w miejscu (osłona rdzenia fregaty). */
 export type Target = Pick<EnemyPart, "cls" | "hp" | "ind">;
-export const multOf = (g: Gun, p: Target): number => p.cls === "Armor" ? g.armor : p.cls === "WeakPoint" ? g.weak : 1;
 
-export interface Kill { shots: number; /** null: brak danych o tempie albo przeładowaniu */ secs: number | null }
+export function multOf(gun: Gun, { cls }: Target): number {
+  if (cls === "Armor") return gun.armor;
+  return cls === "WeakPoint" ? gun.weak : 1;
+}
+
+export interface Kill {
+  shots: number;
+  /** null: brak danych o tempie albo przeładowaniu */
+  secs: number | null;
+}
 
 /** Pierwszy strzał pada w chwili 0. Przeładowanie biegnie razem z odstępem między strzałami, więc liczy się dłuższe z nich. */
-export function killPart(g: Gun, p: Target): Kill | null {
-  if (p.hp === undefined || p.hp >= 999999 || p.ind) return null;
-  const hit = g.shot * multOf(g, p);
+function secondsFor(shots: number, { rpm, mag, reload }: Gun): number | null {
+  if (shots === 1) return 0;
+  const reloads = mag ? Math.floor((shots - 1) / mag) : 0;
+  if (!rpm || (reloads && reload === null)) return null;
+  const gap = 60 / rpm;
+  return (shots - 1 - reloads) * gap + reloads * Math.max(gap, reload ?? 0);
+}
+
+export function killPart(gun: Gun, part: Target): Kill | null {
+  if (part.hp === undefined || isUnbreakable(part.hp) || part.ind) return null;
+  const hit = gun.shot * multOf(gun, part);
   if (!(hit > 0)) return null;
-  const shots = Math.max(1, Math.ceil(p.hp / hit - 1e-9));
-  const reloads = g.mag ? Math.floor((shots - 1) / g.mag) : 0;
-  if (shots === 1) return { shots, secs: 0 };
-  if (!g.rpm || (reloads && g.reload === null)) return { shots, secs: null };
-  const gap = 60 / g.rpm;
-  return { shots, secs: (shots - 1 - reloads) * gap + reloads * Math.max(gap, g.reload ?? 0) };
+  const shots = Math.max(1, Math.ceil(part.hp / hit - 1e-9));
+  return { shots, secs: secondsFor(shots, gun) };
 }

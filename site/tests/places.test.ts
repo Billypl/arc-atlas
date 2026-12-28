@@ -1,7 +1,9 @@
 import { curveAt, hitBox, seek, slideAt, SPAN } from "../src/ui/lasers";
 import { describe, expect, it } from "vitest";
 import { buildIndex } from "../src/game/data-index";
-import type { Data, Enemies, PlaceModel, Places } from "../src/game/types";
+import type { Data } from "../src/game/types";
+import type { Enemies } from "../src/game/machine-types";
+import type { PlaceModel, Places } from "../src/game/place-types";
 import { slug } from "../src/game/names";
 import { en } from "../src/i18n/en";
 import { pl } from "../src/i18n/pl";

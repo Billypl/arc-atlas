@@ -1,8 +1,7 @@
 // Cofanie zmian na Liście (migawka i przywrócenie).
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import type { CalcState } from "./crafting";
-import { clearCalc, removeTarget, resetHave, restoreCalc, snapCalc } from "./list";
+import { type CalcState, clearCalc, removeTarget, resetHave, restoreCalc, snapCalc } from "./list";
 
 const state = (): CalcState => ({ list: [["Anvil I", 1], ["Wires", 3], ["Gear", 2]], keep: ["Wires"], have: { Metal: 5, Rubber: 2 } });
 

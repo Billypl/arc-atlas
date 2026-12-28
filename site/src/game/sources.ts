@@ -1,5 +1,5 @@
-// Wyszukiwanie źródeł: recykling i rozbiórka (także kilka kroków po kolei) oraz łańcuch zastosowań w górę.
-import type { Index } from "./data-index";
+// Skąd wziąć przedmiot: recykling i rozbiórka (także kilka kroków po kolei) oraz łańcuch zastosowań w górę.
+import type { Index, RecycleEdge } from "./data-index";
 import type { RecycleType } from "./types";
 
 export interface SourceStep {
@@ -35,40 +35,52 @@ export interface SourceOpts {
   depth: number;
 }
 
-export function sourcePaths(idx: Index, target: string, opt: SourceOpts, vis: (n: string) => boolean): SourcePath[] {
-  const out: Omit<SourcePath, "per" | "val" | "kg" | "loop">[] = [];
-  const dfs = (item: string, mult: number, chain: SourceStep[], seen: Set<string>, depth: number) => {
-    for (const e of idx.recTo.get(item) || []) {
-      if (!opt[e.type] || seen.has(e.src) || !vis(e.src) || out.length > 20000) continue;
-      const m = mult * e.qty;
-      const steps = [{ from: e.src, to: item, qty: e.qty, type: e.type }, ...chain];
-      out.push({ src: e.src, yield: m, steps });
-      if (depth < opt.depth) dfs(e.src, m, steps, new Set([...seen, e.src]), depth + 1);
+type IsShown = (name: string) => boolean;
+
+const MAX_PATHS = 20000;
+
+const isMadeFrom = (idx: Index, name: string, part: string): boolean =>
+  (idx.byOut.get(name) || []).some(recipe => recipe.in.some(([used]) => used === part));
+
+export function sourcePaths(idx: Index, target: string, opt: SourceOpts, isShown: IsShown): SourcePath[] {
+  const found: Pick<SourcePath, "src" | "yield" | "steps">[] = [];
+  const search = (item: string, amount: number, after: SourceStep[], seen: Set<string>, depth: number): void => {
+    for (const { src, qty, type } of idx.recTo.get(item) || []) {
+      const isSkipped = !opt[type] || seen.has(src) || !isShown(src) || found.length > MAX_PATHS;
+      if (isSkipped) continue;
+      const total = amount * qty;
+      const steps = [{ from: src, to: item, qty, type }, ...after];
+      found.push({ src, yield: total, steps });
+      if (depth < opt.depth) search(src, total, steps, new Set([...seen, src]), depth + 1);
     }
   };
-  dfs(target, 1, [], new Set([target]), 1);
-  return out.map(p => {
-    const it = idx.ITEMS[p.src] || {};
+  search(target, 1, [], new Set([target]), 1);
+  return found.map(path => {
+    const { value, weight } = idx.ITEMS[path.src] || {};
     return {
-      ...p,
-      per: p.yield,
-      val: it.value ? p.yield / it.value * 100 : null,
-      kg: it.weight ? p.yield / it.weight : null,
-      loop: (idx.byOut.get(p.src) || []).some(r => r.in.some(x => x[0] === target)),
+      ...path,
+      per: path.yield,
+      val: value ? path.yield / value * 100 : null,
+      kg: weight ? path.yield / weight : null,
+      loop: isMadeFrom(idx, path.src, target),
     };
   });
 }
 
 /** Porządek ścieżek: najlepsze według miary, potem krótsze, potem większy uzysk. */
 export const pathCmp = (key: SortKey) => (a: SourcePath, b: SourcePath): number =>
-  ((b[key] ?? -1) - (a[key] ?? -1)) || (a.steps.length - b.steps.length) || (b.yield - a.yield);
+  (b[key] ?? -1) - (a[key] ?? -1) || a.steps.length - b.steps.length || b.yield - a.yield;
 
-/** Wszystkie przedmioty osiągalne w górę (do czego trafia n, przechodnio). */
-export function descendants(idx: Index, n: string, vis: (n: string) => boolean): Set<string> {
-  const seen = new Set<string>(), stack = [n];
-  while (stack.length) {
-    const x = stack.pop()!;
-    for (const r of idx.byIn.get(x) || []) if (!seen.has(r.out) && r.out !== n && vis(r.out)) { seen.add(r.out); stack.push(r.out); }
+/** Wszystkie przedmioty osiągalne w górę (do czego trafia `name`, przechodnio). */
+export function descendants(idx: Index, name: string, isShown: IsShown): Set<string> {
+  const seen = new Set<string>();
+  const waiting = [name];
+  while (waiting.length) {
+    for (const { out } of idx.byIn.get(waiting.pop()!) || []) {
+      if (seen.has(out) || out === name || !isShown(out)) continue;
+      seen.add(out);
+      waiting.push(out);
+    }
   }
   return seen;
 }
@@ -80,20 +92,34 @@ export interface BreakdownOut {
   salvaging?: number;
 }
 
+type Methods = Pick<SourceOpts, "recycling" | "salvaging">;
+
 /**
  * Co daje rozłożenie jednej sztuki `item` (tylko bezpośrednio, jeden krok): wyjścia recyklingu i rozbiórki
  * połączone w jeden wpis na przedmiot, z wyłączonymi rodzajami i ukrytymi przedmiotami pominiętymi. Po nazwie.
  */
-export function breakdownOutputs(idx: Index, item: string, opt: Pick<SourceOpts, "recycling" | "salvaging">, vis: (n: string) => boolean): BreakdownOut[] {
-  const by = new Map<string, BreakdownOut>();
-  for (const r of idx.recFrom.get(item) || []) {
-    if (!opt[r.type]) continue;
-    for (const [m, q] of r.out) {
-      if (m === item || !vis(m)) continue;
-      const o = by.get(m) || { item: m };
-      o[r.type] = (o[r.type] || 0) + q;
-      by.set(m, o);
+export function breakdownOutputs(idx: Index, item: string, opt: Methods, isShown: IsShown): BreakdownOut[] {
+  const outputs = new Map<string, BreakdownOut>();
+  for (const { type, out } of idx.recFrom.get(item) || []) {
+    if (!opt[type]) continue;
+    for (const [name, qty] of out) {
+      if (name === item || !isShown(name)) continue;
+      const output = outputs.get(name) || { item: name };
+      output[type] = (output[type] || 0) + qty;
+      outputs.set(name, output);
     }
   }
-  return [...by.values()].sort((a, b) => a.item.localeCompare(b.item));
+  return [...outputs.values()].sort((a, b) => a.item.localeCompare(b.item));
+}
+
+/**
+ * Najwydajniejszy przedmiot do recyklingu w bazie (najwięcej sztuk z jednej, przy remisie najtańszy), bez tych
+ * robionych z samego `name`.
+ */
+export function bestRecycle(idx: Index, name: string, isShown: IsShown): RecycleEdge | null {
+  const usable = (idx.recTo.get(name) || []).filter(({ type, src }) =>
+    type === "recycling" && isShown(src) && !isMadeFrom(idx, src, name));
+  const price = (src: string): number => idx.ITEMS[src]?.value ?? 1e9;
+  const [best] = usable.sort((a, b) => b.qty - a.qty || price(a.src) - price(b.src));
+  return best ?? null;
 }

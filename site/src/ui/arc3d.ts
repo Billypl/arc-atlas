@@ -9,7 +9,9 @@
 import { AmbientLight, Box3, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide, Fog, FrontSide, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, PerspectiveCamera, Plane, Points, PointsMaterial, Raycaster, Scene, Vector2, Vector3, WebGLRenderer, type Intersection } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { curveAt, hitBox, slideAt } from "./lasers";
-import type { Lasers, Model3D, ModelChunk, Mover, Room, Step } from "../game/types";
+import type { Lasers, Model3D, ModelChunk, Mover } from "../game/model-types";
+import type { Room, Step } from "../game/place-types";
+import { MOVES } from "../shared/viewer/move-keys";
 import { cam } from "../state/options";
 
 export type Tone = "weak" | "crit" | "armor" | "body" | "loot" | "use";
@@ -17,12 +19,6 @@ export interface ViewerEvents { hover(part: number | null): void; pick(part: num
 
 const FRONT = new Vector3(1, .42, .85).normalize(), ABOVE = new Vector3(.75, 1.15, .65).normalize();
 const EYE = 1.7, STEP = 2.5; // m: wysokość oczu i odstęp od klikniętej ściany
-
-/** Klawisze ruchu od środka: wektor w układzie kamery (x w prawo, y w górę, z do tyłu). */
-const MOVES: Record<string, [number, number, number]> = {
-  KeyW: [0, 0, -1], ArrowUp: [0, 0, -1], KeyS: [0, 0, 1], ArrowDown: [0, 0, 1], KeyA: [-1, 0, 0], ArrowLeft: [-1, 0, 0],
-  KeyD: [1, 0, 0], ArrowRight: [1, 0, 0], KeyE: [0, 1, 0], KeyQ: [0, -1, 0],
-};
 
 /** Ruch maszyn: tempo, tor, a w sali laserów (lasers) także promienie. */
 export interface MotionView { lasers: boolean; beams: boolean; path: boolean; move: boolean; rate: number }

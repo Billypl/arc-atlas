@@ -1,18 +1,8 @@
 // Kalkulator craftingu: rozpisuje listę celów na crafty i surowce (bez DOM i bez localStorage).
-import type { Index, RecycleEdge } from "./data-index";
-import type { Qty, Recipe } from "./types";
+import type { Index } from "./data-index";
+import type { CalcState } from "./list";
 import { recipe } from "./recipe";
-
-/**
- * list: [nazwa, ile sztuk] do wytworzenia.
- * have: {nazwa: ile masz} na dowolnym poziomie; zapas półproduktu zmniejsza liczbę craftów, a więc i wszystko pod nim.
- * keep: przedmioty, których nie craftujesz, tylko zdobywasz gotowe (łup, handel), więc trafiają do listy „Do zdobycia”.
- */
-export interface CalcState {
-  list: Qty[];
-  keep: string[];
-  have: Record<string, number>;
-}
+import type { Qty, Recipe } from "./types";
 
 /** „Albo”: półprodukt wyżej, który w całości zastępuje dany przedmiot. */
 export interface Alt {
@@ -44,72 +34,109 @@ export interface Craft extends Line {
   lvl: number;
 }
 
-export function calcAdd(calc: CalcState, n: string, q: number): void {
-  const row = calc.list.find(x => x[0] === n);
-  if (row) row[1] += q; else calc.list.push([n, q]);
+type RecipeOf = (name: string) => Recipe | null;
+
+const MAX_ALTERNATIVES = 3;
+
+const add = (totals: Map<string, number>, name: string, amount: number): void => {
+  totals.set(name, (totals.get(name) || 0) + amount);
+};
+
+/** Przedmioty od wyników w dół: każdy dopiero po wszystkim, co go potrzebuje. */
+function fromTargetsDown(targets: Qty[], recipeOf: RecipeOf): string[] {
+  const order: string[] = [];
+  const seen = new Set<string>();
+  const visit = (name: string): void => {
+    if (seen.has(name)) return;
+    seen.add(name);
+    for (const [part] of recipeOf(name)?.in ?? []) visit(part);
+    order.push(name);
+  };
+  for (const [name] of targets) visit(name);
+  return order.reverse();
 }
 
-// Rozpisuje listę: każdy półprodukt w pełnych craftach (przepis dający 3 szt. przy potrzebie 4 to 2 crafty).
-// Przedmioty idą od wyników w dół (porządek topologiczny), więc zapotrzebowanie na półprodukt jest już pełne,
-// zanim odejmiemy zapas i policzymy crafty. Poziom to odległość od celu (cele = 0), do wcięć w tabeli.
-export function calcRun(idx: Index, calc: CalcState, raid: boolean): { crafts: Craft[]; raw: Raw[] } {
-  const keep = new Set(calc.keep), have = calc.have;
-  const rec = (n: string) => keep.has(n) ? null : recipe(idx, n, raid);
-  const order: string[] = [], state = new Map<string, number>();
-  const visit = (n: string) => {
-    if (state.has(n)) return;
-    state.set(n, 1);
-    const r = rec(n); if (r) for (const [m] of r.in) visit(m);
-    order.push(n);
+interface Plan {
+  crafts: Craft[];
+  raw: Raw[];
+  need: Map<string, number>;
+}
+
+// Każdy półprodukt w pełnych craftach (przepis dający 3 szt. przy potrzebie 4 to 2 crafty). Przedmioty idą od wyników
+// w dół, więc zapotrzebowanie na półprodukt jest już pełne, zanim odejmiemy zapas i policzymy crafty.
+function plan({ list, have }: CalcState, recipeOf: RecipeOf): Plan {
+  const need = new Map<string, number>();
+  const depth = new Map<string, number>();
+  for (const [name, qty] of list) {
+    add(need, name, qty);
+    depth.set(name, 0);
+  }
+  const crafts: Craft[] = [];
+  const raw: Raw[] = [];
+  for (const name of fromTargetsDown(list, recipeOf)) {
+    const needed = need.get(name);
+    if (!needed) continue;
+    const own = Math.min(have[name] || 0, needed);
+    const line: Line = { n: name, need: needed, own, rest: needed - own, alts: [] };
+    const found = recipeOf(name);
+    if (!found) {
+      raw.push(line);
+      continue;
+    }
+    const times = Math.max(0, Math.ceil(line.rest / found.qty - 1e-9)); // max: bez -0, gdy zapas pokrywa całość
+    const level = depth.get(name) || 0;
+    crafts.push({ ...line, k: times, made: times * found.qty, r: found, lvl: level });
+    for (const [part, qty] of found.in) {
+      add(need, part, times * qty);
+      depth.set(part, Math.max(depth.get(part) ?? 0, level + 1));
+    }
+  }
+  return { crafts, raw, need };
+}
+
+/** Dla przedmiotu: jaka część zapotrzebowania (0–1) bierze się z każdego półproduktu nad nim. */
+type Shares = Map<string, Map<string, number>>;
+
+function sharesOf({ crafts, need }: Plan): Shares {
+  const shares: Shares = new Map();
+  const of = (name: string): Map<string, number> => {
+    const known = shares.get(name) ?? new Map<string, number>();
+    shares.set(name, known);
+    return known;
   };
-  for (const [n] of calc.list) visit(n);
-  order.reverse();
-  const need = new Map<string, number>(), lvl = new Map<string, number>();
-  for (const [n, q] of calc.list) { need.set(n, (need.get(n) || 0) + q); lvl.set(n, 0); }
-  const crafts: Craft[] = [], raw: Raw[] = [];
-  for (const n of order) {
-    const q = need.get(n); if (!q) continue;
-    const own = Math.min(have[n] || 0, q), rest = q - own;
-    const r = rec(n);
-    if (!r) { raw.push({ n, need: q, own, rest, alts: [] }); continue; }
-    const k = Math.max(0, Math.ceil(rest / r.qty - 1e-9)); // max: bez -0, gdy zapas pokrywa całość
-    crafts.push({ n, need: q, own, rest, k, made: k * r.qty, r, lvl: lvl.get(n) || 0, alts: [] });
-    for (const [m, c] of r.in) {
-      need.set(m, (need.get(m) || 0) + k * c);
-      lvl.set(m, Math.max(lvl.get(m) ?? 0, (lvl.get(n) || 0) + 1));
+  for (const craft of crafts) {
+    const own = of(craft.n);
+    if (craft.lvl > 0) own.set(craft.n, 1);
+    if (!craft.k) continue;
+    for (const [part, qty] of craft.r.in) {
+      const total = need.get(part);
+      if (!total) continue;
+      const ofPart = of(part);
+      for (const [above, share] of own) add(ofPart, above, share * craft.k * qty / total);
     }
   }
-  // Jaka część zapotrzebowania na przedmiot bierze się z każdego półproduktu nad nim (share[x][a] = 0..1).
-  // Dzięki temu przy 190× Chemicals można napisać „albo 10× Crude Explosives, albo 3× Explosive Compound”.
-  const byName = new Map(crafts.map(c => [c.n, c])), share = new Map<string, Map<string, number>>();
-  for (const c of crafts) {
-    const sc = share.get(c.n) || new Map<string, number>();
-    if (c.lvl > 0) sc.set(c.n, 1);
-    share.set(c.n, sc);
-    if (!c.k) continue;
-    for (const [m, cnt] of c.r.in) {
-      const total = need.get(m); if (!total) continue;
-      const sm = share.get(m) || new Map<string, number>(); share.set(m, sm);
-      for (const [a, f] of sc) sm.set(a, (sm.get(a) || 0) + f * c.k * cnt / total);
-    }
-  }
-  // Tylko półprodukty, przez które przechodzi całe zapotrzebowanie: „albo” znaczy wtedy naprawdę „zamiast”.
-  // Najbliższe pierwsze, najwyżej trzy.
-  const altsOf = (x: Line): Alt[] => [...(share.get(x.n) || [])].filter(([a, f]) => a !== x.n && f > .999 && byName.get(a)!.rest > 0)
-    .map(([a]) => ({ c: byName.get(a)!, f: 1 })).sort((p, q) => q.c.lvl - p.c.lvl).slice(0, 3);
-  for (const x of [...crafts, ...raw]) x.alts = altsOf(x);
+  return shares;
+}
+
+/**
+ * „Albo”: przy 190× Chemicals można napisać „albo 10× Crude Explosives, albo 3× Explosive Compound”. Tylko półprodukty,
+ * przez które przechodzi całe zapotrzebowanie, bo „albo” znaczy wtedy naprawdę „zamiast”. Najbliższe pierwsze.
+ */
+function alternatives({ n: name }: Line, shares: Shares, crafts: Map<string, Craft>): Alt[] {
+  const above = [...(shares.get(name) || [])].filter(([other, share]) => other !== name && share > .999);
+  const unfinished = above.map(([other]) => crafts.get(other)!).filter(craft => craft.rest > 0);
+  const nearest = unfinished.sort((a, b) => b.lvl - a.lvl).slice(0, MAX_ALTERNATIVES);
+  return nearest.map(craft => ({ c: craft, f: 1 }));
+}
+
+/** Rozpisuje listę. Crafty idą od najgłębszych półproduktów do celów, surowce od tych, których brakuje najwięcej. */
+export function calcRun(idx: Index, calc: CalcState, raid: boolean): { crafts: Craft[]; raw: Raw[] } {
+  const keep = new Set(calc.keep);
+  const planned = plan(calc, name => keep.has(name) ? null : recipe(idx, name, raid));
+  const { crafts, raw } = planned;
+  const shares = sharesOf(planned);
+  const byName = new Map(crafts.map(craft => [craft.n, craft]));
+  for (const line of [...crafts, ...raw]) line.alts = alternatives(line, shares, byName);
   raw.sort((a, b) => b.rest - a.rest || b.need - a.need || a.n.localeCompare(b.n));
   return { crafts: crafts.reverse(), raw };
-}
-
-// Najwydajniejszy przedmiot do recyklingu w bazie (najwięcej sztuk z jednej), bez tych robionych z samego n.
-// `shown`: czy przedmiot nie jest ukryty filtrem kategorii.
-export function bestRecycle(idx: Index, n: string, shown: (n: string) => boolean): RecycleEdge | null {
-  let best: RecycleEdge | null = null;
-  for (const e of idx.recTo.get(n) || []) {
-    if (e.type !== "recycling" || !shown(e.src)) continue;
-    if ((idx.byOut.get(e.src) || []).some(r => r.in.some(([m]) => m === n))) continue;
-    if (!best || e.qty > best.qty || (e.qty === best.qty && (idx.ITEMS[e.src]?.value ?? 1e9) < (idx.ITEMS[best.src]?.value ?? 1e9))) best = e;
-  }
-  return best;
 }

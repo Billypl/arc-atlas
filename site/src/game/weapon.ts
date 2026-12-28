@@ -1,6 +1,6 @@
 // Broń na jednym poziomie razem z tym, co da się na nią założyć.
-import { levelOf } from "./weapon-stats/compute";
-import { typeOf, weaponBase, type Index } from "./data-index";
+import { typeOf, weaponBase } from "./items";
+import type { Index } from "./data-index";
 import type { Amp, AmpFx, Mod, WeaponInfo } from "./types";
 
 export interface Weapon {
@@ -21,6 +21,12 @@ export interface Weapon {
 }
 
 export const LEVELS = ["I", "II", "III", "IV", "V"];
+
+/** Poziom z nazwy przedmiotu: „Kettle IV” -> 4, „Kettle V” -> 5, „Aphelion” -> 1. */
+export function levelOf(name: string): number {
+  const level = LEVELS.findIndex(roman => name.endsWith(` ${roman}`));
+  return level < 0 ? 1 : level + 1;
+}
 
 export function weaponOf(idx: Index, name: string): Weapon {
   const base = weaponBase(name);

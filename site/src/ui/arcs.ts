@@ -3,7 +3,7 @@
 // drugie, a wybranie zostawia na modelu tylko tę część (reszta przezroczysta).
 import { outlasts, roleOf, rows, unbreakable, type PartRole } from "../game/machine-parts";
 import { killPart, type Gun } from "../game/time-to-kill";
-import type { Enemies, Enemy, EnemyPart } from "../game/types";
+import type { Enemies, Enemy, EnemyPart } from "../game/machine-types";
 import { getLang, t, tn } from "../i18n";
 import { ARCGUN } from "../state/options";
 import { $, $opt, esc, fmt, help, link } from "../shared/common";

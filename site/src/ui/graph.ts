@@ -1,7 +1,8 @@
 /* ---------- graph ---------- */
 import { breakdownOutputs, pathCmp, type SourcePath } from "../game/sources";
 import type { RecycleType } from "../game/types";
-import { push, slug } from "../game/names";
+import { groupBy } from "../game/collections";
+import { slug } from "../game/names";
 import { t, tn } from "../i18n";
 import { G, opt, saveGraph } from "../state/options";
 import { go, renderPanel } from "../shared/page";
@@ -160,8 +161,7 @@ function layoutGraph(g: Graph, maxRowW: number) {
     }
     join(prev, e.to);
   }
-  const layers = new Map<number, GNode[]>();
-  for (const n of all.values()) push(layers, n.level, n);
+  const layers = groupBy([...all.values()], n => n.level);
   const lv = [...layers.keys()].sort((a, b) => a - b);
   for (const l of lv) layers.get(l)!.sort((a, b) => a.name.localeCompare(b.name) || (+a.dummy - +b.dummy)).forEach((n, i) => n.ord = i);
   const pos = (n: GNode) => n.ord - (layers.get(n.level)!.length - 1) / 2;
@@ -278,8 +278,8 @@ function drawGraph(): void {
   }
   const A = L.all, cy = (n: GNode) => n.y + n.h / 2;
   const side = g.edges.filter(e => !isDown(g, e)), downE = g.edges.filter(e => isDown(g, e));
-  const ins = new Map<string, GEdge[]>(), outs = new Map<string, GEdge[]>();
-  for (const e of side) { push(outs, e.from, e); push(ins, e.to, e); }
+  const ins = groupBy(side, e => e.to);
+  const outs = groupBy(side, e => e.from);
   const first = (e: GEdge) => A.get(e.via.length ? e.via[0] : e.to)!, last = (e: GEdge) => A.get(e.via.length ? e.via[e.via.length - 1] : e.from)!;
   // ports: edges leaving or entering one box are spread over its height (in the order of where they go),
   // so they neither start from one point nor stack their arrowheads

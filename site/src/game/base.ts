@@ -1,8 +1,9 @@
 // „Moja baza”: posiadane poziomy stołów i blueprinty. Bez DOM i bez localStorage (stan podaje wywołujący).
-import type { Index } from "./data-index";
-import type { Qty, Recipe } from "./types";
-import { FREE_ST, push, stParse } from "./names";
+import { push } from "./collections";
 import type { Craft } from "./crafting";
+import type { Index } from "./data-index";
+import { FREE_STATIONS, parseStation } from "./stations";
+import type { Qty, Recipe } from "./types";
 
 /** st: {stół: posiadany poziom}, bp: posiadane blueprinty, on: czy uwzględniać je w przepisach. */
 export interface BaseState {
@@ -19,43 +20,60 @@ export interface Lack {
   bp: string | null;
 }
 
-export const stOk = (base: BaseState, s: string): boolean => {
-  const [n, l] = stParse(s);
-  return FREE_ST.has(n) || (base.st[n] || 0) >= l;
-};
+/** Ile poziomów brakuje do stołu („Gunsmith 3”); zero albo mniej: stół jest. */
+function levelsMissing(base: BaseState, station: string): number {
+  const [name, level] = parseStation(station);
+  return level - (base.st[name] || 0);
+}
+
+export const stOk = (base: BaseState, station: string): boolean =>
+  FREE_STATIONS.has(parseStation(station)[0]) || levelsMissing(base, station) <= 0;
 
 // Czego brakuje do przepisu; null, gdy zrobisz go teraz albo baza jest wyłączona.
 // Przy kilku stołach do wyboru brakujący to ten, do którego najbliżej (najmniej poziomów do ulepszenia).
-export function lack(r: Recipe, base: BaseState, owned: ReadonlySet<string>): Lack | null {
+export function lack({ stations, blueprint }: Recipe, base: BaseState, owned: ReadonlySet<string>): Lack | null {
   if (!base.on) return null;
-  let st: string | null = null;
-  if (r.stations.length && !r.stations.some(s => stOk(base, s))) {
-    const gap = ([n, l]: [string, number]) => l - (base.st[n] || 0);
-    st = r.stations.map(stParse).sort((a, b) => gap(a) - gap(b))[0].join(" ");
-  }
-  const bp = r.blueprint && !owned.has(r.blueprint) ? r.blueprint : null;
+  const isStationMissing = stations.length > 0 && !stations.some(station => stOk(base, station));
+  const byDistance = [...stations].sort((a, b) => levelsMissing(base, a) - levelsMissing(base, b));
+  const st = isStationMissing ? byDistance[0] : null;
+  const bp = blueprint && !owned.has(blueprint) ? blueprint : null;
   return st || bp ? { st, bp } : null;
 }
 
-/** Materiały ulepszeń stołu n z posiadanego poziomu do poziomu lv: [[przedmiot, ile]]. */
-export function upgradeCost(idx: Pick<Index, "D">, base: BaseState, n: string, lv: number): Qty[] {
-  const have = base.st[n] || 0, m = new Map<string, number>();
-  for (const u of idx.D.upgrades) if (u.station === n && u.level > have && u.level <= lv) m.set(u.item, (m.get(u.item) || 0) + u.qty);
-  return [...m];
+/** Materiały ulepszeń stołu z posiadanego poziomu do poziomu `target`: [[przedmiot, ile]]. */
+export function upgradeCost(idx: Pick<Index, "D">, base: BaseState, station: string, target: number): Qty[] {
+  const owned = base.st[station] || 0;
+  const cost = new Map<string, number>();
+  for (const upgrade of idx.D.upgrades) {
+    const isNeeded = upgrade.station === station && upgrade.level > owned && upgrade.level <= target;
+    if (isNeeded) cost.set(upgrade.item, (cost.get(upgrade.item) || 0) + upgrade.qty);
+  }
+  return [...cost];
 }
 
 export interface StationLack {
   lv: number;
+  /** do czego jest potrzebny */
   items: string[];
 }
 
 /** Co odblokować, żeby zrobić całą listę: brakujące poziomy stołów (najwyższy potrzebny) i blueprinty. */
-export function calcLacks(crafts: Craft[], base: BaseState, owned: ReadonlySet<string>): { st: Map<string, StationLack>; bps: Map<string, string[]> } {
-  const st = new Map<string, StationLack>(), bps = new Map<string, string[]>();
-  for (const c of crafts) {
-    const L = c.k ? lack(c.r, base, owned) : null; if (!L) continue;
-    if (L.st) { const [n, l] = stParse(L.st); const e = st.get(n) || { lv: 0, items: [] }; e.lv = Math.max(e.lv, l); e.items.push(c.n); st.set(n, e); }
-    if (L.bp) push(bps, L.bp, c.n);
+export interface ListLacks {
+  st: Map<string, StationLack>;
+  bps: Map<string, string[]>;
+}
+
+export function calcLacks(crafts: Craft[], base: BaseState, owned: ReadonlySet<string>): ListLacks {
+  const st: ListLacks["st"] = new Map();
+  const bps: ListLacks["bps"] = new Map();
+  for (const craft of crafts) {
+    const missing = craft.k ? lack(craft.r, base, owned) : null;
+    if (missing?.st) {
+      const [name, level] = parseStation(missing.st);
+      const known = st.get(name) || { lv: 0, items: [] };
+      st.set(name, { lv: Math.max(known.lv, level), items: [...known.items, craft.n] });
+    }
+    if (missing?.bp) push(bps, missing.bp, craft.n);
   }
   return { st, bps };
 }
@@ -71,11 +89,10 @@ export interface NextUpgrade {
 
 /** Dla każdego stołu poniżej maksymalnego poziomu: materiały na następny poziom (kolejność jak w idx.STATIONS). */
 export function nextUpgrades(idx: Pick<Index, "D" | "STATIONS">, base: BaseState): NextUpgrade[] {
-  const out: NextUpgrade[] = [];
-  for (const [n, max] of idx.STATIONS) {
-    const from = base.st[n] || 0;
-    if (from >= max) continue;
-    out.push({ station: n, from, to: from + 1, max, cost: upgradeCost(idx, base, n, from + 1) });
-  }
-  return out;
+  const unfinished = idx.STATIONS.filter(([station, max]) => (base.st[station] || 0) < max);
+  return unfinished.map(([station, max]) => {
+    const from = base.st[station] || 0;
+    const to = from + 1;
+    return { station, from, to, max, cost: upgradeCost(idx, base, station, to) };
+  });
 }

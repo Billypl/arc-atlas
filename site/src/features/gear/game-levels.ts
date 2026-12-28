@@ -1,5 +1,6 @@
 /* ---------- wartości z plików gry na kolejnych poziomach broni ---------- */
-import { computeStats, type Result, type StatKey } from "../../game/weapon-stats/compute";
+import { computeStats } from "../../game/weapon-stats/compute";
+import type { Result, StatKey } from "../../game/weapon-stats/stats";
 import type { GameInfo, GameLvKey } from "../../game/types";
 import type { Weapon } from "../../game/weapon";
 import { esc, fmt } from "../../shared/common";

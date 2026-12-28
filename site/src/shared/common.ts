@@ -2,7 +2,7 @@
 import { lack as lackOf, stOk, type Lack } from "../game/base";
 import { recipe as recipeOf } from "../game/recipe";
 import { descendants } from "../game/sources";
-import { rarity as rarityOf, typeOf as typeOfIdx } from "../game/data-index";
+import { rarity as rarityOf, typeOf as typeOfIdx } from "../game/items";
 import type { Recipe } from "../game/types";
 import { slug } from "../game/names";
 import { numLocale, t, tn } from "../i18n";

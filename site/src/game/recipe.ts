@@ -4,12 +4,13 @@
 import type { Index } from "./data-index";
 import type { Recipe } from "./types";
 
-export const isRaid = (r: Recipe): boolean => r.stations.length === 1 && r.stations[0] === "Inventory";
+export const isRaid = ({ stations }: Recipe): boolean => stations.length === 1 && stations[0] === "Inventory";
 
-export function recipe(idx: Index, n: string, raid: boolean): Recipe | null {
-  const rs = idx.byOut.get(n);
-  if (!rs) return null;
-  return rs.length === 1 ? rs[0] : (rs.find(r => isRaid(r) === !!raid) || rs[0]);
+export function recipe(idx: Index, name: string, raid: boolean): Recipe | null {
+  const recipes = idx.byOut.get(name);
+  if (!recipes) return null;
+  if (recipes.length === 1) return recipes[0];
+  return recipes.find(found => isRaid(found) === raid) || recipes[0];
 }
 
 /**
@@ -17,12 +18,16 @@ export function recipe(idx: Index, n: string, raid: boolean): Recipe | null {
  * ze stołu; null, gdy nie ma wyboru. Strona pokazuje jego umiejętność (`skill`) przy przełączniku.
  */
 export function altRaidRecipe(idx: Index, names: Iterable<string>): Recipe | null {
-  const seen = new Set<string>(), st = [...names];
-  while (st.length) {
-    const n = st.pop()!; if (seen.has(n)) continue; seen.add(n);
-    const rs = idx.byOut.get(n) || [];
-    if (rs.length > 1) { const r = rs.find(isRaid); if (r) return r; }
-    for (const r of rs) for (const [m] of r.in) st.push(m);
+  const seen = new Set<string>();
+  const waiting = [...names];
+  while (waiting.length) {
+    const name = waiting.pop()!;
+    if (seen.has(name)) continue;
+    seen.add(name);
+    const recipes = idx.byOut.get(name) || [];
+    const inRaid = recipes.length > 1 ? recipes.find(isRaid) : undefined;
+    if (inRaid) return inRaid;
+    waiting.push(...recipes.flatMap(found => found.in.map(([part]) => part)));
   }
   return null;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { outlasts, roleOf, rows, unbreakable } from "./machine-parts";
-import type { Enemies } from "./types";
+import type { Enemies } from "./machine-types";
 import raw from "../../../data/enemies.json";
 
 const { enemies } = raw as unknown as Enemies;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { gunAt, killPart, type Gun } from "./time-to-kill";
-import type { Data, Enemies, EnemyPart } from "./types";
+import type { Data } from "./types";
+import type { Enemies, EnemyPart } from "./machine-types";
 import rawData from "../../../data/data.json";
 import rawEnemies from "../../../data/enemies.json";
 

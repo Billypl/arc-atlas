@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import type { Enemies } from "../src/game/types";
+import type { Enemies } from "../src/game/machine-types";
 import { en } from "../src/i18n/en";
 import raw from "../../data/enemies.json";
 

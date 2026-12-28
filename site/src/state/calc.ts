@@ -1,5 +1,5 @@
 // Lista kalkulatora zapisana w localStorage (arc-calc; poprzednia lista przed wczytaniem z linku: arc-calc-prev).
-import type { CalcState } from "../game/crafting";
+import type { CalcState } from "../game/list";
 import { store } from "./store";
 
 export const CALC: CalcState = Object.assign({ list: [], keep: [], have: {} }, store.get<Partial<CalcState>>("arc-calc", {}));

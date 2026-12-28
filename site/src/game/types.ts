@@ -176,85 +176,16 @@ export interface Data {
   arcs?: ArcLoot[];
   places?: PlaceLoot[];
 }
+
 /** Przeciwnik ARC: nazwy i łup ze strony wiki. Szczegóły (części, HP) są w enemies.json, ładowanym tylko w widoku ARC. */
-export interface ArcLoot { id: string; name: { en: string; pl: string }; loot: string[] }
+export interface ArcLoot {
+  id: string;
+  name: { en: string; pl: string };
+  loot: string[];
+}
+
 /** Miejsce z łupem (fregata, kombajn, wraki…): alias = inne nazwy z wiki, wiki = tytuł strony. Reszta jest w places.json. */
-export interface PlaceLoot extends ArcLoot { alias: string[]; wiki?: string }
-
-/* ---------- miejsca (places.json z pipeline/datamine/places.py), ładowane tylko na stronie miejsca ---------- */
-export interface Place {
-  id: string;
-  name: { en: string; pl: string };
-  maps: string[];
-  /** stali obrońcy (id z enemies.json) */
-  guards?: string[];
-  /** co trzeba rozbić: n sztuk po hp (brak hp: gra trzyma je w zaszyfrowanym kodzie) */
-  targets?: { k: "shield" | "yellow"; n: number; hp?: number }[];
-  /** gra losuje jedną grupę: [id przeciwnika, min, max] */
-  waves?: { k: string; groups: [string, number, number][][] }[];
+export interface PlaceLoot extends ArcLoot {
+  alias: string[];
+  wiki?: string;
 }
-export interface Places { version: string; maps: Record<string, { en: string; pl: string }>; places: Place[] }
-
-/* ---------- ARC: przeciwnicy (enemies.json z pipeline/datamine/enemies.py) ---------- */
-export interface EnemyPart {
-  /** rodzaj części: klucz tekstu arc.k.* */
-  k: string;
-  /** odmiana: Heavy/Medium/Light (pancerz), Rifle, GatlingGun… (broń) */
-  sub?: string;
-  pos?: "Upper" | "Lower";
-  /** klasa odporności z gry */
-  cls: "WeakPoint" | "Critical" | "Armor" | "Normal" | "Fragile" | "Sturdy";
-  hp?: number;
-  /** ile takich części */
-  n: number;
-  /** oznaczona w grze jako Indestructible */
-  ind?: 1;
-  /** bez własnej geometrii na modelu */
-  nogeo?: 1;
-  /** części, które odpadają po zniszczeniu tej */
-  breaks?: number[];
-}
-export interface EnemyAttack { dmg: number; type: "Blunt" | "Explosive" | "Thermal" | "Shock"; parts: number[] }
-/** v: wierzchołki, i: indeksy, cm: ile cm to pełny zakres u16, size: wymiary w cm, groups: [część, początek, liczba indeksów] */
-/** Kawałek geometrii: liczba wierzchołków i indeksów, grupy [część, początek, liczba indeksów]. */
-export interface ModelChunk { v: number; i: number; groups: [part: number, start: number, count: number, mover?: number][] }
-export interface Model3D extends ModelChunk { cm: number; size: number[] }
-/** place-models.json: k to rodzaj części (place.p.*), n liczba sztuk, at ich położenia (u16, jak wierzchołki); pierwsza część to kadłub.
- *  vars: wymienne kawałki miejsca ("route:1A", "maze:2"), każdy we własnym pliku; by: sztuki części w wariancie (klucz: numer w vars od 1). */
-export interface PlaceModel {
-  id: string;
-  parts: { k: string; n: number; at?: number[][]; by?: Record<string, { n: number; at?: number[][] }> }[];
-  model: Model3D;
-  vars?: (ModelChunk & { k: string })[];
-  rooms?: Room[];
-  /** Zasady tras ("route:1A"): labirynty do wylosowania, układ osłon przed laserami, pokoje od szybu do ostatniej sali. */
-  routes?: Record<string, { mazes: string[]; cover: number; path: string[] }>;
-  steps?: Step[];
-  /** Ruchome zespoły; grupa geometrii wskazuje swój czwartą liczbą. */
-  movers?: Mover[];
-  /** Stałe maszyny: rodzaj, pokój, skład jednej grupy [id przeciwnika, od, do] i w której trasie ile grup z ilu miejsc. */
-  spawns?: { k: string; room: string; mix: [string, number, number][]; n: Record<string, [number, number]> }[];
-  lasers?: Lasers;
-}
-/** Obrót (sekundy na obrót, środek, oś) albo przesunięcie: keys to [czas, ułamek drogi], a ostatni czas to okres. */
-export type Mover = { spin: number; at: number[]; axis: number[] } | { slide: number[]; keys: [number, number][] };
-/** Lasery (models/place-<id>-lasers.bin): groups to obudowy zespołów, beams to [zespół, początek, koniec], w jednostkach modelu.
- *  Zespół albo się obraca (spin: sekundy na obrót), albo wysuwa i wraca (keys: start, koniec wysuwania, koniec powrotu w s). */
-export interface Lasers extends ModelChunk { room: string; movers: ({ spin: number; at: number[]; axis: number[] } | { slide: number[]; keys: number[] })[]; beams: [number, number[], number[]][];
-  /** Osłony w obu układach (ROUTES.cover): środek i trzy połówki boków bryły, która zatrzymuje promień. */
-  cover?: number[][][] }
-/** Krok przy przyciskach: ile osób, gdzie stoją i co się odblokowuje. */
-export interface Step { k: string; who: number; at: number[][]; to: number[][] }
-/** Pomieszczenie (place.room.*) w jednostkach modelu: pudełko [min, max], oko i cel wzroku w widoku od środka. */
-export interface Room { k: string; box: number[]; eye: number[]; look: number[] }
-export interface Enemy {
-  id: string;
-  code: string;
-  name: { en: string; pl: string };
-  /** HP kadłuba */
-  hp?: number;
-  parts: EnemyPart[];
-  attacks: EnemyAttack[];
-  model: Model3D;
-}
-export interface Enemies { version: string; enemies: Enemy[] }
