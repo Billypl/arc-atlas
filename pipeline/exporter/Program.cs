@@ -9,8 +9,8 @@
 //   show <package>                            one package as JSON on the screen
 //   file <path> <outFile>                     one file byte for byte, e.g. PioneerGame/Config/DefaultEngine.ini
 // 3D models for the site (datamine/)
-//   skel <files> [outDir]                     models with a skeleton, geometry only (SkelExport.cs)
-//   scene <files> [outDir]                    all shapes of a level or a blueprint, placed as in the game (SceneExport.cs)
+//   skel <files> [outDir]                     models with a skeleton, geometry only (Models/SkelExport.cs)
+//   scene <files> [outDir]                    all shapes of a level or a blueprint, placed as in the game (Models/SceneExport.cs)
 // The loot map (maps/)
 //   textures [files] [outDir]                 in-game map images → WebP + materials.json
 //   items [outFile] [iconDir]                 items: where they can be placed, name keys, icons (search by item)
@@ -31,7 +31,7 @@ string Arg(int i) => Optional(i) ?? throw new ArgumentException($"{command}: arg
 
 if (command == "masks")  // reads the exported map images, no game files
 {
-    LevelMasks.Run(Folders.Maps, Optional(1));
+    LevelMasks.Run(Optional(1));
     return 0;
 }
 
@@ -46,13 +46,13 @@ var commands = new Dictionary<string, Action<IFileProvider>>
     ["skel"] = game => SkelExport.Run(game, GameFiles.Select(game, Optional(1)), Optional(2) ?? Folders.DatamineOut),
     ["scene"] = game => SceneExport.Run(game, GameFiles.Select(game, Optional(1)), Optional(2) ?? Folders.DatamineOut),
     ["textures"] = game => MapImages.Run(game, Optional(1), Optional(2)),
-    ["items"] = game => ItemsExport.Run(game, Folders.Maps, Optional(1), Optional(2)),
+    ["items"] = game => ItemsExport.Run(game, Optional(1), Optional(2)),
     ["meshes"] = game => MeshExport.Run(game, Arg(1), Arg(2)),
     ["landscape"] = game => LandscapeExport.Run(game, Arg(1), Arg(2)),
-    ["matparams"] = game => MatParamsExport.Run(game, Arg(1), Arg(2)),
+    ["matparams"] = game => MaterialParameters.Run(game, Arg(1), Arg(2)),
     ["sockets"] = game => Sockets.Run(game, Arg(1), Arg(2)),
-    ["texarray"] = game => TexArrayExport.Run(game, Arg(1), Arg(2)),
-    ["retex"] = game => Tex.Again(game, Arg(1), Arg(2), int.Parse(Arg(3)), int.Parse(Arg(4))),
+    ["texarray"] = game => TextureArray.Run(game, Arg(1), Arg(2)),
+    ["retex"] = game => TexturesAgain.Run(game, Arg(1), Arg(2), int.Parse(Arg(3)), int.Parse(Arg(4))),
 };
 if (!commands.TryGetValue(command, out var run))
 {

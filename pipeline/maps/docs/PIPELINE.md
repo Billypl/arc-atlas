@@ -184,7 +184,7 @@ What client data does give: **which items can appear in socket containers** (`DA
 (origin distance; the renderer culls exactly by bounds at 60 m) and nearby landscape proxies. It loads the scan
 cache once and buckets instances on a 100 m grid (753 Dam scenes in ~45 s).
 
-**Meshes** (`MeshExport.cs`): `sm.TryConvert(out StaticMeshDto, EMeshQuality.Highest)` → LOD0 vertices,
+**Meshes** (`../exporter/Meshes/`): `sm.TryConvert(out StaticMeshDto, EMeshQuality.Highest)` → LOD0 vertices,
 indices, sections. CUE4Parse API notes (v1.2.2): DTO types are `StaticMeshDto` / `MeshLodDto<MeshVertex>`;
 `MeshVertex.Position/Normal(FVector4)/Uv`; materials via `cm.Materials[section.MaterialIndex].Material`
 (`FPackageIndex.Load<UMaterialInterface>()`). Texture decode: `UTexture2D.Decode(new ExportOptions())` →
@@ -897,7 +897,7 @@ as occluders); its previous shot is kept, a new render brings the fault back.
   export have nothing to do. 1189 meshes to export; the building is so dense that 12 spots at 60 m need almost all of them.
 - Lighting presets: NightSM, SnowyDay, DefaultDay, EmergencyEve. The renderer falls back to `DefaultDay`.
 - Snow piles (`M_SnowPile_01/02`) have no colour texture: `FLAT_COLORS` in `spot_render/materials.py`. The indoor sand
-  (`M_MeshTerrain`) has `Layer01_Color/Normal`, tiled 10 times and tinted: `TILED`, and two names added in `MeshExport.cs`.
+  (`M_MeshTerrain`) has `Layer01_Color/Normal`, tiled 10 times and tinted: `TILED`, and two names added in the exporter's `Materials/`.
   Before that both were flat grey.
 - A sample exported with a small mesh radius lacks floors: their origins lie 32-45 m from the spot.
 
@@ -942,16 +942,16 @@ What the 16-spot check of Riven Tides turned up; all of it is in the pipeline no
 - **Terrain tiles** are 252 m on the Dam, 508 m on Riven Tides, 504 m on Frozen Trail: read from the proxy name
   (`scene.py`). Before, spots hung in the air over the sea.
 - **Paint layers lie on each other** (dirt is at 100 % under the dunes): `ground_layers.py` keeps what is visible.
-- **Ground textures** of the new layers are matched by name (`LayerTextures` in `MeshExport.cs`); their brightness comes from the
+- **Ground textures** of the new layers are matched by name (the exporter's `Landscape/LayerTextures.cs`); their brightness comes from the
   in-game map image (`ground_albedo.py`), because the material graph that tints them is not in the cook. Grass types: `grass.py`.
 - **Textures were multiplied by their alpha** (found on Spaceport: black stones). The game keeps height, roughness or metal in the
   alpha of colour and normal maps; `SKBitmap.Decode(bytes)` premultiplies, and the WebP encoder drops the colour where alpha is 0.
   It caused black stones, coloured dots and black blocks on rocks, 150 normal maps that were plain green (props shaded wrong) and
-  ground textures several times too dark. `../exporter/Tex.cs` reads and shrinks the raw channels; `Exporter retex <t> <out> <part>
+  ground textures several times too dark. `../exporter/Textures/Pixels.cs` reads and shrinks the raw channels; `Exporter retex <t> <out> <part>
   <parts>` exports every texture again (5 parts at once: 4 min). The Dam, Stella Montis and Riven Tides pictures of
   before 2026-12-25 05:00 were made with the old textures.
 - **Ground gain** is measured for every layer of every map now (`ground_albedo.py`), the Dam included.
 - Blue Gate's terrain colour map starts at section (-2016, -2016) (`ORIGIN` in `ground_layers.py`).
 - Frozen Trail: its rocks name their textures `0. CS` / `0. NOH`; snow lies on faces that look up (slope mask, a guess); snow
   piles and clumps have no texture, only a colour.
-- Backdrop meshes without a texture of their own take the parent material's one (`MeshExport.cs`, Blue Gate's western mountains).
+- Backdrop meshes without a texture of their own take the parent material's one (`Meshes/MeshExport.cs`, Blue Gate's western mountains).

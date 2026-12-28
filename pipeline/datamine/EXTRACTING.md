@@ -259,7 +259,7 @@ python3 enemies.py      # potrzebuje też out/i18n z §5 (nazwy EN/PL)
   `BoneNameToPartResistanceGroup` (klasa: Armor, WeakPoint, Critical, Fragile, Sturdy, Normal). Trójkąt modelu należy do części,
   której kość ma największą wagę; kość bez tagów bierze je od rodzica.
 - **Co odpada:** `C_*.HealthService.ChainDestructionEventDefinitions` (np. zniszczony przegub Bastiona urywa dolną część nogi).
-- **Model:** gra ma gotowe LOD-y; `exporter/SkelExport.cs` bierze najdokładniejszy do 23 000 trójkątów (`SKEL_TRIS`), bez tekstur.
+- **Model:** gra ma gotowe LOD-y; `exporter/Models/SkelExport.cs` bierze najdokładniejszy do 23 000 trójkątów (`SKEL_TRIS`), bez tekstur.
   `enemies.py` pomija naklejki i ekrany, skleja wierzchołki i zapisuje pozycje w 16 bitach: 30–220 KB na model.
 - **Wyjątki:** Tick to jedna część (bryła statyczna), a widoczny model ze szkieletem jest w `Client_Only_SkeletalMesh`.
   Frigate Cannon ma wszędzie 999999 HP, czyli jest nie do zniszczenia.
@@ -342,7 +342,7 @@ $D run --project ../exporter -c Release -- skel '/SK_Probe_02\.uasset$' out/scen
 python3 place_models.py            # albo z id, np. python3 place_models.py frigate
 ```
 
-- **`scene`** (`exporter/SceneExport.cs`) składa bryły statyczne poziomu albo blueprintu: wartości z szablonów, instancje, zagnieżdżone poziomy
+- **`scene`** (`exporter/Models/SceneExport.cs`) składa bryły statyczne poziomu albo blueprintu: wartości z szablonów, instancje, zagnieżdżone poziomy
   i gniazda. Biblioteka pomija `AttachSocketName`, a wiszą na nim m.in. cele kombajnu: bez tego wszystkie leżą w jednym punkcie.
 - **Skąd co jest:** kombajn to komórka Zapory `11X0…`, kadłub i nogi cesarza to komórka Przełęczy `C48L…` (nazwy komórek zmieniają się
   z buildem: szukaj `BP_HarvesterHull_C` i `SM_FZT_Walker_01_Ext_Body_A` w `out/maps`), wnętrze cesarza to `LI_Walker_01_Int_04`.

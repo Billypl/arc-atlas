@@ -2,15 +2,11 @@ using System.Text.RegularExpressions;
 using CUE4Parse.FileProvider;
 using CUE4Parse.UE4.Assets.Exports.Material;
 using CUE4Parse.UE4.Assets.Exports.Texture;
-using CUE4Parse_Conversion.Options;
-using CUE4Parse_Conversion.Textures;
 using Newtonsoft.Json;
-using SkiaSharp;
 
 /// The in-game map images as WebP and materials.json: which image is the main and which the underground layer.
 static class MapImages
 {
-    static readonly ExportOptions Options = new();  // PNG by default
     const string Images = @"UI/Ingame/HUD/Map/Assets/T_InGameMap_[^/]+\.uasset$";
     const string Materials = @"HUD/Map/MI_UI_InGameMap_[^/]+\.uasset$";
 
@@ -32,7 +28,7 @@ static class MapImages
             try
             {
                 var texture = provider.LoadPackage(path).GetExports().OfType<UTexture2D>().FirstOrDefault();
-                using var bitmap = texture?.Decode(Options) is { } image ? Tex.Decode(image.Encode(Options, out _)) : null;
+                using var bitmap = texture is null ? null : Pixels.Read(texture);
                 if (bitmap is null)
                 {
                     Console.Error.WriteLine($"{path}: no texture");
@@ -40,8 +36,7 @@ static class MapImages
                 }
                 // a PNG of 4096² has about 30 MB; WebP for the browser a few
                 var target = Path.Combine(outDir, Path.GetFileNameWithoutExtension(path) + ".webp");
-                using var webp = bitmap.Encode(SKEncodedImageFormat.Webp, 88);
-                File.WriteAllBytes(target, webp.ToArray());
+                Pixels.SaveWebp(bitmap, target, 88);
                 Console.WriteLine($"{target} {bitmap.Width}x{bitmap.Height}");
                 saved++;
             }
