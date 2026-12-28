@@ -260,21 +260,21 @@ function renderContainers() {
 
       const info = document.createElement('div');
       info.className = 'tag';
-      info.textContent = `${sc.count} containers · ${sc.uniqueSlots ?? '?'} slots`;
+      info.textContent = `${sc.instanceCount} containers`;
       card.appendChild(info);
 
-      if (sc.lootTables?.length) {
+      if (sc.associatedTables?.length) {
         const tl = document.createElement('div');
         tl.className = 'sc-tables';
         tl.innerHTML = '<span class="sc-label">Loot tables:</span> ' +
-          sc.lootTables.map(t => t.replace(/^StaticValueLootTable_/, '')).join(', ');
+          sc.associatedTables.map(t => t.replace(/^StaticValueLootTable_/, '')).join(', ');
         card.appendChild(tl);
       }
 
-      if (sc.examples?.length) {
+      if (sc.exampleContainers?.length) {
         const ex = document.createElement('div');
         ex.className = 'note';
-        ex.textContent = sc.examples.slice(0, 3).join(', ');
+        ex.textContent = sc.exampleContainers.slice(0, 3).join(', ');
         card.appendChild(ex);
       }
 
@@ -369,7 +369,7 @@ function openStaticContainerDetail(sc) {
 
   const sub = document.createElement('div');
   sub.className = 'detail-name-pl';
-  sub.textContent = `${sc.instanceCount} instances · ${sc.uniqueSlots ?? '?'} slots`;
+  sub.textContent = `${sc.instanceCount} instances`;
   body.appendChild(sub);
 
   if (sc.associatedTables?.length) {
