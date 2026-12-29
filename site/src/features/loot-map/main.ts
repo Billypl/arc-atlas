@@ -2,24 +2,31 @@
 import type { Selection } from "../../game/loot-map/types";
 import { $ } from "../../shared/dom";
 import { el } from "../../shared/el";
+import { paintTexts } from "../../shared/i18n/paint";
 import { bindAddress, leaveCard, pushCard, writeAddress } from "./address";
 import { drawCard } from "./card/card";
 import { addControls } from "./map/controls";
 import { bindMarkers, drawMarkers } from "./map/draw";
-import { levelOf, setLevel } from "./map/levels";
+import { drawLevels, levelOf, setLevel } from "./map/levels";
 import { onMap, stage } from "./map/stage";
 import { bindView, revealSelected } from "./map/view";
 import { bindNavigation, openFirst } from "./open-map";
 import { connectPage } from "./page";
-import { drawLegend } from "./sidebar/legend";
+import { bindLegend, drawLegend } from "./sidebar/legend";
 import { popover } from "./sidebar/popover";
 import { bindSearch } from "./sidebar/search-box";
-import { bindSheet } from "./sidebar/sheet";
-import { drawSidebar } from "./sidebar/sidebar";
-import { state } from "./state";
+import { bindSheet, labelSheet } from "./sidebar/sheet";
+import { drawMapSwitch, drawSidebar } from "./sidebar/sidebar";
+import { lootMap, state } from "./state";
+import { t } from "./texts";
 import { dropViewerEntry } from "./viewer";
-import { ATLAS } from "./wording";
-import "./style.css";
+import "./styles/layout.css";
+import "./styles/sidebar.css";
+import "./styles/families.css";
+import "./styles/results.css";
+import "./styles/map.css";
+import "./styles/card.css";
+import "./styles/viewer.css";
 
 function refresh(): void {
   writeAddress();
@@ -44,6 +51,7 @@ function openCard(selected: Selection, isFirst: boolean): void {
 
 function closeCard(): void {
   drawCard();
+  revealSelected();
   drawMarkers();
   if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
   opener = null;
@@ -60,22 +68,41 @@ function select(selected: Selection | null): void {
   else closeCard();
 }
 
-dropViewerEntry();
-connectPage({ refresh, redraw: drawMarkers, select });
-$(".kicker").replaceChildren(el("a", { href: ATLAS }, "Crafting Atlas"), " · loot map");
-document.body.append(popover);
-addControls();
-bindMarkers();
-bindView();
-bindAddress();
-bindNavigation();
-bindSearch();
-drawLegend();
-bindSheet();
+/** The page's own words: its HTML, the buttons on the map and the "?" window. */
+function paintOwn(): void {
+  paintTexts(key => t(key as "map.pageTitle"));
+  labelSheet();
+  drawLegend();
+}
 
-openFirst().catch((error: Error) => {
-  $("#groups").replaceChildren(el("p", { class: "empty" }, `No data (${error.message}). Run: npm run data`));
-});
+/** For a new language. */
+export function repaint(): void {
+  paintOwn();
+  if (!lootMap) return;
+  drawMapSwitch();
+  drawLevels();
+  refresh();
+}
+
+function showError({ message }: Error): void {
+  $("#groups").replaceChildren(el("p", { class: "empty" }, t("map.noData", { error: message })));
+}
+
+export function start(): void {
+  dropViewerEntry();
+  connectPage({ refresh, redraw: drawMarkers, select });
+  document.body.append(popover);
+  addControls();
+  bindMarkers();
+  bindView();
+  bindAddress();
+  bindNavigation();
+  bindSearch();
+  bindLegend();
+  bindSheet();
+  paintOwn();
+  openFirst().catch(showError);
+}
 
 // for checks in a headless browser (pipeline/maps/docs/PIPELINE.md)
 if (import.meta.env.DEV) Object.assign(window, { __select: select, app: { state, select, map: stage, ll: onMap } });

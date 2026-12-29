@@ -1,0 +1,38 @@
+/* The page: the sidebar, the map and the open card side by side. On a phone the sidebar is a bottom sheet over the map. */
+html, body { height: 100%; }
+body { display: flex; flex-direction: column; overflow: hidden; }
+.map-shell { flex: 1; min-height: 0; display: grid; grid-template-columns: 320px minmax(0, 1fr); }
+.map-shell:focus { outline: none; }
+
+#side {
+  display: flex; flex-direction: column; min-height: 0;
+  background: var(--sunk); border-right: 1px solid var(--line);
+}
+/* isolation: Leaflet's own z-index values stay inside the map */
+#map { position: relative; min-height: 0; isolation: isolate; background: var(--ground); }
+
+.grab, .grab-btn { display: none; }
+
+/* ---------- phone: the map full width, the sidebar a bottom sheet, the card a sheet above it ---------- */
+@media (max-width: 759px) {
+  .map-shell { display: block; position: relative; }
+  #map { height: 100%; }
+  body { --page-top: calc(var(--top-h) + var(--stripe-h) + env(safe-area-inset-top, 0px)); }
+  body[data-sheet=peek] { --sheet: 190px; }
+  body[data-sheet=half] { --sheet: 50dvh; }
+  body[data-sheet=full] { --sheet: calc(100dvh - var(--page-top) - 8px); }
+  #side {
+    position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; height: var(--sheet, 190px);
+    border-right: 0; border-top: 1px solid var(--line-strong); border-radius: 12px 12px 0 0;
+    box-shadow: var(--shadow-pop); transition: height .2s ease-out;
+  }
+  #side header { padding-top: 0; touch-action: none; }
+  .grab-btn {
+    display: block; width: calc(100% + 32px); height: 24px; margin: 0 -16px; border: 0; background: none; cursor: grab;
+  }
+  .grab-btn::before, #info .grab::before {
+    content: ""; display: block; width: 40px; height: 4px; margin: 0 auto; border-radius: 2px; background: var(--line-strong);
+  }
+  .grab-btn:focus-visible { outline-offset: -4px; }
+}
+@media (prefers-reduced-motion: reduce) { #side { transition: none; } }

@@ -3,7 +3,6 @@
  * opens the card and moves the map there; the arrow keys move through the list.
  */
 import { FAMILY } from "../../../game/loot-map/families";
-import { fullName } from "../../../game/loot-map/names";
 import { isReal } from "../../../game/loot-map/rounds";
 import type { Group, Position, Selection, Spot } from "../../../game/loot-map/types";
 import { el } from "../../../shared/el";
@@ -12,7 +11,8 @@ import { glyph } from "../glyph";
 import { pointLevel, spotLevel } from "../map/levels";
 import { isFound, isShown, lootMap, state } from "../state";
 import { isGroupOn } from "../visibility";
-import { levelName, onlyIn, percent, whenText } from "../wording";
+import { t } from "../texts";
+import { fullName, levelName, onlyIn, percent, whenText } from "../wording";
 
 const SHOWN = 60;
 
@@ -39,7 +39,7 @@ function spotResult(spot: Spot): Result[] {
     group,
     rank: p ?? -1,
     place: center,
-    note: p === null ? "script" : percent(p),
+    note: p === null ? t("find.spot.script") : percent(p),
     when: whenText(whenAll),
     level: spotLevel(spot),
     selection: { type: "spawner", id, pool: activities[0]?.pool ?? null },
@@ -49,7 +49,7 @@ function spotResult(spot: Spot): Result[] {
 function pointNote(isPlaced: boolean, place: Position): string {
   // for a picked item every row is a possible spot anyway; its position tells them apart
   if (state.item !== null) return metres(place);
-  return isPlaced ? "always" : "maybe";
+  return isPlaced ? t("find.spot.always") : t("find.spot.maybe");
 }
 
 function pointResults(group: Group): Result[] {
@@ -80,11 +80,11 @@ function findResults(): Result[] {
 function resultItem({ group, place, note, when, level, selection }: Result): HTMLElement {
   const name = fullName(group);
   const floor = levelName(level);
-  const kind = state.item === null ? note : "possible spot";
+  const kind = state.item === null ? note : t("find.spot.possible");
   const button = el("button", {
     class: "res",
     "data-key": JSON.stringify(selection),
-    "aria-label": [name, kind, when, floor, `at ${metres(place)}`].filter(Boolean).join(", "),
+    "aria-label": [name, kind, when, floor, t("find.spot.at", { place: metres(place) })].filter(Boolean).join(", "),
     onclick: () => openSpot(selection, place),
   });
   const floorTag = floor && el("small", { class: `tag lv${level === state.level ? "" : " away"}` }, floor);
@@ -101,8 +101,8 @@ const resultRows = (results: Result[]): HTMLElement => el("ul", {}, results.slic
 export function itemSpots(): HTMLElement {
   const results = findResults();
   const rest = results.length - SHOWN;
-  return el("section", { class: "results", "aria-label": "Matching spots" }, resultRows(results),
-    rest > 0 && el("p", { class: "more-res" }, `and ${rest} more`, " on the map"));
+  return el("section", { class: "results", "aria-label": t("find.spots.aria") }, resultRows(results),
+    rest > 0 && el("p", { class: "more-res" }, t("find.spots.rest", { n: rest })));
 }
 
 /** The spots that match the text search; null: nothing matches, not even in the hidden categories. */
@@ -111,11 +111,11 @@ export function searchResults(): { section: HTMLElement; isEmpty: boolean } {
   const rest = results.length - SHOWN;
   const hidden = results.length ? [] : lootMap.groups.filter(group => !isGroupOn(group.id) && isFound(group));
   const isEmpty = !results.length && !hidden.length;
-  const section = el("section", { class: "results", "aria-label": "Matching spots", "data-empty": isEmpty ? "1" : null },
-    el("h3", {}, results.length ? `Spots on the map (${results.length})` : "No matching spots on the map"),
-    hidden.length > 0 && el("p", { class: "more-res" }, "The matches are in hidden categories. ",
-      el("button", { class: "link", onclick: () => showGroups(hidden) }, "Show them")),
+  const section = el("section", { class: "results", "aria-label": t("find.spots.aria"), "data-empty": isEmpty ? "1" : null },
+    el("h3", {}, results.length ? t("find.spots", { n: results.length }) : t("find.spots.none")),
+    hidden.length > 0 && el("p", { class: "more-res" }, `${t("find.spots.hidden")} `,
+      el("button", { class: "map-link", onclick: () => showGroups(hidden) }, t("find.spots.show"))),
     resultRows(results),
-    rest > 0 && el("p", { class: "more-res" }, `and ${rest} more`, ": narrow the search to list them"));
+    rest > 0 && el("p", { class: "more-res" }, t("find.spots.more", { n: rest })));
   return { section, isEmpty };
 }

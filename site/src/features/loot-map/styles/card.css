@@ -1,0 +1,146 @@
+/* The card of the selected spot. On a desktop it is a column beside the map, wide enough for the picture of the spot; on a
+   phone a sheet over the lower half of the map. */
+.map-shell { --card-w: clamp(440px, 36vw, 720px); }
+#info {
+  min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain; container-type: inline-size;
+  background: var(--surface); border-left: 1px solid var(--line-strong); scrollbar-width: thin;
+}
+#info:focus { outline: none; }
+@media (min-width: 760px) {
+  .card-open .map-shell { grid-template-columns: 320px minmax(0, 1fr) var(--card-w); }
+}
+/* no room for three columns: the card takes the place of the list until it closes */
+@media (min-width: 760px) and (max-width: 1099px) {
+  .card-open .map-shell { grid-template-columns: minmax(0, 1fr) minmax(360px, 46vw); }
+  .card-open #side { display: none; }
+}
+
+/* ---------- the name: stays while the rest scrolls ---------- */
+.card-top {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--s-3);
+  padding: var(--s-4) var(--s-5) var(--s-3); background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.card-name { display: flex; align-items: center; gap: var(--s-4); min-width: 0; }
+.card-name > div { min-width: 0; }
+.card-name .thumb { flex: none; width: 72px; height: 72px; }
+.card-name > .glyph { flex: none; width: 26px; height: 26px; margin: 0 var(--s-1); }
+.card-name h2 {
+  font-size: var(--fs-2xl); font-weight: 900; font-stretch: var(--wd-cond); text-transform: uppercase; letter-spacing: .01em;
+  line-height: 1; overflow-wrap: anywhere;
+}
+.card-name p { margin-top: 6px; }
+.card-acts { display: flex; gap: var(--s-2); flex: none; }
+.card-acts .ico { width: 28px; font-size: 18px; line-height: 1; }
+
+.card-body { display: grid; gap: var(--s-5); padding: var(--s-4) var(--s-5) var(--s-7); }
+.card-body > * { min-width: 0; }
+
+/* ---------- the answer ---------- */
+.verdict { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px var(--s-3); }
+.verdict b {
+  font-size: 44px; font-weight: 900; font-stretch: var(--wd-display); line-height: .9; color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.verdict span { font-size: var(--fs-md); font-weight: 600; }
+
+/* ---------- the picture: edge to edge ---------- */
+.shot { margin: 0 calc(-1 * var(--s-5)); }
+.shot-frame { position: relative; background: #000; }
+.shot-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.shot-open:focus-visible { outline-offset: -3px; }
+.shot-open img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+/* over a picture, so the same dark plate in both themes */
+.shot-open span {
+  position: absolute; right: var(--s-3); top: var(--s-3); padding: 5px 10px; border-radius: var(--rad);
+  background: rgb(19 9 24 / .82); color: #ece2d0; font-size: var(--fs-sm); font-weight: 600;
+}
+.shot-open:hover span { background: #130918; }
+.shot .seg { position: absolute; left: var(--s-3); bottom: var(--s-3); box-shadow: var(--shadow-pop); border-color: var(--line-strong); }
+.shot .seg button { height: 34px; padding: 0 14px; }
+.shot figcaption {
+  display: flex; flex-wrap: wrap; gap: 0 var(--s-3); padding: var(--s-2) var(--s-5) 0; font-size: var(--fs-sm); color: var(--muted);
+}
+.shot summary { text-decoration: underline dotted; text-underline-offset: 3px; }
+.shot summary:hover { color: var(--ink); }
+.shot details[open] { flex-basis: 100%; }
+.shot details p { margin-top: var(--s-1); max-width: 70ch; }
+
+/* ---------- blocks ---------- */
+.card-cols { display: grid; gap: var(--s-5) var(--s-6); align-items: start; }
+.card-cols:empty { display: none; }
+@container (min-width: 600px) { .card-cols { grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); } }
+.card-block { display: grid; gap: var(--s-2); min-width: 0; }
+.card-block h3, .can > summary {
+  font-size: var(--fs-md); font-weight: 800; font-stretch: var(--wd-semi); padding-bottom: 6px; border-bottom: 1px solid var(--line);
+}
+
+.bars { list-style: none; display: grid; gap: var(--s-3); }
+.bars li { display: grid; grid-template-columns: 5ch minmax(0, 1fr); align-items: baseline; gap: 5px var(--s-3); }
+.bars b { font-size: var(--fs-lg); font-weight: 850; font-stretch: var(--wd-cond); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.bars i {
+  grid-column: 2; height: 6px; border-radius: 3px;
+  background: linear-gradient(var(--ink) 0 0) no-repeat 0 / var(--part) 100% var(--line);
+}
+.bars .none { color: var(--muted); }
+
+.versions { list-style: none; display: grid; gap: var(--s-2); }
+.versions span { display: block; color: var(--muted); font-size: var(--fs-sm); }
+
+.floors { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--s-4); }
+.floors b { font-size: var(--fs-md); }
+.floors p { font-size: var(--fs-sm); }
+.floors svg { flex: none; }
+.floors path { fill: none; stroke: var(--line-strong); stroke-width: 1.5; }
+.floors .soil { stroke-dasharray: 3 3; }
+.floors path.on { stroke: var(--accent); stroke-width: 2.5; }
+.floors text { fill: var(--muted); font-size: 11px; }
+.floors text.on { fill: var(--ink); font-weight: 700; }
+.floors circle { fill: var(--accent); }
+
+/* ---------- what it can hold ---------- */
+.can > summary::after { content: "+"; float: right; color: var(--muted); }
+.can[open] > summary::after { content: "−"; }
+.can > p { margin: var(--s-2) 0 var(--s-3); font-size: var(--fs-sm); max-width: 70ch; }
+.can ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(185px, 100%), 1fr)); gap: 2px var(--s-3); }
+.can-it {
+  display: flex; align-items: center; gap: var(--s-3); width: 100%; padding: 5px; border: 0; border-radius: var(--rad);
+  background: none; text-align: left;
+}
+.can-it:hover { background: var(--raised); }
+.can-it.cur { background: var(--raised); box-shadow: inset 3px 0 0 var(--ink); }
+.can-it .itile { width: 48px; height: 48px; }
+.can-it .loot-ic { background: none; }
+.can-t { min-width: 0; line-height: 1.25; }
+.can-t b { display: block; font-weight: 650; overflow-wrap: anywhere; }
+.can-t small { color: var(--muted); font-size: 12px; }
+
+/* ---------- how the game rolls it ---------- */
+.rolls { font-size: var(--fs-sm); }
+.rolls > summary { padding: var(--s-2) 0; color: var(--muted); text-decoration: underline dotted; text-underline-offset: 3px; }
+.rolls > summary:hover { color: var(--ink); }
+.pool { display: grid; gap: 4px; margin: var(--s-2) 0; padding: var(--s-3); border: 1px solid var(--line); border-radius: var(--rad); cursor: pointer; }
+.pool:hover { border-color: var(--line-strong); }
+.pool.cur { border-color: var(--ink); }
+.pool .path { font-weight: 700; overflow-wrap: anywhere; }
+.rounds { display: flex; flex-wrap: wrap; gap: 3px 10px; color: var(--muted); }
+.card-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px var(--s-4); margin-top: var(--s-3); }
+.card-facts dt { color: var(--muted); }
+.card-facts dd { overflow-wrap: anywhere; }
+
+@media (max-width: 759px) {
+  #info {
+    position: fixed; z-index: 21; inset: auto 0 0; max-height: 56dvh; border-left: 0; border-top: 1px solid var(--line-strong);
+    border-radius: 12px 12px 0 0; box-shadow: var(--shadow-pop); padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  #info .grab { display: block; position: absolute; top: 7px; left: 0; right: 0; }
+  .card-top { padding: 20px var(--s-4) var(--s-2); }
+  .card-name { gap: var(--s-3); }
+  .card-name .thumb { width: 48px; height: 48px; }
+  .card-name h2 { font-size: 20px; }
+  .card-name p { margin-top: 2px; font-size: var(--fs-sm); }
+  .card-acts .ico { width: 40px; }
+  .card-body { padding: var(--s-3) var(--s-4) var(--s-5); gap: var(--s-4); }
+  .verdict b { font-size: 32px; }
+  .shot { margin: 0 calc(-1 * var(--s-4)); }
+  .shot figcaption { padding-inline: var(--s-4); }
+}

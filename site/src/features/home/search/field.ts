@@ -8,9 +8,11 @@ import { icon } from "../../../shared/icons";
 import { markText } from "../../../shared/match";
 import { go } from "../../../shared/page";
 import { showIcons } from "../../../shared/settings/display";
+import { homePath } from "../../../shared/site-path";
 import { stamp } from "../../../shared/stamp";
 import { idx } from "../../../shared/view";
 import { t, tn } from "../texts";
+import { isLootSection, sectionHref } from "../sections";
 import { addressOf, findHits, type Hit } from "./hits";
 
 /** Pozycja na końcu wyników: „Wszystkie kategorie ukryte · Pokaż wszystko”. */
@@ -60,7 +62,7 @@ function suggest(query: string, typed: string): Suggestions {
 
 function open(key: string): void {
   if (key === "go:base") openDrawer(BASE_DRAWER, $("#bbtn"));
-  else if (key.includes(":")) location.hash = addressOf(key);
+  else if (isLootSection(key)) location.href = homePath() + sectionHref(key);
   else go(addressOf(key));
 }
 
@@ -99,13 +101,13 @@ export function bindSearchBox(): void {
 
 const EDITABLE = "input, textarea, select, [contenteditable]";
 
-/** Klawisz „/” przechodzi do wyszukiwarki: do dużego pola, gdy jest na stronie. */
+/** Klawisz „/” przechodzi do wyszukiwarki: do pola samej strony, gdy je ma (data-slash i duże pole atlasu). */
 function onSlash(event: KeyboardEvent): void {
   if (event.key !== "/" || event.ctrlKey || event.metaKey || event.altKey) return;
   const isBusy = document.activeElement?.matches(EDITABLE) || document.querySelector("dialog[open]");
   if (isBusy) return;
   event.preventDefault();
-  const field = $opt("#hq") || $("#q");
+  const field = $opt("#hq, [data-slash]") || $("#q");
   field.focus();
 }
 

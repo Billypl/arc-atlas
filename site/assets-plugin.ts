@@ -5,7 +5,7 @@
  */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import type { ServerResponse } from "node:http";
-import { extname, join, normalize, sep } from "node:path";
+import { basename, extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Connect, Plugin } from "vite";
 
@@ -81,10 +81,15 @@ function copied(withLoot: boolean): [string, string][] {
   ];
 }
 
+/** Modele, które ma ten build: strona nie rysuje ramki ani nie pyta o plik, którego nie ma (shared/viewer/files.ts). */
+const modelFiles = (): string[] =>
+  filesIn(DIRS.models).filter(file => extname(file) === ".bin").map(file => basename(file, ".bin"));
+
 /** withLoot: czy build zawiera pliki mapy łupu. Serwer deweloperski podaje je zawsze. */
 export function assets(withLoot: boolean): Plugin {
   return {
     name: "arc-assets",
+    config: () => ({ define: { "import.meta.env.MODEL_FILES": JSON.stringify(modelFiles()) } }),
     configureServer({ middlewares }) {
       middlewares.use("/data.json", (_req, res) => send(res, DATA));
       for (const [url, root] of Object.entries(DIRS)) middlewares.use(`/${url}`, serveDir(root));

@@ -4,6 +4,7 @@
  */
 import { $ } from "../../../shared/dom";
 import { phone } from "../map/stage";
+import { t } from "../texts";
 
 const SIZES = ["peek", "half", "full"] as const;
 type Size = (typeof SIZES)[number];
@@ -14,12 +15,22 @@ const current = (): Size => document.body.dataset.sheet as Size;
 function setSize(size: Size): void {
   document.body.dataset.sheet = size;
   button().setAttribute("aria-expanded", String(size !== "peek"));
-  button().setAttribute("aria-label", size === "full" ? "Show less of the list" : "Show more of the list");
+  button().setAttribute("aria-label", sheetLabel(size));
 }
+
+const sheetLabel = (size: Size): string => size === "full" ? t("sheet.less") : t("sheet.more");
+
+/** For a new language. */
+export function labelSheet(): void {
+  button().setAttribute("aria-label", sheetLabel(current()));
+}
+
+/** The highest the sheet goes: just under the header (styles/layout.css). */
+const fullHeight = (): number => innerHeight - $("#map").getBoundingClientRect().top - 8;
 
 /** The size whose height is the closest. */
 function nearest(height: number): Size {
-  const heights: Record<Size, number> = { peek: 158, half: innerHeight * 0.5, full: innerHeight - 56 };
+  const heights: Record<Size, number> = { peek: 190, half: innerHeight * 0.5, full: fullHeight() };
   const away = (size: Size): number => Math.abs(height - heights[size]);
   return SIZES.toSorted((a, b) => away(a) - away(b))[0];
 }
@@ -52,7 +63,7 @@ function moveDrag({ clientY, pointerId }: PointerEvent): void {
   }
   if (!drag.isMoved) return;
   side.style.transition = "none";
-  side.style.height = `${Math.max(80, Math.min(innerHeight - 40, drag.height - moved))}px`;
+  side.style.height = `${Math.max(80, Math.min(fullHeight(), drag.height - moved))}px`;
 }
 
 function endDrag(): void {
@@ -84,7 +95,7 @@ export function bindSheet(): void {
     const size = current();
     setSize(size === "full" ? "peek" : SIZES[SIZES.indexOf(size) + 1]);
   });
-  $("#q").addEventListener("focus", () => {
+  $("#find").addEventListener("focus", () => {
     if (phone.matches && current() === "peek") setSize("half");
   });
   $("#side header").addEventListener("pointerdown", startDrag);

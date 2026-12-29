@@ -14,16 +14,21 @@ export function showWhole(): void {
   if (whole) stage.fitBounds(whole, { animate: false, paddingBottomRight: [0, coveredBottom()] });
 }
 
-/** Zooming out stops where the map fills the view; panning stops a little past its edge. */
+/** Zooming out stops where the map fills the view. */
+function limitZoom(): void {
+  if (!whole) return;
+  stage.setMinZoom(-3); // getBoundsZoom doesn't go below the smallest zoom
+  const zoom = Math.floor(stage.getBoundsZoom(whole, false, L.point(0, coveredBottom())) / 0.25) * 0.25;
+  stage.setMinZoom(Math.min(zoom, stage.getMaxZoom()));
+}
+
+/** Panning stops a little past the map's edge. */
 function limitView(): void {
   if (!whole) return;
-  const covered = coveredBottom();
-  stage.setMinZoom(-3); // getBoundsZoom doesn't go below the smallest zoom
-  const zoom = Math.floor(stage.getBoundsZoom(whole, false, L.point(0, covered)) / 0.25) * 0.25;
-  stage.setMinZoom(Math.min(zoom, stage.getMaxZoom()));
+  limitZoom();
   // room below the map for the sheet (one unit of the map is 2^zoom px)
   const bounds = whole.pad(0.2);
-  stage.setMaxBounds(bounds.extend([bounds.getSouth() - covered / 2 ** zoom, bounds.getWest()]));
+  stage.setMaxBounds(bounds.extend([bounds.getSouth() - coveredBottom() / 2 ** stage.getMinZoom(), bounds.getWest()]));
 }
 
 /** For a map that opens. */
@@ -45,12 +50,23 @@ export function placeOf(selected: Selection): Position | undefined {
   return point && [point[0], point[1], point[2]];
 }
 
-/** A card on a phone covers the lower part of the map: keeps the selected spot in the visible part. */
+const MARGIN = 24;
+
+/** The docked card takes a part of the map's width, and gives it back. */
+function resizeStage(): void {
+  // with the old limits Leaflet would start sliding the map back into them, over what onResize does
+  stage.setMaxBounds(undefined);
+  stage.invalidateSize({ pan: false });
+  limitView();
+}
+
+/** Keeps the selected spot in sight, beside the docked card or above the one that covers the lower part on a phone. */
 export function revealSelected(): void {
-  const place = phone.matches && state.selected && placeOf(state.selected);
+  resizeStage();
+  const place = state.selected && placeOf(state.selected);
   if (!place) return;
-  const covered = $("#info").offsetHeight + 24;
-  stage.panInside(onMap(place), { paddingTopLeft: [24, 24], paddingBottomRight: [24, covered] });
+  const covered = phone.matches ? $("#info").offsetHeight : 0;
+  stage.panInside(onMap(place), { paddingTopLeft: [MARGIN, MARGIN], paddingBottomRight: [MARGIN, covered + MARGIN] });
 }
 
 export function flyTo(place: Position): void {
@@ -59,6 +75,15 @@ export function flyTo(place: Position): void {
   else stage.flyTo(onMap(place), zoom, { duration: 0.5 });
 }
 
+/** A map shown whole stays whole in its new size. */
+function onResize(): void {
+  const wasWhole = stage.getZoom() <= stage.getMinZoom();
+  stage.setMaxBounds(undefined);
+  limitZoom();
+  if (wasWhole) showWhole();
+  limitView();
+}
+
 export function bindView(): void {
-  stage.on("resize", limitView);
+  stage.on("resize", onResize);
 }

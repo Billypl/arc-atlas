@@ -13,7 +13,7 @@ Przeglądarka zależności craftingu i recyklingu w ARC Raiders, zbudowana na da
   `assets/icons/manifest.json` pamięta sha1 każdego pliku: niezmienione nie są pobierane ponownie, a gdy wiki nie odpowiada
   albo pobranie się nie uda, zostają poprzednie ikony. Przedmiot bez ikony ma uproszczony znaczek. Ustawienie
   „Item display” (Icons / Simplified) w nagłówku i w menu ⋯ zapisuje się w `arc-display`.
-- Strona to Vite + TypeScript bez frameworka: `site/index.html` (wejście Vite) i `site/src/`, budowana statycznie do `dist/`.
+- Strona to Vite + TypeScript bez frameworka: `site/index.html` (wejście Vite), `site/loot/*.html` (mapa łupu i encyklopedia; wspólny nagłówek: `site/src/app/parts/`) i `site/src/`, budowana statycznie do `dist/`.
   Czyta `data/data.json` i `assets/icons/` (tam zapisuje je `fetch_data.py`): serwer deweloperski
   podaje je pod `/data.json` i `/icons/…`, a `npm run build` kopiuje je do `dist/`.
   - `src/game/`: czysta logika bez DOM: typy i indeksy danych, kalkulator, recykling, „moja baza”, link `#calc=`, broń

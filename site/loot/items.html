@@ -1,55 +1,52 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ARC Raiders — items &amp; containers</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
-  <link rel="stylesheet" href="/src/features/encyclopedia/items.css">
-  <script type="module" src="/src/features/encyclopedia/main.ts"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Items and containers · ARC Raiders Crafting Atlas</title>
+<meta name="description" content="ARC Raiders items, containers and loot tables as the game files describe them. Unofficial fan tool.">
+<!-- part: head -->
+<script type="module" src="/src/encyclopedia.ts"></script>
 </head>
-<body>
-  <header id="topbar">
-    <a href="./" class="back" title="Back to map">← Map</a>
-    <h1>Items &amp; Containers</h1>
-    <div class="meta" id="meta"></div>
-  </header>
-
-  <nav id="tabs">
-    <button type="button" class="tab on" data-tab="items">Items</button>
-    <button type="button" class="tab" data-tab="containers">Containers</button>
-    <button type="button" class="tab" data-tab="tables">Loot Tables</button>
-  </nav>
-
-  <div id="toolbar">
-    <label for="search" class="sr">Search</label>
-    <input type="search" id="search" placeholder="Search items…" autocomplete="off">
-    <div class="filters">
-      <select id="f-category"><option value="">All categories</option></select>
-      <select id="f-rarity"><option value="">All rarities</option></select>
-      <select id="f-type"><option value="">All types</option></select>
+<body data-section="loot" data-page="items">
+<!-- part: header -->
+<main class="enc" id="main" tabindex="-1">
+  <div class="enc-in">
+    <!-- part: lootnav -->
+    <div class="enc-head"><h1 data-i18n="enc.title"></h1><p class="muted" id="meta"></p></div>
+    <div class="tabs" role="tablist" data-i18n-aria-label="enc.title">
+      <button type="button" class="tab" role="tab" data-tab="items" data-i18n="enc.tab.items"></button>
+      <button type="button" class="tab" role="tab" data-tab="containers" data-i18n="enc.tab.containers"></button>
+      <button type="button" class="tab" role="tab" data-tab="tables" data-i18n="enc.tab.tables"></button>
     </div>
-    <div class="sort-row">
-      <label>Sort: </label>
-      <select id="sort">
-        <option value="name">Name</option>
-        <option value="rarity">Rarity</option>
-        <option value="weight">Weight</option>
-        <option value="category">Category</option>
-      </select>
-      <button type="button" id="sort-dir" aria-label="Toggle sort direction"><!-- ux-lint-disable lone-emoji-as-icon --><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12l7-7 7 7"/></svg></button>
+    <div class="enc-tools">
+      <span class="field-i">
+        <svg class="ic" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="M10.5 10.5 14 14"/></svg>
+        <input type="search" class="field" id="search" data-slash data-i18n-placeholder="enc.search" data-i18n-aria-label="enc.search" autocomplete="off">
+      </span>
+      <span class="selw"><select class="field" id="f-category" data-i18n-aria-label="enc.category"></select><svg class="ic cv" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+      <span class="selw"><select class="field" id="f-rarity" data-i18n-aria-label="enc.rarity"></select><svg class="ic cv" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+      <span class="selw"><select class="field" id="f-type" data-i18n-aria-label="enc.type"></select><svg class="ic cv" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+      <div class="sort-row">
+        <label for="sort" data-i18n="enc.sort"></label>
+        <span class="selw"><select class="field" id="sort">
+          <option value="name" data-i18n="enc.sort.name"></option>
+          <option value="rarity" data-i18n="enc.rarity"></option>
+          <option value="weight" data-i18n="enc.weight"></option>
+          <option value="category" data-i18n="enc.category"></option>
+        </select><svg class="ic cv" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>
+        <button type="button" class="btn ico" id="sort-dir" data-i18n-aria-label="enc.sort.flip"><svg class="ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12l7-7 7 7"/></svg></button>
+      </div>
     </div>
+    <section id="p-items" class="enc-page enc-grid"></section>
+    <section id="p-containers" class="enc-page" hidden></section>
+    <section id="p-tables" class="enc-page" hidden></section>
   </div>
-
-  <main id="content">
-    <section id="p-items" class="page grid"></section>
-    <section id="p-containers" class="page" hidden></section>
-    <section id="p-tables" class="page" hidden></section>
-  </main>
-
-  <aside id="detail" hidden>
-    <button type="button" id="detail-close" aria-label="Close detail panel"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
-    <div id="detail-body"></div>
-  </aside>
+</main>
+<aside id="detail" hidden>
+  <button type="button" class="btn ico ghost" id="detail-close" data-i18n-aria-label="enc.close"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+  <div id="detail-body"></div>
+</aside>
+<!-- part: drawers -->
 </body>
 </html>

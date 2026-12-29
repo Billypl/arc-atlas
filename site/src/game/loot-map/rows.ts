@@ -3,8 +3,8 @@
  * (Raider Cache → winter, self-destruct, First Wave): one row, one toggle. Groups that exist side by side in a round stay
  * apart (Ammo Box and Ammo Box high tier hold different loot).
  */
-import { fullName, isAlias, isEventVariant, itemName, label } from "./names";
-import type { Group, Spawner } from "./types";
+import { isAlias, isEventVariant, itemName, label } from "./names";
+import type { Group, Row, Spawner } from "./types";
 
 /** Groups that make one row, in the order of the data. */
 export interface RowGroups {
@@ -82,10 +82,10 @@ export function rowGroups(groups: Group[], spawners: Spawner[]): RowGroups[] {
 export const areSideBySide = (groups: Group[]): boolean =>
   groups[0].kind === "socket" || groups[0].kind === "spawn" || isSameModel(groups);
 
-/** A merged row is named after the item; a lone group keeps its suffix (e.g. "high tier"). */
-export function rowNames({ name, groups }: RowGroups): { label: string; variant: string | null; title: string | null } {
+/** A merged row is named after the item and lists its versions; a lone group keeps its suffix (e.g. "high tier"). */
+export function rowNames({ name, groups }: RowGroups): Pick<Row, "name" | "variant" | "versions"> {
   const [first] = groups;
-  if (groups.length === 1) return { label: label(first.name), variant: first.variant, title: null };
-  const title = first.kind === "socket" ? null : `Includes: ${groups.map(fullName).join(", ")}`;
-  return { label: name, variant: null, title };
+  if (groups.length === 1) return { name: first.name, variant: first.variant, versions: null };
+  const base = groups.find(group => label(group.name) === name)?.name ?? { en: name };
+  return { name: base, variant: null, versions: first.kind === "socket" ? null : groups };
 }

@@ -1,53 +1,56 @@
 // The list of what is on the map: families that fold, with a switch per row.
 import { FAMILIES, type Family } from "../../../game/loot-map/families";
-import { fullName, label } from "../../../game/loot-map/names";
-import { conditionName } from "../../../game/loot-map/object-names";
 import type { Row } from "../../../game/loot-map/types";
 import { el, type Child } from "../../../shared/el";
 import { showOnly, switchGroups } from "../actions";
 import { glyph } from "../glyph";
 import { isFound, lootMap, state } from "../state";
+import { t, tn } from "../texts";
 import { rowThumb } from "../thumbs";
 import { isFamilyOpen, isRowOn, setFamilyOpen } from "../visibility";
+import { conditionList, familyName, fullName, nameOf, variantName } from "../wording";
 import { bindPopover } from "./popover";
 
 /* ---------- a row ---------- */
 
 function countOf({ kind, stats: { count, expected, scripted } }: Row): Child {
-  if (kind === "placed") return el("span", { title: `${count} placed every round` }, String(count));
-  if (kind === "socket") return el("span", { title: `${count} possible spots` }, String(count));
-  if (scripted === count) return `${count} · script`;
+  if (kind === "placed") return el("span", { title: tn("list.placed", count) }, String(count));
+  if (kind === "socket") return el("span", { title: tn("list.possible", count) }, String(count));
+  if (scripted === count) return t("list.script", { n: count });
   const average = Math.round(expected);
-  const title = `${count} spawners; about ${average} appear on average`;
-  return el("span", { title }, `≈${average}`, el("small", {}, ` / ${count}`));
+  return el("span", { title: tn("list.average", count, { average }) }, `≈${average}`, el("small", {}, ` / ${count}`));
 }
 
 function tagOf({ kind, conditions }: Row): Child {
-  if (!conditions) return kind === "placed" && el("small", { class: "tag" }, "always");
-  const names = conditions.map(conditionName);
-  const text = names.length > 1 ? `${names.length} events` : names[0];
-  return el("small", { class: "tag ev", title: `Only during ${names.join(", ")}` }, text);
+  if (!conditions) return kind === "placed" && el("small", { class: "tag" }, t("list.always"));
+  const text = conditions.length > 1 ? tn("list.events", conditions.length) : conditionList(conditions);
+  return el("small", { class: "tag ev", title: t("list.events.title", { names: conditionList(conditions) }) }, text);
+}
+
+/** What the row takes in: the versions of the item, or the category of an environment container. */
+function noteOf({ kind, category, versions }: Row): string | null {
+  if (versions) return t("list.includes", { names: versions.map(fullName).join(", ") });
+  return kind === "socket" ? nameOf(category) : null;
 }
 
 function rowItem(row: Row, { shape }: Family): HTMLElement {
-  const { id, kind, category, color, groups, variant, title } = row;
+  const { id, color, groups, variant, versions } = row;
   const isOn = isRowOn(row);
   const src = rowThumb(row);
+  const note = noteOf(row);
   const box = el("input", {
     type: "checkbox",
     checked: isOn,
     "data-key": id,
     onchange: () => switchGroups(groups, () => box.checked),
   });
-  // with a picture the popover carries the "Includes: …" line; the native title would cover it
-  const name = el("span", { class: "nm", title: src ? null : title || id },
-    row.label, variant && el("small", {}, ` ${variant}`), tagOf(row));
+  // with a picture the popover carries the note; the native title would cover it
+  const name = el("span", { class: "nm", title: src ? null : (versions && note) || id },
+    nameOf(row.name), variant && el("small", {}, ` ${variantName(variant)}`), tagOf(row));
   const text = el("label", { class: isOn ? "" : "off" }, box, glyph(shape, color), name, el("span", { class: "ct" }, countOf(row)));
-  if (src) {
-    const note = title ?? (kind === "socket" ? label(category) : null);
-    bindPopover(text, box, src, fullName({ name: { en: row.label }, variant }), note);
-  }
-  const only = el("button", { class: "only", title: `Show only ${row.label}`, onclick: () => showOnly(row) }, "only");
+  if (src) bindPopover(text, box, src, fullName(row), note);
+  const title = t("list.only.title", { name: fullName(row) });
+  const only = el("button", { class: "only", title, onclick: () => showOnly(row) }, t("list.only"));
   return el("li", {}, text, only);
 }
 
@@ -57,26 +60,26 @@ function rowItem(row: Row, { shape }: Family): HTMLElement {
 function rowItems(rows: Row[], family: Family): HTMLElement[] {
   if (family.id !== "socket") return rows.map(row => rowItem(row, family));
   return rows.flatMap((row, i) => {
-    const category = label(row.category);
-    const isFirst = category !== label(rows[i - 1]?.category);
+    const category = nameOf(row.category);
+    const isFirst = category !== nameOf(rows[i - 1]?.category);
     return isFirst ? [el("li", { class: "cat" }, category), rowItem(row, family)] : [rowItem(row, family)];
   });
 }
 
-function heading({ shape, title }: Family, rows: Row[]): HTMLElement {
+function heading({ id, shape }: Family, rows: Row[]): HTMLElement {
   const on = rows.filter(isRowOn).length;
   const isAllOn = on === rows.length;
   const toggle = el("button", {
-    class: "link",
+    class: "map-link",
     onclick: event => {
       event.preventDefault();
       switchGroups(rows.flatMap(({ groups }) => groups), () => !isAllOn);
     },
-  }, isAllOn ? "none" : "all");
+  }, isAllOn ? t("list.none") : t("list.all"));
   return el("summary", {},
     el("i", { class: "chev", "aria-hidden": "true" }),
     glyph(shape, "var(--muted)"),
-    el("span", { class: "fam-t" }, title),
+    el("span", { class: "fam-t" }, familyName(id)),
     el("span", { class: "fam-n" }, `${on}/${rows.length}`),
     toggle);
 }
@@ -96,7 +99,7 @@ function section(family: Family, rows: Row[]): HTMLElement {
 /** Environment containers go by category, then the most common first. */
 function sorted(rows: Row[], { id }: Family): Row[] {
   const byCategory = (a: Row, b: Row): number =>
-    id === "socket" ? label(a.category).localeCompare(label(b.category)) : 0;
+    id === "socket" ? nameOf(a.category).localeCompare(nameOf(b.category)) : 0;
   return rows.toSorted((a, b) => byCategory(a, b) || b.stats.count - a.stats.count);
 }
 

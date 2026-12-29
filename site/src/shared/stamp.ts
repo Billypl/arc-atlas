@@ -14,6 +14,7 @@ import { t } from "./i18n";
 import { rarity } from "./items";
 import { rarityName, rarityShape } from "./rarity";
 import { showIcons } from "./settings/display";
+import { homePath } from "./site-path";
 import { idx } from "./view";
 
 export type StampSize = "hd" | "row" | "tok";
@@ -32,7 +33,7 @@ const ICON_HD: IconSize = { px: 94, file: 192 };
 const iconOf = (name: string): string | null => (showIcons() && idx.ITEMS[name]?.icon) || null;
 
 const iconImg = (file: string, size: IconSize): string =>
-  `<img class="si" src="icons/${size.file}/${encodeURIComponent(file)}" width="${size.px}" height="${size.px}"`
+  `<img class="si" src="${homePath()}icons/${size.file}/${encodeURIComponent(file)}" width="${size.px}" height="${size.px}"`
   + ` alt="" loading="lazy" decoding="async">`;
 
 /** Inicjały na znaczek: pierwsze litery dwóch pierwszych słów („Mechanical Components” → MC). */

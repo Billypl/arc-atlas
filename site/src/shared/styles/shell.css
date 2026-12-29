@@ -59,6 +59,19 @@
 .sugg .rec .act { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .sugg .ampmark { width: 38px; height: 44px; display: grid; place-items: center; color: var(--muted); flex: none; }
 
+/* a page with a search of its own takes the / key */
+body:has([data-slash]) .search kbd { display: none; }
+
+/* the two pages of the loot map */
+.lootnav { display: flex; flex-wrap: wrap; gap: 0 var(--s-4); }
+.lootnav a {
+  display: inline-flex; align-items: center; min-height: 28px; font-size: 13px; font-weight: 600; color: var(--muted);
+  text-decoration: none; border-bottom: 2px solid transparent;
+}
+.lootnav a:hover { color: var(--ink); }
+.lootnav a[aria-current] { color: var(--ink); border-bottom-color: var(--ink); }
+@media (pointer: coarse) { .lootnav a { min-height: 40px; } }
+
 /* tools: nav, date, language, theme */
 .tools { display: flex; align-items: center; gap: var(--s-5); flex: 1 1 auto; min-width: 0; }
 .tools > * { flex: none; }
@@ -103,6 +116,12 @@
 .menubtn { display: none; }
 
 @media (max-width: 1399px) { .date { display: none; } .tools .seg.lang { margin-left: auto; } }
+@media (min-width: 1200px) and (max-width: 1299px) {
+  .bar { gap: var(--s-3); padding-inline: var(--s-4); }
+  .tools { gap: var(--s-3); }
+  .nav a { padding: 0 9px; }
+  .search { min-width: 170px; }
+}
 @media (min-width: 1200px) { .listbtn { display: none; } }
 @media (max-width: 1199px) { .nav .navlist { display: none; } }
 /* while the tools sit in the bar they keep their width; the search field gives way (down to its 200/160px floor) */

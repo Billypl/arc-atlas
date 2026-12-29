@@ -1,0 +1,68 @@
+/* The sidebar above the lists: the map switcher, the search and the "?" window. */
+#side header { padding: var(--s-3) var(--s-4) var(--s-2); }
+.side-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
+
+/* the map name is the title and the map switcher at once */
+.mapsel { position: relative; display: flex; align-items: center; margin-top: var(--s-1); }
+.mapsel select {
+  appearance: none; width: 100%; padding: 2px 28px 2px 0; border: 0; border-radius: var(--rad-sm); background: none;
+  font-size: var(--fs-xl); font-weight: 900; font-stretch: var(--wd-cond); text-transform: uppercase; letter-spacing: .015em;
+  line-height: 1.15; cursor: pointer; text-overflow: ellipsis;
+}
+.mapsel::after {
+  content: ""; position: absolute; right: 8px; width: 7px; height: 7px; margin-top: -4px; pointer-events: none;
+  border: solid var(--muted); border-width: 0 2px 2px 0; transform: rotate(45deg);
+}
+.mapsel:hover::after { border-color: var(--ink); }
+.mapsel option { font-size: var(--fs-body); font-weight: 400; background: var(--surface); }
+
+.side-find { padding: var(--s-1) var(--s-4) var(--s-3); border-bottom: 1px solid var(--line); }
+.side-find .field { width: 100%; height: 36px; }
+
+/* legend window */
+#help { position: relative; flex: none; }
+#help summary {
+  width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%;
+  border: 1px solid var(--line-strong); color: var(--muted); font-size: 12px; font-weight: 700;
+}
+#help summary:hover, #help[open] summary { color: var(--ink); border-color: var(--ink); }
+.pop {
+  position: absolute; z-index: 30; top: 30px; right: -12px; width: min(300px, calc(100vw - 24px)); padding: var(--s-3) var(--s-4);
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--rad); box-shadow: var(--shadow-pop);
+  font-size: var(--fs-sm);
+}
+@media (min-width: 760px) { .pop { right: auto; left: -4px; } }
+.pop h3, .results h3 {
+  margin: 6px 0 4px; font-size: var(--fs-cap); font-weight: 650; letter-spacing: var(--track-cap); text-transform: uppercase;
+  color: var(--muted);
+}
+.pop ul { list-style: none; margin: 0 0 6px; display: grid; gap: 4px; }
+.pop li { display: grid; grid-template-columns: 30px 1fr; align-items: center; gap: 6px; }
+.pop p { margin: var(--s-2) 0 0; color: var(--muted); }
+.lg-fade { display: flex; gap: 1px; }
+.lg-fade .glyph:first-child { opacity: .4; }
+.lg-hollow .glyph > * { fill: transparent; stroke: var(--accent); stroke-width: 1.6; }
+.lg-level .glyph > * { fill: transparent; stroke: var(--accent); stroke-width: 1.4; stroke-dasharray: 2.4 2.4; }
+.lg-event .glyph { border-radius: 50%; outline: 1px solid var(--ink); outline-offset: 1.5px; }
+.lg-fan {
+  width: 26px; height: 12px; opacity: .8;
+  background: radial-gradient(circle, var(--accent) 1.3px, transparent 1.6px) 0 0 / 6px 6px;
+}
+
+/* a family's sign: marker colours are the same in both themes, the outline keeps the pale ones readable on cream */
+.glyph { width: 14px; height: 14px; display: block; overflow: visible; }
+.glyph > * { fill: var(--c); stroke: var(--paper-ink); stroke-width: 1.2; }
+
+/* a word that acts */
+.map-link {
+  border: 0; background: none; padding: 0; color: var(--muted); font-size: 12px;
+  text-decoration: underline dotted; text-underline-offset: 3px;
+}
+.map-link:hover { color: var(--ink); }
+
+@media (max-width: 759px) {
+  .map-link { padding: 10px 4px; }
+  .mapsel select { min-height: 34px; }
+  .side-find .field { height: 44px; font-size: 16px; }
+  #help summary { width: 32px; height: 32px; }
+}

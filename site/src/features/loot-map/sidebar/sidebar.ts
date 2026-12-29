@@ -1,34 +1,35 @@
 // The sidebar: the switcher of maps and, under the search box, what is on the map.
 import { findItems } from "../../../game/loot-map/containers";
-import { label } from "../../../game/loot-map/names";
 import type { Row } from "../../../game/loot-map/types";
 import { $ } from "../../../shared/dom";
 import { el, nodes, type Children } from "../../../shared/el";
 import { clearSearch, showDefaults } from "../actions";
 import { items, lootMap, pickedItem, state } from "../state";
+import { t, tn } from "../texts";
 import { isOnByDefault, isRowOn } from "../visibility";
-import { counted } from "../wording";
+import { nameOf } from "../wording";
 import { familyList, presentRows } from "./families";
 import { itemPanel, suggestions } from "./item-panel";
 import { hidePopover } from "./popover";
 import { searchResults } from "./results";
 
 export function drawMapSwitch(): void {
-  const options = state.maps.map(({ map, name }) => el("option", { value: map, selected: map === lootMap.id }, label(name)));
+  const options = state.maps.map(({ map, name }) => el("option", { value: map, selected: map === lootMap.id }, nameOf(name)));
   $("#mapsel").replaceChildren(...options);
+  document.title = t("map.pageTitle", { map: nameOf(lootMap.name) });
 }
 
 function summary(rows: Row[]): HTMLElement {
   const on = rows.filter(isRowOn).length;
   const isDefault = rows.every(row => isRowOn(row) === isOnByDefault(row));
   const reset = (): void => showDefaults(rows.flatMap(({ groups }) => groups));
-  return el("p", { class: "summary", role: "status" }, `${counted(on, "category", "categories")} on the map`,
-    !isDefault && el("button", { class: "link", onclick: reset }, "reset"));
+  return el("p", { class: "summary", role: "status" }, tn("list.categories", on),
+    !isDefault && el("button", { class: "map-link", onclick: reset }, t("list.reset")));
 }
 
 const nothingFound = (): HTMLElement => el("p", { class: "empty" },
-  `No container or item matches “${state.query}”. Items found only in raider containers are not listed: the server rolls those. `,
-  el("button", { class: "link", onclick: clearSearch }, "Clear search"));
+  `${t("find.none", { q: state.query })} `,
+  el("button", { class: "map-link", onclick: clearSearch }, t("find.clear")));
 
 function found(): Children[] {
   const foundItems = findItems(items, state.query);

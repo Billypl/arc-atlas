@@ -1,0 +1,33 @@
+<a class="skip" href="#main" data-i18n="skip"></a>
+<header class="top" id="top" data-home="{{home}}">
+  <div class="bar">
+    <a class="brand" href="{{home}}#" id="brand"><span>ARC Crafting</span> <span>Atlas</span></a>
+    <div class="search" id="searchbox">
+      <svg class="ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="M10.5 10.5 14 14"/></svg>
+      <input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list" autocomplete="off" spellcheck="false" data-i18n-placeholder="search.ph" data-i18n-aria-label="search.aria">
+      <kbd aria-hidden="true">/</kbd>
+      <ul id="sugg" class="sugg" role="listbox" data-i18n-aria-label="search.results" hidden></ul>
+    </div>
+    <nav class="nav sections" data-i18n-aria-label="nav.aria">
+      <a href="{{home}}#items" data-sec="items" data-i18n="nav.items"></a>
+      <a href="{{home}}#places" data-sec="places" data-i18n="nav.places"></a>
+      <a href="{{home}}#arcs" data-sec="machines" data-i18n="nav.arcs"></a>
+      <a href="{{home}}#map" data-sec="map" data-i18n="nav.map"></a>
+      <!-- with the loot map -->
+      <a href="{{home}}loot/" data-sec="loot" data-i18n="nav.loot"></a>
+      <!-- /with the loot map -->
+      <a href="{{home}}#list" data-sec="list" class="navlist" id="nav-list" data-i18n-title="list.btn.title"><span data-i18n="nav.list"></span><span class="n" id="ncount"></span></a>
+    </nav>
+    <a class="listbtn" href="{{home}}#list" data-sec="list" id="listbtn" data-i18n-title="list.btn.title"><span data-i18n="nav.list"></span><span class="n" id="lcount"></span></a>
+    <button class="icon menubtn" id="menubtn" aria-expanded="false" aria-controls="tools" data-i18n-aria-label="nav.menu"></button>
+    <div class="tools" id="tools">
+      <div class="nav" role="group" data-i18n-aria-label="nav.panels">
+        <button id="bbtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="bdrawer" data-i18n-title="base.btn.title"><span data-i18n="base.btn"></span><span class="n" id="bcount"></span></button>
+        <button id="fbtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="fdrawer"><span data-i18n="filters.btn"></span><span class="n" id="fcount"></span></button>
+      </div>
+      <span class="date" id="stamp"></span>
+      <span class="seg lang" role="group" data-i18n-aria-label="lang.aria"><button data-lang="en" lang="en">EN</button><button data-lang="pl" lang="pl">PL</button></span>
+      <button class="icon thm" id="thm" data-i18n-title="theme.title"></button>
+    </div>
+  </div>
+</header>

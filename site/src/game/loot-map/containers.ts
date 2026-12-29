@@ -14,7 +14,8 @@ export function findItems(items: LootItem[], query: string): FoundItem[] {
   const typed = wordsOf(query);
   if (!typed.length) return [];
   const start = fold(query);
-  const startsWith = ({ item }: FoundItem): number => Number(fold(item.name.en).startsWith(start));
+  const startsWith = ({ item: { name } }: FoundItem): number =>
+    Number([name.en, name.pl ?? ""].some(text => fold(text).startsWith(start)));
   return items.map((item, index) => ({ item, index }))
     .filter(({ item }) => isMatch(typed, item.words))
     .sort((a, b) => startsWith(b) - startsWith(a) || a.item.name.en.length - b.item.name.en.length);

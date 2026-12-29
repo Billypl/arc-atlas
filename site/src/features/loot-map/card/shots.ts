@@ -1,56 +1,54 @@
 // 3D renders of the spot (scripts/scene.py + scripts/shoot.mjs), shown when they exist.
 import { el } from "../../../shared/el";
 import { lootMap } from "../state";
+import { t } from "../texts";
 import { openViewer, type Picture } from "../viewer";
 
 /** The name of the spot's files. */
 export const fileName = (spot: string): string => spot.replace(/[^A-Za-z0-9_.-]/g, "_");
 
-const NOTE = "Rebuilt from game files and path-traced — geometry and lamps are exact, materials simplified. The beam marks the spot;"
-  + " anything in front of it is see-through.";
-const CUT_NOTE = " Cut open: the building from the side, with the sun turned to shine into the rooms.";
-
 function picturesOf(spot: string): Picture[] {
   const file = (view: string): string => `shots/${lootMap.id}/${fileName(spot)}.${view}.jpg`;
-  const pictures = [{ label: "Eye level", src: file("eye") }, { label: "From above", src: file("top") }];
+  const pictures = [{ label: t("shot.eye"), src: file("eye") }, { label: t("shot.top"), src: file("top") }];
   const isCutOpen = lootMap.cutOpen.has(fileName(spot));
-  return isCutOpen ? [...pictures, { label: "Cut open", src: file("section") }] : pictures;
+  return isCutOpen ? [...pictures, { label: t("shot.section"), src: file("section") }] : pictures;
 }
+
+const caption = (isCutOpen: boolean): HTMLElement => el("figcaption", {},
+  t("shot.note"),
+  el("details", {},
+    el("summary", {}, t("shot.how")),
+    el("p", {}, t("shot.how.text"), isCutOpen && ` ${t("shot.how.section")}`)));
 
 /** `spot`: a spawner's id, or `<group>#<point>`. The figure removes itself when there is no picture. */
 export function shots(spot: string, title: string): HTMLElement {
   const pictures = picturesOf(spot);
   let shown = 0;
   // not lazy: the figure stays hidden until the image loads
-  const image = el("img", { alt: "Render of the spot, open full screen", role: "button", tabindex: 0 });
-  const tabs = el("div", { class: "seg mini" });
-  const text = NOTE + (pictures.length > 2 ? CUT_NOTE : "");
-  const figure = el("figure", { class: "shot", hidden: true }, image, tabs, el("figcaption", {}, text));
+  const image = el("img", { alt: t("shot.alt") });
+  const tabs = el("div", { class: "seg", role: "group", "aria-label": t("shot.views") });
 
   const show = (index: number): void => {
     shown = index;
     image.src = pictures[index].src;
-    [...tabs.children].forEach((tab, i) => tab.classList.toggle("on", i === index));
+    [...tabs.children].forEach((tab, i) => tab.setAttribute("aria-pressed", String(i === index)));
   };
-  const openFull = (): void => openViewer(pictures, shown, title, index => {
-    if (index !== shown) show(index);
-  });
+  const openFull = (): void => {
+    open.focus({ preventScroll: true });
+    openViewer(pictures, shown, title, index => {
+      if (index !== shown) show(index);
+    });
+  };
+  const open = el("button", { class: "shot-open", onclick: openFull }, image, el("span", {}, t("shot.open")));
+  const figure = el("figure", { class: "shot", hidden: true },
+    el("div", { class: "shot-frame" }, open, tabs), caption(pictures.length > 2));
 
-  tabs.append(...pictures.map(({ label }, i) => el("button", { onclick: () => show(i) }, label)));
+  tabs.append(...pictures.map(({ label }, i) => el("button", { type: "button", onclick: () => show(i) }, label)));
   image.addEventListener("load", () => {
     figure.hidden = false;
   });
   image.addEventListener("error", () => {
     if (shown === 0) figure.remove();
-  });
-  image.addEventListener("click", () => {
-    image.focus({ preventScroll: true });
-    openFull();
-  });
-  image.addEventListener("keydown", event => {
-    if (event.key !== "Enter" && event.key !== " ") return;
-    event.preventDefault();
-    openFull();
   });
   show(0);
   return figure;

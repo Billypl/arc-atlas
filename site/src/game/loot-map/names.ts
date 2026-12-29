@@ -2,6 +2,10 @@
 import { CLASS_NAMES, SOCKET_NAMES, nameFor } from "./object-names";
 import type { GroupData, Name } from "./types";
 
+/**
+ * The name that sorts, groups and picks colours: English, so that they stay the same in both languages. What the player
+ * reads is the feature's `nameOf`.
+ */
 export const label = (name: Name | null | undefined): string => name?.en || name?.pl || "?";
 
 /**
@@ -12,11 +16,6 @@ const ITEM_ALIAS: Record<string, string> = { "First Wave Cache": "Raider Cache" 
 
 export const isAlias = (name: Name): boolean => label(name) in ITEM_ALIAS;
 export const itemName = (name: Name): string => ITEM_ALIAS[label(name)] ?? label(name);
-
-/** "Ammo Box (high tier)" */
-export function fullName({ name, variant }: { name: Name; variant: string | null }): string {
-  return variant ? `${label(name)} (${variant})` : label(name);
-}
 
 const spaceWords = (text: string): string =>
   text.replace(/([a-z])([A-Z])/g, "$1 $2").replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2");
@@ -37,7 +36,7 @@ export function humanize(id: string): string {
 const bareClass = (id: string): string =>
   id.replace(/^BP_(SocketContainer_|SalvageContainer_)?/, "").replace(/_C$/, "").replace(/_/g, " ");
 
-function givenName({ id, kind, name, tag }: GroupData): string | undefined {
+function givenName({ id, kind, name, tag }: GroupData): Name | undefined {
   if (kind === "socket") return nameFor(SOCKET_NAMES, tag?.split(".").slice(3).join(".") ?? "");
   return name.pl ? undefined : nameFor(CLASS_NAMES, id);
 }
@@ -45,13 +44,16 @@ function givenName({ id, kind, name, tag }: GroupData): string | undefined {
 export function readableName(group: GroupData): Name {
   const { id, name } = group;
   const given = givenName(group);
-  if (given) return { ...name, en: given };
+  if (given) return given;
   const isMissing = !name.pl && !name.en;
   return isMissing || label(name) === bareClass(id) ? { en: humanize(id) } : name;
 }
 
+/** The suffixes the page has words for; a class name can stand in for one (variantsOf). */
+export type Variant = "self-destruct" | "winter" | "First Wave" | "high tier" | "stunning" | "medium" | "small";
+
 /** Suffixes for groups that share an in-game name (two "Ammo Crates"), taken from the class name. */
-const VARIANTS: [pattern: RegExp, variant: string][] = [
+const VARIANTS: [pattern: RegExp, variant: Variant][] = [
   [/SelfDestruct/, "self-destruct"],
   [/Snow|Winter/, "winter"],
   [/FirstWave/, "First Wave"],
@@ -62,7 +64,7 @@ const VARIANTS: [pattern: RegExp, variant: string][] = [
 ];
 
 /** Only these suffixes mark an event version; others (high tier, small, medium) hold different loot and stay apart. */
-const EVENT_VARIANTS = new Set(["winter", "self-destruct", "First Wave", "stunning"]);
+const EVENT_VARIANTS = new Set<string>(["winter", "self-destruct", "First Wave", "stunning"]);
 
 export const isEventVariant = (variant: string): boolean => EVENT_VARIANTS.has(variant);
 

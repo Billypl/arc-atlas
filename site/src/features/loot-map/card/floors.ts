@@ -3,6 +3,7 @@ import type { FloorSpot, Storey } from "../../../game/loot-map/types";
 import { el } from "../../../shared/el";
 import { svg } from "../glyph";
 import { lootMap } from "../state";
+import { t, tn } from "../texts";
 import { floorNotes, floorWords } from "./floor-words";
 import { fileName } from "./shots";
 
@@ -39,7 +40,7 @@ function storeyLines([height, floor, isHere]: Storey, y: number): SVGElement[] {
   const metres = Math.abs(Math.round(height));
   const lines = [
     line(isHere ? `${kind} on` : kind, `M${LEFT} ${y}H${RIGHT}`),
-    text(floor === "roof" ? "Roof" : floor, { class: isHere ? "on" : "", x: LEFT - 5, y: y - 3, "text-anchor": "end" }),
+    text(floor === "roof" ? t("floor.roof.short") : floor, { class: isHere ? "on" : "", x: LEFT - 5, y: y - 3, "text-anchor": "end" }),
   ];
   if (isHere) lines.push(svg("circle", { cx: (LEFT + RIGHT) / 2, cy: y - 6, r: 4 }));
   if (height) lines.push(text(`${height > 0 ? "+" : "−"}${metres} m`, { class: "m", x: RIGHT + 5, y: y - 3 }));
@@ -56,13 +57,12 @@ function drawing(spot: FloorSpot, storeys: Storey[]): SVGElement {
   const ground = yOf(Math.max(0, storeys.findIndex(([, floor]) => floor === 1)));
   const soil = spot.gr ? [line("soil", `M0 ${ground}H${LEFT}M${RIGHT} ${ground}H${WIDTH}`)] : [];
   const walls = line("wall", `M${LEFT} ${yOf(0)}V${top}M${RIGHT} ${yOf(0)}V${top}`);
-  const floors = `${spot.of} floor${spot.of > 1 ? "s" : ""}`;
   return svg("svg", {
     viewBox: `0 0 ${WIDTH} ${height}`,
     width: WIDTH,
     height,
     role: "img",
-    "aria-label": `Section of the building, ${floors}; the spot is marked: ${floorWords(spot)}`,
+    "aria-label": tn("floor.drawing", spot.of, { words: floorWords(spot) }),
   }, ...soil, walls, ...storeys.flatMap((storey, i) => storeyLines(storey, yOf(i))));
 }
 

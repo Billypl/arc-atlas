@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { fullName, humanize, itemName, label, readableName, variantsOf } from "./names";
+import { humanize, itemName, label, readableName, variantsOf } from "./names";
 import type { GroupData, Name } from "./types";
 
 const group = (id: string, name: Name, tag: string | null = null): GroupData =>
@@ -20,6 +20,7 @@ test("humanize: a class name as words", () => {
 test("readableName: our name for a tag or a class, the game's name, or the class as words", () => {
   const tag = "Socket.LootContainer.Commercial.CashRegister.Lid_01";
   expect(readableName(group("BP_X", { en: "Commercial" }, tag)).en).toBe("Cash Register");
+  expect(readableName(group("BP_X", { en: "Commercial" }, tag)).pl).toBe("Kasa");
   expect(readableName(group("BP_StackingBox_02", { en: "StackingBox 02" })).en).toBe("Stacking Box");
   expect(readableName(group("BP_StackingBox_02", { en: "Box", pl: "Pudło" }))).toEqual({ en: "Box", pl: "Pudło" });
   expect(readableName(group("BP_SocketContainer_OldTrunk_01", { en: "OldTrunk 01" })).en).toBe("Old Trunk");
@@ -34,5 +35,4 @@ test("variantsOf: suffixes only where groups share a name", () => {
   expect(variantsOf(["BP_AmmoBox"])).toEqual([null]);
   expect(variantsOf(["BP_AmmoBox", "BP_AmmoBox_HighTier"])).toEqual([null, "high tier"]);
   expect(variantsOf(["BP_Crate_A", "BP_Crate_B", "BP_Crate_Winter"])).toEqual(["Crate A", "Crate B", "winter"]);
-  expect(fullName({ name: { en: "Ammo Box" }, variant: "high tier" })).toBe("Ammo Box (high tier)");
 });

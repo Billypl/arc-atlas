@@ -10,6 +10,7 @@ import { el } from "../../../shared/el";
 import { writeAddress } from "../address";
 import { redraw } from "../page";
 import { lootMap, state } from "../state";
+import { t } from "../texts";
 import { levelLabel } from "../wording";
 import { imageLayer, layerBounds } from "./stage";
 
@@ -33,7 +34,6 @@ function drawSwitch(): void {
   const buttons = layers.map((layer, i) => el("button", {
     role: "radio",
     "aria-checked": String(i === state.level),
-    class: i === state.level ? "on" : "",
     onclick: () => {
       if (!setLevel(i)) return;
       redraw();
@@ -44,7 +44,7 @@ function drawSwitch(): void {
   box.hidden = layers.length < 2;
   box.replaceChildren(...buttons);
   levelBanner.hidden = !state.level;
-  levelBanner.textContent = state.level ? `${levelLabel(layers[state.level], layers)} · other levels: dashed outlines` : "";
+  levelBanner.textContent = state.level ? t("level.banner", { level: levelLabel(layers[state.level], layers) }) : "";
 }
 
 /**

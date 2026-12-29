@@ -1,5 +1,6 @@
 // Full-screen view of a spot's renders, on the same page: wheel and pinch zoom, drag moves, Esc or Back closes.
 import { el } from "../../shared/el";
+import { t } from "./texts";
 
 export interface Picture {
   label: string;
@@ -12,9 +13,9 @@ const MAX_ZOOM = 10;
 
 /* ---------- where the picture is ---------- */
 
-const image = el("img", { alt: "Render of the spot" });
+const image = el("img", { alt: "" });
 image.setAttribute("draggable", "false");
-const frame = el("div", { class: "stage" }, image);
+const frame = el("div", { class: "viewer-stage" }, image);
 let scale = 1;
 let x = 0;
 let y = 0;
@@ -63,7 +64,6 @@ function show(index: number): void {
   shown = (index + pictures.length) % pictures.length;
   image.src = pictures[shown].src;
   [...switches.children].forEach((button, i) => {
-    button.classList.toggle("on", i === shown);
     button.setAttribute("aria-pressed", String(i === shown));
   });
   onChange(shown);
@@ -110,7 +110,8 @@ function bindGestures(): void {
 
 /* ---------- the dialog and its history entry ---------- */
 
-const dialog = el("dialog", { id: "viewer", "aria-label": "Render of the spot, full screen" });
+const dialog = el("dialog", { id: "viewer" });
+const close = el("button", { class: "btn", type: "button", onclick: () => dialog.close() });
 /** Closing the view goes Back by itself, and that Back is not the player's. */
 let isLeaving = false;
 
@@ -129,8 +130,7 @@ function onClose(): void {
 }
 
 function build(): void {
-  const close = el("button", { class: "btn shut", type: "button", onclick: () => dialog.close() }, "Close");
-  dialog.append(frame, el("div", { class: "bar" }, caption, switches, close));
+  dialog.append(frame, el("div", { class: "viewer-bar" }, caption, switches, close));
   document.body.append(dialog);
   bindGestures();
   image.addEventListener("load", fit);
@@ -151,6 +151,9 @@ export function openViewer(list: Picture[], first: number, title: string, change
   pictures = list;
   onChange = changed;
   caption.textContent = title;
+  close.textContent = t("card.close");
+  image.alt = t("shot.alt");
+  dialog.setAttribute("aria-label", t("shot.dialog"));
   switches.replaceChildren(...list.map(({ label }, i) => el("button", { type: "button", onclick: () => show(i) }, label)));
   dialog.showModal();
   show(first);

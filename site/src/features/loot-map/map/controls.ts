@@ -15,8 +15,8 @@ function wholeButton(): HTMLElement {
     class: "whole",
     href: "#",
     role: "button",
-    title: "Show whole map",
-    "aria-label": "Show whole map",
+    "data-i18n-title": "whole.show",
+    "data-i18n-aria-label": "whole.show",
     onclick: event => {
       event.preventDefault();
       showWhole();
@@ -27,7 +27,7 @@ function wholeButton(): HTMLElement {
 
 /** A vertical stack in physical order: the top level on top. */
 const levelSwitch = (): HTMLElement =>
-  el("div", { id: "levels", class: "leaflet-bar levels", role: "radiogroup", "aria-label": "Map level", hidden: true });
+  el("div", { id: "levels", class: "leaflet-bar levels", role: "radiogroup", "data-i18n-aria-label": "level.switch", hidden: true });
 
 function addControl(element: HTMLElement): void {
   L.DomEvent.disableClickPropagation(element);

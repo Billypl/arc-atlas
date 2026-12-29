@@ -1,37 +1,40 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>ARC Raiders — map loot</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><circle cx='8' cy='8' r='6' fill='%23f2b544'/></svg>" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Loot map · ARC Raiders Crafting Atlas</title>
+<meta name="description" content="Where containers, caches and ARC machines are on every ARC Raiders map, how likely they appear and what they can hold. Unofficial fan tool.">
+<!-- part: head -->
+<script type="module" src="/src/loot-map.ts"></script>
 </head>
-<body>
+<body data-section="loot" data-page="map">
+<!-- part: header -->
+<main class="map-shell" id="main" tabindex="-1">
   <aside id="side">
     <header>
-      <button id="sheet" class="grab-btn" type="button" aria-label="Show more of the list" aria-expanded="false"></button>
-      <div class="top">
-        <p class="kicker">ARC Raiders · loot map</p>
+      <button id="sheet" class="grab-btn" type="button" aria-expanded="false"></button>
+      <div class="side-top">
+        <!-- part: lootnav -->
         <details id="help">
-          <summary aria-label="How to read the map">?</summary>
+          <summary data-i18n-aria-label="legend.open">?</summary>
           <div id="legend" class="pop"></div>
         </details>
       </div>
       <label class="mapsel">
-        <span class="sr">Map</span>
+        <span class="sr" data-i18n="mapsel.label"></span>
         <select id="mapsel"></select>
       </label>
     </header>
-    <section class="controls">
-      <label class="field search">
-        <span class="sr">Search</span>
-        <input id="q" type="search" placeholder="Find a container or item  ( / )" autocomplete="off" />
-      </label>
-    </section>
+    <div class="side-find">
+      <label class="sr" for="find" data-i18n="find.label"></label>
+      <input id="find" class="field" type="search" data-slash data-i18n-placeholder="find.placeholder" autocomplete="off">
+    </div>
     <div id="groups"></div>
   </aside>
-  <main id="map"></main>
+  <div id="map"></div>
   <aside id="info" hidden tabindex="-1" role="region" aria-labelledby="info-title"></aside>
-  <script type="module" src="/src/features/loot-map/main.ts"></script>
+</main>
+<!-- part: drawers -->
 </body>
 </html>

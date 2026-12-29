@@ -3,10 +3,14 @@ import { choicesIn, filterItems, sortItems, type Filters, type SortKey } from ".
 import type { Item } from "../../game/encyclopedia/types";
 import { $ } from "../../shared/dom";
 import { el } from "../../shared/el";
+import { nameOf } from "../../shared/i18n/name-of";
+import { rarityLabel } from "../../shared/rarity-tag";
 import { encyclopedia } from "./data";
 import { openItem } from "./detail/item";
-import { itemPicture, rarityBar } from "./pictures";
+import { itemPicture, plate } from "./pictures";
 import { isSelected } from "./selection";
+import { t } from "./texts";
+import { valueName } from "./wording";
 
 let sortKey: SortKey = "name";
 let isAscending = true;
@@ -21,29 +25,40 @@ const filters = (): Filters => ({
 });
 
 function tile(item: Item): HTMLElement {
-  const isPartial = item.source === "basic";
-  return el("div", { class: isSelected(item.id) ? "tile selected" : "tile", "data-id": item.id, onclick: () => openItem(item) },
-    itemPicture(item, { loading: "lazy" }),
-    rarityBar(item),
-    isPartial && el("div", { class: "unknown-badge", title: "Partial data" }));
+  const selected = isSelected(item.id) ? " selected" : "";
+  return el("button", {
+    class: `tile ${plate(item)}${selected}`,
+    "data-id": item.id,
+    title: nameOf(item.name),
+    onclick: () => openItem(item),
+  }, itemPicture(item, { loading: "lazy" }));
 }
 
 export function drawItems(): void {
-  const shown = sortItems(filterItems(encyclopedia.items, filters()), sortKey, isAscending);
-  $("#p-items").replaceChildren(...shown.map(tile));
+  const found = filterItems(encyclopedia.items, filters());
+  const shown = sortItems(found, sortKey, isAscending, ({ name }) => nameOf(name));
+  const isEmpty = encyclopedia.items.length > 0 && !shown.length;
+  $("#p-items").replaceChildren(...isEmpty ? [el("p", { class: "empty" }, t("enc.items.none"))] : shown.map(tile));
 }
 
-/** Puts the values that the data has into the filter lists. */
+const FILTERS = ["category", "rarity", "type"] as const;
+
+/** Puts the values that the data has into the filter lists; what was chosen stays chosen. */
 export function fillFilters(): void {
   const choices = choicesIn(encyclopedia.items);
-  for (const [name, values] of Object.entries(choices)) {
-    $(`#f-${name}`).append(...values.map(value => el("option", { value }, value)));
+  for (const name of FILTERS) {
+    const list = $<HTMLSelectElement>(`#f-${name}`);
+    const chosen = list.value;
+    const labelOf = name === "rarity" ? rarityLabel : valueName;
+    const options = choices[name].map(value => el("option", { value }, labelOf(value)));
+    list.replaceChildren(el("option", { value: "" }, t(`enc.${name}.all`)), ...options);
+    list.value = chosen;
   }
 }
 
 export function bindItems(redraw: () => void): void {
   $("#search").addEventListener("input", redraw);
-  for (const name of ["category", "rarity", "type"]) $(`#f-${name}`).addEventListener("change", redraw);
+  for (const name of FILTERS) $(`#f-${name}`).addEventListener("change", redraw);
   $("#sort").addEventListener("change", () => {
     sortKey = valueOf("#sort") as SortKey;
     redraw();

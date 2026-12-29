@@ -4,6 +4,7 @@
  */
 import { $ } from "../dom";
 import { t } from "../i18n";
+import { dropModel } from "./files";
 import type { ModelSource, Viewer, ViewerEvents } from "./viewer";
 import "./stage.css";
 
@@ -18,10 +19,10 @@ export function stageHtml(): string {
 export interface ShownModel extends ModelSource {
   /** nazwa do opisu dla czytników ekranu */
   name: string;
-  /** przyciski, które bez modelu nic nie robią */
-  off: string[];
   /** model jest na ekranie */
   ready?(): void;
+  /** plik się nie wczytał: strona rysuje się od nowa, już bez modelu */
+  failed(): void;
 }
 
 async function loadViewer(): Promise<Viewer> {
@@ -52,9 +53,8 @@ export async function showModel(shown: ShownModel, events: ViewerEvents): Promis
   } catch (err) {
     console.warn(err);
     if (!stage.isConnected) return;
-    viewer?.canvas.remove();
-    message.textContent = t("arc.model.missing");
-    for (const button of document.querySelectorAll(shown.off.join(","))) button.setAttribute("disabled", "");
+    dropModel(shown.file);
+    shown.failed();
   }
 }
 

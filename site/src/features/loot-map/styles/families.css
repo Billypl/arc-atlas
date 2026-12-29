@@ -1,0 +1,73 @@
+/* What is on the map: families that fold, with a switch per row, and the picture beside a row. */
+#groups { flex: 1; overflow-y: auto; padding: 0 0 var(--s-3); scrollbar-width: thin; }
+.summary {
+  display: flex; justify-content: space-between; gap: var(--s-2); padding: 10px var(--s-4) var(--s-1);
+  font-size: 12px; color: var(--muted);
+}
+
+.fam { border-bottom: 1px solid var(--line); }
+.fam summary {
+  display: grid; grid-template-columns: 8px 14px 1fr auto auto; align-items: center; gap: var(--s-2);
+  padding: 9px var(--s-4) 9px var(--s-3); user-select: none;
+}
+.fam summary:hover { background: var(--surface); }
+.fam summary:focus-visible { outline-offset: -2px; }
+.fam-t { font-size: 13px; font-weight: 700; }
+.fam-n { font-size: 12px; color: var(--muted); }
+.fam summary .glyph > * { stroke: none; }
+.chev {
+  width: 6px; height: 6px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg); transition: transform .12s;
+}
+.fam[open] .chev { transform: rotate(45deg) translate(-1px, -1px); }
+
+.groups { list-style: none; padding: 0 var(--s-4) var(--s-2); }
+.groups li { position: relative; display: grid; grid-template-columns: 1fr auto; align-items: center; }
+.groups li.cat { display: block; margin: var(--s-2) 0 2px; font-size: 12px; color: var(--muted); }
+.groups label {
+  display: grid; grid-template-columns: 16px 1fr auto; align-items: center; gap: var(--s-2);
+  padding: 3px 6px; margin: 0 -6px; border-radius: var(--rad-sm); cursor: pointer; min-width: 0;
+}
+.groups li:hover label { background: var(--raised); }
+.groups label.off .nm, .groups label.off .ct { color: var(--muted); }
+.groups label.off .glyph > * { fill: transparent; stroke: color-mix(in srgb, var(--c) 55%, var(--muted)); stroke-width: 1.4; }
+.groups input { position: absolute; opacity: 0; pointer-events: none; }
+.groups input:focus-visible + .glyph { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--rad-sm); }
+.only { border: 0; background: none; padding: 2px 0 2px 8px; font-size: 12px; color: var(--muted); }
+.only:hover { color: var(--ink); text-decoration: underline; }
+/* with a mouse the action appears on row hover or keyboard focus; on touch it stays visible */
+@media (hover: hover) {
+  .only { opacity: 0; }
+  .groups li:hover .only, .groups li:focus-within .only { opacity: 1; }
+}
+
+/* the parts of a row, also in the search results */
+#side .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#side .nm small { color: var(--muted); font-size: 12px; }
+#side .nm .tag { margin-left: 6px; padding: 0 5px; border: 1px solid var(--line-strong); border-radius: 8px; font-size: 11px; }
+#side .nm .tag.ev { color: var(--ink); }
+#side .nm .tag.away { border-style: dashed; }
+#side .ct { white-space: nowrap; font-size: var(--fs-sm); }
+#side .ct small { color: var(--muted); font-size: 12px; }
+#side .empty { padding: var(--s-4); }
+
+/* the picture beside a row */
+.thumb {
+  display: block; width: 128px; height: 128px; border-radius: var(--rad);
+  background: radial-gradient(circle at 50% 42%, #3a2c42, #150d1a 72%);
+}
+.thumbtip {
+  position: fixed; z-index: 30; display: grid; justify-items: center; gap: 1px; width: 150px; padding: var(--s-2);
+  background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--rad); box-shadow: var(--shadow-pop);
+  pointer-events: none; text-align: center; font-size: var(--fs-sm); line-height: 1.3;
+}
+.thumbtip .thumb { margin-bottom: 5px; }
+.thumbtip b { font-weight: 650; }
+.thumbtip small { color: var(--muted); font-size: 12px; }
+
+/* 44 px touch targets */
+@media (max-width: 759px) {
+  .groups label, .fam summary { min-height: 44px; }
+  .only { min-height: 44px; padding: 0 4px 0 12px; }
+  .thumbtip { display: none; }
+}

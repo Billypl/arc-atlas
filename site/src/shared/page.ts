@@ -1,6 +1,8 @@
 /* ---------- Prośby widoków do strony ---------- */
 // Widok nie importuje app/: prosi o przerysowanie albo przejście tutaj, a app/ podpina się przy starcie.
 
+import { homePath } from "./site-path";
+
 /** Rozwinięcie drzewa zastosowań przy przerysowaniu panelu: całe, zwinięte albo jak było. */
 export type PanelMode = "all" | "none" | undefined;
 
@@ -38,8 +40,10 @@ export function listChanged(): void {
   page?.listChanged();
 }
 
-/** Przechodzi pod adres (bez #). */
+/** Przechodzi pod adres atlasu (bez #), także ze stron mapy łupu. */
 export function go(address: string): void {
-  if (address === location.hash.slice(1)) page?.reopen();
+  const home = homePath();
+  if (home) location.href = `${home}#${address}`;
+  else if (address === location.hash.slice(1)) page?.reopen();
   else location.hash = address;
 }

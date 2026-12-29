@@ -28,7 +28,7 @@ export function closePanel(): void {
 }
 
 export function heading(name: string, note: string | undefined): Children[] {
-  return [el("h2", { class: "detail-name" }, name), note && el("div", { class: "detail-name-pl" }, note)];
+  return [el("h2", { class: "detail-name" }, name), note && el("div", { class: "detail-sub" }, note)];
 }
 
 /** Rows of a list of facts; one without a value is left out. */

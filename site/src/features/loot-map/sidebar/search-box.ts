@@ -41,21 +41,18 @@ function bindRows(list: HTMLElement, field: HTMLInputElement): void {
   list.addEventListener("scroll", () => hidePopover(), { passive: true });
 }
 
-const FIELDS = "input, select, textarea";
+/** In the header Esc belongs to the header: it closes the suggestions, the menu or a drawer. */
+const isInHeader = ({ target }: KeyboardEvent): boolean => !!(target as Element).closest?.("#top, dialog");
 
 function onKey(event: KeyboardEvent): void {
+  if (event.key !== "Escape" || isInHeader(event)) return;
   const help = $<HTMLDetailsElement>("#help");
-  if (event.key === "/" && !document.activeElement?.matches(FIELDS)) {
-    event.preventDefault();
-    $("#q").focus();
-  } else if (event.key === "Escape") {
-    if (help.open) help.open = false;
-    else select(null);
-  }
+  if (help.open) help.open = false;
+  else select(null);
 }
 
 export function bindSearch(): void {
-  const field = $<HTMLInputElement>("#q");
+  const field = $<HTMLInputElement>("#find");
   bindField(field);
   bindRows($("#groups"), field);
   document.addEventListener("keydown", onKey);

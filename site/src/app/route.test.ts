@@ -38,10 +38,10 @@ describe("routes", () => {
     expect(["chemicals", "items-key", "amps", "place-emperor", "places", "arc-bastion", "arcs", "map", "list", "", "nope"].map(sec))
       .toEqual(["items", "items", "items", "places", "places", "machines", "machines", "map", "list", "", ""]);
   });
-  it("has a menu link in the header for every section, and no other", () => {
-    const html = readFileSync(new URL("../../index.html", import.meta.url), "utf8");
+  it("has a menu link in the header for every section and for the loot map, and no other", () => {
+    const html = readFileSync(new URL("./parts/header.html", import.meta.url), "utf8");
     const links = new Set([...html.matchAll(/data-sec="(\w+)"/g)].map(([, section]) => section));
     const sections = Object.values(PAGES).map(page => page.section?.()).filter(Boolean);
-    expect(links).toEqual(new Set(sections));
+    expect(links).toEqual(new Set([...sections, "loot"]));
   });
 });
