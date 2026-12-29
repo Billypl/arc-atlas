@@ -6,7 +6,7 @@ static class TextureArray
 {
     public static void Run(IFileProvider provider, string path, string outDir)
     {
-        var folder = new TextureFolder(outDir);
+        var folder = new TextureFolder(provider, outDir);
         var array = provider.LoadPackageObject<UTexture2DArray>(AssetPath.Object(path));
         var slices = Pixels.ReadArray(array) ?? [];
         Console.Error.WriteLine($"{array.Name}: {slices.Length} slices");

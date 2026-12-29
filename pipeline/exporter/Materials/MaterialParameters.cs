@@ -18,7 +18,7 @@ static class MaterialParameters
 
     public static void Run(IFileProvider provider, string listFile, string outDir)
     {
-        var textures = new TextureFolder(outDir);
+        var textures = new TextureFolder(provider, outDir);
         int saved = 0, failed = 0;
         foreach (var path in GameFiles.ReadList(listFile))
         {

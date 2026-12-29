@@ -58,8 +58,7 @@ sealed class LayerTextures(IFileProvider provider)
         {
             if (PathOf(name) is not { } path) continue;
             var texture = provider.LoadPackage(path).GetExports().OfType<UTexture2D>().First();
-            _ = folder.Save(texture, 1024, 85, WithoutAlpha) ?? throw new Exception($"{name} cannot be decoded");
-            return name;
+            return folder.Save(texture, 1024, 85, WithoutAlpha) ?? throw new Exception($"{name} cannot be decoded");
         }
         return null;
     }
