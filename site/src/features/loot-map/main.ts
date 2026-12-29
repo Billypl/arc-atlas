@@ -9,6 +9,7 @@ import { addControls } from "./map/controls";
 import { bindMarkers, drawMarkers } from "./map/draw";
 import { drawLevels, levelOf, setLevel } from "./map/levels";
 import { onMap, stage } from "./map/stage";
+import { bindTips } from "./map/tooltip";
 import { bindView, revealSelected } from "./map/view";
 import { bindNavigation, openFirst } from "./open-map";
 import { connectPage } from "./page";
@@ -94,6 +95,7 @@ export function start(): void {
   document.body.append(popover);
   addControls();
   bindMarkers();
+  bindTips();
   bindView();
   bindAddress();
   bindNavigation();
