@@ -1,7 +1,7 @@
 # Game files: kept apart, made again by scripts
 
 What comes straight from the files of ARC Raiders (models, map images, exports) and the pictures rendered from it is
-**never in this repository and never on the public page**. The repository has the scripts that make the same files from your
+**never in this repository**. The public page does show the 3D models: they are copied to its server by hand. The repository has the scripts that make the same files from your
 own copy of the game, and checksums to tell whether they are the same.
 
 Numbers and names taken from the game (health, damage, loot rules) are in `data/` and are committed.

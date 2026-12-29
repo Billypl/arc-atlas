@@ -8,7 +8,8 @@ dist/ trafia do web/ (web/assets/ jest najpierw czyszczony, bo pliki tam mają w
 i stare by się zbierały). Do index.html dokładamy og:url wersji publicznej (opis, og:*, ikonę ma już sam index.html).
 data.json i icons/ z dist/ nie są kopiowane: na Pi pisze je kontener (data/data.json i data/icons/, caddy podaje
 je pod /data.json i /icons/).
-models/ (geometria ARC z plików gry) też nie: strona pokazuje wtedy same dane, bez modelu 3D.
+models/ (geometria ARC z plików gry) też nie, bo nie może trafić do gita: na Pi kopiuje się je osobno do data/models/
+(README usługi). Bez nich strona pokazuje same dane, bez modelu 3D.
 Mapy łupu zwykły build nie zawiera wcale (patrz vite.config.ts).
 fetch_data.py z modułami (MODULES) i plikami z gry, które czyta (FETCH), trafia do app/, skąd kontener odświeża data.json.
 --no-build: użyj istniejącego dist/ bez uruchamiania `npm run build`.
