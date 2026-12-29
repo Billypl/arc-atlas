@@ -6,8 +6,8 @@
 
 Per spot: blender_render.py builds and saves the scene, lookdev/section.py cuts and renders it (one process each, a
 section changes every material). Spots with the same scene are rendered once. Resumable: pictures that exist are
-skipped (FORCE=1 renders again). JOBS=3 in parallel. OUT=<dir> writes elsewhere (tests). Ids in
-scripts/sections_skip.txt (reviewed, useless as a section) are left out.
+skipped (FORCE=1 renders again). JOBS=3 in parallel. OUT=<dir> writes elsewhere (tests). Lines
+<Map>/<id> in scripts/sections_skip.txt (reviewed, useless as a section) are left out.
 """
 import hashlib, json, os, shutil, subprocess, sys, time
 from concurrent.futures import ThreadPoolExecutor
@@ -17,11 +17,21 @@ BL = os.environ.get('BLENDER', os.path.expanduser('~/opt/blender-5.3.0-linux-x64
 MAP, *ids = sys.argv[1:]
 OUT = os.environ.get('OUT', f'public/shots/{MAP}')
 TMP = f'cache/sections/{MAP}'
-FLOORS = f'public/data/{MAP}.floors.json'
-if not os.path.exists(FLOORS):  # labels too unsure to show (Stella Montis): kept out of the viewer, good enough to pick the cut
-    FLOORS = f'cache/{MAP}.floors.json'
+FLOORS = f'cache/{MAP}.floors.json'  # also the spots whose label is too unsure to show: good enough to pick the cut
+if not os.path.exists(FLOORS):
+    FLOORS = f'public/data/{MAP}.floors.json'
 SKIP = 'scripts/sections_skip.txt'
-skip = {l.split('#')[0].strip() for l in open(SKIP)} if os.path.exists(SKIP) else set()
+
+
+def left_out():
+    """ids of this map in SKIP. Lines are <Map>/<id>: maps use the same ids (ActorSpawner_71) for different spots"""
+    if not os.path.exists(SKIP):
+        return set()
+    entries = [line.split('#')[0].strip() for line in open(SKIP)]
+    return {entry.removeprefix(f'{MAP}/') for entry in entries if entry.startswith(f'{MAP}/')}
+
+
+skip = left_out()
 
 
 def index():

@@ -10,10 +10,12 @@ import bpy, json, math, os, re, sys
 from mathutils import Matrix, Vector
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import raycast
+from spot_render.cycles import use_gpu
 
 spot, floors, out, *rest = sys.argv[sys.argv.index('--') + 1:]
 CUT = float(os.environ.get('CUT', 1.2))
 sc = bpy.context.scene
+use_gpu()  # a preference, so the saved scene does not bring it along: without this Cycles renders on the CPU
 d = json.load(open(spot))
 fl = json.load(open(floors)).get(d['id'], [{}])[0]
 PTS = d.get('points') or [d['target']]

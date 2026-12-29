@@ -5,24 +5,24 @@ using CUE4Parse_Conversion.Dto;
 static class Geometry
 {
     /// [u32 vertices][u32 indices][f32 position*3][f32 normal*3][f32 uv*2][u32 index]
-    public static void Save(string path, MeshLodDto<MeshVertex> lod)
+    public static void Save<T>(string path, T[] vertices, uint[] indices) where T : IMeshVertex
     {
         using var file = new BinaryWriter(File.Create(path));
-        file.Write((uint)lod.Vertices.Length);
-        file.Write((uint)lod.Indices.Length);
-        WritePositions(file, lod.Vertices);
-        foreach (var vertex in lod.Vertices)
+        file.Write((uint)vertices.Length);
+        file.Write((uint)indices.Length);
+        WritePositions(file, vertices);
+        foreach (var vertex in vertices)
         {
             file.Write(vertex.Normal.X);
             file.Write(vertex.Normal.Y);
             file.Write(vertex.Normal.Z);
         }
-        foreach (var vertex in lod.Vertices)
+        foreach (var vertex in vertices)
         {
             file.Write(vertex.Uv.U);
             file.Write(vertex.Uv.V);
         }
-        WriteIndices(file, lod.Indices);
+        WriteIndices(file, indices);
     }
 
     public static void WritePositions<T>(BinaryWriter file, T[] vertices) where T : IMeshVertex

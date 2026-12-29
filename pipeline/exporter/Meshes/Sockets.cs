@@ -11,7 +11,7 @@ static class Sockets
         {
             try
             {
-                sockets[path] = provider.LoadPackage(path).GetExports().Where(e => e.ExportType.Contains("Socket")).ToList();
+                sockets[path] = provider.LoadPackage(path.Split('#')[0]).GetExports().Where(e => e.ExportType.Contains("Socket")).ToList();
             }
             catch (Exception e)
             {

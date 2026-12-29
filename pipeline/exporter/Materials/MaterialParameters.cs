@@ -25,8 +25,8 @@ static class MaterialParameters
             try
             {
                 var mesh = MeshSource.Load(provider, path);
-                var sections = mesh.LODs[0].Sections
-                    .Select(s => MeshSource.Material(mesh, s) is { } material ? Read(material, textures) : null).ToList();
+                var sections = mesh.Sections
+                    .Select(s => mesh.Material(s) is { } material ? Read(material, textures) : null).ToList();
                 var file = Path.Combine(outDir, "m", AssetPath.Hash(path) + ".params.json");
                 File.WriteAllText(file, JsonConvert.SerializeObject(new { path, sections }));
                 saved++;

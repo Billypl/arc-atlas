@@ -33,12 +33,20 @@ def swatch(row: int, number: int) -> Color | None:
     return tuple(curve_at(ROWS[row][channel], time) for channel in "rgb")
 
 
+def uses_swatches(params: Params) -> bool:
+    """Said by the instance; when it doesn't say, a colour of its own without any swatch number means no"""
+    said = params.switches.get("Use Swatch Colors")
+    if said is not None:
+        return said
+    return "Tint" not in params.vectors or any(name.startswith("Swatch") for name in params.scalars)
+
+
 def color_of(params: Params, suffix: str) -> Color | None:
     """The colour for one level of the mask: the instance's own one, else its swatch"""
     own = params.vectors.get("Tint" + suffix.replace(" ", ""))
     if params.switches.get(f"Override Swatch{suffix}") and own:
         return tuple(own[:3])
-    if not params.switches.get("Use Swatch Colors", True):  # swatches off: the instance's own Tint vector is the colour
+    if not uses_swatches(params):  # the instance's own Tint vector is the colour
         plain = own or params.vectors.get("Tint")
         return tuple(plain[:3]) if plain else None
     number = int(params.scalars.get(f"Swatch Color{suffix}", params.scalars.get("Swatch Color", 0)))

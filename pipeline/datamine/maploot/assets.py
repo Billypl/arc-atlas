@@ -22,8 +22,11 @@ def load_asset(path: Path | None):
     return _asset_cache[path]
 
 
-def class_chain(bp_path: str, missing: set) -> list[list]:
-    """Eksporty BP i jego rodziców (dziecko pierwsze)."""
+def class_chain(bp_path: str, missing: set, *, blueprints: bool = False) -> list[list]:
+    """Exports of a blueprint and its parents, the child first.
+
+    A parent that is a blueprint too is followed only with `blueprints`: the loot data does without, because most
+    containers would get the name of their common parent ("Container") instead of their own."""
     out, cur = [], bp_path
     while cur and cur.startswith("/Game/"):
         exp = load_asset(asset_file(cur))
@@ -31,8 +34,9 @@ def class_chain(bp_path: str, missing: set) -> list[list]:
             missing.add(pak_path(cur))
             break
         out.append(exp)
-        gen = next((e for e in exp if e["Type"] == "BlueprintGeneratedClass"), None)
-        cur = ((gen or {}).get("SuperStruct") or {}).get("ObjectPath", "")
+        gen = next((e for e in exp if e["Type"] == "BlueprintGeneratedClass"), None) or {}
+        parent = (blueprints and gen.get("Super")) or gen.get("SuperStruct") or {}
+        cur = parent.get("ObjectPath", "")
     return out
 
 

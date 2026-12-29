@@ -57,7 +57,7 @@ sealed class LandscapeExport(IFileProvider provider, string outDir)
         var weights = new LayerWeights(images, components);
         foreach (var component in components) weights.AddFromMaterial(component);
         weights.Save(file + ".w.bin");
-        Geometry.Save(file + ".bin", mesh.LODs[0]);
+        Geometry.Save(file + ".bin", mesh.LODs[0].Vertices, mesh.LODs[0].Indices);
         var corner = proxy.GetOrDefault<FIntPoint>("SectionBase");
         File.WriteAllText(file + ".json", JsonConvert.SerializeObject(new
         {

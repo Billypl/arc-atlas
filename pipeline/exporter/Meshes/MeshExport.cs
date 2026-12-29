@@ -1,4 +1,4 @@
-// meshes: static meshes for the 3D renders.
+// meshes: static and skeletal meshes for the 3D renders.
 // Per mesh: <outDir>/m/<hash>.bin  = see Geometry.Save
 //           <outDir>/m/<hash>.json = {path, bounds: {min,max}, sections: [{first,count,mat}], materials: [texture|null], …}
 //           <outDir>/t/<name>.webp = the textures: base colour ≤ 512 px, normal, lidar
@@ -52,14 +52,13 @@ sealed class MeshExport(IFileProvider provider, string outDir)
     void Export(string path, string file)
     {
         var mesh = MeshSource.Load(provider, path);
-        var lod = mesh.LODs[0];
-        Geometry.Save(file + ".bin", lod);
-        var looks = lod.Sections.Select(s => ReadLook(path, MeshSource.Material(mesh, s))).ToList();
+        Geometry.Save(file + ".bin", mesh.Vertices, mesh.Indices);
+        var looks = mesh.Sections.Select(s => ReadLook(path, mesh.Material(s))).ToList();
         File.WriteAllText(file + ".json", JsonConvert.SerializeObject(new
         {
             path,
             bounds = Geometry.Bounds(mesh.Bounds),
-            sections = lod.Sections.Select((s, i) => new { first = s.FirstIndex, count = s.NumFaces * 3, mat = i }),
+            sections = mesh.Sections.Select((s, i) => new { first = s.FirstIndex, count = s.NumFaces * 3, mat = i }),
             materials = looks.Select(l => l.Color),
             normals = looks.Select(l => l.Normal),
             lidar = looks.Select(l => l.Lidar),

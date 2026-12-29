@@ -96,6 +96,11 @@ the public page, but never in a repository.
   messages, issues and PRs are in English.
 - Never start a full export or render without the user's go-ahead: `render_map.sh`, `exporter meshes` over a whole map,
   `shoot_blender.sh` or `bench/run.py` over all scenes. They take hours. A few sample spots are fine.
+- Blender renders on the graphics card. The card is a preference of the process and is not saved in a `.blend`, so every
+  script that renders calls `use_gpu()` from `spot_render/cycles.py` (`pipeline/tests/test_gpu.py` checks it). Before a long
+  run, look at `nvidia-smi` while a sample renders: a card near 0 % means that it runs on the CPU.
+- A batch starts a new Blender per picture or chunk, which reads the scripts again. A fix therefore works from the next one
+  on, without stopping the queue: test it on a copy first, then replace the file in one step (`mv`).
 - Before saying that something is not in the game files, go through the checklist in `pipeline/datamine/EXTRACTING.md` §10.
 - Record what you learn about the game files in `EXTRACTING.md`, and about rendering in `pipeline/maps/docs/PIPELINE.md`.
 - Use a git worktree for parallel work, so sessions don't switch each other's branch.
