@@ -1,38 +1,56 @@
 // The card of the selected spot. It answers the player's question first: what is here and how likely.
 import type { Selection } from "../../../game/loot-map/types";
 import { $ } from "../../../shared/dom";
-import { el, nodes, type Children } from "../../../shared/el";
+import { el, nodes } from "../../../shared/el";
 import { select } from "../page";
 import { lootMap, state } from "../state";
+import { t } from "../texts";
+import type { Card } from "./card-type";
 import { pointCard } from "./point";
 import { spawnerCard } from "./spawner";
 
 const LABEL_TIME = 2000;
 
 function shareButton(): HTMLElement {
-  const label = "Copy link";
   const copy = async (): Promise<void> => {
     try {
       await navigator.clipboard.writeText(location.href);
-      button.textContent = "Link copied";
+      button.textContent = t("card.share.done");
     } catch {
-      button.textContent = "Copy the address bar";
+      button.textContent = t("card.share.failed");
     }
     setTimeout(() => {
-      button.textContent = label;
+      button.textContent = t("card.share");
     }, LABEL_TIME);
   };
-  const button = el("button", { class: "share", onclick: () => void copy() }, label);
+  const button = el("button", { class: "btn sm", onclick: () => void copy() }, t("card.share"));
   return button;
 }
 
-function content(selected: Selection): Children[] {
+function cardOf(selected: Selection): Card | null {
   if (selected.type === "point") {
     const group = lootMap.groupById.get(selected.group);
-    return group ? pointCard(group, selected.i) : [];
+    return group ? pointCard(group, selected.i) : null;
   }
   const spot = lootMap.spotById.get(selected.id);
-  return spot ? spawnerCard(spot, selected.pool) : [];
+  return spot ? spawnerCard(spot, selected.pool) : null;
+}
+
+function top(heading: HTMLElement | undefined): HTMLElement {
+  const close = t("card.close");
+  return el("header", { class: "card-top" },
+    el("div", { class: "grab", "aria-hidden": "true" }),
+    heading,
+    el("div", { class: "card-acts" },
+      shareButton(),
+      el("button", { class: "btn sm ico", "aria-label": close, title: close, onclick: () => select(null) }, "×")));
+}
+
+/** The spot in the card, to tell a new one (it starts from the top) from the same one drawn again. */
+let drawn = "";
+
+function placeKey(selected: Selection): string {
+  return selected.type === "point" ? `${selected.group}#${selected.i}` : selected.id;
 }
 
 export function drawCard(): void {
@@ -41,7 +59,10 @@ export function drawCard(): void {
   box.hidden = !selected;
   document.body.classList.toggle("card-open", !!selected);
   if (!selected) return;
-  const grip = el("div", { class: "grab", "aria-hidden": "true" });
-  const close = el("button", { class: "x", "aria-label": "Close", onclick: () => select(null) }, "×");
-  box.replaceChildren(...nodes(grip, close, shareButton(), content(selected)));
+  const card = cardOf(selected);
+  const { scrollTop } = box;
+  box.replaceChildren(top(card?.heading), el("div", { class: "card-body" }, ...nodes(card?.content ?? [])));
+  const key = placeKey(selected);
+  box.scrollTop = key === drawn ? scrollTop : 0;
+  drawn = key;
 }

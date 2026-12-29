@@ -1,48 +1,45 @@
 /* ---------- start strony: podpięcie nagłówka i zdarzeń, wczytanie data.json ---------- */
-import { buildIndex } from "../game/data-index";
 import { loadLoot } from "../shared/loot-map";
-import type { Data } from "../game/types";
 import { t } from "../shared/i18n";
 import { connectPage } from "../shared/page";
-import { bindBase } from "../features/drawers/base";
-import { bindFilters } from "../features/drawers/filters";
-import { bindHeaderSearch } from "../features/home/search/field";
 import { bindGo } from "../shared/side-nav";
 import { $, esc } from "../shared/dom";
-import { icon } from "../shared/icons";
 import { bindScroll } from "../shared/scroll-memory";
 import { bindTreeToggle } from "../features/items/uses/tree";
-import { idx, setIndex, setLoot } from "../shared/view";
-import { applyStatic, renderChrome, renderDrawers } from "./chrome";
+import { V, idx, setLoot } from "../shared/view";
+import { repaintArc } from "../shared/viewer/stage";
+import { renderChrome, renderDrawers } from "./chrome";
 import { bindDisclosures } from "./disclosures";
-import { bindMenu } from "./menu";
+import { bindHeader, loadIndex } from "./header";
 import { refreshList, render, renderItemHead, renderPanel } from "./render";
 import { openAddress } from "./router";
-import { bindSwitches } from "./switches";
 import { bindTabs } from "./tabs";
 
-function bindSkipLink(): void {
-  // „Przejdź do treści” nie może zmieniać hasha: to jest adres widoku
-  $(".skip").onclick = e => {
-    e.preventDefault();
-    $("#main").focus();
-  };
+/** Grafy i model 3D mają kolory motywu narysowane na stałe. */
+function repaintTheme(): void {
+  const showsGraph = V.view === "map" || (V.view === "item" && V.tab === "graph");
+  if (idx && showsGraph) renderPanel();
+  repaintArc();
 }
 
-function bindHeader(): void {
-  bindFilters();
-  bindBase();
+/** Przerysowuje stronę bez zmiany przewijania. */
+function repaintDisplay(): void {
+  if (!idx) return;
+  const top = window.scrollY;
+  render();
+  window.scrollTo({ top });
+}
+
+function repaintLanguage(): void {
+  if (idx) render();
+}
+
+function bindViews(): void {
   bindTreeToggle();
-  bindHeaderSearch();
   bindTabs();
-  bindMenu();
   bindDisclosures();
   bindGo();
   bindScroll();
-  bindSkipLink();
-  $("#fbtn").insertAdjacentHTML("afterbegin", icon("sliders", 14));
-  $("#bbtn").insertAdjacentHTML("afterbegin", icon("base", 14));
-  bindSwitches();
 }
 
 /** Mapa łupu dochodzi po reszcie danych: dokłada wiersz w nagłówku przedmiotu. */
@@ -53,14 +50,7 @@ async function addLoot(): Promise<void> {
   renderItemHead();
 }
 
-async function fetchData(): Promise<Data> {
-  const response = await fetch("data.json");
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  return response.json() as Promise<Data>;
-}
-
-function showData(data: Data): void {
-  setIndex(buildIndex(data));
+function showData(): void {
   renderChrome();
   openAddress();
   void addLoot();
@@ -80,11 +70,10 @@ function showLoadError(err: Error): void {
 
 export function start(): void {
   connectPage({ render, renderPanel, renderDrawers, reopen: () => openAddress(true), listChanged: refreshList });
-  applyStatic();
-  $("#stamp").textContent = t("stamp.loading");
-  bindHeader();
+  bindHeader({ language: repaintLanguage, theme: repaintTheme, display: repaintDisplay });
+  bindViews();
   window.addEventListener("hashchange", () => {
     if (idx) openAddress();
   });
-  fetchData().then(showData).catch(showLoadError);
+  loadIndex().then(showData).catch(showLoadError);
 }

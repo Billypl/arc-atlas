@@ -46,7 +46,8 @@ const row = (id: string) => map.rows.find(({ ids }) => ids.includes(id))!;
 
 test("versions of one item that never meet in a round share a row; others keep their own", () => {
   expect(row("BP_Raider_Cache").ids).toEqual(["BP_Raider_Cache", "BP_Raider_Cache_Winter"]);
-  expect(row("BP_Raider_Cache").title).toBe("Includes: Raider Cache, Raider Cache (winter)");
+  expect(row("BP_Raider_Cache").versions!.map(({ variant }) => variant)).toEqual([null, "winter"]);
+  expect(row("S_Lid_A").versions).toBeNull();
   expect(row("BP_AmmoBox").ids).toEqual(["BP_AmmoBox"]);
   expect(row("BP_AmmoBox_HighTier").variant).toBe("high tier");
   expect(row("S_Lid_A").ids).toEqual(["S_Lid_A", "S_Lid_B"]);
@@ -91,6 +92,10 @@ test("search by item: what the query finds, and the containers that can hold it"
   expect(findItems(items, "battery").map(({ index }) => index)).toEqual([1, 0]);
   expect(findItems(items, "bateria").map(({ index }) => index)).toEqual([1]);
   expect(findItems(items, "")).toEqual([]);
+  expect(findItems(prepareItems([
+    { ids: ["A"], name: { en: "Oil", pl: "Mały olej" }, rarity: null, icon: null },
+    { ids: ["B"], name: { en: "Motor Oil", pl: "Olej silnikowy" }, rarity: null, icon: null },
+  ]), "olej").map(({ index }) => index)).toEqual([1, 0]);
   const kinds = containersOf(map, 0);
   expect(kinds.map(({ row: found, count }) => [found!.id, count])).toEqual([["S_Lid_A", 3]]);
   expect(spotCount(containersOf(map, 1))).toBe(1);

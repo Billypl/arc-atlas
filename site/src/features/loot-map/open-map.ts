@@ -1,6 +1,5 @@
 // Loads a map and puts on the screen what the address says.
 import { isItemCode, parseLink, rowsIn, selectionIn, type Link } from "../../game/loot-map/link";
-import { label } from "../../game/loot-map/names";
 import { prepareItems, prepareMap } from "../../game/loot-map/prepare";
 import type { FloorSpot, LootItemData, MapData } from "../../game/loot-map/types";
 import { $ } from "../../shared/dom";
@@ -8,13 +7,15 @@ import { isOwnAddress, rememberAddress, writeAddress } from "./address";
 import { drawLevels } from "./map/levels";
 import { toast } from "./map/message";
 import { onMap, stage } from "./map/stage";
-import { fitMap } from "./map/view";
+import { fitMap, revealSelected } from "./map/view";
 import { refresh } from "./page";
 import { drawMapSwitch } from "./sidebar/sidebar";
 import { items, lootMap, setItems, setLootMap, state } from "./state";
+import { t } from "./texts";
 import { loadThumbs } from "./thumbs";
 import { isGroupOn, loadVisibility, setGroupsOn } from "./visibility";
 import { isViewerBack } from "./viewer";
+import { nameOf } from "./wording";
 
 /** A data file; `missing` when there is none (not every map has all of them). */
 async function load<T>(file: string, missing: T): Promise<T> {
@@ -58,7 +59,7 @@ function applyFilters({ params, view }: Link): void {
   const rows = params.get("f");
   if (rows !== null) applyRows(rows);
   state.query = params.get("q") ?? "";
-  $<HTMLInputElement>("#q").value = state.query;
+  $<HTMLInputElement>("#find").value = state.query;
   const code = params.get("i");
   const index = code ? items.findIndex(({ ids }) => isItemCode(code, ids)) : -1;
   state.item = index < 0 ? null : index;
@@ -89,7 +90,8 @@ async function applyAddress(isBack: boolean): Promise<void> {
   }
   drawLevels();
   refresh();
-  if (link.map && !isKnown) toast(`There is no map called “${link.map}”. Showing ${label(lootMap.name)}.`);
+  revealSelected();
+  if (link.map && !isKnown) toast(t("map.unknown", { id: link.map, map: nameOf(lootMap.name) }));
 }
 
 /* ---------- start ---------- */

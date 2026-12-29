@@ -2,9 +2,9 @@
 import type { PanelMode } from "../shared/page";
 import { $ } from "../shared/dom";
 import { renderDock } from "../features/loot-list/dock/dock";
-import { CALC } from "../shared/settings/list";
 import { renderHead } from "../features/items/page/head";
 import { V } from "../shared/view";
+import { paintListCount } from "./header";
 import { PAGES } from "./pages";
 import { paintTabs } from "./tabs";
 
@@ -43,12 +43,6 @@ function markSection(): void {
     if (link.dataset.sec === section) link.setAttribute("aria-current", isHere ? "page" : "true");
     else link.removeAttribute("aria-current");
   }
-}
-
-/** Liczba celów Listy w obu wejściach do niej: przycisku w pasku (< 1100 px) i linku w nawigacji (≥ 1100 px). */
-function paintListCount(): void {
-  const { length } = CALC.list;
-  for (const id of ["#lcount", "#ncount"]) $(id).textContent = length ? String(length) : "";
 }
 
 export function render(): void {

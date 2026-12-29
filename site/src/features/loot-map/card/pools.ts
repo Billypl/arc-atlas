@@ -1,29 +1,31 @@
 // The rolls that can switch a spawner on, as the game does them.
-import { conditionName } from "../../../game/loot-map/object-names";
 import { highlightOf } from "../../../game/loot-map/pools";
 import { isPlayerRound } from "../../../game/loot-map/rounds";
 import type { Activity, Choice, Spot } from "../../../game/loot-map/types";
 import { el } from "../../../shared/el";
 import { select } from "../page";
 import { lootMap, state } from "../state";
-import { percent } from "../wording";
+import { t, tn } from "../texts";
+import { conditionText, percent } from "../wording";
 
 const range = ({ min, max }: { min: number; max: number }): string => min === max ? String(max) : `${min}–${max}`;
 
 function choiceLine(choice: Choice): HTMLElement {
   const { title, branch, of, weighted, p } = choice;
-  return el("p", { class: "choice" },
-    `First, node "${title || "?"}" picks ${range(choice)} of ${of} branches`,
-    branch && ` — this one is "${branch}"`,
-    weighted && " (weighted)",
-    ` · ${percent(p)}`);
+  const parts = [
+    t("roll.choice", { title: title || "?", range: range(choice), of }),
+    branch && t("roll.branch", { branch }),
+    weighted && t("roll.weighted"),
+    percent(p),
+  ];
+  return el("p", { class: "choice" }, parts.filter(Boolean).join(" · "));
 }
 
 function rollLine(activity: Activity): HTMLElement {
   const { of, p, choices } = activity;
   const reached = choices.reduce((chance, choice) => chance * choice.p, 1);
-  const each = of > 1 && ` (each ~${percent(p / Math.max(1e-9, reached))})`;
-  return el("p", {}, "The game rolls ", el("b", {}, range(activity)), ` of the ${of} spawners in this pool`, each, ".");
+  const each = of > 1 && ` ${t("roll.each", { p: percent(p / Math.max(1e-9, reached)) })}`;
+  return el("p", {}, t("roll.pool", { range: range(activity), of }), each);
 }
 
 /** What the outlines on the map mean. */
@@ -31,15 +33,15 @@ function highlightLine(): HTMLElement | null {
   const highlight = highlightOf(lootMap, state.selected);
   if (!highlight) return null;
   const { members, rivals } = highlight;
-  return el("p", { class: "muted" }, `Highlighted: ${members.size} loot spawners in this pool`,
-    rivals.size > 0 && `; thin yellow outline = ${rivals.size} from competing branches`);
+  return el("p", { class: "muted" }, tn("roll.highlighted", members.size),
+    rivals.size > 0 && `; ${t("roll.rivals", { n: rivals.size })}`);
 }
 
 function poolBox(spot: Spot, activity: Activity, isCurrent: boolean): HTMLElement {
   const { pool, rounds, choices } = activity;
-  const roundTags = rounds.filter(isPlayerRound).map(round => el("span", {}, conditionName(round)));
+  const roundTags = rounds.filter(isPlayerRound).map(round => el("span", {}, conditionText(round)));
   return el("div", { class: `pool ${isCurrent ? "cur" : ""}`, onclick: () => select({ type: "spawner", id: spot.id, pool }) },
-    el("div", { class: "path" }, activity.activity || "(unnamed)"),
+    el("div", { class: "path" }, activity.activity || t("roll.unnamed")),
     rollLine(activity),
     choices.map(choiceLine),
     el("p", { class: "rounds" }, roundTags),

@@ -1,13 +1,13 @@
 // Markers of the spawners: the brighter, the higher the chance in a normal round.
 import L from "leaflet";
 import { FAMILY } from "../../../game/loot-map/families";
-import { fullName } from "../../../game/loot-map/names";
 import type { Highlight } from "../../../game/loot-map/pools";
 import { isEventOnly } from "../../../game/loot-map/rounds";
 import type { Group, Spot } from "../../../game/loot-map/types";
 import { select } from "../page";
 import { isShown, lootMap, state } from "../state";
-import { percent, whenText } from "../wording";
+import { t } from "../texts";
+import { fullName, percent, whenText } from "../wording";
 import { spotLevel } from "./levels";
 import { eventRing, shapeMarker, type MarkerStyle } from "./marker";
 import { lineLayer, onMap, pointLayer, renderer, stage } from "./stage";
@@ -87,7 +87,7 @@ function drawSpot(spot: Spot, group: Group, role: Role, top: L.Layer[]): void {
   const marker = shapeMarker(at, isOnTop ? styleOf(group, spot, role) : outlineStyle(group, role));
   const isEvent = spot.p !== null && isEventOnly(spot.whenAll, lootMap.rounds);
   if (isEvent && isOnTop && !isStrong(role)) top.push(eventRing(at, 10, opacity));
-  const chance = spot.p === null ? "script" : percent(spot.p);
+  const chance = spot.p === null ? t("find.spot.script") : percent(spot.p);
   bindTip(marker, group, tipText(fullName(group), chance, whenText(spot.whenAll), otherLevel(level)), -6);
   marker.on("click", event => {
     L.DomEvent.stop(event);

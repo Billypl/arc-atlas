@@ -37,3 +37,8 @@ test("order: without case, unknown values last, ties by name both ways", () => {
 test("the choices: rarities by rank, the rest by name, without empty ones", () => {
   expect(choicesIn(ITEMS)).toEqual({ category: ["Fluids", "Parts"], rarity: ["Common", "Rare"], type: ["Salvage"] });
 });
+
+test("Amplified is a known rarity, above Legendary", () => {
+  const items = [item("a", "A", { rarity: "Amplified" }), item("b", "B", { rarity: "Mythic" }), item("c", "C", { rarity: "Legendary" })];
+  expect(ids(sortItems(items, "rarity", true))).toEqual(["c", "a", "b"]);
+});

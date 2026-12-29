@@ -30,7 +30,9 @@ circle. Don't loosen it to make a change pass: move the code.
 ### How the site fits together
 
 - `app/pages.ts` is the one list of pages: address, menu section, title and what draws the panel. `route.ts` reads the
-  addresses from it, and a test checks that the header menu in `index.html` has a link for every section.
+  addresses from it, and a test checks that the header menu has a link for every section.
+- The header is the same on all three HTML pages (`index.html`, `loot/index.html`, `loot/items.html`): its parts are in
+  `app/parts/`, `page-parts-plugin.ts` puts them in, `app/header.ts` binds them. `app/loot-page.ts` starts it on the loot pages.
 - A view never imports `app/`. To redraw or to go to another address it calls `shared/page.ts`, which `app/start.ts` plugs
   into at start.
 
@@ -41,8 +43,9 @@ circle. Don't loosen it to make a change pass: move the code.
 - texts are in `texts/{en,pl}.ts`; `texts/index.ts` joins them with the shared ones through `withTexts()`
 - styles are in `gear.css`, imported by the entry; what other pages also use is in `shared/` with its own small CSS file
 
-`features/loot-map/` and `features/encyclopedia/` are still English only, with their own header and look.
-They build DOM elements with `el()` from `shared/el.ts`; the other features write HTML as text.
+`features/loot-map/` and `features/encyclopedia/` build DOM elements with `el()` from `shared/el.ts`; the other features
+write HTML as text. Names from the game's data go through `nameOf()` (`shared/i18n/name-of.ts`); sorting groups, marker
+colours and addresses use the English one, so that they are the same in both languages.
 
 Keep moves and behaviour changes in separate commits. The site works after every commit.
 

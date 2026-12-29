@@ -3,6 +3,7 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 import { assets } from "./assets-plugin.ts";
+import { pageParts } from "./page-parts-plugin.ts";
 
 const at = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
 
@@ -12,7 +13,7 @@ const LOOT_PAGES = { loot: at("loot/index.html"), items: at("loot/items.html") }
 export default defineConfig({
   base: "./",
   publicDir: false,
-  plugins: [assets(WITH_LOOT)],
+  plugins: [pageParts(WITH_LOOT), assets(WITH_LOOT)],
   server: { fs: { allow: [at("..")] } },
   build: {
     outDir: "dist",

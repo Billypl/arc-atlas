@@ -156,7 +156,7 @@ export interface RowStats {
 /** A row of the sidebar: one item with its versions, switched on and off together. */
 export interface Row {
   id: string;
-  label: string;
+  name: Name;
   variant: string | null;
   family: FamilyId;
   kind: GroupKind;
@@ -164,8 +164,8 @@ export interface Row {
   color: string;
   groups: Group[];
   ids: string[];
-  /** "Includes: …" for a row of several versions */
-  title: string | null;
+  /** the versions a merged row includes; null: a row of one thing */
+  versions: Group[] | null;
   stats: RowStats;
   /** the map conditions it needs; null: it also shows in a normal round */
   conditions: string[] | null;

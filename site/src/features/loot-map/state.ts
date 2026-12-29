@@ -1,5 +1,4 @@
 // What the player looks at: the open map, its level, the search and the open card.
-import { fullName } from "../../game/loot-map/names";
 import { fold, isMatch, wordsOf } from "../../game/loot-map/search";
 import type { FloorSpot, Group, LootItem, LootMap, Name, Selection } from "../../game/loot-map/types";
 import { isGroupOn } from "./visibility";
@@ -41,11 +40,6 @@ export function setItems(list: LootItem[]): void {
 
 /** The item whose containers are shown. */
 export const pickedItem = (): LootItem | null => state.item === null ? null : items[state.item];
-
-export function groupName(id: string): string {
-  const group = lootMap.groupById.get(id);
-  return group ? fullName(group) : "?";
-}
 
 /** Does the group match the text search: by its words, or by its class name as it is written. */
 export function isFound({ id, words }: Group): boolean {

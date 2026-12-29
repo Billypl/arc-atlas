@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ARC Raiders Crafting Atlas</title>
 <meta name="description" content="ARC Raiders crafting and recycling: what an item is needed for, how to get it, whether to keep, sell or recycle it, and what to gather for your builds. Unofficial fan tool, data from the ARC Raiders Wiki.">
-<meta name="theme-color" content="#130918">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ARC Crafting Atlas">
 <meta property="og:title" content="ARC Raiders Crafting Atlas">
@@ -14,41 +13,11 @@
 <meta property="og:locale:alternate" content="pl_PL">
 <meta name="twitter:card" content="summary">
 <!-- Ikona: trzy połączone węzły (graf) w bursztynie motywu na śliwkowej czerni. build_site.py dokłada tylko og:url. -->
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%227%22%20fill%3D%22%23130918%22/%3E%3Cpath%20d%3D%22M9%2022%2016%2010%2023%2022Z%22%20fill%3D%22none%22%20stroke%3D%22%23f1aa1c%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2210%22%20r%3D%224%22%20fill%3D%22%23f1aa1c%22/%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2222%22%20r%3D%224%22%20fill%3D%22%23f1aa1c%22/%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2222%22%20r%3D%224%22%20fill%3D%22%23f1aa1c%22/%3E%3C/svg%3E">
-<script>try { if (JSON.parse(localStorage.getItem("arc-theme")) === "light") document.documentElement.dataset.theme = "light"; if (JSON.parse(localStorage.getItem("arc-dock")) === "collapsed") document.documentElement.dataset.dockState = "collapsed"; var l = JSON.parse(localStorage.getItem("arc-lang")); if (l === "pl" || (!l && /^pl/i.test(navigator.language))) document.documentElement.lang = "pl"; } catch (e) {}</script>
+<!-- part: head -->
 <script type="module" src="/src/main.ts"></script>
 </head>
 <body data-view="boot" data-dock="off">
-<a class="skip" href="#main" data-i18n="skip"></a>
-<header class="top" id="top">
-  <div class="bar">
-    <a class="brand" href="#" id="brand"><span>ARC Crafting</span> <span>Atlas</span></a>
-    <div class="search" id="searchbox">
-      <svg class="ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.75"/><path d="M10.5 10.5 14 14"/></svg>
-      <input id="q" type="text" role="combobox" aria-expanded="false" aria-controls="sugg" aria-autocomplete="list" autocomplete="off" spellcheck="false" data-i18n-placeholder="search.ph" data-i18n-aria-label="search.aria">
-      <kbd aria-hidden="true">/</kbd>
-      <ul id="sugg" class="sugg" role="listbox" data-i18n-aria-label="search.results" hidden></ul>
-    </div>
-    <nav class="nav sections" data-i18n-aria-label="nav.aria">
-      <a href="#items" data-sec="items" data-i18n="nav.items"></a>
-      <a href="#places" data-sec="places" data-i18n="nav.places"></a>
-      <a href="#arcs" data-sec="machines" data-i18n="nav.arcs"></a>
-      <a href="#map" data-sec="map" data-i18n="nav.map"></a>
-      <a href="#list" data-sec="list" class="navlist" id="nav-list" data-i18n-title="list.btn.title"><span data-i18n="nav.list"></span><span class="n" id="ncount"></span></a>
-    </nav>
-    <a class="listbtn" href="#list" data-sec="list" id="listbtn" data-i18n-title="list.btn.title"><span data-i18n="nav.list"></span><span class="n" id="lcount"></span></a>
-    <button class="icon menubtn" id="menubtn" aria-expanded="false" aria-controls="tools" data-i18n-aria-label="nav.menu"></button>
-    <div class="tools" id="tools">
-      <div class="nav" role="group" data-i18n-aria-label="nav.panels">
-        <button id="bbtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="bdrawer" data-i18n-title="base.btn.title"><span data-i18n="base.btn"></span><span class="n" id="bcount"></span></button>
-        <button id="fbtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="fdrawer"><span data-i18n="filters.btn"></span><span class="n" id="fcount"></span></button>
-      </div>
-      <span class="date" id="stamp"></span>
-      <span class="seg lang" role="group" data-i18n-aria-label="lang.aria"><button data-lang="en" lang="en">EN</button><button data-lang="pl" lang="pl">PL</button></span>
-      <button class="icon thm" id="thm" data-i18n-title="theme.title"></button>
-    </div>
-  </div>
-</header>
+<!-- part: header -->
 
 <div class="shell">
   <main class="main" id="main" tabindex="-1">
@@ -68,17 +37,6 @@
   <aside class="dock" id="dock" data-i18n-aria-label="list.title"></aside>
 </div>
 
-<dialog class="drawer" id="bdrawer" aria-labelledby="bdrawer-h">
-  <div class="sheet-h"><h2 id="bdrawer-h" data-i18n="base.btn"></h2><button class="btn ico ghost" data-close data-i18n-aria-label="drawer.close"></button></div>
-  <div class="sheet-b" id="bbody"></div>
-</dialog>
-<dialog class="drawer" id="fdrawer" aria-labelledby="fdrawer-h">
-  <div class="sheet-h"><h2 id="fdrawer-h" data-i18n="filters.btn"></h2><button class="btn ico ghost" data-close data-i18n-aria-label="drawer.close"></button></div>
-  <div class="sheet-b">
-    <div class="fbody" id="fbody"></div>
-    <div class="disp"><span class="dlbl" id="disp-l" data-i18n="display.label"></span><span class="seg" role="group" aria-labelledby="disp-l" data-i18n-title="display.label"><button data-display="icons" data-i18n="display.icons" data-i18n-title="display.icons.title"></button><button data-display="simple" data-i18n="display.simple" data-i18n-title="display.simple.title"></button></span></div>
-  </div>
-</dialog>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- part: drawers -->
 </body>
 </html>

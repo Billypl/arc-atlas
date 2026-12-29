@@ -1,12 +1,11 @@
 // Markers of what is there every round and of the possible loot spots in the environment.
 import L from "leaflet";
 import { FAMILY } from "../../../game/loot-map/families";
-import { fullName } from "../../../game/loot-map/names";
 import { isReal } from "../../../game/loot-map/rounds";
 import type { Group, GroupPoint } from "../../../game/loot-map/types";
 import { select } from "../page";
 import { isShown, lootMap, state } from "../state";
-import { onlyIn } from "../wording";
+import { fullName, onlyIn } from "../wording";
 import { pointLevel } from "./levels";
 import { eventRing, shapeMarker, type MarkerStyle } from "./marker";
 import { onMap, pointLayer } from "./stage";

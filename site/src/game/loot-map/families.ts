@@ -5,7 +5,6 @@ export type Shape = "diamond" | "square" | "triangle" | "triangle-down" | "circl
 
 export interface Family {
   id: FamilyId;
-  title: string;
   shape: Shape;
   /** visible on the first visit: the start view stays calm and the player switches on what they look for */
   isOn: boolean;
@@ -13,14 +12,14 @@ export interface Family {
 
 /** In the order of the sidebar. */
 export const FAMILIES: Family[] = [
-  { id: "cache", title: "Caches", shape: "diamond", isOn: true },
-  { id: "container", title: "Raider containers", shape: "square", isOn: true },
-  { id: "arc", title: "ARC machines", shape: "triangle", isOn: false },
+  { id: "cache", shape: "diamond", isOn: true },
+  { id: "container", shape: "square", isOn: true },
+  { id: "arc", shape: "triangle", isOn: false },
   // a downed machine: the ARC triangle upside down
-  { id: "husk", title: "ARC husks", shape: "triangle-down", isOn: false },
-  { id: "buried", title: "Buried and snow piles", shape: "circle", isOn: false },
-  { id: "station", title: "Stations and lockers", shape: "plus", isOn: false },
-  { id: "socket", title: "Environment containers", shape: "dot", isOn: false },
+  { id: "husk", shape: "triangle-down", isOn: false },
+  { id: "buried", shape: "circle", isOn: false },
+  { id: "station", shape: "plus", isOn: false },
+  { id: "socket", shape: "dot", isOn: false },
 ];
 
 export const FAMILY = Object.fromEntries(FAMILIES.map(family => [family.id, family])) as Record<FamilyId, Family>;

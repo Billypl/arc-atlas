@@ -2,9 +2,11 @@
 import { itemsInTables, tableName } from "../../../game/encyclopedia/drops";
 import type { ContainerFamily, Item, TableEntry } from "../../../game/encyclopedia/types";
 import { el, type Children } from "../../../shared/el";
+import { nameOf } from "../../../shared/i18n/name-of";
 import { encyclopedia } from "../data";
-import { containerPicture, itemPicture, rarityBar } from "../pictures";
-import { entryName, stack } from "../wording";
+import { containerPicture, itemPicture, plate } from "../pictures";
+import { t, tn } from "../texts";
+import { entryName, stack, valueName } from "../wording";
 import { openItem } from "./item";
 import { heading, openPanel, section } from "./panel";
 
@@ -23,26 +25,26 @@ function table(id: string): Children[] {
 }
 
 const itemTile = (item: Item): HTMLElement =>
-  el("div", { class: "detail-item-tile", title: item.name.en, onclick: () => openItem(item) },
-    itemPicture(item, { loading: "lazy" }),
-    rarityBar(item));
+  el("button", { class: `detail-item-tile ${plate(item)}`, title: nameOf(item.name), onclick: () => openItem(item) },
+    itemPicture(item, { loading: "lazy" }));
 
 function drops(tables: string[]): HTMLElement | null {
   const items = itemsInTables(encyclopedia.items, tables);
   if (!items.length) return null;
   const rest = items.length - SHOWN_ITEMS;
-  return section(`Possible drops (${items.length} items)`,
+  return section(tn("enc.drops", items.length),
     el("div", { class: "detail-item-grid" },
       items.slice(0, SHOWN_ITEMS).map(itemTile),
-      rest > 0 && el("div", { class: "detail-more" }, `+${rest} more`)));
+      rest > 0 && el("div", { class: "detail-more" }, t("enc.more", { n: rest }))));
 }
 
 export function openFamily({ family, thumb, instanceCount, associatedTables, exampleContainers }: ContainerFamily): void {
+  const name = valueName(family);
   const examples = exampleContainers.slice(0, SHOWN_EXAMPLES).join(", ");
   openPanel(
-    containerPicture(thumb, family, { class: "detail-icon large" }),
-    heading(`${family} Containers`, `${instanceCount} instances`),
-    associatedTables.length > 0 && section("Loot tables", associatedTables.map(table)),
+    containerPicture(thumb, name, { class: "detail-icon" }),
+    heading(t("enc.family", { name }), tn("enc.count.containers", instanceCount)),
+    associatedTables.length > 0 && section(t("enc.tab.tables"), associatedTables.map(table)),
     drops(associatedTables),
-    examples && section("Example containers", el("div", { class: "detail-examples" }, examples)));
+    examples && section(t("enc.examples"), el("div", { class: "detail-examples" }, examples)));
 }

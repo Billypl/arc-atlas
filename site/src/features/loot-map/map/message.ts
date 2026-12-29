@@ -1,9 +1,10 @@
 // Messages over the map: why it is empty, and short notes that go away.
 import { findItems } from "../../../game/loot-map/containers";
-import { label } from "../../../game/loot-map/names";
 import { el, nodes, type Children } from "../../../shared/el";
 import { clearItem, clearSearch, showDefaults, showGroups } from "../actions";
 import { isFound, items, lootMap, pickedItem, state } from "../state";
+import { t } from "../texts";
+import { nameOf } from "../wording";
 import { stage } from "./stage";
 
 /** In the middle of the map; clicks on it do not reach the map. */
@@ -15,22 +16,16 @@ const line = (text: string): HTMLElement => el("p", {}, text);
 /** Nothing on the map: says why and offers the way back. */
 function reason(): Children[] {
   const item = pickedItem();
-  if (item) return [line(`${label(item.name)} is in no container on this map.`), button("Show all containers again", clearItem)];
-  const { query } = state;
-  if (!query) {
-    return [line("All categories are hidden."), button("Show the default categories", () => showDefaults(lootMap.groups))];
-  }
+  if (item) return [line(t("empty.item", { name: nameOf(item.name) })), button(t("item.back"), clearItem)];
+  const { query: q } = state;
+  if (!q) return [line(t("empty.hidden")), button(t("empty.defaults"), () => showDefaults(lootMap.groups))];
   const hidden = lootMap.groups.filter(isFound);
-  if (hidden.length) {
-    return [line(`“${query}” matches only hidden categories.`), button("Show them", () => showGroups(hidden))];
-  }
-  if (findItems(items, query).length) {
-    return [line(`“${query}” is an item. Pick it in the list to see the containers that can hold it.`)];
-  }
+  if (hidden.length) return [line(t("empty.onlyHidden", { q })), button(t("find.spots.show"), () => showGroups(hidden))];
+  if (findItems(items, q).length) return [line(t("empty.isItem", { q }))];
   return [
-    line(`Nothing on this map matches “${query}”.`),
-    el("p", { class: "muted" }, "Items found only in raider containers are not listed: the server rolls those."),
-    button("Clear search", clearSearch),
+    line(t("empty.none", { q })),
+    el("p", { class: "muted" }, t("empty.none.note")),
+    button(t("find.clear"), clearSearch),
   ];
 }
 
@@ -40,7 +35,7 @@ export function drawMessage(isEmpty: boolean): void {
 }
 
 const NOTE_TIME = 6000;
-const note = el("div", { id: "toast", class: "toast", role: "status" });
+const note = el("div", { class: "map-note", role: "status" });
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 export function toast(text: string): void {

@@ -1,0 +1,47 @@
+/* On the map: tooltips, buttons, the level switch and messages. */
+.leaflet-container { background: var(--ground); font: inherit; }
+.leaflet-tooltip {
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--rad);
+  padding: 3px 8px; font-size: var(--fs-sm); box-shadow: var(--shadow-pop);
+}
+.leaflet-tooltip-top::before { border-top-color: var(--line-strong); }
+.leaflet-tooltip.thumb-tt { padding: 6px 6px 5px; max-width: 200px; white-space: normal; text-align: center; }
+.thumb-tt img {
+  display: block; width: 128px; height: 128px; margin: 0 auto 4px; border-radius: var(--rad-sm);
+  background: radial-gradient(circle at 50% 42%, #3a2c42, #150d1a 72%);
+}
+
+#map .leaflet-bar { border: 1px solid var(--line-strong); border-radius: var(--rad); overflow: hidden; }
+.leaflet-bar a { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.leaflet-bar a:hover { background: var(--raised); color: var(--ink); }
+.leaflet-bar a.leaflet-disabled, .leaflet-bar a.leaflet-disabled:hover { background: var(--surface); color: var(--line-strong); }
+.leaflet-bar a.whole { display: grid; place-items: center; }
+.leaflet-bar a.whole svg { width: 14px; height: 14px; }
+
+/* the level switch: vertical, top level on top */
+.levels { display: flex; flex-direction: column; background: var(--surface); }
+.levels button { border: 0; background: none; padding: 7px 12px; font-size: var(--fs-sm); text-align: left; color: var(--muted); }
+.levels button + button { border-top: 1px solid var(--line); }
+.levels button:hover { background: var(--raised); color: var(--ink); }
+.levels button[aria-checked="true"] { color: var(--ink); font-weight: 700; box-shadow: inset 3px 0 0 var(--ink); }
+.level-banner {
+  position: absolute; z-index: 800; top: 14px; left: 50%; transform: translateX(-50%); pointer-events: none;
+  padding: 4px 12px; border-radius: var(--rad); background: var(--amber); color: var(--on-amber);
+  font-size: var(--fs-sm); font-weight: 700; white-space: nowrap; box-shadow: var(--shadow-pop);
+}
+
+/* an empty map, an unknown map in the address */
+.mapmsg, .map-note {
+  position: absolute; z-index: 900; left: 50%; background: var(--surface); border: 1px solid var(--line-strong);
+  border-radius: var(--rad); box-shadow: var(--shadow-pop);
+}
+.mapmsg { top: 50%; transform: translate(-50%, -50%); width: max-content; max-width: min(360px, 90%); padding: var(--s-4); text-align: center; }
+.mapmsg p { margin: 0 0 10px; }
+.map-note { top: 52px; transform: translateX(-50%); width: max-content; max-width: min(420px, 90%); padding: var(--s-2) var(--s-4); }
+
+@media (max-width: 759px) {
+  .leaflet-bottom { bottom: var(--bottom-ui, 0); transition: bottom .2s ease-out; }
+  .leaflet-bar a { width: 40px !important; height: 40px !important; line-height: 40px !important; }
+  .levels button { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { .leaflet-bottom { transition: none; } }

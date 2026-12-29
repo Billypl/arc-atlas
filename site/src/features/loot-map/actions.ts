@@ -6,7 +6,7 @@ import { refresh, select } from "./page";
 import { lootMap, state } from "./state";
 import { isOnByDefault, setFamilyOpen, setGroupsOn } from "./visibility";
 
-const field = (): HTMLInputElement => $<HTMLInputElement>("#q");
+const field = (): HTMLInputElement => $<HTMLInputElement>("#find");
 
 export function switchGroups(groups: Group[], isOn: (group: Group) => boolean): void {
   setGroupsOn(groups, isOn);

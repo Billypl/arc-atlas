@@ -2,26 +2,28 @@
 import { guessedContainers, tableName } from "../../../game/encyclopedia/drops";
 import type { Container, Item, TableHit } from "../../../game/encyclopedia/types";
 import { el } from "../../../shared/el";
+import { nameOf } from "../../../shared/i18n/name-of";
+import { rarityTag } from "../../../shared/rarity-tag";
 import { encyclopedia } from "../data";
-import { containerPicture, itemPicture } from "../pictures";
+import { containerPicture, itemPicture, plate } from "../pictures";
 import { selectItem } from "../selection";
-import { stack } from "../wording";
+import { t } from "../texts";
+import { otherName, stack, valueName } from "../wording";
 import { facts, heading, openPanel, section } from "./panel";
 
 function itemFacts(item: Item): HTMLElement {
   const { category, subcategory, type, weight, maxStack, maps, tags, source } = item;
-  const rarity = item.rarity || "Common";
   return facts([
-    ["Rarity", el("span", { class: `rarity-badge ${rarity}` }, rarity)],
-    ["Category", category],
-    ["Subcategory", subcategory],
-    ["Type", type],
-    ["Weight", weight !== null && `${weight} kg`],
-    ["Max Stack", maxStack !== null && String(maxStack)],
-    ["Maps", maps.join(", ")],
-    ["Internal ID", el("code", {}, item.id)],
-    ["Tags", tags.length > 0 && el("div", { class: "detail-tags" }, tags.join(", "))],
-    ["Data", source === "basic" && el("span", { class: "server-only" }, "Partial — run export script for full data")],
+    [t("enc.rarity"), rarityTag(item.rarity)],
+    [t("enc.category"), category && valueName(category)],
+    [t("enc.subcategory"), subcategory && valueName(subcategory)],
+    [t("enc.type"), type && valueName(type)],
+    [t("enc.weight"), weight !== null && `${weight} kg`],
+    [t("enc.stackSize"), maxStack !== null && String(maxStack)],
+    [t("enc.maps"), maps.join(", ")],
+    [t("enc.id"), el("code", {}, item.id)],
+    [t("enc.tags"), tags.length > 0 && el("div", { class: "detail-tags" }, tags.join(", "))],
+    [t("enc.data"), source === "basic" && el("span", { class: "server-only" }, t("enc.data.partial"))],
   ]);
 }
 
@@ -30,19 +32,19 @@ const tableRow = (hit: TableHit): HTMLElement =>
 
 const containerRow = ({ thumb, name }: Container): HTMLElement =>
   el("div", { class: "container-mini" },
-    containerPicture(thumb, name.en, { class: "container-mini-thumb" }),
-    el("span", {}, name.en));
+    containerPicture(thumb, nameOf(name), { class: "container-mini-thumb" }),
+    el("span", {}, nameOf(name)));
 
 export function openItem(item: Item): void {
   const { name, foundIn } = item;
   const guessed = guessedContainers(item, encyclopedia.containers);
   selectItem(item.id);
   openPanel(
-    itemPicture(item, { class: "detail-icon" }),
-    heading(name.en, name.pl),
+    itemPicture(item, { class: `detail-icon ${plate(item)}` }),
+    heading(nameOf(name), otherName(name)),
     itemFacts(item),
-    foundIn.length > 0 && section("Found in loot tables", el("ul", { class: "found-in-list" }, foundIn.map(tableRow))),
-    guessed.length > 0 && section("Possibly found in (server-side)",
-      el("div", { class: "container-mini-list" }, guessed.map(containerRow)),
-      el("div", { class: "server-only" }, "Exact drop rates are server-side only")));
+    foundIn.length > 0 && section(t("enc.found"), el("ul", { class: "found-in-list" }, foundIn.map(tableRow))),
+    guessed.length > 0 && section(t("enc.guessed"),
+      guessed.map(containerRow),
+      el("div", { class: "server-only" }, t("enc.guessed.note"))));
 }

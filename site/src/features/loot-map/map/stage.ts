@@ -10,7 +10,7 @@ import { lootMap } from "../state";
 const SIDE = 1000;
 
 /** The sidebar is a sheet at the bottom of the map. */
-export const phone = matchMedia("(max-width: 760px)");
+export const phone = matchMedia("(max-width: 759px)");
 
 export const stage = L.map("map", {
   crs: L.CRS.Simple,

@@ -20,7 +20,7 @@ import { currentTab } from "./tabs";
 
 type Draw = (panel: HTMLElement, mode?: PanelMode) => void;
 
-/** Dział w menu nagłówka (data-sec w index.html). */
+/** Dział w menu nagłówka (data-sec w parts/header.html). */
 export type Section = "items" | "places" | "machines" | "map" | "list";
 
 export interface Page {

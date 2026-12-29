@@ -1,32 +1,16 @@
 /* ---------- stałe teksty strony: nagłówek, stopka, przyciski ---------- */
-// Teksty w index.html: data-i18n (treść), data-i18n-placeholder / -title / -aria-label (atrybuty).
 import type { Data } from "../game/types";
 import { getLang, numLocale, t, tn } from "../shared/i18n";
+import { paintTexts } from "../shared/i18n/paint";
 import { getDisplay } from "../shared/settings/display";
 import { isLight } from "../shared/settings/theme";
 import { renderBase } from "../features/drawers/base";
 import { renderFilters } from "../features/drawers/filters";
-import { $, esc } from "../shared/dom";
+import { $, $opt, all, esc } from "../shared/dom";
 import { icon } from "../shared/icons";
 import { idx } from "../shared/view";
 
 type TextKey = Parameters<typeof t>[0];
-
-const ATTRIBUTES = [
-  ["placeholder", "i18nPlaceholder"],
-  ["title", "i18nTitle"],
-  ["aria-label", "i18nAriaLabel"],
-] as const;
-
-const all = (selector: string): NodeListOf<HTMLElement> => document.querySelectorAll<HTMLElement>(selector);
-
-function paintTexts(): void {
-  document.documentElement.lang = getLang();
-  for (const el of all("[data-i18n]")) el.textContent = t(el.dataset.i18n as TextKey);
-  for (const [attribute, key] of ATTRIBUTES) {
-    for (const el of all(`[data-i18n-${attribute}]`)) el.setAttribute(attribute, t(el.dataset[key] as TextKey));
-  }
-}
 
 /** Przycisk motywu pokazuje motyw, na który przełącza (słońce w ciemnym, księżyc w jasnym). */
 export function paintTheme(): void {
@@ -40,7 +24,8 @@ export function paintTheme(): void {
 
 /** Teksty i stan przycisków w bieżącym języku; działa też przed wczytaniem danych. */
 export function applyStatic(): void {
-  paintTexts();
+  document.documentElement.lang = getLang();
+  paintTexts(key => t(key as TextKey));
   for (const b of all("[data-lang]")) b.setAttribute("aria-pressed", String(b.dataset.lang === getLang()));
   for (const b of all("[data-display]")) b.setAttribute("aria-pressed", String(b.dataset.display === getDisplay()));
   paintTheme();
@@ -73,6 +58,7 @@ export function renderDrawers(): void {
 export function renderChrome(): void {
   applyStatic();
   $("#stamp").textContent = t("stamp", { date: dataDate(idx.D.fetched) });
-  $("#foot").innerHTML = `<p>${footer(idx.D)}</p>`;
+  const foot = $opt("#foot");
+  if (foot) foot.innerHTML = `<p>${footer(idx.D)}</p>`;
   renderDrawers();
 }

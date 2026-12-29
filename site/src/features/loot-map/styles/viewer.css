@@ -1,0 +1,18 @@
+/* The full-screen picture. */
+#viewer {
+  position: fixed; inset: 0; width: 100%; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  display: flex; flex-direction: column; background: #000; color: var(--ink);
+}
+#viewer:not([open]) { display: none; }
+.viewer-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; cursor: grab; }
+.viewer-stage:active { cursor: grabbing; }
+.viewer-stage img {
+  position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+.viewer-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); background: var(--sunk);
+  padding: var(--s-2) var(--s-3) calc(var(--s-2) + env(safe-area-inset-bottom));
+}
+.viewer-bar b { flex: 1 1 140px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.viewer-bar button { height: 44px; padding: 0 14px; }
