@@ -841,11 +841,16 @@ all of it, with the section pictures below; step by step:
    outliers first). `public/data` has the labels to show, `cache/<map>.floors.json` all of them, for the sections.
    Measured as pairs of spots within 15 m and 0.6 m in height with different numbers: Dam 4 of 152 before, 0 now
    (3 groups without a label). This says the numbers are consistent, not that they are right: look at section pictures.
+   A spot counted from its lowest floor also loses the label when a neighbour within 10 m stands on a floor below that one
+   (`undercut`): 11 of 83 such labels on Stella Montis, 15 of 315 on the other six maps.
+   All seven maps, pairs with different numbers: Dam 0 of 151, Riven Tides 0 of 39, Buried City 0 of 55, Blue Gate 0 of 30,
+   Frozen Trail 2 of 120, Spaceport 1 of 53, Stella Montis 1 of 74 (measured before `undercut`).
 3. The viewer shows the label and a small section of the building in the spot card (`floorBox` in `site/src/features/loot-map/main.js`).
 
 **Section pictures ("Cut open" in the spot card):** `python3 scripts/sections.py <Map>` renders one per indoor spot (all
 points under a roof) to `public/shots/<Map>/<id>.section.jpg` and lists them in `public/data/<Map>.sections.json`, which
-the viewer reads. Resumable; `--index` only rewrites the list; ids in `scripts/sections_skip.txt` are left out. Run it
+the viewer reads. Resumable; `--index` only rewrites the list; lines `<Map>/<id>` in `scripts/sections_skip.txt` are left out
+(with the map, because maps use the same ids for different spots). Run it
 after `floors.py`. The frame is 10–20 m high (`HMIN`, `HMAX`): with the whole dam in view the marker was lost. With
 scattered points the cut goes through one on the floor the label names.
 
@@ -940,8 +945,9 @@ were rendered again after these fixes (switched off for the Dam, which was appro
 - A marker wholly behind the wall it leans on had no see-through patch: near hits count when nothing else does (also Dam).
 - `M_MedicalFacility_Floors_01_A` keeps masks in its colour channels: shown as grey.
 
-No floor labels on this map: 24 of 82 pairs of close spots at the same height got different numbers (Dam: 4 of 23), the
-storeys interleave. The scan stays in `cache/MountainCompound.floors.json` for `sections.py` only. Weak eye views left:
+Floor labels are shown since 2026-12-29. Before the neighbours were compared, 24 of 82 close pairs had different numbers. No
+spot here knows the ground, so floors count from the lowest one seen. The 70 labels "lowest floor" were checked on the section
+pictures: one is doubtful (`BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic_C_UAID_BCFCE753915F0DB302_1161745870`). Weak eye views left:
 130 and 136 (vent spaces, seen through the slab).
 
 Stella Montis sections 2026-12-24: 193 spots, 0 failed; looked at on contact sheets, 163 shown, 30 left out in
@@ -970,4 +976,7 @@ What the 16-spot check of Riven Tides turned up; all of it is in the pipeline no
 - Blue Gate's terrain colour map starts at section (-2016, -2016) (`ORIGIN` in `ground_layers.py`).
 - Frozen Trail: its rocks name their textures `0. CS` / `0. NOH`; snow lies on faces that look up (slope mask, a guess); snow
   piles and clumps have no texture, only a colour.
+- **Sections of the other five maps** (2026-12-29): all looked at on contact sheets, 90 left out in `scripts/sections_skip.txt`.
+  About 11 s each with 2 or 3 jobs on the graphics card (30 s on the CPU, which `section.py` used by mistake before). Two of
+  975 failed with "Illegal address in cuMemFree" of the graphics driver and worked the second time: run the script again.
 - Backdrop meshes without a texture of their own take the parent material's one (`Meshes/MeshExport.cs`, Blue Gate's western mountains).

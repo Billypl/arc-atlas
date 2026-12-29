@@ -1,105 +1,196 @@
 # Sections reviewed by eye 2026-12-24 (The Dam) and left out of the viewer; read by scripts/sections.py
-ActorSpawner_71  # marker not visible
-ActorSpawner_77  # marker not visible
-ActorSpawner_195  # almost only cut fill
-ActorSpawner_68  # almost only cut fill
-BP_ARCHusk_Small_WA_98  # almost only cut fill
-BP_SalvageContainer_Snowpile_93  # almost only cut fill
-BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E5E5C02_1797867295  # almost only cut fill
-BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461978913  # almost only cut fill
-BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E605C02_1224435705  # almost only cut fill
-BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461970904  # almost only cut fill
-BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E605C02_1303609708  # almost only cut fill
-BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461972906  # almost only cut fill
-ActorSpawner_132  # outdoors, a wreck or open ground
-ActorSpawner_187  # outdoors, a wreck or open ground
-ActorSpawner_274  # outdoors, a wreck or open ground
-ActorSpawner_57  # outdoors, a wreck or open ground
-ActorSpawner_299  # outdoors, a wreck or open ground
-ActorSpawner_82  # outdoors, a wreck or open ground
-ActorSpawner_UAID_BCFCE753915F537802_1194668374  # outdoors, a wreck or open ground
-BP_ARCHusk_Small_WA_20  # outdoors, a wreck or open ground
-BP_ARCHusk_Small_WA_57  # outdoors, a wreck or open ground
-BP_HuskPile_17  # outdoors, a wreck or open ground
-BP_SalvageContainer_Snowpile_136  # outdoors, a wreck or open ground
-BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E5E5C02_1752645291  # outdoors, a wreck or open ground
-BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461987925  # outdoors, a wreck or open ground
-BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E5E5C02_1768076293  # outdoors, a wreck or open ground
-BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461987924  # outdoors, a wreck or open ground
-BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E5E5C02_1851130298  # outdoors, a wreck or open ground
-BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461994934  # outdoors, a wreck or open ground
-BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E5F5C02_1228372498  # outdoors, a wreck or open ground
-BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461950879  # outdoors, a wreck or open ground
-BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E5F5C02_2112590520  # outdoors, a wreck or open ground
-BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461939866  # outdoors, a wreck or open ground
-BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E5F5C02_2120797521  # outdoors, a wreck or open ground
-BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461943871  # outdoors, a wreck or open ground
-BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E605C02_1143553702  # outdoors, a wreck or open ground
-BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461974908  # outdoors, a wreck or open ground
-BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E605C02_1366247712  # outdoors, a wreck or open ground
-BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461957888  # outdoors, a wreck or open ground
-BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E605C02_1428594715  # outdoors, a wreck or open ground
-BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461980915  # outdoors, a wreck or open ground
-BP_SalvageContainer_Snowpile_109  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_115  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_129  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_132  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_133  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_134  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_137  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_138  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_144  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_148  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_152  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_153  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_46  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_47  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_48  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_50  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_54  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_55  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_61  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_63  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_65  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_66  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_67  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_72  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_78  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_80  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_82  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_84  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_85  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_87  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_88  # outdoors by a wall, no rooms in view
-BP_SalvageContainer_Snowpile_89  # outdoors by a wall, no rooms in view
+TheDam_02/ActorSpawner_71  # marker not visible
+TheDam_02/ActorSpawner_77  # marker not visible
+TheDam_02/ActorSpawner_195  # almost only cut fill
+TheDam_02/ActorSpawner_68  # almost only cut fill
+TheDam_02/BP_ARCHusk_Small_WA_98  # almost only cut fill
+TheDam_02/BP_SalvageContainer_Snowpile_93  # almost only cut fill
+TheDam_02/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E5E5C02_1797867295  # almost only cut fill
+TheDam_02/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461978913  # almost only cut fill
+TheDam_02/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E605C02_1224435705  # almost only cut fill
+TheDam_02/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461970904  # almost only cut fill
+TheDam_02/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E605C02_1303609708  # almost only cut fill
+TheDam_02/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461972906  # almost only cut fill
+TheDam_02/ActorSpawner_132  # outdoors, a wreck or open ground
+TheDam_02/ActorSpawner_187  # outdoors, a wreck or open ground
+TheDam_02/ActorSpawner_274  # outdoors, a wreck or open ground
+TheDam_02/ActorSpawner_57  # outdoors, a wreck or open ground
+TheDam_02/ActorSpawner_299  # outdoors, a wreck or open ground
+TheDam_02/ActorSpawner_82  # outdoors, a wreck or open ground
+TheDam_02/ActorSpawner_UAID_BCFCE753915F537802_1194668374  # outdoors, a wreck or open ground
+TheDam_02/BP_ARCHusk_Small_WA_20  # outdoors, a wreck or open ground
+TheDam_02/BP_ARCHusk_Small_WA_57  # outdoors, a wreck or open ground
+TheDam_02/BP_HuskPile_17  # outdoors, a wreck or open ground
+TheDam_02/BP_SalvageContainer_Snowpile_136  # outdoors, a wreck or open ground
+TheDam_02/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E5E5C02_1752645291  # outdoors, a wreck or open ground
+TheDam_02/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461987925  # outdoors, a wreck or open ground
+TheDam_02/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E5E5C02_1768076293  # outdoors, a wreck or open ground
+TheDam_02/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461987924  # outdoors, a wreck or open ground
+TheDam_02/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E5E5C02_1851130298  # outdoors, a wreck or open ground
+TheDam_02/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461994934  # outdoors, a wreck or open ground
+TheDam_02/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E5F5C02_1228372498  # outdoors, a wreck or open ground
+TheDam_02/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461950879  # outdoors, a wreck or open ground
+TheDam_02/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E5F5C02_2112590520  # outdoors, a wreck or open ground
+TheDam_02/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461939866  # outdoors, a wreck or open ground
+TheDam_02/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E5F5C02_2120797521  # outdoors, a wreck or open ground
+TheDam_02/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461943871  # outdoors, a wreck or open ground
+TheDam_02/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E605C02_1143553702  # outdoors, a wreck or open ground
+TheDam_02/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461974908  # outdoors, a wreck or open ground
+TheDam_02/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E605C02_1366247712  # outdoors, a wreck or open ground
+TheDam_02/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461957888  # outdoors, a wreck or open ground
+TheDam_02/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_7486E223302E605C02_1428594715  # outdoors, a wreck or open ground
+TheDam_02/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F98A502_1461980915  # outdoors, a wreck or open ground
+TheDam_02/BP_SalvageContainer_Snowpile_109  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_115  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_129  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_132  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_133  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_134  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_137  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_138  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_144  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_148  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_152  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_153  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_46  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_47  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_48  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_50  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_54  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_55  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_61  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_63  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_65  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_66  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_67  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_72  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_78  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_80  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_82  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_84  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_85  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_87  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_88  # outdoors by a wall, no rooms in view
+TheDam_02/BP_SalvageContainer_Snowpile_89  # outdoors by a wall, no rooms in view
 # Stella Montis, reviewed on contact sheets 2026-12-24
-ActorSpawner_UAID_ECE7A707ADE8009902_1938255220  # marker not visible
-ActorSpawner_UAID_ECE7A707ADE8029902_1105849792  # marker not visible
-ActorSpawner_UAID_ECE7A707ADE8029902_1208525814  # marker not visible
-ActorSpawner_UAID_ECE7A707ADE8417302_1156813429  # marker not visible
-ActorSpawner_UAID_ECE7A707ADE8E68402_1392159465  # marker not visible
-BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic_C_UAID_BCFCE753915F07B302_1912112812  # marker not visible
-BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic_C_UAID_BCFCE753915F0DB302_1161745870  # marker not visible
-BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic_C_UAID_BCFCE753915FE59F02_1138956853  # marker not visible
-BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic_C_UAID_BCFCE753915FE59F02_1183567858  # marker not visible
-BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic_C_UAID_BCFCE753915FE59F02_1206082861  # marker not visible
-BP_TubeDeliveryStation_Blue_5  # marker not visible
-BP_TubeDeliveryStation_Red_0  # marker not visible
-BP_TubeDeliveryStation_Yellow_2  # marker not visible
-ActorSpawner_UAID_ECE7A707ADE8308502_1789555404  # almost only cut fill or bare walls
-ActorSpawner_UAID_ECE7A707ADE8317502_1442183827  # almost only cut fill or bare walls
-ActorSpawner_UAID_ECE7A707ADE8318502_1095176591  # almost only cut fill or bare walls
-ActorSpawner_UAID_ECE7A707ADE8396802_1827789408  # almost only cut fill or bare walls
-ActorSpawner_UAID_ECE7A707ADE8396802_1959650413  # almost only cut fill or bare walls
-ActorSpawner_UAID_ECE7A707ADE8396802_1999508414  # almost only cut fill or bare walls
-ActorSpawner_UAID_ECE7A707ADE83D6802_1583267124  # almost only cut fill or bare walls
-ActorSpawner_UAID_ECE7A707ADE8407302_1885988245  # almost only cut fill or bare walls
-ActorSpawner_UAID_ECE7A707ADE87C6A02_2022223083  # almost only cut fill or bare walls
-ActorSpawner_UAID_ECE7A707ADE87D6A02_1158927268  # almost only cut fill or bare walls
-ActorSpawner_UAID_ECE7A707ADE8B67002_1299628849  # almost only cut fill or bare walls
-ActorSpawner_UAID_ECE7A707ADE8CF7902_1943524713  # almost only cut fill or bare walls
-ActorSpawner_UAID_ECE7A707ADE8CF7902_2125994717  # almost only cut fill or bare walls
-ActorSpawner_UAID_ECE7A707ADE8D28402_1217563876  # almost only cut fill or bare walls
-BP_TubeDeliveryStation_Red_8  # almost only cut fill or bare walls
-BP_TubeDeliveryStation_Yellow_5  # almost only cut fill or bare walls
-BP_TubeDeliveryStation_Yellow_8  # almost only cut fill or bare walls
+MountainCompound/ActorSpawner_UAID_ECE7A707ADE8009902_1938255220  # marker not visible
+MountainCompound/ActorSpawner_UAID_ECE7A707ADE8029902_1105849792  # marker not visible
+MountainCompound/ActorSpawner_UAID_ECE7A707ADE8029902_1208525814  # marker not visible
+MountainCompound/ActorSpawner_UAID_ECE7A707ADE8417302_1156813429  # marker not visible
+MountainCompound/ActorSpawner_UAID_ECE7A707ADE8E68402_1392159465  # marker not visible
+MountainCompound/BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic_C_UAID_BCFCE753915F07B302_1912112812  # marker not visible
+MountainCompound/BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic_C_UAID_BCFCE753915F0DB302_1161745870  # marker not visible
+MountainCompound/BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic_C_UAID_BCFCE753915FE59F02_1138956853  # marker not visible
+MountainCompound/BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic_C_UAID_BCFCE753915FE59F02_1183567858  # marker not visible
+MountainCompound/BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic_C_UAID_BCFCE753915FE59F02_1206082861  # marker not visible
+MountainCompound/BP_TubeDeliveryStation_Blue_5  # marker not visible
+MountainCompound/BP_TubeDeliveryStation_Red_0  # marker not visible
+MountainCompound/BP_TubeDeliveryStation_Yellow_2  # marker not visible
+MountainCompound/ActorSpawner_UAID_ECE7A707ADE8308502_1789555404  # almost only cut fill or bare walls
+MountainCompound/ActorSpawner_UAID_ECE7A707ADE8317502_1442183827  # almost only cut fill or bare walls
+MountainCompound/ActorSpawner_UAID_ECE7A707ADE8318502_1095176591  # almost only cut fill or bare walls
+MountainCompound/ActorSpawner_UAID_ECE7A707ADE8396802_1827789408  # almost only cut fill or bare walls
+MountainCompound/ActorSpawner_UAID_ECE7A707ADE8396802_1959650413  # almost only cut fill or bare walls
+MountainCompound/ActorSpawner_UAID_ECE7A707ADE8396802_1999508414  # almost only cut fill or bare walls
+MountainCompound/ActorSpawner_UAID_ECE7A707ADE83D6802_1583267124  # almost only cut fill or bare walls
+MountainCompound/ActorSpawner_UAID_ECE7A707ADE8407302_1885988245  # almost only cut fill or bare walls
+MountainCompound/ActorSpawner_UAID_ECE7A707ADE87C6A02_2022223083  # almost only cut fill or bare walls
+MountainCompound/ActorSpawner_UAID_ECE7A707ADE87D6A02_1158927268  # almost only cut fill or bare walls
+MountainCompound/ActorSpawner_UAID_ECE7A707ADE8B67002_1299628849  # almost only cut fill or bare walls
+MountainCompound/ActorSpawner_UAID_ECE7A707ADE8CF7902_1943524713  # almost only cut fill or bare walls
+MountainCompound/ActorSpawner_UAID_ECE7A707ADE8CF7902_2125994717  # almost only cut fill or bare walls
+MountainCompound/ActorSpawner_UAID_ECE7A707ADE8D28402_1217563876  # almost only cut fill or bare walls
+MountainCompound/BP_TubeDeliveryStation_Red_8  # almost only cut fill or bare walls
+MountainCompound/BP_TubeDeliveryStation_Yellow_5  # almost only cut fill or bare walls
+MountainCompound/BP_TubeDeliveryStation_Yellow_8  # almost only cut fill or bare walls
+# Sections reviewed by eye 2026-12-29 (the other five maps)
+RivenTides_01/ActorSpawner_UAID_ECE7A707ADE8A9BE02_1362249784  # marker not visible
+RivenTides_01/ActorSpawner_UAID_ECE7A707ADE8EBC402_1824041275  # marker not visible
+RivenTides_01/ActorSpawner_UAID_ECE7A707ADE8F1C402_1874793984  # marker not visible
+RivenTides_01/StaticMeshActor_UAID_ECE7A707ADE83DD002_1626568467  # marker not visible
+RivenTides_01/ActorSpawner_UAID_ECE7A707ADE8F3C402_1423489510  # almost only cut fill
+RivenTides_01/StaticMeshActor_UAID_ECE7A707ADE852B902_1552002945  # almost only cut fill
+RivenTides_01/StaticMeshActor_UAID_ECE7A707ADE852B902_1719095961  # almost only cut fill
+RivenTides_01/StaticMeshActor_UAID_ECE7A707B18125D202_2080825091  # almost only cut fill
+RivenTides_01/ActorSpawner_UAID_ECE7A707ADE823D202_1769213449  # outdoors, a wreck or open ground
+RivenTides_01/ActorSpawner_UAID_ECE7A707B18185D202_1455743253  # outdoors, a wreck or open ground
+BuriedCity_01/ActorSpawner_121  # marker not visible
+BuriedCity_01/ActorSpawner_163  # marker not visible
+BuriedCity_01/ActorSpawner_165  # marker not visible
+BuriedCity_01/ActorSpawner_167  # marker not visible
+BuriedCity_01/ActorSpawner_210  # marker not visible
+BuriedCity_01/ActorSpawner_251  # marker not visible
+BuriedCity_01/ActorSpawner_253  # marker not visible
+BuriedCity_01/BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic_C_UAID_BCFCE753915F1CAC02_1536096817  # marker not visible
+BuriedCity_01/ActorSpawner_154  # almost only cut fill
+BuriedCity_01/ActorSpawner_225  # almost only cut fill
+BuriedCity_01/ActorSpawner_331  # almost only cut fill
+BuriedCity_01/ActorSpawner_271  # almost only cut fill
+BuriedCity_01/ActorSpawner_131  # outdoors, a wreck or open ground
+BuriedCity_01/ActorSpawner_219  # outdoors, a wreck or open ground
+BuriedCity_01/BP_SalvageContainer_Snowpile_77  # outdoors, a wreck or open ground
+BuriedCity_01/BP_SalvageContainer_Snowpile_83  # outdoors, a wreck or open ground
+BuriedCity_01/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_11  # outdoors, a wreck or open ground
+BuriedCity_01/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F95A502_1787495405  # outdoors, a wreck or open ground
+BuriedCity_01/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_127  # outdoors, a wreck or open ground
+BuriedCity_01/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F95A502_1787490397  # outdoors, a wreck or open ground
+BuriedCity_01/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_131  # outdoors, a wreck or open ground
+BuriedCity_01/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F95A502_1787497406  # outdoors, a wreck or open ground
+BuriedCity_01/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_69  # outdoors, a wreck or open ground
+BuriedCity_01/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F95A502_1787515430  # outdoors, a wreck or open ground
+TheBlueGate_01/ActorSpawner_UAID_ECE7A707B181E38F02_1496348322  # marker not visible
+TheBlueGate_01/BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic_C_UAID_BCFCE753915F03B302_1594721848  # marker not visible
+TheBlueGate_01/StaticMeshActor_UAID_BCFCE753915FE49F02_1605168297  # marker not visible
+TheBlueGate_01/ActorSpawner_292  # almost only cut fill
+TheBlueGate_01/ActorSpawner_85  # almost only cut fill
+TheBlueGate_01/ActorSpawner_UAID_BCFCE753915FB07C02_1399887523  # almost only cut fill
+TheBlueGate_01/BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic_C_UAID_BCFCE753915F03B302_1528548847  # almost only cut fill
+TheBlueGate_01/ActorSpawner_UAID_ECE7A707B1815D7C02_1746603843  # outdoors, a wreck or open ground
+TheBlueGate_01/BP_SalvageContainer_Snowpile_147  # outdoors, a wreck or open ground
+TheBlueGate_01/BP_SalvageContainer_Snowpile_156  # outdoors, a wreck or open ground
+TheBlueGate_01/BP_SalvageContainer_Snowpile_165  # outdoors, a wreck or open ground
+TheBlueGate_01/BP_SalvageContainer_Snowpile_167  # outdoors, a wreck or open ground
+TheBlueGate_01/BP_SalvageContainer_Snowpile_19  # outdoors, a wreck or open ground
+TheBlueGate_01/BP_SalvageContainer_Snowpile_198  # outdoors, a wreck or open ground
+TheBlueGate_01/BP_SalvageContainer_Snowpile_3  # outdoors, a wreck or open ground
+TheBlueGate_01/BP_SalvageContainer_Snowpile_4  # outdoors, a wreck or open ground
+FrozenTrail_01/ActorSpawner_UAID_107C614142F6B2BE02_1771987831  # marker not visible
+FrozenTrail_01/ActorSpawner_UAID_107C614142F6EBC402_2118501446  # marker not visible
+FrozenTrail_01/ActorSpawner_UAID_ECE7A707949182FE02_1224607258  # marker not visible
+FrozenTrail_01/ActorSpawner_UAID_ECE7A707B1819CE002_15924688de523feb_1240495049  # almost only cut fill
+FrozenTrail_01/ActorSpawner_UAID_ECE7A707B181A7E002_15924688de523feb_1213746785  # almost only cut fill
+FrozenTrail_01/ActorSpawner_UAID_ECE7A707B181A7E002_e1b8468097e57098_1213746785  # almost only cut fill
+FrozenTrail_01/ActorSpawner_UAID_ECE7A707B181ABE002_15924688de523feb_1480187611  # almost only cut fill
+FrozenTrail_01/ActorSpawner_UAID_ECE7A707B181ABE002_e1b8468097e57098_1480187611  # almost only cut fill
+FrozenTrail_01/BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic_C_UAID_ECE7A707949167FF02_1749967790  # almost only cut fill
+FrozenTrail_01/ActorSpawner_UAID_107C614142F6A9BE02_1562664883  # outdoors, a wreck or open ground
+FrozenTrail_01/BP_ARCHusk_Medium_WA_40  # outdoors, a wreck or open ground
+FrozenTrail_01/BP_ARCHusk_Medium_WA_7  # outdoors, a wreck or open ground
+FrozenTrail_01/BP_ARCHusk_Small_WA_30  # outdoors, a wreck or open ground
+FrozenTrail_01/BP_ARCHusk_Small_WA_96  # outdoors, a wreck or open ground
+FrozenTrail_01/BP_CollectorTransmitterPanel_0  # outdoors, a wreck or open ground
+FrozenTrail_01/BP_HuskPile_1  # outdoors, a wreck or open ground
+FrozenTrail_01/BP_HuskPile_10  # outdoors, a wreck or open ground
+FrozenTrail_01/BP_SalvageContainer_Snowpile_Blizzard_41  # outdoors, a wreck or open ground
+Spaceport_01/ActorSpawner_177  # marker not visible
+Spaceport_01/BP_SalvageContainer_Rsr_SurveillanceStation_01_A_C_UAID_BCFCE753915FE39F02_1914135904  # marker not visible
+Spaceport_01/BP_SalvageContainer_Rsr_SurveillanceStation_01_A_C_UAID_BCFCE753915FE39F02_1914147905  # marker not visible
+Spaceport_01/StaticMeshActor_UAID_BCFCE753915FE39F02_1888154903  # marker not visible
+Spaceport_01/ActorSpawner_171  # almost only cut fill
+Spaceport_01/BP_SalvageContainer_Snowpile_165  # almost only cut fill
+Spaceport_01/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_142  # almost only cut fill
+Spaceport_01/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F96A502_1642169113  # almost only cut fill
+Spaceport_01/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_148  # almost only cut fill
+Spaceport_01/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F96A502_1642155096  # almost only cut fill
+Spaceport_01/BP_ARCHusk_Small_WA_3  # outdoors, a wreck or open ground
+Spaceport_01/BP_SalvageContainer_Snowpile_145  # outdoors, a wreck or open ground
+Spaceport_01/BP_SalvageContainer_Snowpile_150  # outdoors, a wreck or open ground
+Spaceport_01/BP_SalvageContainer_Snowpile_151  # outdoors, a wreck or open ground
+Spaceport_01/BP_SalvageContainer_Snowpile_161  # outdoors, a wreck or open ground
+Spaceport_01/BP_SalvageContainer_Snowpile_190  # outdoors, a wreck or open ground
+Spaceport_01/BP_SalvageContainer_Snowpile_192  # outdoors, a wreck or open ground
+Spaceport_01/BP_SalvageContainer_Snowpile_193  # outdoors, a wreck or open ground
+Spaceport_01/BP_SalvageContainer_Snowpile_194  # outdoors, a wreck or open ground
+Spaceport_01/BP_SalvageContainer_Snowpile_32  # outdoors, a wreck or open ground
+Spaceport_01/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_49  # outdoors, a wreck or open ground
+Spaceport_01/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F96A502_1642125059  # outdoors, a wreck or open ground

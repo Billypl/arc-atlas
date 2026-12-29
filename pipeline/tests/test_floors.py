@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "maps/scripts"))
-from floors import adopted, contradicted, renumbered, share_ground  # noqa: E402
+from floors import adopted, contradicted, renumbered, share_ground, undercut  # noqa: E402
 
 
 def points(x: float, z: float) -> list[dict]:
@@ -49,6 +49,12 @@ class SharedGround(unittest.TestCase):
         measured = [(points(500 * k, 400), g) for k, g in enumerate([outlier, *second])]
         self.assertEqual(contradicted(measured), [outlier])
         self.assertEqual(contradicted(measured[1:]), [])
+
+    def test_no_lowest_floor_above_another_one(self):
+        upper, lower = group(800, [[0, 1, 1]], ground=False), group(400, [[0, 1, 1]], ground=False)
+        self.assertEqual(undercut([(points(0, 800), upper), (points(500, 400), lower)]), [upper])
+        self.assertEqual(undercut([(points(0, 800), upper), (points(3000, 400), lower)]), [])
+        self.assertEqual(undercut([(points(0, 800), dict(upper, gr=True)), (points(500, 400), lower)]), [])
 
     def test_not_from_another_building(self):
         known = group(400, [[0, 1, 1]], ground=True)

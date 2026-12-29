@@ -19,7 +19,4 @@ done
 [ -s "$LIST" ] && FLOORS="$SCANS" "$BLENDER" -b --factory-startup --python-exit-code 1 -P scripts/blender_render.py -- "@$LIST" 64
 [ -n "${SCAN_ONLY:-}" ] && exit 0
 python3 scripts/floors.py "$SCANS" "$MAP"
-if [ "$MAP" = MountainCompound ]; then  # its storeys interleave: too unsure to show, good enough to choose the cut
-  mv public/data/MountainCompound.floors.json cache/
-fi
 python3 scripts/sections.py "$MAP"

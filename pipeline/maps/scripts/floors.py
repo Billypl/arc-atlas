@@ -20,6 +20,8 @@ APART = 250       # cm: two floors are at least this far apart
 SPLIT = 1200      # cm between two floors: the lower ones belong to something else (a gallery deep in the dam)
 LEVEL = 150       # cm: two spots mean the same ground when their floors are this close in height
 BUILDING = 2500   # cm between spots of one building
+BENEATH = 1000    # cm on the map: a spot this close and up to DEEP lower is under the same roof
+DEEP = 2000       # cm
 COVER = 0.2       # share of the 9 m × 9 m grid a floor must fill
 
 
@@ -238,6 +240,20 @@ def contradicted(measured):
     return out
 
 
+def undercut(measured):
+    """groups counted from their lowest floor although a neighbour stands on a floor below that one: the scan did not
+    see how far down the building goes, so all their numbers are too small"""
+    groups = [(points, g) for points, g in measured if 'levels' in g]
+    out = []
+    for points, g in groups:
+        lowest = g['z1'] + min(height for height, *_ in g['levels']) * 100
+        below = [others for others, h in groups if any(APART <= lowest - z <= DEEP for z, _ in standing(h))]
+        beside = any(math.dist(p['p'][:2], q['p'][:2]) <= BENEATH for others in below for p in points for q in others)
+        if beside and not g['gr']:
+            out.append(g)
+    return out
+
+
 def distance(points, others):
     """cm between the nearest two on the map; endless when no two are within SPLIT in height"""
     return min((math.dist(p['p'][:2], q['p'][:2]) for p in points for q in others if abs(p['p'][2] - q['p'][2]) <= SPLIT),
@@ -257,7 +273,7 @@ if __name__ == '__main__':
     every = [p for ps in spots.values() for p in ps]
     measured = [(c, classify(c, around(c, every))) for ps in spots.values() for c in clusters(ps)]
     share_ground(measured)
-    unsure = {id(g) for g in contradicted(measured)}
+    unsure = {id(g) for g in contradicted(measured) + undercut(measured)}
     groups = {id(p): g for c, g in measured for p in c}
     for sid, ps in spots.items():
         m = list({id(g): g for g in (groups[id(p)] for p in ps)}.values())
@@ -272,4 +288,4 @@ if __name__ == '__main__':
     save(res, 'cache')  # all of them, for sections.py
     sure = {sid: [g for g in m if id(g) not in unsure] for sid, m in res.items()}
     save({sid: m for sid, m in sure.items() if m}, 'public/data')
-    print(f'{len(res)} spots, {len(unsure)} groups of points without a label: their neighbours disagree')
+    print(f'{len(res)} spots, {len(unsure)} groups of points without a label: their neighbours contradict them')
