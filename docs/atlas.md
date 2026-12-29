@@ -37,7 +37,7 @@ Mapa łupu (`site/src/features/loot-map/`) jest pod `/loot/`, a „Na mapie” n
 `assets/loot/data/spots.json`. Zwykły `npm run build` nie zawiera ani mapy, ani linków do niej: włącza ją `npm run build:loot`.
 
 Widok ARC (`#arcs`, `#arc-bastion`): HP i słabe punkty części są w `data/enemies.json`, a modele 3D w `assets/models/` (poza repo,
-`pipeline/datamine/EXTRACTING.md` §7). Bez nich strona pokazuje same dane. `build_site.py` nie publikuje modeli.
+`pipeline/datamine/EXTRACTING.md` §7). Bez nich strona pokazuje same dane. `build_site.py` ich nie kopiuje: na Pi idą osobno (`copy-game-files.sh`).
 Miejsca (`#place-frigate`) są w tym samym widoku: mapy, HP celów i fale obrońców w `data/places.json` (EXTRACTING.md §8), łup w `data.json`,
 a kroki w `src/features/places/texts` (`place.*`). Ich modele 3D też są w `assets/models/` (§9), opis w `data/place-models.json`.
 
@@ -55,8 +55,8 @@ Po poprawie parsera: `python3 pipeline/tests/refresh_fixtures.py` i uzupełnij o
 ## arc.billy.pl
 
 Strona jest hostowana na Pi jako aplikacja homelaba `services/games/arc-atlas` (szczegóły w jej README).
-Po zmianie strony albo `fetch_data.py`: `python3 site/build_site.py` uruchamia `npm run build`, kopiuje `dist/`
-(bez `data.json` i `icons/`, które na Pi pisze kontener) do `web/` w repo homelaba, dokłada do `index.html` og:url (opis, og:* i ikonę ma już sam `index.html`)
+Po zmianie strony albo `fetch_data.py`: `python3 site/build_site.py` uruchamia `npm run build:loot`, kopiuje `dist/`
+(bez `data.json` i `icons/`, które na Pi pisze kontener, i bez plików z gry, które kopiuje tam `copy-game-files.sh` homelaba) do `web/` w repo homelaba, dokłada do `index.html` og:url (opis, og:* i ikonę ma już sam `index.html`)
 oraz kopiuje `fetch_data.py` z modułami (`arcwiki/`) do `app/`. Inny katalog docelowy: `python3 site/build_site.py <katalog>`; bez ponownego
 budowania: `--no-build`. Potem commit tam i `git pull` na Pi. Dane na Pi odświeżają się same raz w tygodniu.
 

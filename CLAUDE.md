@@ -81,7 +81,8 @@ such a file, first extract the part you are changing, in its own commit. When a 
 - Data from sources whose licence doesn't allow it. `data/place-models.json` must stay without the Emperor's machine
   positions; `place_models.py` writes the full version to `data/local/`.
 
-`npm run build` leaves the loot map out, because its images come from the game. Only `build:loot` includes it.
+`npm run build` leaves the loot map out; `build:loot`, which the public page uses, includes it. Files from the game may be on
+the public page, but never in a repository.
 
 ## Working here
 
