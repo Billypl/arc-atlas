@@ -194,3 +194,8 @@ Spaceport_01/BP_SalvageContainer_Snowpile_194  # outdoors, a wreck or open groun
 Spaceport_01/BP_SalvageContainer_Snowpile_32  # outdoors, a wreck or open ground
 Spaceport_01/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_49  # outdoors, a wreck or open ground
 Spaceport_01/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C_UAID_BCFCE753915F96A502_1642125059  # outdoors, a wreck or open ground
+BuriedCity_01/BP_SalvageContainer_Snowpile_115  # outdoors, a wreck or open ground
+BuriedCity_01/BP_SalvageContainer_Snowpile_84  # outdoors, a wreck or open ground
+BuriedCity_01/BP_SalvageContainer_Snowpile_93  # almost only cut fill
+Spaceport_01/ActorSpawner_187  # almost only cut fill
+Spaceport_01/BP_SalvageContainer_Snowpile_144  # outdoors, a wreck or open ground

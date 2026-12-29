@@ -976,7 +976,7 @@ What the 16-spot check of Riven Tides turned up; all of it is in the pipeline no
 - Blue Gate's terrain colour map starts at section (-2016, -2016) (`ORIGIN` in `ground_layers.py`).
 - Frozen Trail: its rocks name their textures `0. CS` / `0. NOH`; snow lies on faces that look up (slope mask, a guess); snow
   piles and clumps have no texture, only a colour.
-- **Sections of the other five maps** (2026-12-29): all looked at on contact sheets, 90 left out in `scripts/sections_skip.txt`.
+- **Sections of the other five maps** (2026-12-29): all looked at on contact sheets, 95 left out in `scripts/sections_skip.txt`.
   About 11 s each with 2 or 3 jobs on the graphics card (30 s on the CPU, which `section.py` used by mistake before). Two of
   975 failed with "Illegal address in cuMemFree" of the graphics driver and worked the second time: run the script again.
 - Backdrop meshes without a texture of their own take the parent material's one (`Meshes/MeshExport.cs`, Blue Gate's western mountains).
