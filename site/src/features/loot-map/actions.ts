@@ -43,7 +43,8 @@ export function clearItem(): void {
   field().focus({ preventScroll: true });
 }
 
+/** The card changes the size of the map in the next frame, which would stop a flight that is under way: it goes first. */
 export function openSpot(selection: Selection, place: Position): void {
-  flyTo(place);
   select(selection);
+  requestAnimationFrame(() => flyTo(place));
 }

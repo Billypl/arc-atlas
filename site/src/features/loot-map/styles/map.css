@@ -5,9 +5,10 @@
   padding: 3px 8px; font-size: var(--fs-sm); box-shadow: var(--shadow-pop);
 }
 .leaflet-tooltip-top::before { border-top-color: var(--line-strong); }
-.leaflet-tooltip.thumb-tt { padding: 6px 6px 5px; max-width: 200px; white-space: normal; text-align: center; }
+/* the width is set: left to itself it shrinks to the longest word, and the picture with it */
+.leaflet-tooltip.thumb-tt { padding: 6px; width: 172px; white-space: normal; text-align: center; }
 .thumb-tt img {
-  display: block; width: 128px; height: 128px; margin: 0 auto 4px; border-radius: var(--rad-sm);
+  display: block; width: 100%; height: auto; aspect-ratio: 1; margin: 0 0 4px; border-radius: var(--rad-sm);
   background: radial-gradient(circle at 50% 42%, #3a2c42, #150d1a 72%);
 }
 
