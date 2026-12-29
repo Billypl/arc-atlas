@@ -16,7 +16,7 @@
 //   items [outFile] [iconDir]                 items: where they can be placed, name keys, icons (search by item)
 //   masks [outFile]                           where each level image has a drawn plan (cache/level-masks.json)
 // The 3D renders (maps/): <listFile> has one asset per line, <outDir> is public/assets3d
-//   meshes <listFile> <outDir>                static meshes with their base colour, normal and lidar textures
+//   meshes <listFile> <outDir>                static and skeletal meshes with their base colour, normal and lidar textures
 //   landscape <listFile> <outDir>             terrain tiles with the weights of the paint layers
 //   matparams <listFile> <outDir>             material parameters for decals and masks
 //   sockets <listFile> <outFile>              sockets of static meshes (where parts of a blueprint attach)

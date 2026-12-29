@@ -723,8 +723,14 @@ scripts/thumbs.sh BP_RaiderCache_WA BP_SocketContainer_Gvt_BinTrash_01_A   # jus
   open crate hides under the closed one), and dressing by mesh name — `Scatter|Grass|Twigs|Leaves|Decal|Puddle|
   Dirt|Signage|Dune|Debris|_Volume_` (grass and twigs around a cache, the snow dune that swallowed the winter
   cache, the Harvester's damage volume). The base cache keeps its crate only, without the sign on a stick.
-- **No model:** `BP_ARCBeacon_01` and the three `BP_TubeDeliveryStation_*` have no visible static mesh (skeletal or
-  script-built); they are skipped and listed by the script. Nature sockets show the host plant or tree (resin →
+- **Skeletal meshes** (`BP_ARCBeacon_01`) go through `exporter meshes` like static ones. **Materials the blueprint puts on
+  a mesh** follow its path: `/Game/…/SM_X#1=/Game/…/MI_Red` (slot 1). The three `BP_TubeDeliveryStation_*` differ only
+  by them, and get their mesh from a parent blueprint: `class_chain(…, blueprints=True)`, for the pictures only (in the
+  loot data most containers would take the parent's name, "Container"). The parent has to be dumped (`exporter json`).
+  About 45 more objects have such materials (snowy versions mostly); their pictures were made before and don't show them.
+- **Tint without a swatch:** an instance with its own `Tint` and no `Swatch…` number means that colour
+  (`thumbnail/swatches.py`). 11 older pictures were made without this rule.
+- Nature sockets show the host plant or tree (resin →
   pine, moss → fallen log): the tag's host *is* what the player looks for.
 
 **Rendering (`scripts/thumbs.py`, code in `scripts/thumbnail/`):**

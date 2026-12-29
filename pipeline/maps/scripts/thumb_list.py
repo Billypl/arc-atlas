@@ -40,7 +40,7 @@ CONTENT = ASSETS / "PioneerGame/Content"
 # set dressing that comes with some blueprints (the grass and twigs around a Raider Cache)
 DRESSING = re.compile(r"Scatter|Grass|Twigs?_|Leaves|Decal|Puddle|_Dirt_|Signage|Dune|Debris|_Volume_", re.I)
 MESH_TYPES = {"StaticMeshComponent", "EmbarkStaticMeshComponent", "InstancedStaticMeshComponent",
-              "HierarchicalInstancedStaticMeshComponent"}
+              "HierarchicalInstancedStaticMeshComponent", "SkeletalMeshComponent", "SkeletalMeshStyleComponent"}
 missing: set = set()
 SOCKETS: dict[str, list] = {}  # mesh path → socket exports (exporter sockets)
 
@@ -62,10 +62,19 @@ def mesh_path(ref) -> str | None:
     return p.rsplit(".", 1)[0] if p.startswith("/Game/") else None
 
 
+def model_path(properties: dict) -> str | None:
+    """the static or skeletal mesh of a component; materials the blueprint puts on it follow as #<slot>=<material>"""
+    path = mesh_path(properties.get("StaticMesh") or properties.get("SkeletalMesh"))
+    if not path:
+        return None
+    materials = [mesh_path(ref) for ref in properties.get("OverrideMaterials") or []]
+    return path + "".join(f"#{slot}={material}" for slot, material in enumerate(materials) if material)
+
+
 def components(cls_path: str) -> dict[str, dict]:
     """component name → {"t": type, "p": merged properties, "parent": name | None}; parents first, children override"""
     comps: dict[str, dict] = {}
-    for exp in reversed(class_chain(cls_path, missing)):
+    for exp in reversed(class_chain(cls_path, missing, blueprints=True)):
         nodes = {e["Name"]: e for e in exp if e["Type"] == "SCS_Node"}
         for e in exp:
             outer = (e.get("Outer") or {}).get("ObjectName", "")
@@ -124,7 +133,7 @@ def bp_parts(cls_path: str, base=IDENT) -> list[dict]:
                 return IDENT
             local = rel_props(c["p"])
             if c.get("socket") and c["parent"] in comps:  # attached to a socket of the parent's mesh
-                local = mul(socket_xf(mesh_path(comps[c["parent"]]["p"].get("StaticMesh")), c["socket"]), local)
+                local = mul(socket_xf(model_path(comps[c["parent"]]["p"]), c["socket"]), local)
             memo[name] = mul(world(c["parent"], depth + 1), local) if c["parent"] and depth < 16 else local
         return memo[name]
 
@@ -136,8 +145,8 @@ def bp_parts(cls_path: str, base=IDENT) -> list[dict]:
     for name, c in comps.items():
         if c["t"] not in MESH_TYPES:
             continue
-        mp = mesh_path(c["p"].get("StaticMesh"))
-        if not mp or DRESSING.search(mp.rsplit("/", 1)[-1]) or not shown(name):
+        mp = model_path(c["p"])
+        if not mp or DRESSING.search(mp.split("#")[0].rsplit("/", 1)[-1]) or not shown(name):
             continue
         insts = [xform(i["TransformData"]) for i in c["p"].get("PerInstanceSMData") or [] if i.get("TransformData")]
         for it in insts or [IDENT]:
