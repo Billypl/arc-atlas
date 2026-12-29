@@ -10,6 +10,7 @@ import { bindGun, gunPicker, paintKill } from "../../shared/encounters/weapon-pi
 import { loadFailed, loading } from "../../shared/load-state";
 import { scrollSide } from "../../shared/side-nav";
 import { V, idx } from "../../shared/view";
+import { hasModel } from "../../shared/viewer/files";
 import { showModel, stageHtml } from "../../shared/viewer/stage";
 import { attacks } from "./attacks";
 import { Highlight } from "./highlight";
@@ -47,16 +48,17 @@ function modelView(enemy: Enemy): string {
 export function renderMachine(): string {
   if (!enemies) return loading();
   const enemy = current();
+  const isShown = hasModel(enemy.id);
   const loot = idx.D.arcs?.find(({ id }) => id === enemy.id)?.loot ?? [];
   return `<div class="arcs">
     ${machineNav(enemy.id)}
     <div class="arc-main">
       ${heading(enemy)}
-      <div class="arc-cols">
-        ${modelView(enemy)}
+      <div class="${isShown ? "arc-cols" : "arc-plain"}">
+        ${isShown ? modelView(enemy) : ""}
         <div class="arc-data">
           ${gunPicker()}
-          ${partsTable(enemy)}
+          ${partsTable(enemy, isShown)}
           ${attacks(enemy)}
           ${lootList(loot)}
           ${help("arcs", t("arc.line", { v: esc(enemies.version) }), t("arc.how"))}
@@ -82,6 +84,22 @@ function bindTable(enemy: Enemy, highlight: Highlight): void {
   });
 }
 
+function bindModel(enemy: Enemy, highlight: Highlight, redraw: () => void): void {
+  const weakOnly = $opt("#arc-weak");
+  if (weakOnly) weakOnly.onclick = () => highlight.choose("weak");
+  $("#arc-reset").onclick = () => highlight.reset();
+  void showModel({
+    file: enemy.id,
+    name: enemyName(enemy),
+    model: enemy.model,
+    tones: enemy.parts.map(part => toneOf(roleOf(enemy, part))),
+    failed: redraw,
+  }, {
+    hover: part => highlight.point(part),
+    pick: part => highlight.choose(part),
+  });
+}
+
 export function bindMachine(redraw: () => void): void {
   if (!enemies) {
     loadEnemies().then(() => {
@@ -94,17 +112,5 @@ export function bindMachine(redraw: () => void): void {
   document.title = `${enemyName(enemy)} · ${t("arc.title")} · ARC Raiders Crafting Atlas`;
   scrollSide();
   bindTable(enemy, highlight);
-  const weakOnly = $opt("#arc-weak");
-  if (weakOnly) weakOnly.onclick = () => highlight.choose("weak");
-  $("#arc-reset").onclick = () => highlight.reset();
-  void showModel({
-    file: enemy.id,
-    name: enemyName(enemy),
-    model: enemy.model,
-    tones: enemy.parts.map(part => toneOf(roleOf(enemy, part))),
-    off: ["#arc-weak", "#arc-reset"],
-  }, {
-    hover: part => highlight.point(part),
-    pick: part => highlight.choose(part),
-  });
+  if (hasModel(enemy.id)) bindModel(enemy, highlight, redraw);
 }

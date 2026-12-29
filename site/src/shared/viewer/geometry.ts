@@ -3,6 +3,7 @@ import {
   Box3, BufferAttribute, BufferGeometry, CylinderGeometry, Mesh, Points, PointsMaterial, Vector3, type Material,
 } from "three";
 import type { ModelChunk } from "../../game/model-types";
+import { hasModel } from "./files";
 
 const UP = new Vector3(0, 1, 0);
 /** Powyżej tylu wierzchołków indeksy nie mieszczą się w u16. */
@@ -14,6 +15,7 @@ const MAX_U16 = 65535;
  */
 export async function fetchChunk(file: string, chunk: ModelChunk): Promise<ArrayBuffer> {
   const url = `models/${file}.bin`;
+  if (!hasModel(file)) throw new Error(`${url}: not in this build`);
   const response = await fetch(url);
   const buffer = response.ok ? await response.arrayBuffer() : null;
   const expected = chunk.v * 6 + chunk.i * (chunk.v > MAX_U16 ? 4 : 2);

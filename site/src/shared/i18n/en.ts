@@ -207,6 +207,5 @@ export const en = {
   "arc.th.hp": "HP each",
   "arc.reset": "Reset view",
   "arc.model.loading": "Loading the model…",
-  "arc.model.missing": "The 3D model isn't available here.",
   "arc.model.aria": "3D model of {n}. Arrow keys turn it, plus and minus zoom.",
 } as const;

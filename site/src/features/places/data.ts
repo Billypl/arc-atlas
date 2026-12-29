@@ -27,5 +27,8 @@ export const currentPlace = (): Place => places!.places.find(({ id }) => id === 
 
 export const modelOf = ({ id }: Place): PlaceModel | undefined => models.find(model => model.id === id);
 
+/** Plik z bryłą miejsca (assets/models). */
+export const modelFile = ({ id }: Place): string => `place-${id}`;
+
 /** Mapy, na których stoi miejsce. */
 export const mapNames = ({ maps }: Place): string[] => maps.map(map => places!.maps[map][getLang()]);

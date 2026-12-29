@@ -44,12 +44,17 @@ export function stepBox({ model, step }: PlaceView): string {
     + `<span class="pl-step-b">${buttons}</span></div>${stepText(steps[step])}`;
 }
 
-export function stepList(steps: Step[]): string {
-  const rows = steps.map((step, index) => {
-    const button = `<button class="pl-stepb" data-step="${index}" aria-pressed="false"><b>${stepName(step)}</b>${people(step)}</button>`;
-    return `<li>${button}${stepText(step)}</li>`;
-  });
+/** Nazwa kroku: z modelem przycisk, który go pokazuje. */
+function stepHead(step: Step, index: number, hasModel: boolean): string {
+  const label = `<b>${stepName(step)}</b>${people(step)}`;
+  if (!hasModel) return `<span class="pl-stepb">${label}</span>`;
+  return `<button class="pl-stepb" data-step="${index}" aria-pressed="false">${label}</button>`;
+}
+
+export function stepList(steps: Step[], hasModel: boolean): string {
+  const rows = steps.map((step, index) => `<li>${stepHead(step, index, hasModel)}${stepText(step)}</li>`);
+  const note = hasModel ? `${t("place.steps.note")} ${t("place.steps.click")}` : t("place.steps.note");
   return `<section class="arc-atk" aria-labelledby="pl-steps"><h2 id="pl-steps">${t("place.steps")}</h2>`
-    + `<p class="note">${t("place.steps.note")}</p>`
+    + `<p class="note">${note}</p>`
     + `<ol class="pl-steps pl-steplist" id="pl-steplist">${rows.join("")}</ol></section>`;
 }

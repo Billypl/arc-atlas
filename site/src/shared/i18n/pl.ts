@@ -205,6 +205,5 @@ export const pl: Translation<typeof en> = {
   "arc.th.hp": "HP sztuki",
   "arc.reset": "Resetuj widok",
   "arc.model.loading": "Wczytuję model…",
-  "arc.model.missing": "Model 3D nie jest tu dostępny.",
   "arc.model.aria": "Model 3D: {n}. Strzałki obracają, plus i minus przybliżają.",
 };

@@ -4,6 +4,7 @@ import { $, $opt } from "../../shared/dom";
 import { getLang } from "../../shared/i18n";
 import { showModel, viewer } from "../../shared/viewer/stage";
 import { Controller } from "./controller";
+import { modelFile } from "./data";
 import { bindCameraSettings, type Look } from "./looks";
 import { bindMotion } from "./motion-panel";
 import { isCalm } from "./motion-state";
@@ -106,7 +107,7 @@ function modelReady(controller: Controller): void {
   if (view.room !== null) controller.goTo(view.room, view.inside);
 }
 
-export function bindModel(view: PlaceView): void {
+export function bindModel(view: PlaceView, redraw: () => void): void {
   const { place, model } = view;
   const controller = new Controller(view);
   const root = $(".pl-view");
@@ -118,13 +119,13 @@ export function bindModel(view: PlaceView): void {
   bindMarks(root, controller);
   bindCameraSettings(root);
   void showModel({
-    file: `place-${place.id}`,
+    file: modelFile(place),
     name: place.name[getLang()],
     model: model.model,
     tones: model.parts.map(({ k }) => TONE[k]),
     dots: model.parts.map(({ at }) => at),
     movers: model.movers,
-    off: [".pl-view button", ".pl-view select", ".pl-stepb"],
+    failed: redraw,
     ready: () => modelReady(controller),
   }, {
     hover: part => controller.point(part),
