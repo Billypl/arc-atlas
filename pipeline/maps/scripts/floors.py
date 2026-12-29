@@ -1,22 +1,25 @@
 #!/usr/bin/env python3
 """Floor labels from the vertical scans of floors_scan.py.
 
-  python3 scripts/floors.py <scan dir> <map>      # → public/data/<map>.floors.json
+  python3 scripts/floors.py <scan dir> <map>      # → public/data/<map>.floors.json and, with the unsure ones, cache/
   python3 scripts/floors.py <scan dir> <map> -v   # also print every spot
 
 Per spot: one entry per cluster of points (12 m), the biggest first; clusters with floors before outdoor ones.
 Floor 1 = the floor level with the ground around the building, below it basements (B1 …); roofs are drawn but not
 counted. Everything is measured from the game's geometry; the game itself has no floor numbers. Points on stairs or
 ledges that match no floor get no label rather than a guess. A roof without walls (a bridge) is outdoors. Where the
-ground around gives no clear level ('gr' false: halls inside the dam), floors are counted from the lowest one.
+ground around gives no clear level (halls inside the dam), it is taken from a neighbour in the building (share_ground);
+without one ('gr' false) floors are counted from the lowest.
 """
-import glob, json, os, sys
+import glob, json, math, os, sys
 from statistics import median
 
 HEAD = 190        # cm of clearance that makes a surface walkable
 SAME = 35         # cm: half window of one floor
 APART = 250       # cm: two floors are at least this far apart
 SPLIT = 1200      # cm between two floors: the lower ones belong to something else (a gallery deep in the dam)
+LEVEL = 150       # cm: two spots mean the same ground when their floors are this close in height
+BUILDING = 2500   # cm between spots of one building
 COVER = 0.2       # share of the 9 m × 9 m grid a floor must fill
 
 
@@ -142,7 +145,7 @@ def classify(pts, near):
         res['out'] += sum(l['on'] for l in lv)
         return res
     g = ground(near)
-    hit = [sum(abs(x - l['z']) <= 150 for x in g) for l in floors]
+    hit = [sum(abs(x - l['z']) <= LEVEL for x in g) for l in floors]
     # ground level only where a good part of the surroundings agrees; else count from the lowest floor
     res['gr'] = max(hit) >= 0.25 * max(len(g), 1) and len(g) >= 0.25 * sum(len(p['ring']) for p in near)
     base = hit.index(max(hit)) if res['gr'] else 0
@@ -153,6 +156,92 @@ def classify(pts, near):
     z1 = floors[base]['z']
     return dict(res, of=len(floors) - base, z1=z1,
                 levels=[[round((l['z'] - z1) / 100, 1), l.get('no', 'roof'), l['on']] for l in lv])
+
+
+def around(points, every):
+    """the points of the whole building"""
+    return [q for q in every if any(abs(q['p'][2] - p['p'][2]) <= SPLIT and math.dist(q['p'][:2], p['p'][:2]) <= BUILDING
+                                    for p in points)]
+
+
+def renumbered(group, known):
+    """the group counted from the floor 1 of a neighbour; None when it has no floor at that height"""
+    height = lambda level: group['z1'] + level[0] * 100
+    floors = [l for l in group['levels'] if l[1] != 'roof']
+    base = next((k for k, l in enumerate(floors) if abs(height(l) - known['z1']) <= LEVEL), None)
+    if base is None:
+        return None
+    z1 = height(floors[base])
+    number = {l[0]: k - base + 1 if k >= base else f'B{base - k}' for k, l in enumerate(floors)}
+    levels = [[round((height(l) - z1) / 100, 1), number.get(l[0], 'roof'), l[2]] for l in group['levels']]
+    return dict(group, gr=known['gr'], of=len(floors) - base, z1=z1, levels=levels)
+
+
+def adopted(group, known):
+    """the known neighbour's floors with this group's points on them: for a spot that sees too little of the building.
+    None when some of its points stand on none of those floors, or under the open sky"""
+    if any(on and number == 'roof' for _, number, on in group['levels']):
+        return None
+    here = [(group['z1'] + height * 100, on) for height, _, on in group['levels'] if on]
+    levels = [[height, number, 0] for height, number, _ in known['levels']]
+    for z, on in here:
+        level = min(levels, key=lambda l: abs(known['z1'] + l[0] * 100 - z))
+        if abs(known['z1'] + level[0] * 100 - z) > SAME * 2 or level[1] == 'roof':
+            return None
+        level[2] += on
+    return dict(group, gr=known['gr'], of=known['of'], z1=known['z1'], levels=levels)
+
+
+def share_ground(measured):
+    """[(points, group)]: a group that could not tell the ground takes it from the nearest one in the same building
+    that could. Neighbours in one hall would otherwise count from different floors. Repeated, so it spreads through
+    a big building. Changes the list."""
+    todo = [k for k, (_, g) in enumerate(measured) if 'levels' in g and not g['gr']]
+    sources = [k for k, (_, g) in enumerate(measured) if g.get('gr')]
+    while sources and todo:
+        found = []
+        for k in todo:
+            points, group = measured[k]
+            by_distance = sorted((distance(points, measured[s][0]), s) for s in sources)
+            near = [measured[s][1] for d, s in by_distance if d <= BUILDING]
+            better = next((r for known in near if (r := renumbered(group, known) or adopted(group, known))), None)
+            if better:
+                measured[k] = (points, better)
+                found.append(k)
+        sources, todo = found, [k for k in todo if k not in found]
+
+
+def standing(group):
+    """[(height in cm, number)] of the floors with points on them"""
+    return [(group['z1'] + height * 100, number) for height, number, on in group['levels'] if on and number != 'roof']
+
+
+def disagree(group, other):
+    """on the same height, but not on the same floor number"""
+    return any(number != other_number and abs(z - other_z) <= SAME * 2
+               for z, number in standing(group) for other_z, other_number in standing(other))
+
+
+def contradicted(measured):
+    """groups whose number differs from a neighbour's: no label is better than a wrong one. The one at odds with the
+    most neighbours goes first, so one outlier doesn't take a whole building with it"""
+    groups = [(points, g) for points, g in measured if 'levels' in g]
+    conflicts = {k: {j for j, (others, h) in enumerate(groups)
+                     if j != k and disagree(g, h) and distance(points, others) <= BUILDING}
+                 for k, (points, g) in enumerate(groups)}
+    out = []
+    while any(conflicts.values()):
+        worst = max(conflicts, key=lambda k: (len(conflicts[k]), not groups[k][1]['gr']))
+        for k in conflicts.pop(worst):
+            conflicts[k].discard(worst)
+        out.append(groups[worst][1])
+    return out
+
+
+def distance(points, others):
+    """cm between the nearest two on the map; endless when no two are within SPLIT in height"""
+    return min((math.dist(p['p'][:2], q['p'][:2]) for p in points for q in others if abs(p['p'][2] - q['p'][2]) <= SPLIT),
+               default=math.inf)
 
 
 def describe(g):
@@ -166,12 +255,12 @@ if __name__ == '__main__':
     res = {}
     spots = {os.path.basename(f)[:-5]: json.load(open(f)) for f in sorted(glob.glob(f'{src}/*.json'))}
     every = [p for ps in spots.values() for p in ps]
+    measured = [(c, classify(c, around(c, every))) for ps in spots.values() for c in clusters(ps)]
+    share_ground(measured)
+    unsure = {id(g) for g in contradicted(measured)}
+    groups = {id(p): g for c, g in measured for p in c}
     for sid, ps in spots.items():
-        m = []
-        for c in clusters(ps):
-            near = [q for q in every if any(abs(q['p'][2] - p['p'][2]) <= SPLIT and (q['p'][0] - p['p'][0]) ** 2
-                    + (q['p'][1] - p['p'][1]) ** 2 <= 2500 ** 2 for p in c)]
-            m.append(classify(c, near))
+        m = list({id(g): g for g in (groups[id(p)] for p in ps)}.values())
         m.sort(key=lambda g: ('levels' not in g, -g['n']))
         m = [g for g in m if 'levels' in g or g['out'] or g['cov']]
         if m:
@@ -179,5 +268,8 @@ if __name__ == '__main__':
         if '-v' in sys.argv:
             print(sid[:45], ' || '.join(describe(g) for g in m) or 'unknown')
     root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-    json.dump(res, open(f'{root}/public/data/{mid}.floors.json', 'w'), separators=(',', ':'))
-    print(f'{len(res)} spots')
+    save = lambda spots, path: json.dump(spots, open(f'{root}/{path}/{mid}.floors.json', 'w'), separators=(',', ':'))
+    save(res, 'cache')  # all of them, for sections.py
+    sure = {sid: [g for g in m if id(g) not in unsure] for sid, m in res.items()}
+    save({sid: m for sid, m in sure.items() if m}, 'public/data')
+    print(f'{len(res)} spots, {len(unsure)} groups of points without a label: their neighbours disagree')

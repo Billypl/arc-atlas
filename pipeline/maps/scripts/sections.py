@@ -17,9 +17,9 @@ BL = os.environ.get('BLENDER', os.path.expanduser('~/opt/blender-5.3.0-linux-x64
 MAP, *ids = sys.argv[1:]
 OUT = os.environ.get('OUT', f'public/shots/{MAP}')
 TMP = f'cache/sections/{MAP}'
-FLOORS = f'public/data/{MAP}.floors.json'
-if not os.path.exists(FLOORS):  # labels too unsure to show (Stella Montis): kept out of the viewer, good enough to pick the cut
-    FLOORS = f'cache/{MAP}.floors.json'
+FLOORS = f'cache/{MAP}.floors.json'  # also the spots whose label is too unsure to show: good enough to pick the cut
+if not os.path.exists(FLOORS):
+    FLOORS = f'public/data/{MAP}.floors.json'
 SKIP = 'scripts/sections_skip.txt'
 skip = {l.split('#')[0].strip() for l in open(SKIP)} if os.path.exists(SKIP) else set()
 

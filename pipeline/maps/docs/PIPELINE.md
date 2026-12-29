@@ -835,6 +835,12 @@ all of it, with the section pictures below; step by step:
    file, so keep all scans of a map in one directory.
    Known weak spots: an open yard with walls and gear (152, transformers) reads as a roofed level; mezzanines
    change the count between neighbours in one hall (102, 139, 145, 162).
+   **Neighbours have to agree** (2026-12-29). Where the ground around gives no clear level, a spot takes it from the nearest
+   one in the building that knows it (`share_ground`): by a floor at the same height, or all the floors when it sees
+   too little of the building. What still disagrees with neighbours on the same height gets no label (`contradicted`,
+   outliers first). `public/data` has the labels to show, `cache/<map>.floors.json` all of them, for the sections.
+   Measured as pairs of spots within 15 m and 0.6 m in height with different numbers: Dam 4 of 152 before, 0 now
+   (3 groups without a label). This says the numbers are consistent, not that they are right: look at section pictures.
 3. The viewer shows the label and a small section of the building in the spot card (`floorBox` in `site/src/features/loot-map/main.js`).
 
 **Section pictures ("Cut open" in the spot card):** `python3 scripts/sections.py <Map>` renders one per indoor spot (all
