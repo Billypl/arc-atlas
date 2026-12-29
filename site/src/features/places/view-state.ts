@@ -1,6 +1,7 @@
 // Co gracz ogląda na modelu miejsca.
 import { chosen, countOf, type Picked } from "../../game/place-layout";
 import type { Place, PlaceModel } from "../../game/place-types";
+import type { Stand } from "../../shared/viewer/camera-rig";
 
 export interface PlaceView {
   readonly place: Place;
@@ -32,6 +33,12 @@ export const newView = (place: Place, model: PlaceModel): PlaceView => ({
   plan: false,
   step: null,
 });
+
+/** Po ruchu kamery w podglądzie przyciski idą za nią: to on pamięta, z jakiego widoku gracz wszedł do środka. */
+export function followCamera(view: PlaceView, stand: Stand): void {
+  view.inside = stand === "inside";
+  view.plan = stand === "plan";
+}
 
 /** Układ z rajdu gracza; zostaje przy przejściu między miejscami. */
 export const picked: Picked = {};

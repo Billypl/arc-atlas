@@ -1,6 +1,7 @@
 // Co robią gesty na podglądzie: wskazywanie i wybieranie części, wchodzenie do pokoju i chodzenie po nim.
 import { Vector3, type Intersection } from "three";
 import { cam } from "../settings/camera";
+import type { Stand } from "./camera-rig";
 import type { InputTarget } from "./input";
 import type { ModelScene } from "./model-scene";
 import type { Navigation } from "./navigation";
@@ -9,8 +10,8 @@ import { standAt } from "./picking";
 export interface ViewerEvents {
   hover(part: number | null): void;
   pick(part: number | null): void;
-  /** Kamera weszła do pokoju albo z niego wyszła (dwuklik, Esc). */
-  inside?(on: boolean): void;
+  /** Kamera sama weszła do pokoju (dwuklik) albo z niego wyszła (Esc) i stoi teraz tutaj. */
+  moved?(stand: Stand): void;
 }
 
 export class Gestures implements InputTarget {
@@ -63,12 +64,12 @@ export class Gestures implements InputTarget {
       return;
     }
     this.navigation.enter(this.standAt(hit));
-    this.events.inside?.(true);
+    this.events.moved?.(this.navigation.standing);
   }
 
   leave(): void {
     this.navigation.leave();
-    this.events.inside?.(false);
+    this.events.moved?.(this.navigation.standing);
   }
 
   lookAround(dx: number, dy: number): void {

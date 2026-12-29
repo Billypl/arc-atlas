@@ -1,6 +1,7 @@
 // Zmiany na modelu miejsca: wyróżnienie, pokój, sposób patrzenia, układ i krok. Kontrolki i model idą razem.
 import { chosenKeys, marks } from "../../game/place-layout";
 import { $opt } from "../../shared/dom";
+import type { Stand } from "../../shared/viewer/camera-rig";
 import { viewer } from "../../shared/viewer/stage";
 import { currentLook, hint, lookButtons, type Look } from "./looks";
 import { markChip, paintTip } from "./marks";
@@ -9,7 +10,7 @@ import { machineFacts, raidPicks } from "./raid-layout";
 import { nameOf, roomList, roomOptions } from "./rooms";
 import { routeMap } from "./route-map";
 import { partsOfStep, stepBox } from "./steps";
-import { countNow, isInLasers, picked, type PlaceView } from "./view-state";
+import { countNow, followCamera, isInLasers, picked, type PlaceView } from "./view-state";
 
 /** Sala laserów to zamknięta rura, więc przekrój zaczyna się od połowy. */
 const startCut = (view: PlaceView): number => isInLasers(view) ? .5 : 1;
@@ -122,10 +123,9 @@ export class Controller {
   }
 
   /** Kamera sama weszła do pokoju (dwuklik) albo z niego wyszła (Esc). */
-  cameraMoved(inside: boolean): void {
-    this.view.inside = inside;
-    this.view.plan = false;
-    if (!inside) viewer?.cut(startCut(this.view));
+  cameraMoved(stand: Stand): void {
+    followCamera(this.view, stand);
+    if (!this.view.inside) viewer?.cut(startCut(this.view));
     this.paintRoom();
   }
 

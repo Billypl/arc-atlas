@@ -129,6 +129,6 @@ export function bindModel(view: PlaceView): void {
   }, {
     hover: part => controller.point(part),
     pick: part => controller.pick(part),
-    inside: on => controller.cameraMoved(on),
+    moved: stand => controller.cameraMoved(stand),
   });
 }

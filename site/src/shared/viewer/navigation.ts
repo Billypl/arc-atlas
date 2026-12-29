@@ -1,7 +1,7 @@
 // Gdzie stoi kamera: przy całym modelu, nad pokojem, prosto nad nim albo w środku.
 import { Vector3, type Box3 } from "three";
 import type { Room } from "../../game/place-types";
-import { CameraRig } from "./camera-rig";
+import { CameraRig, type Stand } from "./camera-rig";
 import { ABOVE, distanceToBox, distanceToModel, FRONT } from "./framing";
 import type { ModelScene } from "./model-scene";
 import { WalkKeys } from "./walk-keys";
@@ -22,6 +22,12 @@ export class Navigation {
     return this.content.look.within;
   }
 
+  /** Skąd teraz patrzy kamera. */
+  get standing(): Stand {
+    if (this.isInside) return "inside";
+    return this.isPlan ? "plan" : "outside";
+  }
+
   /** Przed nowym modelem. */
   clear(): void {
     this.isPlan = false;
@@ -29,10 +35,11 @@ export class Navigation {
     this.stand("outside");
   }
 
+  /** „outside” wraca do widoku sprzed wejścia do środka, także do planu. */
   private stand(where: "outside" | "inside"): void {
     this.content.look.within = where === "inside";
     this.walkKeys.clear();
-    this.rig.stand(where === "outside" && this.isPlan ? "plan" : where);
+    this.rig.stand(this.standing);
     this.content.clip();
   }
 
