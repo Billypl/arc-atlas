@@ -69,10 +69,13 @@ export function revealSelected(): void {
   stage.panInside(onMap(place), { paddingTopLeft: [MARGIN, MARGIN], paddingBottomRight: [MARGIN, covered + MARGIN] });
 }
 
+/** Brings the place to the middle of what the card leaves of the map. */
 export function flyTo(place: Position): void {
   const zoom = Math.max(stage.getZoom(), 1.5);
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) stage.setView(onMap(place), zoom);
-  else stage.flyTo(onMap(place), zoom, { duration: 0.5 });
+  const covered = phone.matches ? $("#info").offsetHeight : 0;
+  const center = stage.unproject(stage.project(onMap(place), zoom).add([0, covered / 2]), zoom);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) stage.setView(center, zoom);
+  else stage.flyTo(center, zoom, { duration: 0.5 });
 }
 
 /** A map shown whole stays whole in its new size. */
