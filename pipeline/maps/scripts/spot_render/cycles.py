@@ -10,11 +10,14 @@ USUAL_LOOK = "AgX - Medium High Contrast"
 
 
 def use_gpu() -> None:
+    """The card is a preference of the Blender process and is not saved in a .blend: call this in every process that renders."""
     preferences = bpy.context.preferences.addons["cycles"].preferences
     preferences.compute_device_type = env.text("DEVICE", "CUDA")
     preferences.get_devices()
     for device in preferences.devices:
         device.use = device.type != "CPU"
+    if not any(device.use for device in preferences.devices):
+        raise RuntimeError("no graphics card found: Cycles would silently render on the CPU")
     bpy.context.scene.cycles.device = "GPU"
 
 

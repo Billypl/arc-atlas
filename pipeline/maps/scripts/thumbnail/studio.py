@@ -8,6 +8,8 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
+from spot_render.cycles import use_gpu
+
 from .front import Side
 
 YAW = math.radians(float(os.environ.get("YAW", 38)))      # camera azimuth off the object's front
@@ -83,13 +85,8 @@ class Studio:
 
     def set_up_cycles(self) -> None:
         self.scene.render.engine = "CYCLES"
-        prefs = bpy.context.preferences.addons["cycles"].preferences
-        prefs.compute_device_type = os.environ.get("DEVICE", "CUDA")
-        prefs.get_devices()
-        for device in prefs.devices:
-            device.use = device.type != "CPU"
+        use_gpu()
         cycles = self.scene.cycles
-        cycles.device = "GPU"
         cycles.max_bounces = 6
         cycles.diffuse_bounces = 3
         cycles.glossy_bounces = 2
