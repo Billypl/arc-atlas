@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Buduje stronę (Vite, `npm run build` -> dist/) i kopiuje ją do aplikacji homelaba (arc.billy.pl).
+"""Buduje stronę (Vite, `npm run build:loot` -> dist/) i kopiuje ją do aplikacji homelaba (arc.billy.pl).
 
 Użycie:  python3 site/build_site.py [katalog_aplikacji] [--no-build]
          (domyślnie: ~/dev/private-homelab/services/games/arc-atlas)
@@ -8,10 +8,11 @@ dist/ trafia do web/ (web/assets/ jest najpierw czyszczony, bo pliki tam mają w
 i stare by się zbierały). Do index.html dokładamy og:url wersji publicznej (opis, og:*, ikonę ma już sam index.html).
 data.json i icons/ z dist/ nie są kopiowane: na Pi pisze je kontener (data/data.json i data/icons/, caddy podaje
 je pod /data.json i /icons/).
-models/ (geometria ARC z plików gry) też nie: strona pokazuje wtedy same dane, bez modelu 3D.
-Mapy łupu zwykły build nie zawiera wcale (patrz vite.config.ts).
+models/ (geometria ARC z plików gry) też nie, bo nie może trafić do gita: na Pi kopiuje się je osobno do data/models/
+(README usługi). Bez nich strona pokazuje same dane, bez modelu 3D.
+Mapa łupu (loot/) idzie do web/ tak samo: tylko jej strony, a jej pliki z gry (GAME_FILES) kopiuje się na Pi osobno.
 fetch_data.py z modułami (MODULES) i plikami z gry, które czyta (FETCH), trafia do app/, skąd kontener odświeża data.json.
---no-build: użyj istniejącego dist/ bez uruchamiania `npm run build`.
+--no-build: użyj istniejącego dist/ bez uruchamiania `npm run build:loot`.
 """
 import html
 import shutil
@@ -34,6 +35,8 @@ META = {
 # maszyny i miejsca.
 MODULES = "pipeline/wiki/arcwiki"
 FETCH = ("pipeline/wiki/fetch_data.py", "data/gamedata.json", "data/enemies.json", "data/places.json")
+# Nazwy w dist/ i dist/loot/, które nie trafiają do gita homelaba.
+GAME_FILES = ("data.json", "icons", "models", "data", "maps", "thumbs")
 GENERATED = "<!-- Wygenerowane przez build_site.py z projektu arc-atlas: nie edytuj tutaj. -->\n"
 
 
@@ -54,17 +57,22 @@ def page_with_meta(page: str) -> str:
     return head + meta + rest
 
 
+def copy_pages(dist: Path, web: Path) -> None:
+    """Strony z dist/ bez danych i plików z gry."""
+    # Tylko to, co sami tu wkładamy: stare assets/ (nazwy ze skrótem treści) by się zbierały.
+    shutil.rmtree(web / "assets", ignore_errors=True)
+    shutil.copytree(dist, web, ignore=shutil.ignore_patterns(*GAME_FILES), dirs_exist_ok=True)
+
+
 def main():
     args = [a for a in sys.argv[1:] if a != "--no-build"]
     app = Path(args[0]) if args else DEFAULT
     if "--no-build" not in sys.argv:
-        subprocess.run(["npm", "run", "build"], cwd=HERE, check=True)
+        subprocess.run(["npm", "run", "build:loot"], cwd=HERE, check=True)
     if not (DIST / "index.html").is_file():
-        raise SystemExit("Brak dist/index.html: uruchom `npm run build`")
+        raise SystemExit("Brak dist/index.html: uruchom `npm run build:loot`")
     web = app / "web"
-    # Tylko to, co sami tu wkładamy: stare assets/ (nazwy ze skrótem treści) by się zbierały.
-    shutil.rmtree(web / "assets", ignore_errors=True)
-    shutil.copytree(DIST, web, ignore=shutil.ignore_patterns("data.json", "icons", "models"), dirs_exist_ok=True)
+    copy_pages(DIST, web)
     index = web / "index.html"
     index.write_text(page_with_meta(index.read_text(encoding="utf-8")), encoding="utf-8")
     (app / "app").mkdir(parents=True, exist_ok=True)

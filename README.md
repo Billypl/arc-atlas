@@ -45,7 +45,7 @@ The files that are not committed live in a folder of their own, `../arc-atlas-fi
 
 ## What stays out of git
 
-- **Game assets:** map images, icons, 3D models, renders, and the raw exports they come from. They are never published;
+- **Game assets:** map images, icons, 3D models, renders, and the raw exports they come from. They are never committed;
   [pipeline/GAME_FILES.md](pipeline/GAME_FILES.md) says how to make the same files from your own copy of the game.
 - **Keys:** everything in `pipeline/datamine/keys/`, including the seed that `decrypt_cache.py` needs.
 - **Positions of the Emperor's fixed machines:** they come from a GPL-3.0 repository. The full `place-models.json` lives in
