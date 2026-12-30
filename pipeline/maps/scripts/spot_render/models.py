@@ -5,6 +5,7 @@ import bpy
 import numpy as np
 
 from blender.assets import MeshFile, read_mesh
+from blender.doubled import single_faces
 from blender.meshes import build_mesh
 from blender.space import POINT_SCALE
 
@@ -50,7 +51,9 @@ def build_model(path: str, tinted: bool) -> Model | None:
         low, high = np.array(file.positions.min(0).tolist()), np.array(file.positions.max(0).tolist())
     name = path.split("#")[0].rsplit("/", 1)[-1]
     # mirror → reverse winding
-    mesh = build_mesh(name, file.positions * POINT_SCALE, file.faces[:, ::-1], file.uv, file.section_of_face())
+    sections = file.section_of_face()
+    kept = single_faces(file.positions, file.faces, sections)
+    mesh = build_mesh(name, file.positions * POINT_SCALE, file.faces[kept][:, ::-1], file.uv, sections[kept])
     if GAME_NORMALS:
         mesh.normals_split_custom_set_from_vertices((file.normals * [1, -1, 1]).astype(np.float32))
     for section in file.sections:

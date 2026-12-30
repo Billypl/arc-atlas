@@ -1002,3 +1002,6 @@ What the 16-spot check of Riven Tides turned up; all of it is in the pipeline no
   cactus as a building (`TREE` in `kinds.py`). Both cut the land above the spot off. At the edge of Buried City (222, 531) the black is
   right: the terrain has no ground there.
 - **Rendering a part again**: `SHOTS_DIR` writes to another folder, so the old pictures stay until the new ones have been looked at.
+- **Triangles stored twice** (`blender/doubled.py`): 242 of 6507 meshes have more than 1 m² of triangles that lie exactly on each other,
+  one per side (all of `SM_MCP_Assembly_Walls_03_A`, parts of the Buried City buildings, the Frozen Trail observatory). The game draws
+  the side it faces, Cycles both, and they shadow each other: black walls or black triangles. The first of them is kept.
