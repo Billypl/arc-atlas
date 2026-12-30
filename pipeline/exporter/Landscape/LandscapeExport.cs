@@ -15,7 +15,7 @@ using Newtonsoft.Json;
 
 sealed class LandscapeExport(IFileProvider provider, string outDir)
 {
-    readonly TextureFolder textures = new(outDir);
+    readonly TextureFolder textures = new(provider, outDir);
     readonly LayerTextures layerTextures = new(provider);
 
     public static void Run(IFileProvider provider, string listFile, string outDir)

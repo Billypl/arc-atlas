@@ -57,8 +57,8 @@ same. `thumbnails` and `pictures` were not made again.
 - Terrain tiles: the library that reads the game changes the order of paint layers now and then, so a tile can differ.
 - Textures: a map's export packs them harder than the ones in use, so `textures_again.sh` has to follow it (it is among the
   steps). After it two kinds still differ. One that both terrain and objects use has the size of whichever was exported first,
-  512 or 1024. And the exporter finds a texture by its name, which the game uses twice for 44 of the 3733: then it can be the
-  other one (issue #17).
+  512 or 1024. Textures with the same name were mixed up in that comparison; since then they have files of their own
+  (`exporter/Textures/TextureNames.cs`).
 - The scans behind the floor numbers were made with an older renderer. New scans have other raw numbers; on the two spots
   tried the floor labels were the same.
 - Pictures rendered before a fix of the renderer show the old state (issue #17).

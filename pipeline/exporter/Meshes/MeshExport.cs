@@ -8,12 +8,13 @@ using CUE4Parse.UE4.Assets.Exports.Material;
 using CUE4Parse.UE4.Assets.Exports.Texture;
 using CUE4Parse_Conversion.Dto;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 
 sealed class MeshExport(IFileProvider provider, string outDir)
 {
     const int LargeSize = 2048;  // seen from far away over a large area: backdrops, the lidar colour map
 
-    readonly TextureFolder textures = new(outDir);
+    readonly TextureFolder textures = new(provider, outDir);
 
     public static void Run(IFileProvider provider, string listFile, string outDir)
     {
@@ -23,7 +24,7 @@ sealed class MeshExport(IFileProvider provider, string outDir)
         foreach (var path in GameFiles.ReadList(listFile))
         {
             var file = Path.Combine(outDir, "m", AssetPath.Hash(path));
-            if (IsDone(file + ".json"))
+            if (export.IsDone(file + ".json"))
             {
                 cached++;
                 continue;
@@ -43,8 +44,15 @@ sealed class MeshExport(IFileProvider provider, string outDir)
         Console.Error.WriteLine($"meshes: {saved} exported, {cached} cached, {failed} failed");
     }
 
-    /// Files from before the lidar maps and failed ones are exported again.
-    static bool IsDone(string file) => File.Exists(file) && File.ReadAllText(file).Contains("\"lidar\"");
+    /// Exported again: failed ones, files from before the lidar maps, and those that name a texture the game has twice.
+    bool IsDone(string file)
+    {
+        if (!File.Exists(file)) return false;
+        var mesh = JObject.Parse(File.ReadAllText(file));
+        if (mesh["lidar"] is null) return false;
+        var names = new[] { "materials", "normals", "lidar" }.SelectMany(key => mesh[key]!.Values<string?>());
+        return !names.Any(name => name != null && textures.IsAmbiguous(name));
+    }
 
     /// The textures of one section, by name.
     record Look(string? Color, string? Normal, string? Lidar, string? Material, string? Miss);

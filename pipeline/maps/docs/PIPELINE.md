@@ -972,6 +972,11 @@ What the 16-spot check of Riven Tides turned up; all of it is in the pipeline no
   ground textures several times too dark. `../exporter/Textures/Pixels.cs` reads and shrinks the raw channels; `Exporter retex <t> <out> <part>
   <parts>` exports every texture again (5 parts at once: 4 min; `scripts/textures_again.sh` does it in place). The Dam, Stella Montis and Riven Tides pictures of
   before 2026-12-25 05:00 were made with the old textures.
+- **Textures with the same name** (fixed 2026-12-29): the game uses some names twice, in different folders, and the exporter kept
+  the first one for both. 23 textures were the wrong one, on 482 meshes (concrete wall 05 on 453 of them, a warehouse container,
+  a cart shelf, chairs, turnstiles). Such a texture now has the hash of its path in front of its name (`TextureNames.cs`); in
+  front, because the renderer reads the end of the name. `Exporter meshes` makes descriptions with a bare shared name again,
+  `matparams` has to be run by hand for them. Pictures of before show the old textures (issue #17).
 - **Ground gain** is measured for every layer of every map now (`ground_albedo.py`), the Dam included.
 - Blue Gate's terrain colour map starts at section (-2016, -2016) (`ORIGIN` in `ground_layers.py`).
 - Frozen Trail: its rocks name their textures `0. CS` / `0. NOH`; snow lies on faces that look up (slope mask, a guess); snow
