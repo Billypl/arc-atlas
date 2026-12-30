@@ -8,8 +8,8 @@ import bpy
 from mathutils import Vector
 
 from . import env
-from .hidden import is_hidden_name
 from .kinds import is_marker
+from .old_plates import old_plate
 from .rays import Hit, Rays
 from .shot import Shot
 
@@ -77,17 +77,19 @@ def is_behind_land(shot: Shot, rays: Rays, eye: Vector) -> bool:
 def measure(shot: Shot, rays: Rays, camera: bpy.types.Object) -> None:
     known.clear()  # x-ray copies get the same names again in the next picture
     eye = camera.location.copy()
-    wrong = grey = 0
+    wrong = 0
+    plates = {"grey": 0, "plates": 0}
     for direction in frame(camera, shot.field_of_view):
         hit = seen(shot, rays, eye, direction)
         if not hit:
             continue
-        if is_hidden_name(hit.object.name):
-            grey += 1
+        if kind := old_plate(hit.object.name):
+            plates[kind] += 1
         elif (material := material_of(hit)) and uses_wrong_texture(material):
             wrong += 1
     cells = COLUMNS * ROWS
-    found = {"textures": round(wrong / cells, 4), "grey": round(grey / cells, 4), "land": is_behind_land(shot, rays, eye)}
+    shares = {kind: round(count / cells, 4) for kind, count in {"textures": wrong, **plates}.items()}
+    found = {**shares, "land": is_behind_land(shot, rays, eye)}
     file = Path(FOLDER) / f"{shot.spot.name}.{shot.view}.json"
     part = file.with_suffix(f".{os.getpid()}")
     part.write_text(json.dumps(found), encoding="utf-8")

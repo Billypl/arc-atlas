@@ -980,7 +980,7 @@ What the 16-spot check of Riven Tides turned up; all of it is in the pipeline no
 - **Which old pictures to render again** (plan of 2026-12-30). Pictures of the Dam, Stella Montis and Riven Tides are all from
   before 2026-12-25 05:00: all of them. On the other four maps `scripts/find_spoiled.py` builds each spot, looks for the
   camera and sends 64 × 36 rays instead of rendering: share of the picture with a mixed-up texture (`spoiled_textures.txt`),
-  share with a grey plate, terrain in front of a marker. A picture counts from 0.5 % on, and only for fixes newer than itself.
+  share with a grey plate (`old_plates.py`; `plates` = the kinds left out only since 2026-12-30), terrain in front of a marker. A picture counts from 0.5 % on, and only for fixes newer than itself.
   Renders go to a folder of their own (`SHOTS_DIR`): copies for duplicate spots are written in place, and the files in `shots`
   can be hard links to older checkouts. Cut-open pictures of the Dam and Stella Montis are from 2026-12-24: all of them too.
 - **Ground gain** is measured for every layer of every map now (`ground_albedo.py`), the Dam included.

@@ -13,6 +13,7 @@ from blender.space import blender_matrix, ue_matrix
 from . import spoiled
 from .hidden import is_hidden
 from .models import Model, model_for
+from .old_plates import without_level_material
 from .spot import Spot, View
 from .visibility import only_cast_shadow
 
@@ -66,6 +67,8 @@ class Placer:
 
     def place(self, path: str, matrices: list, keep: Keep, collection: bpy.types.Collection, solid: bool = True) -> None:
         spot = self.spot
+        if spoiled.FOLDER:
+            path = without_level_material(path)
         is_left_out = is_hidden(path) and not spoiled.FOLDER  # older pictures had them
         model = None if is_left_out else model_for(spot, path)
         if not model:

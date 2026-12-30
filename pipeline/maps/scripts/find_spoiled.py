@@ -25,6 +25,7 @@ BATCH = 24
 VIEWS = ("eye", "top")
 TEXTURES_FIXED = datetime(2026, 12, 29, 15, 15).timestamp()
 GREY_FIXED = datetime(2026, 12, 28, 13, 5).timestamp()  # quest volumes and flat decals
+PLATES_FIXED = datetime(2026, 12, 30, 4, 36).timestamp()  # other decals, volumes of light
 LAND_FIXED = datetime(2026, 12, 25, 7, 16).timestamp()  # see-through terrain, ground cut away around wrecks
 
 
@@ -73,6 +74,8 @@ def reasons(spot: str, view: str, found: dict, made: float) -> list[str]:
         out.append("textures")
     if made < GREY_FIXED and found["grey"] >= LEAST:
         out.append("grey")
+    if made < PLATES_FIXED and found.get("plates", 0) >= LEAST:
+        out.append("plates")
     if made < LAND_FIXED and (found["land"] if view == "eye" else spot.startswith("BP_HuskPile")):
         out.append("land")
     return out

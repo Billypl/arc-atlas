@@ -7,13 +7,5 @@ import re
 HIDDEN = re.compile(r"/(1M_Cube|SM_DecalMesh_01(_[A-Z])?)(#|$)")
 
 
-HIDDEN_NAME = re.compile(r"1M_Cube|SM_DecalMesh_01(_[A-Z])?(\W|$)")
-
-
-def is_hidden_name(name: str) -> bool:
-    """The same for the name of an object"""
-    return bool(HIDDEN_NAME.match(name))
-
-
 def is_hidden(path: str) -> bool:
     return bool(HIDDEN.search(path))
