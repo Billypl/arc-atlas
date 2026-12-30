@@ -52,6 +52,12 @@ class Hidden(unittest.TestCase):
         self.assertFalse(is_hidden(f"{PLANE}#0={LEAK}"))
         self.assertTrue(is_hidden(PLANE))
 
+    def test_planes_of_other_shapes(self):
+        for name in ("SM_DecalMesh_3_1_01", "SM_DecalMesh_02", "SM_DecalSplinePlane4x2_01"):
+            self.assertTrue(is_hidden(f"/Game/{name}") and is_hidden(f"/Game/{name}#sp=1"), name)
+            self.assertFalse(is_hidden(f"/Game/{name}#0={LEAK}#sp=1"), name)
+        self.assertFalse(is_hidden("/Game/SM_DecalMesh_05"))  # has a material of its own
+
     def test_volumes_of_fog_and_light(self):
         self.assertTrue(is_hidden("/Game/Lighting/SM_LightGeo_Cube_01"))
         self.assertFalse(is_hidden("/Game/Lighting/SM_LightGeo_ShadowCube_01"))  # casts a shadow

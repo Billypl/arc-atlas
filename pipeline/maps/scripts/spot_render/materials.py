@@ -63,7 +63,7 @@ def special(nt: Nodes, section: Section, params: Params) -> Socket | None:
     if SOLID.search(name):
         return None
     decal = ground_decal(nt, section, params)
-    if not decal and DECALS and re.search(r"Decal|Mural|Sticker|\|M_Graphic_Atlas", name, re.I):
+    if not decal and DECALS and re.search(r"Decal|Mural|Sticker|RaiderMark|\|M_Graphic_Atlas", name, re.I):
         decal = decal_shader(nt, params)
     if decal:
         return decal

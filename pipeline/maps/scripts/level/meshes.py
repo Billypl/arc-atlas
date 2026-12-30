@@ -1,4 +1,5 @@
 """The static meshes of a level: the path of each one, with what its component changes, and where it stands."""
+import re
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -8,7 +9,7 @@ from maploot.world import MESH_COMPONENTS, World
 from .components import raw_components
 
 WATER_PLANE = "/Game/Pioneer/Environment/Toolkit/RiverTool/Assets/SM_WaterPlane_32x32.SM_WaterPlane_32x32"
-DECAL_PLANE = "SM_DecalMesh_01"
+DECAL_PLANE = re.compile(r"/SM_(DecalMesh_|DecalSplinePlane|POI16_Auxiliary_Spillway_Decal)")
 SPLINE = "SplineMeshComponent"
 
 
@@ -50,8 +51,8 @@ class LevelMeshes:
         if not isinstance(mesh, dict) or not mesh.get("ObjectPath", "").startswith("/Game/"):
             return None
         path = mesh["ObjectPath"].rsplit(".", 1)[0]
-        if DECAL_PLANE in path:
-            return path + material_tag(self.painted.get(key) or self.template(key, record))
+        if DECAL_PLANE.search(path):
+            path += material_tag(self.painted.get(key) or self.template(key, record))
         return path + self.bend(key) if record["t"] == SPLINE else path
 
     def template(self, key: str, record: dict) -> dict:

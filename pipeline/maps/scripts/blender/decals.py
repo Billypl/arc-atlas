@@ -63,7 +63,7 @@ def decal_shader(nt: Nodes, params: Params) -> Socket | None:
         color = None
     own_alpha = color is not None and color == params.texture(COLOR_AND_ALPHA)
     # only when needed: the first use of a texture decides whether it is loaded as colour or as data
-    mask = None if own_alpha else params.texture(("Mask", "NA"))
+    mask = None if own_alpha else params.texture(("Mask", "NA", "Raider Mark Texture", "Alpha Mask"))
     if not own_alpha and not (mask and image(mask, False)):
         return None
     uv = nt.flip_v(atlas_cell(nt, nt.uv(), params.scalars))
