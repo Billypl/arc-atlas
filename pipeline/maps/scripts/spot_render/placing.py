@@ -10,6 +10,7 @@ from mathutils import Matrix, Vector
 from blender.assets import asset_id
 from blender.space import blender_matrix, ue_matrix
 
+from . import spoiled
 from .hidden import is_hidden
 from .models import Model, model_for
 from .spot import Spot, View
@@ -65,7 +66,8 @@ class Placer:
 
     def place(self, path: str, matrices: list, keep: Keep, collection: bpy.types.Collection, solid: bool = True) -> None:
         spot = self.spot
-        model = None if is_hidden(path) else model_for(spot, path)
+        is_left_out = is_hidden(path) and not spoiled.FOLDER  # older pictures had them
+        model = None if is_left_out else model_for(spot, path)
         if not model:
             return
         tinted_in = self.grass_view(path)

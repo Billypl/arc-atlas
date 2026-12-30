@@ -1,0 +1,25 @@
+# Textures that pictures from before 2026-12-29 15:15 show wrong: the game has two with the name, and the other one was used
+# (docs/PIPELINE.md, "Textures with the same name"). Read by spot_render/spoiled.py.
+0770bd9c-T_Radio_01_A_CR
+0c7971c5-T_TvCrtLarge_01_A_CR
+127f0c23-T_Concrete_Wall_05_CR
+21d48912-T_Wrh_Container_M_03_A_CR
+2e93e1b2-T_Wires_01_CR
+50bf3be9-T_Turnstile_01_A_NOX
+5a9eeb6e-T_CA_LampFloor_02_A_NOX
+5a9eeb6e-T_CA_LampFloor_02_A_NOX_n
+5b5f7e2f-T_Turnstile_01_A_CR
+5f3a8584-T_Turnstile_01_A_NOX_n
+64ac6d93-T_CA_LampFloor_02_A_CR
+66d33856-T_Rsr_Chair_01_A_CR
+73717749-T_Rsr_CartShelf_M_01_A_CR
+79e1a78d-T_Cmr_AdvertisementBillboard_01_A_CR
+81a64266-T_CA_LampFloor_02_A_XEM
+8cb1b7e7-T_Rsr_Chair_01_A_NXX
+8cb1b7e7-T_Rsr_Chair_01_A_NXX_n
+a4e74296-T_Concrete_Wall_05_NOH_n
+a85522ea-T_Marble_01_CR
+ca34c33a-T_MetalGrating_01_CR
+f08a92b9-T_Rsr_Chair_01_A_NXX
+f4c31ce1-T_Cmr_AdvertisementBillboard_01_A_NOX
+f4c31ce1-T_Cmr_AdvertisementBillboard_01_A_NOX_n
