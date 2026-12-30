@@ -40,7 +40,7 @@ class Sight:
         path = at - eye
         for hit in self.rays.through(eye, path.normalized(), path.length - 0.05, 0.02):
             place = hit.location
-            if is_marker_or_grass(hit.object) or self.shot.is_cut_away(hit.object, place.z):
+            if is_marker_or_grass(hit.object) or self.shot.is_cut_away(hit.object, place):
                 continue
             on_axis = (place - foot).to_2d().length < near and place.z < foot.z + 2.0
             if on_axis and (not STRICT or place.z < foot.z + 0.3 or (at - place).length < 0.4):
@@ -114,7 +114,7 @@ class Sight:
         shot = self.shot
 
         def crown(hit: Hit) -> bool | None:
-            cut = shot.cut_z is not None and shot.cut.plants and hit.location.z > shot.cut_z
+            cut = shot.cut.plants and shot.is_above_cut(hit.location)
             tree = is_tree(hit.object) or hit.object.name.startswith("trees")
             return True if tree and not cut else None
 

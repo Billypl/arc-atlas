@@ -1,33 +1,17 @@
 """One picture of a spot: what it looks at and what was found out about its surroundings."""
 import math
-from dataclasses import dataclass
 
 import bpy
 import numpy as np
 from mathutils import Vector
 
 from . import env
+from .cut import Cut
 from .kinds import is_rock
 from .log import say
 from .spot import Spot, View, to_blender
 
 AIM_AT_CLUSTER = env.switched("AIM_CLUSTER")
-
-
-@dataclass
-class Cut:
-    """What the cut-away removes above the cut height."""
-    on: bool = False
-    radius: float = 0.0  # m around the spot, 0 = everywhere
-    land: bool = True
-    rocks: bool = True
-    plants: bool = True
-
-    def store(self) -> None:
-        """The materials read the numbers kept on the scene (nt.switch)"""
-        scene = bpy.context.scene
-        scene["cut"], scene["cut_r"] = float(self.on), float(self.radius)
-        scene["cut_land"], scene["cut_rock"], scene["cut_veg"] = float(self.land), float(self.rocks), float(self.plants)
 
 
 class Shot:
@@ -76,9 +60,16 @@ class Shot:
             return not self.cut.land
         return not self.cut.rocks and is_rock(ob)
 
-    def is_cut_away(self, ob: bpy.types.Object, z: float) -> bool:
-        """The part of the object at this height"""
-        return self.cut_z is not None and z > self.cut_z and not self.is_kept_land(ob)
+    def is_above_cut(self, place: Vector) -> bool:
+        """Where the cut-away removes things. Under a road or bridge that is only a circle around the spot: the camera once
+        stood 0.3 m from a wall outside it, taken for cut away (Dam BP_SalvageContainer_Snowpile_87)"""
+        # the materials measure from the spot, not from the cluster the picture aims at
+        distance = (place - to_blender(self.spot.target)).to_2d().length
+        return self.cut_z is not None and place.z > self.cut_z and self.cut.reaches(distance)
+
+    def is_cut_away(self, ob: bpy.types.Object, place: Vector) -> bool:
+        """The part of the object at this place"""
+        return self.is_above_cut(place) and not self.is_kept_land(ob)
 
 
 def aim_at_cluster(spot: Spot) -> np.ndarray:
