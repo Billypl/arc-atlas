@@ -1005,3 +1005,6 @@ What the 16-spot check of Riven Tides turned up; all of it is in the pipeline no
 - **Triangles stored twice** (`blender/doubled.py`): 242 of 6507 meshes have more than 1 m² of triangles that lie exactly on each other,
   one per side (all of `SM_MCP_Assembly_Walls_03_A`, parts of the Buried City buildings, the Frozen Trail observatory). The game draws
   the side it faces, Cycles both, and they shadow each other: black walls or black triangles. The first of them is kept.
+- **Copies of one mesh in the same plane** (`spot_render/apart.py`): overlapping sheets of snow in the atrium of Stella Montis (126) shaded
+  each other black. Meshes were already kept up to 3 mm apart from other meshes; overlapping copies of one mesh are too now, also on the Dam.
+- **The queue reads the code of its checkout** at every batch: change the renderer in another worktree while a render runs.

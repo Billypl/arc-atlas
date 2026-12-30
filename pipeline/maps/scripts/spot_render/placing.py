@@ -10,6 +10,7 @@ from mathutils import Matrix, Vector
 from blender.assets import asset_id
 from blender.space import blender_matrix, ue_matrix
 
+from .apart import Apart
 from .hidden import is_hidden
 from .models import Model, model_for
 from .spot import Spot, View
@@ -35,6 +36,7 @@ def signature(path: str, matrix: np.ndarray) -> Signature:
 class Placer:
     def __init__(self, spot: Spot):
         self.spot = spot
+        self.apart = Apart()
         self.count = 0
         self.placed: set[Signature] = set()
         self.above_spot: set[Signature] = set()  # left out of the top view
@@ -82,8 +84,7 @@ class Placer:
             self.placed.add(signature(path, matrix))
             self.count += 1
             ob = self.add(model, Matrix(blender_matrix(matrix).tolist()), collection)
-            if not spot.is_dam:  # faces of two meshes in the same plane shade each other black: up to 3 mm apart, by mesh
-                ob.location += Vector((1, 1, 1)) * (int(asset_id(path), 16) % 16 * 0.0002)
+            ob.location += Vector((1, 1, 1)) * self.apart.shift(asset_id(path), low, high)
             if blocker:  # the game hides these boxes and uses them to keep sunlight out of interiors
                 only_cast_shadow(ob)
             is_near = collection.name.startswith("near")
