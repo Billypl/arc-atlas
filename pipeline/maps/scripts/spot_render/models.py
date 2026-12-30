@@ -48,8 +48,9 @@ def build_model(path: str, tinted: bool) -> Model | None:
         numbers = [float(x) for x in spline.split(",")]
         file.positions, file.normals = bend(file.positions, file.normals, bounds["min"][0], bounds["max"][0], numbers)
         low, high = np.array(file.positions.min(0).tolist()), np.array(file.positions.max(0).tolist())
+    name = path.split("#")[0].rsplit("/", 1)[-1]
     # mirror → reverse winding
-    mesh = build_mesh(path.rsplit("/", 1)[-1], file.positions * POINT_SCALE, file.faces[:, ::-1], file.uv, file.section_of_face())
+    mesh = build_mesh(name, file.positions * POINT_SCALE, file.faces[:, ::-1], file.uv, file.section_of_face())
     if GAME_NORMALS:
         mesh.normals_split_custom_set_from_vertices((file.normals * [1, -1, 1]).astype(np.float32))
     for section in file.sections:

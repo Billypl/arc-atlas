@@ -18,8 +18,10 @@ from .visibility import only_cast_shadow
 Signature = tuple[str, tuple]  # mesh path and rounded position
 Keep = Callable[[np.ndarray, np.ndarray, np.ndarray], bool]  # bounds low, bounds high, UE matrix
 
-# SM_LightBlockBox_*: invisible in game. Rendered, the 76 × 45 m boxes over the spillway (132) read as flat grey walls
-BLOCKER = re.compile("/SM_(LightBlockBox|MCP_Lightblocker|Occluders_X_|MCP_Assembly_Occluder)")
+# SM_LightBlockBox_*: invisible in game. Rendered, the 76 × 45 m boxes over the spillway (132) read as flat grey walls;
+# SM_TunnelMain_01_LightBlockingVol_*: a plain brown floor in the tunnel of Blue Gate
+BLOCKER = re.compile("/SM_(LightBlockBox|MCP_Lightblocker|Occluders_X_|MCP_Assembly_Occluder|LightGeo_ShadowCube|"
+                     r"\w+_LightBlockingVol)")
 
 
 def box_distance(low: np.ndarray, high: np.ndarray, point: np.ndarray) -> float:
