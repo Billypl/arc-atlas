@@ -22,6 +22,7 @@ main=$(git -C "$here" worktree list --porcelain | sed -n '1s/^worktree //p') # i
 store=${ARC_FILES:-$main/../arc-atlas-files}
 [ -d "$store" ] || { echo "no $store: set ARC_FILES or run pipeline/game_files.py link" >&2; exit 1; }
 paths=("$(readlink -f "$store")")
+only_here="${paths[0]}/old-repositories" # history of the old repositories: stays on this computer
 [ -d "$main/data/local" ] && paths+=("$main/data/local") # the only one that is not in the store
 # frozen game builds (paks + key per build), when present
 for b in /mnt/d/ArcRaiders-backup/build-*; do [ -d "$b" ] && [ "${ARC_PAKS_BACKUP:-1}" = 1 ] && paths+=("$b"); done
@@ -31,5 +32,5 @@ case "${1:-manual}" in
   check) exec "$RESTIC" check ;;
   *)
     "$RESTIC" cat config >/dev/null 2>&1 || "$RESTIC" init
-    exec "$RESTIC" backup --tag "${1:-manual}" --exclude-caches "${paths[@]}" ;;
+    exec "$RESTIC" backup --tag "${1:-manual}" --exclude-caches --exclude "$only_here" "${paths[@]}" ;;
 esac
