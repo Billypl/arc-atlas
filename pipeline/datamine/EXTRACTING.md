@@ -458,3 +458,33 @@ bool Burn(float delta) {
 
 Formuła strzałów: `effectiveBurnRate = BaseBurnRate × (1 + modifier)`, `shots = floor(1 / effectiveBurnRate) + 1`.
 Dla BaseBurnRate = 0.000992 i modifierów `[0.0, −0.1, −0.2, −0.3]`: 1009 / 1121 / 1261 / 1441 strzałów (I–IV).
+
+## 12. Czego model sam nie mówi (fakty do renderów)
+
+Rzeczy z plików gry, na których potknęły się obrazy miejsc. Jak renderer je rysuje: `pipeline/maps/docs/PIPELINE.md`.
+
+- **Kolor bywa w parametrach, nie w teksturze.** Murale i znaki (`Mask` albo `X`) mają w kanałach tekstury maski, a kolor każdego
+  kanału w parametrach `Color Red`, `Color Green`, `Color Blue` (znaki: `R`, `G`, `B`), a przy `UseAlpha` także `Color Alpha`.
+  Sam czerwony kanał daje mural bez dwóch z trzech kolorów.
+- **Materiał bywa nadpisany na mapie.** Płaskie naklejki (`SM_DecalMesh_*`, `SM_DecalSplinePlane`) mają w modelu materiał zastępczy,
+  a właściwy jest w komponencie na mapie (`OverrideMaterials`). Sam model to szara płyta.
+- **Bryły, których gracz nie widzi:** `SM_LightGeo_*` (mgła i światło), `SM_LightBlockBox_*` (tylko rzucają cień),
+  `1M_Cube` (obszary zadań, do 145 m długości).
+- **Trójkąty zapisane dwa razy.** 242 z 6507 siatek mają ponad 1 m² trójkątów leżących dokładnie na sobie, po jednym na stronę
+  (np. całe `SM_MCP_Assembly_Walls_03_A`). Gra rysuje tylko stronę zwróconą do kamery.
+- **Ta sama nazwa, inna tekstura.** Gra używa niektórych nazw tekstur w dwóch folderach (np. `T_Concrete_Wall_05_CR`), więc
+  tekstury trzeba rozróżniać po pełnej ścieżce.
+- **Alfa to osobne dane.** W kanale alfa kolorów i normalnych jest wysokość, szorstkość albo metal, nie przezroczystość.
+  Biblioteka, która mnoży kolor przez alfę, psuje teksturę.
+- **Frozen Trail ma własne materiały przyrody:** skały i zaspy wychodzą z `M_FZT_Nature_01` i `M_FZT_SnowPiles_01`, a nie z tych co na
+  innych mapach. Reguła szukająca przyrody po nazwie materiału musi znać oba.
+- **Beton ścian** (`M_ArchitecturePreset_Concrete_01`) ma oprócz tekstury koloru parametry, których renderer jeszcze nie używa:
+  - `Tint`: liczby od 0,45 do 0,73 (możliwe, że 0,5 to „bez zmiany”; niesprawdzone),
+  - `Overlay`: tekstura plam `T_Concrete_Color_Var_*`,
+  - farba: `Use Paint`, `PaintColor1`, `PaintColor2`, `PaintLimit*`.
+
+  Jak gra je łączy, nie wiadomo: grafu materiału nie znaleźliśmy w paczkach. `RT Base Color` to średni kolor materiału: dla
+  `MI_LaunchTunnelWalls_02` wynosi (0,558, 0,521, 0,456), a średnia tekstury (0,565, 0,539, 0,485), obie liniowo.
+  Nadaje się do sprawdzenia, czy wybrana tekstura jest właściwa.
+
+Wszystkie parametry materiałów wypisuje `Exporter matparams <lista> <folder>` ze zmienną `MATPARAMS_WANT=.`.

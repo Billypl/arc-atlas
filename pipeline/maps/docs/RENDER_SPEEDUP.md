@@ -1,6 +1,6 @@
 # Render speed-up plan (before the full TheDam_02 run)
 
-Status: Phases 0 and 1 done (2026-12-08), results below. Later phases not started.
+Status: done. The latest timings are in the last section; the plan is kept for its measurements.
 
 Function names here are those of the one-file `blender_render.py` of that time; its code is now in `scripts/spot_render/`
 (PIPELINE.md §6b has a table of what is where).
@@ -510,3 +510,20 @@ scene build included), no failures. Reviewed by eye; the useless ones are in `sc
 | eye + top, 3 jobs | 420 | 2382 s | 5.7 s |
 | repair of 71 spots, 3 jobs | 142 | 846 s | 6.0 s |
 | sections, 3 jobs | 193 | 5121 s | 26.5 s |
+
+## Eight thousand pictures again, 2026-12-30
+
+Seven maps after the texture and decal fixes, both views, one batch after the other. Times include building the scenes and
+everything else that ran on the computer meanwhile.
+
+| map | spots | time | per picture |
+| --- | --- | --- | --- |
+| Stella Montis | 210 | 71 min | 10.1 s |
+| Riven Tides | 437 | 97 min | 6.7 s |
+| Buried City (part) | 588 | 103 min | 5.3 s |
+| The Dam | 1097 | 276 min | 7.5 s |
+| Frozen Trail (part) | 650 | 172 min | 7.9 s |
+| Spaceport (part) | 349 | 50 min | 4.3 s |
+| Blue Gate (part) | 707 | 148 min | 6.3 s |
+
+Together 4038 spots in 15.3 h, 6.8 s per picture. Repeats after the fixes found on the way took another 4 h.
