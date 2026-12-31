@@ -527,3 +527,18 @@ everything else that ran on the computer meanwhile.
 | Blue Gate (part) | 707 | 148 min | 6.3 s |
 
 Together 4038 spots in 15.3 h, 6.8 s per picture. Repeats after the fixes found on the way took another 4 h.
+
+Sections (cut-open pictures) after that, 3 jobs, only those near changed textures on the last four maps:
+
+| map | pictures | time | each |
+| --- | --- | --- | --- |
+| Stella Montis | 162 | 26 min | 9.7 s |
+| Riven Tides | 100 | 19 min | 11.1 s |
+| The Dam | 162 | 36 min | 13.5 s |
+| Buried City (part) | 214 | 37 min | 10.4 s |
+| Frozen Trail (part) | 180 | 40 min | 13.4 s |
+| Spaceport (part) | 111 | 18 min | 9.6 s |
+| Blue Gate (part) | 87 | 17 min | 11.9 s |
+
+The computer went down in the middle: the three pictures written last were empty files, and the script takes a picture that
+exists for a finished one. After such a stop delete empty pictures first, then run the script again.
