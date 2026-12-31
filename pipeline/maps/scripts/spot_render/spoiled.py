@@ -41,7 +41,7 @@ def uses_wrong_texture(material: bpy.types.Material) -> bool:
 def seen(shot: Shot, rays: Rays, origin: Vector, direction: Vector) -> Hit | None:
     """The first thing on the ray that is neither cut away in this picture nor a marker"""
     for hit in rays.through(origin, direction, FAR):
-        if not is_marker(hit.object) and not shot.is_cut_away(hit.object, hit.location.z):
+        if not is_marker(hit.object) and not shot.is_cut_away(hit.object, hit.location):
             return hit
     return None
 

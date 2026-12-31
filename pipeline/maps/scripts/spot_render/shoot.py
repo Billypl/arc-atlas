@@ -109,7 +109,7 @@ class Shooting:
         say(f"indoor: {shot.is_indoors}")
         self.camera = add_camera(shot.field_of_view)
         eye, under_trees, is_hidden = self.find_camera(rays)
-        shot.cut.store()
+        shot.cut.store(bpy.context.scene)
         clock.phase("camera_search")
         self.fill = aim_camera(shot, self.camera, eye)
         bpy.context.view_layer.update()

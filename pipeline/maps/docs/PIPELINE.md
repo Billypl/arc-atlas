@@ -577,8 +577,8 @@ node trees, decals, the tint blend). Each knob is read and explained in the modu
     diffuse, glossy or transmission rays), not solids, and the ray caster skips every object hidden from the
     camera (these and the cut twins).
   - *Never drawn* (`spot_render/hidden.py`): `1M_Cube`, the invisible quest volumes (up to 145 m long, grey walls on
-    Blue Gate), and `SM_DecalMesh_01*`, flat decals whose material is an override in the level that the scenes don't
-    carry (plain grey plates over walls and roads). Pictures rendered before this still show them.
+    Blue Gate), the fog and light volumes `SM_LightGeo_*`, and decal planes that still have their placeholder material.
+    Pictures rendered before this still show them.
 
 ### Viewer integration
 
@@ -991,3 +991,26 @@ What the 16-spot check of Riven Tides turned up; all of it is in the pipeline no
   About 11 s each with 2 or 3 jobs on the graphics card (30 s on the CPU, which `section.py` used by mistake before). Two of
   975 failed with "Illegal address in cuMemFree" of the graphics driver and worked the second time: run the script again.
 - Backdrop meshes without a texture of their own take the parent material's one (`Meshes/MeshExport.cs`, Blue Gate's western mountains).
+
+### Flat decals, the Emperor, top views cut by plants (2026-12-30)
+
+- **Flat decals** (`SM_DecalMesh_*`, `SM_DecalSplinePlane`, raider marks: leaks, road stripes, moss, graffiti, signs). Their material is
+  an override in the level, so the mesh alone is a grey plate. `scripts/level/meshes.py` puts it into the scene as
+  `<mesh>#0=<material>`, the exporter makes that variant (slot 0 repainted), `blender/decals.py` and `blender/stencils.py` draw it: every
+  channel of a stencil is a shape of its own with its own colour. Not drawn, because the shader is not understood: tarmac patches,
+  dirt edges, snow skirts, wax, metro street signs (`ground_decals.py`). For new variants run `Exporter meshes` on the lists of the scenes
+  and `matparams` with `MATPARAMS_WANT=.`. Other meshes with an override material still show their own one.
+- **Inside the Emperor** (Frozen Trail): the interior `LI_Walker_01_Int_04` and the route levels `LI_Walker_Route_*` were in no scene.
+  The routes are alternatives, so a route level is added only to the spots that belong to it (`optional` in `scene.py`).
+- **Camera in the void** (Blue Gate 858, 872): a place with nothing under it is behind the wall. `eye_camera.py` takes one only
+  when nothing else is left.
+- **Black next to a hill or meadow in top views**: grass over a spot counted as a roof (`indoors.py`), and a winter beech, maple or
+  cactus as a building (`TREE` in `kinds.py`). Both cut the land above the spot off. At the edge of Buried City (222, 531) the black is
+  right: the terrain has no ground there.
+- **Rendering a part again**: `SHOTS_DIR` writes to another folder, so the old pictures stay until the new ones have been looked at.
+- **Triangles stored twice** (`blender/doubled.py`): 242 of 6507 meshes have more than 1 m² of triangles that lie exactly on each other,
+  one per side (all of `SM_MCP_Assembly_Walls_03_A`, parts of the Buried City buildings, the Frozen Trail observatory). The game draws
+  the side it faces, Cycles both, and they shadow each other: black walls or black triangles. The first of them is kept.
+- **Copies of one mesh in the same plane** (`spot_render/apart.py`): overlapping sheets of snow in the atrium of Stella Montis (126) shaded
+  each other black. Meshes were already kept up to 3 mm apart from other meshes; overlapping copies of one mesh are too now, also on the Dam.
+- **The queue reads the code of its checkout** at every batch: change the renderer in another worktree while a render runs.
