@@ -229,6 +229,11 @@ Jak gra losuje spawnery (pola `pools` i `activities[].choices/p` w wyniku):
    więc dla danych to równy los (sam algorytm jest w C++).
 4. **Punkt spawnera** — spawner z kilkoma `PlacementPointList` stawia obiekt w jednym z nich: to jedno miejsce
    z wariantami (Zapora: 302 z 753 spawnerów).
+   Lista działa tylko wtedy, gdy **komponent** (`ActorSpawnerComponent`, nie aktor) ma `PlacementMethod` = `PointList`.
+   Bez tego pola obowiązuje wartość domyślna `SpawnerLocation`: obiekt stoi w miejscu spawnera, a lista jest
+   nieużywaną pozostałością (19 stojaków na broń na Mroźnym szlaku, plecak w Porcie). Blueprint może ustawić metodę
+   za swoje spawnery (`BP_ActorSpawner_BuriedDetectableItem`). Trzecia metoda, `Volumes`, losuje miejsce w bryle
+   z pola `Volumes` aktora (5 spawnerów w Porcie); na mapie jest tylko jej środek.
 
 Sockety pojemników ogranicza z kolei `LootPlacementLimiter`: w obszarze POI (`Volumes`) najwyżej `Limit` socketów
 danego tagu (np. `Socket.Loot` ≤ 10). Na razie niemodelowane.

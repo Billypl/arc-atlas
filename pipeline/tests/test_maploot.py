@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "datamine"))
-from maploot import activities, groups, names, scan, transforms  # noqa: E402
+from maploot import activities, groups, level, names, scan, transforms  # noqa: E402
 
 
 def ref(key):
@@ -65,6 +65,33 @@ class Points(unittest.TestCase):
     def test_rounded_point(self):
         turn = transforms.affine(transforms.rot_rotator({"Yaw": 90}), [2, 2, 2], [10, 0, 0])
         self.assertEqual(transforms.rounded_point(turn, [5, 0, 1]), [10, 10, 2])
+
+
+class SpawnerPoints(unittest.TestCase):
+    """A spawner keeps its list of points when the designer switches it back to one place: then the game ignores the list."""
+
+    def points(self, actor_type, component, templates=None):
+        objs = {"S": {"t": actor_type, "o": None, "p": {"RootComponent": ref("S.Root")}},
+                "S.Root": {"t": "SceneComponent", "o": "S", "p": {"RelativeLocation": {"X": 100}}},
+                "S.Spawn": {"t": "ActorSpawnerComponent", "o": "S", "p": component}}
+        loot = level.MapLoot({}, set(), None, transforms.rounded_point)
+        scanned = level.Level(loot, {"objs": objs, "children": {"S": ["S.Root", "S.Spawn"]}, "class_paths": {}})
+        scanned.w._tpl[actor_type] = templates or {}
+        return scanned.spawn_points("S", scanned.w.actor_root("S"))
+
+    LIST = [{"Transform": {"Translation": {"X": 0}}}, {"Transform": {"Translation": {"X": 50}}}]
+    POINT_LIST = "EActorSpawnerPlacementMethod::PointList"
+
+    def test_list_in_use(self):
+        found = self.points("ActorSpawner", {"PlacementMethod": self.POINT_LIST, "PlacementPointList": self.LIST})
+        self.assertEqual(found, [[100, 0, 0], [150, 0, 0]])
+
+    def test_list_left_over(self):
+        self.assertEqual(self.points("ActorSpawner", {"PlacementPointList": self.LIST}), [])
+
+    def test_method_from_the_blueprint(self):
+        found = self.points("BP_Spawner_C", {"PlacementPointList": self.LIST}, {"Spawn": {"PlacementMethod": self.POINT_LIST}})
+        self.assertEqual(found, [[100, 0, 0], [150, 0, 0]])
 
 
 class Scan(unittest.TestCase):

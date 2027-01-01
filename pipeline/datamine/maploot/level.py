@@ -14,6 +14,11 @@ BASE_LAYERS = {"Gameplay_Salvage", "Navmesh_Salvage", "SmartObjects_Default", "B
 MAX_NESTED = 4  # instancji poziomów w sobie
 
 
+def method_of(placement: dict) -> str:
+    """Sposób ustawiania; gra nie zapisuje wartości domyślnej."""
+    return placement.get("PlacementMethod", "SpawnerLocation").split("::")[-1]
+
+
 @dataclass
 class MapLoot:
     """Wynik zbierany z całej mapy i to, czego do tego trzeba."""
@@ -112,10 +117,18 @@ class Level:
                               "w": x.get("Weight", 1)})
         return types
 
-    def spawn_points(self, k: str, root) -> list[list]:
+    def placement(self, k: str) -> dict:
+        """Pola komponentu spawnera, razem z ustawionymi w jego blueprincie."""
         comp = next((c for c in self.children.get(k, []) if self.objs[c]["t"] == "ActorSpawnerComponent"), None)
-        placed = (self.objs[comp]["p"].get("PlacementPointList") or []) if comp else []
-        return [self.at(mul(root, xform(p["Transform"]))) for p in placed]
+        return self.w.props(comp) if comp else {}
+
+    def spawn_points(self, k: str, root) -> list[list]:
+        """Lista punktów liczy się tylko przy metodzie PointList; bez niej obiekt staje w miejscu spawnera,
+        a lista jest nieużywaną pozostałością."""
+        placement = self.placement(k)
+        if method_of(placement) != "PointList":
+            return []
+        return [self.at(mul(root, xform(p["Transform"]))) for p in placement.get("PlacementPointList") or []]
 
     def spawner(self, k: str, r: dict, types: list[dict], activities: list[dict]) -> dict:
         root = self.w.actor_root(k)
@@ -124,7 +137,7 @@ class Level:
                  for a in activities]
         return {"id": self.named(k), "pos": self.at(root), "points": points,
                 "types": [{"class": t["class"], "w": t["w"]} for t in types],
-                "method": (r["p"].get("PlacementMethod") or "").split("::")[-1], "activities": named,
+                "method": method_of(self.placement(k)), "activities": named,
                 "layer": self.layer_of(k) or None, "source": self.source or None}
 
     def nested_levels(self) -> None:

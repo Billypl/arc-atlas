@@ -63,6 +63,7 @@ Three loot sources:
    `ActivityNode` (`ContentTags` = round variant, `SubnodesMin/Max` = k-of-n branch choice,
    `bUseWeightingForChildNodeSelection` + `Weight`) → `ActorSpawnerActivityContainer` (`SpawnersMin/Max` of its
    `SpawnerConfigs` = a pool). A spawner with several `PlacementPointList` points uses exactly one of them.
+   The list counts only when the component's `PlacementMethod` is `PointList`; otherwise it is a leftover.
    Exported as `pools[]` and per-spawner `activities[].{pool, choices, p}`.
 
 The in-game map square comes from `DA_*_MapWidgetMetaData` (`WorldPosition`, `WorldSize`):
