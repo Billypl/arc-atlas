@@ -63,6 +63,7 @@ Three loot sources:
    `ActivityNode` (`ContentTags` = round variant, `SubnodesMin/Max` = k-of-n branch choice,
    `bUseWeightingForChildNodeSelection` + `Weight`) → `ActorSpawnerActivityContainer` (`SpawnersMin/Max` of its
    `SpawnerConfigs` = a pool). A spawner with several `PlacementPointList` points uses exactly one of them.
+   The list counts only when the component's `PlacementMethod` is `PointList`; otherwise it is a leftover.
    Exported as `pools[]` and per-spawner `activities[].{pool, choices, p}`.
 
 The in-game map square comes from `DA_*_MapWidgetMetaData` (`WorldPosition`, `WorldSize`):
@@ -1014,3 +1015,27 @@ What the 16-spot check of Riven Tides turned up; all of it is in the pipeline no
 - **Copies of one mesh in the same plane** (`spot_render/apart.py`): overlapping sheets of snow in the atrium of Stella Montis (126) shaded
   each other black. Meshes were already kept up to 3 mm apart from other meshes; overlapping copies of one mesh are too now, also on the Dam.
 - **The queue reads the code of its checkout** at every batch: change the renderer in another worktree while a render runs.
+
+### Loot points that look impossible (2027-01-02)
+
+- **Points behind a wall or in the open** (weapons racks, Frozen Trail 875-893): check the spawner's `PlacementMethod` on its component
+  first (EXTRACTING.md §6, rule 4). The list was a leftover; the camera, aimed at the average of the points, only followed it.
+- **Checking positions:** compute them another way (quaternions; with the full rotation, some racks are tilted) and look for ground
+  under them. Right now: 17,696 points at most 0.5 cm apart; of 188 points 164 stand within 12 cm of a surface, without the rotation 66.
+- **Correcting a few spots:** `map_loot.py build` for all maps (else `summary.md` loses the others), `import_data.py`, the spots' scenes,
+  `spot_xforms.py`, the pictures into another `SHOTS_DIR`, then floor labels and cut-open pictures, which depend on the points too.
+  Keep `cache/floors_scan`: without it the neighbours have to be scanned again.
+- **Indoors, a view through a wall could win** (886): the beam above the roof made the spot "seen". It costs `OTHER_ROOM_COST` now and
+  does not end the search (`good_view.py`). Measured on 20 spots only: one changed.
+- **Floor labels beside a wall are weak:** half of the columns are in the street, so a rack in a room is called outdoors. Set by hand
+  for 876 and 885, taken out for 877, 878 and 884; `floors.py` would bring the wrong ones back.
+
+### Concrete walls: what was tried (2026-12-31, not on the page yet)
+
+Local branch `feat/concrete-stains`, `CONCRETE=1 CONCRETE_CONTRAST=0.28`. Parameters: EXTRACTING.md §12.
+
+- **Stains at full strength:** far too strong. A limit on their contrast (0.28) looks right.
+- **One neutral colour for all stains** (`CONCRETE_NEUTRAL`): dropped, the average of each stain texture is better.
+- **Stains on the plain UV:** the same patch came back every 2.33 m, and the user saw the pattern at once. They follow the wall's `Tiling` now.
+- **42 random spots and 6 cut-open buildings:** nearly the same or better where concrete shows. One fault: the chessboard floor from `T_Concrete_Color_Var_11`.
+- A full render with it would take about 17 h and up to 4 h for the cut-open pictures. Not approved.

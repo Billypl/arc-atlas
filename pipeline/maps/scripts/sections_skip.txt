@@ -199,3 +199,4 @@ BuriedCity_01/BP_SalvageContainer_Snowpile_84  # outdoors, a wreck or open groun
 BuriedCity_01/BP_SalvageContainer_Snowpile_93  # almost only cut fill
 Spaceport_01/ActorSpawner_187  # almost only cut fill
 Spaceport_01/BP_SalvageContainer_Snowpile_144  # outdoors, a wreck or open ground
+FrozenTrail_01/BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic_C_UAID_ECE7A7079491080003_1809368052  # the item is hidden, only the beam shows

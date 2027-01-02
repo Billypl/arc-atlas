@@ -10,6 +10,7 @@ from mathutils import Vector
 
 from . import env
 from .footing import Footing
+from .good_view import is_clear
 from .kinds import is_tree
 from .log import debug, say
 from .rays import DOWN, Rays
@@ -22,6 +23,7 @@ OLD_SCORE = env.switched("CAM_OLD", False)
 # walls between the camera and the spot's centre (with several points: the space between them). 20 let a view from the
 # corridor through a closed window win in 126
 WALL_COST = env.number("HIT_W", 100)
+OTHER_ROOM_COST = 200  # indoors, once for any wall: a clear view from the room wins over the street (Frozen Trail 886)
 CROWDED_SHARE = env.number("NEAR_FRAC", 0.45)  # of the way to the spot; 0: the old fixed 2.5 m
 AVOID_BUSHES = env.switched("BUSH")
 
@@ -82,14 +84,16 @@ class EyeCamera:
         behind_tree = bool(blocker) and is_tree(blocker)
         # standing on another spawn point of the spot (156: the loot model there fills the lower frame)
         on_point = any((eye - p).to_2d().length < 2.0 for p in shot.all_points)
+        other_room = shot.is_indoors and place.walls > 0
         in_bush = AVOID_BUSHES and sight.in_bush(eye, look)
         if in_bush:
             say("FIX? eye candidate in a bush")
         score = seen * 1000 - in_bush * 500 - crowded * 600 + place.ring * 0.5 - min(place.walls, 6) * WALL_COST \
-            - low * 150 - place.floats * 800 - behind_tree * 400 - on_point * 500
+            - low * 150 - place.floats * 800 - behind_tree * 400 - on_point * 500 - other_room * OTHER_ROOM_COST
         debug(f"  eye {place.ring} {tuple(round(v, 1) for v in eye)}: vis {seen:.2f} near {crowded:.2f} hits {place.walls} "
               f"low {low:.1f} air {place.floats} tree {behind_tree} onpt {on_point} score {score:.0f}")
-        good = seen >= 0.75 and crowded <= 0.25 and low == 0 and not (place.floats or behind_tree or in_bush)
+        clear = is_clear(seen, crowded, place.walls, shot.is_indoors)
+        good = clear and low == 0 and not (place.floats or behind_tree or in_bush)
         return score, good
 
     def is_in_wall(self, eye: Vector) -> bool:
