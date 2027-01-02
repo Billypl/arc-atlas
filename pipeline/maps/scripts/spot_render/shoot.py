@@ -7,7 +7,7 @@ from mathutils import Vector
 
 import raycast
 
-from . import env
+from . import env, spoiled
 from .cut_geometry import CutGeometry
 from .cutaway import Cutaway
 from .cycles import set_up_render
@@ -122,6 +122,8 @@ class Shooting:
         self.xray.apply(shot, rays, self.camera, is_hidden)
         clock.phase("xray_fill")
         say_timed(f"camera {shot.view} at {tuple(round(v, 1) for v in eye)}")
+        if spoiled.FOLDER:  # before the meshes are cut: the rays know the whole ones
+            spoiled.measure(shot, rays, self.camera)
         self.geometry = CutGeometry(shot, self.cutaway)
         self.geometry.apply()
 
@@ -140,6 +142,9 @@ class Shooting:
 def shoot(spot: Spot, view: View, output: str, samples: int, cutaway: Cutaway, sun: Sun) -> None:
     shooting = Shooting(spot, view, output, cutaway, sun)
     shooting.compose()
+    if spoiled.FOLDER:
+        shooting.put_back()
+        return
     set_up_render(output, samples, shooting.shot.is_top, shooting.shot.is_indoors)
     save_blend()
     clock.phase("render_setup")

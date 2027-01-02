@@ -24,6 +24,7 @@ class Hit:
     normal: Vector
     object: bpy.types.Object
     left: float  # of the ray's length behind this hit
+    face: int = -1
 
 
 class Rays:
@@ -57,8 +58,8 @@ class Rays:
             result = self.caster.ray_cast(origin, direction, distance)
         else:
             result = bpy.context.scene.ray_cast(self.graph, origin, direction, distance=distance)
-        found, location, normal, _, ob, _ = result
-        return Hit(location, normal, ob.original, distance - (location - origin).length) if found else None
+        found, location, normal, face, ob, _ = result
+        return Hit(location, normal, ob.original, distance - (location - origin).length, face) if found else None
 
     def checked(self, origin: Vector, direction: Vector, distance: float) -> tuple:
         slow = bpy.context.scene.ray_cast(self.graph, origin, direction, distance=distance)
