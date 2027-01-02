@@ -4,16 +4,11 @@ import re
 import bpy
 from mathutils import Vector
 
-from . import env
+from .nature import NATURE, NOT_BUILT, ROCK
 
 # tree meshes: 'Tree' alone missed the pines (SM_South_Forest_AleppoPine_01_B, StonePine): the top view took them for a
-# building over the point and cut them (118, 161)
-TREE = re.compile("Tree|Pine|Palm|Oak|Cypress|Eucalyptus|Birch|Spruce|Fir_|Willow|Bush|Shrub", re.I)
-# rocks and cliffs; tree trunks and bush stems are M_Nature too (M_Nature_01_TreeTrunk) but go with their leaves: kept with
-# the land they stood as bare branches in front of the spot (106). TRUNK_ROCK=1: old
-ROCK = re.compile(r"\|M_Nature" if env.switched("TRUNK_ROCK", False) else r"\|M_Nature(?!\w*TreeTrunk)")
-NATURE = re.compile(r"\|M_(Nature|Vegetation)")
-NOT_BUILT = re.compile(r"\|M_(Nature|Vegetation)|beam|ring|marker|loot_")
+# building over the point and cut them (118, 161); so was the winter beech (Frozen Trail 12, 963): the hill around was cut off
+TREE = re.compile("Tree|Pine|Palm|Oak|Cypress|Eucalyptus|Birch|Spruce|Fir_|Willow|Bush|Shrub|Beech|Maple|Cactus|Agave", re.I)
 WRECK = re.compile("Wreck|Husk|DebrisPile|Vehicle|Car_|Truck|Bus_|Heli|Tank")
 MARKER = re.compile("(beam|ring|marker|loot_)")
 MARKER_OR_GRASS = re.compile("(beam|ring|marker|grass|src_|loot_)")

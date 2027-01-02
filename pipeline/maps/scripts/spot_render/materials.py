@@ -13,6 +13,7 @@ from blender.nodes import Nodes, Socket
 
 from . import env, world_color
 from .detail import add_detail_normal, has_detail, paint_detail
+from .ground_decals import SOLID, ground_decal
 from .lamps import add_preset_glow, lamp_of, lamp_shader
 from .outputs import finish, new_material
 from .plants import add_bark_normal, is_layered_trunk, is_leaf_card, leaf_shader, trunk_color
@@ -59,7 +60,11 @@ def special(nt: Nodes, section: Section, params: Params) -> Socket | None:
         return cable(nt)
     if re.search(r"\|M_(Water|Ocean)", name):
         return water(nt)
-    decal = decal_shader(nt, params) if DECALS and re.search("Decal|Mural|Sticker", name, re.I) else None
+    if SOLID.search(name):
+        return None
+    decal = ground_decal(nt, section, params)
+    if not decal and DECALS and re.search(r"Decal|Mural|Sticker|RaiderMark|\|M_Graphic_Atlas", name, re.I):
+        decal = decal_shader(nt, params)
     if decal:
         return decal
     # (the dust sheet under a debris pile has its mask in the base material: opaque, it hid the floor)

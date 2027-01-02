@@ -101,7 +101,7 @@ class Occluders:
         foot = min(self.feet, key=lambda f: (f - point).to_2d().length)
         for hit in self.rays.through(self.eye, path.normalized(), path.length - 0.03, 0.02):
             place = hit.location
-            if is_marker(hit.object) or (shot.cut_z is not None and place.z > shot.cut_z):
+            if is_marker(hit.object) or shot.is_above_cut(place):
                 continue
             clear = False
             if self.near == NEAR and hit.left < 0.25:

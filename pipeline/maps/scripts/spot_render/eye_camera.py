@@ -31,6 +31,7 @@ class Place:
     eye: Vector
     ring: int  # cm from the spot
     walls: int
+    floats: bool  # nothing under it: beside the dam crest or a roof edge (130), or in the void behind a wall
     rough_score: float
 
 
@@ -62,7 +63,9 @@ class EyeCamera:
             look, sun = shot.look_at - eye, self.towards_sun
             facing = Vector((look.x, look.y, 0)).normalized().dot(Vector((sun.x, sun.y, 0)).normalized())
             score -= facing * SUN_BEHIND
-        return Place(eye, ring, walls, score)
+        # the best 4 of a ring all stood behind the wall of an underground room, over nothing (Blue Gate 858, 872)
+        floats = not self.rays.cast(eye, DOWN, self.lift / 100 + 1.0)
+        return Place(eye, ring, walls, floats, score - floats * 1000)
 
     def full_score(self, place: Place) -> tuple[float, bool]:
         """(score, is it a good view)"""
@@ -74,9 +77,6 @@ class EyeCamera:
         # a camera well below the spot (in a ditch under the dam crest, 130) looks up at a wall; > 0 when the ground is more
         # than 1.5 m below the spot (eye at 1.7 m)
         low = max(0.0, (shot.look_at.z - 0.4) - eye.z)
-        # nothing under the camera: it floats beside the dam crest or a roof edge (130), the ground height was only clamped
-        # to 1.5 m under the spot
-        floats = not self.rays.cast(eye, DOWN, self.lift / 100 + 1.0)
         # the spot hidden behind a tree trunk or crown (131): x-ray through a wall reads, through a tree not
         blocker = sight.blocked(eye, shot.look_at, shot.center, near=0.5)
         behind_tree = bool(blocker) and is_tree(blocker)
@@ -86,10 +86,10 @@ class EyeCamera:
         if in_bush:
             say("FIX? eye candidate in a bush")
         score = seen * 1000 - in_bush * 500 - crowded * 600 + place.ring * 0.5 - min(place.walls, 6) * WALL_COST \
-            - low * 150 - floats * 800 - behind_tree * 400 - on_point * 500
+            - low * 150 - place.floats * 800 - behind_tree * 400 - on_point * 500
         debug(f"  eye {place.ring} {tuple(round(v, 1) for v in eye)}: vis {seen:.2f} near {crowded:.2f} hits {place.walls} "
-              f"low {low:.1f} air {floats} tree {behind_tree} onpt {on_point} score {score:.0f}")
-        good = seen >= 0.75 and crowded <= 0.25 and low == 0 and not (floats or behind_tree or in_bush)
+              f"low {low:.1f} air {place.floats} tree {behind_tree} onpt {on_point} score {score:.0f}")
+        good = seen >= 0.75 and crowded <= 0.25 and low == 0 and not (place.floats or behind_tree or in_bush)
         return score, good
 
     def is_in_wall(self, eye: Vector) -> bool:

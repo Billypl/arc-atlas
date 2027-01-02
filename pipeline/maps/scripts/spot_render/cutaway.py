@@ -7,8 +7,8 @@ import bpy
 from blender.nodes import Nodes, Socket
 
 from . import env
-from .kinds import ROCK
 from .log import PROF, say
+from .nature import NATURE, ROCK
 from .outputs import Output, outputs
 from .spot import Spot, to_blender
 
@@ -30,7 +30,7 @@ def kind_of(name: str) -> str:
         return "land"
     if ROCK.search(name):
         return "rock"
-    if re.search(r"\|M_(Vegetation|Nature)", name):
+    if NATURE.search(name):
         return "veg"
     return "thin" if THIN.search(name) else "wall"
 

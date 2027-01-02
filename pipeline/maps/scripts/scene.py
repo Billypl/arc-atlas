@@ -11,6 +11,7 @@ Output (scenes/<Map>/<id>.json):
   {map, id, target: [x,y,z] (cm, UE world), meshes: {"/Game/...Mesh.Mesh": [[16 floats column-major], ...]}}
 Matrices are UE world transforms (cm, Z up, left-handed); the renderer converts them.
 """
+import itertools
 import json
 import math
 import re
@@ -21,13 +22,14 @@ ROOT = Path(__file__).resolve().parent.parent
 DATAMINE = ROOT.parent / "datamine"
 sys.path.insert(0, str(DATAMINE))
 from maploot.files import CACHE, map_files  # noqa: E402
-from maploot.transforms import IDENT, mul, xform  # noqa: E402
-from maploot.world import MESH_COMPONENTS, World  # noqa: E402
+from maploot.world import World  # noqa: E402
+
+from level.lights import level_lights  # noqa: E402
+from level.meshes import LevelMeshes  # noqa: E402
+from level.nested import NestedLevel, nested_levels  # noqa: E402
 
 
-WATER_PLANE = "/Game/Pioneer/Environment/Toolkit/RiverTool/Assets/SM_WaterPlane_32x32.SM_WaterPlane_32x32"
 TREE_RX = re.compile(r"_(Tree|Pine|AleppoPine|StonePine|Cypress|Palm|Oak|Eucalyptus)[_A-Z]|/Trees?/", re.I)
-LIGHT_TYPES = {"PointLightComponent": "POINT", "SpotLightComponent": "SPOT", "RectLightComponent": "AREA"}
 
 
 AIM_GAP = 600  # cm
@@ -43,35 +45,6 @@ def mat16(xf):
     return [R[0][0], R[1][0], R[2][0], 0, R[0][1], R[1][1], R[2][1], 0, R[0][2], R[1][2], R[2][2], 0, t[0], t[1], t[2], 1]
 
 
-def spline_tag(p) -> str:
-    """bend of a SplineMeshComponent, appended to its mesh path ("…/SM_Road#sp=<20 numbers>"; the renderer bends the
-    mesh along it): start pos, start tangent, end pos, end tangent, start/end scale, start/end offset, start/end roll.
-    Drawn unbent, a road was a staircase of straight slabs with black holes between them."""
-    v = lambda k, ax, d=0.0: [(p.get(k) or {}).get(a, d) for a in ax]
-    n = (v("StartPos", "XYZ") + v("StartTangent", "XYZ") + v("EndPos", "XYZ") + v("EndTangent", "XYZ")
-         + v("StartScale", "XY", 1.0) + v("EndScale", "XY", 1.0) + v("StartOffset", "XY") + v("EndOffset", "XY")
-         + [p.get("StartRoll", 0.0), p.get("EndRoll", 0.0)])
-    return "#sp=" + ",".join(f"{round(x, 3) + 0.0:g}" if abs(x) < 1000 else f"{x:.1f}" for x in n)
-
-
-def raw_splines(mid: str) -> dict:
-    """(cell, actor, component) → properties of every SplineMeshComponent (the scan cache drops SplineParams)"""
-    out = {}
-    for f in map_files(mid):
-        try:
-            text = f.read_text(encoding="utf-8")
-            arr = json.loads(text) if "SplineMeshComponent" in text else []
-        except (OSError, ValueError):
-            continue
-        for e in arr:
-            actor = re.search(r"PersistentLevel\.([^'.]+)", (e.get("Outer") or {}).get("ObjectName", "")) \
-                if e.get("Type") == "SplineMeshComponent" else None
-            if actor:
-                for k in (f"{actor[1]}.{e['Name']}", f"{actor[1]}@{f.stem}.{e['Name']}"):
-                    out.setdefault(k, e["Properties"])
-    return out
-
-
 class MapIndex:
     """all static mesh instances and landscape proxies of a map, bucketed on a 100 m grid"""
     CELL = 10000
@@ -79,101 +52,64 @@ class MapIndex:
     def __init__(self, mid: str):
         data = json.loads((CACHE / f"{mid}.json").read_text(encoding="utf-8"))
         w = World(data, set())
-        self.grid: dict[tuple, list] = {}
-        bends = raw_splines(mid)
-        lost = 0
-        for k, r in w.objs.items():
-            if r["t"] not in MESH_COMPONENTS and r["t"] != "EmbarkStaticMeshComponent":
-                continue
-            sm = w.props(k).get("StaticMesh")
-            if sm is None and r["o"].startswith("BP_WaterPlane") and k.endswith(".StaticMeshComponent0"):
-                sm = {"ObjectPath": WATER_PLANE}  # mesh comes from the blueprint default
-            if not isinstance(sm, dict) or not sm.get("ObjectPath", "").startswith("/Game/"):
-                continue
-            path = sm["ObjectPath"].rsplit(".", 1)[0]
-            if r["t"] == "SplineMeshComponent":
-                if k in bends and bends[k].get("SplineParams"):
-                    path += spline_tag(bends[k]["SplineParams"])
-                else:
-                    lost += 1
-            cw = w.world(k)
-            for it in [xform(t) for t in r.get("inst", [])] or [IDENT]:
-                xf = mul(cw, it)
-                key = (int(xf[1][0] // self.CELL), int(xf[1][1] // self.CELL))
-                self.grid.setdefault(key, []).append((path, xf))
-        if lost:
-            print(f"{mid}: {lost} spline meshes without parameters (left straight)")
-        main_umap = map_files(mid)[-1].parent.parent.name  # e.g. TheDam_02_P (cells live in <main>/_Generated_)
-        self.proxies = {}
-        for k, r in w.objs.items():
-            if r["t"] != "LandscapeComponent" or r["o"] in self.proxies:
+        files = map_files(mid)
+        self.grid = self.read_meshes(LevelMeshes(w, files), mid)
+        self.lights = level_lights(w, files, data["cell_layers"])
+        self.optional: dict[str, tuple[dict, list]] = {}  # level the game may leave out → (grid, lights)
+        for level in nested_levels(data, w):
+            self.add_level(level)
+        self.proxies = self.landscape_proxies(mid, w, files[-1].parent.parent.name)
+
+    def read_meshes(self, level: LevelMeshes, name: str) -> dict[tuple, list]:
+        grid: dict[tuple, list] = {}
+        for path, xf in level.instances():
+            grid.setdefault((int(xf[1][0] // self.CELL), int(xf[1][1] // self.CELL)), []).append((path, xf))
+        if level.straight:
+            print(f"{name}: {level.straight} spline meshes without parameters (left straight)")
+        return grid
+
+    def add_level(self, level: NestedLevel) -> None:
+        w = World(level.data, set())
+        grid = self.read_meshes(LevelMeshes(w, level.files, level.base), level.name)
+        lights = level_lights(w, level.files, level.data["cell_layers"], level.base)
+        if not level.always:
+            self.optional[level.name] = grid, lights
+            return
+        self.lights += lights
+        for cell, meshes in grid.items():
+            self.grid.setdefault(cell, []).extend(meshes)
+
+    @staticmethod
+    def landscape_proxies(mid: str, w: World, main_umap: str) -> dict[str, dict]:
+        """main_umap: e.g. TheDam_02_P (cells live in <main>/_Generated_)"""
+        proxies = {}
+        for r in w.objs.values():
+            if r["t"] != "LandscapeComponent" or r["o"] in proxies:
                 continue
             proxy = w.objs.get(r["o"], {})
             if proxy.get("f"):
                 root = w.actor_root(r["o"])
-                self.proxies[r["o"]] = {"pkg": f"/Game/Pioneer/Maps/{mid}/{main_umap}/_Generated_/{proxy['f']}",
-                                        "proxy": r["o"], "matrix": [round(v, 5) for v in mat16(root)], "at": root[1]}
+                proxies[r["o"]] = {"pkg": f"/Game/Pioneer/Maps/{mid}/{main_umap}/_Generated_/{proxy['f']}",
+                                   "proxy": r["o"], "matrix": [round(v, 5) for v in mat16(root)], "at": root[1]}
+        return proxies
 
-        self.lights = self._lights(mid, data, w)
+    def around(self, ref: str) -> tuple[list[dict], list[dict]]:
+        """(grids, lights) for a spot; the id of one in a placed level starts with the level's name"""
+        grid, lights = self.optional.get(ref.split(":")[0], ({}, []))
+        return [self.grid, grid], self.lights + lights
 
-    @staticmethod
-    def _lights(mid, data, w):
-        """point / spot / rect light components with their level overrides (most are blueprint lamps: ceiling
-        lights, street lights). Missing values fall back to UE defaults; cells in alternative data layers
-        (night lighting, round variants other than the standard one) are skipped."""
-        out = []
-        for f in map_files(mid):
-            try:
-                arr = json.loads(f.read_text(encoding="utf-8"))
-            except (OSError, ValueError):
-                continue
-            layers = data["cell_layers"].get(f.stem, [])
-            if any(re.search(r"Night|Harvester|_Open$|ColdSnap", l) for l in layers):
-                continue
-            for e in arr:
-                kind = LIGHT_TYPES.get(e.get("Type"))
-                if not kind:
-                    continue
-                actor = re.search(r"PersistentLevel\.([^'.]+)", e["Outer"]["ObjectName"])
-                if not actor:
-                    continue
-                k = next((c for c in (f"{actor[1]}.{e['Name']}", f"{actor[1]}@{f.stem}.{e['Name']}") if c in w.objs), None)
-                if not k:
-                    continue
-                # level entries of blueprint lamps carry overrides only: the rest (intensity, units, colour, cone)
-                # comes from the blueprint's component template (class chain, child overrides parent)
-                tpl = w.templates(w.objs[k]["o"]).get(e["Name"], {}) if w.objs[k].get("o") else {}
-                p = {kk: v for kk, v in tpl.items() if kk != "t"}
-                p.update(e.get("Properties") or {})
-                if p.get("bAffectsWorld") is False or p.get("bVisible") is False:
-                    continue
-                R, t = w.world(k)
-                c = p.get("LightColor") or {}
-                out.append({
-                    "type": kind, "pos": [round(v, 1) for v in t], "dir": [round(R[i][0], 4) for i in range(3)],
-                    "intensity": p.get("Intensity", 5000.0 if kind != "AREA" else 15.0),
-                    "units": p.get("IntensityUnits", "Unitless" if kind != "AREA" else "Nits"),
-                    "inverse_squared": p.get("bUseInverseSquaredFalloff", True),
-                    "color": [c.get("R", 255), c.get("G", 255), c.get("B", 255)],
-                    "temperature": p.get("Temperature") if p.get("bUseTemperature") else None,
-                    "radius": p.get("AttenuationRadius", 1000.0), "source": p.get("SourceRadius", 0.0),
-                    "outer": p.get("OuterConeAngle", 44.0), "inner": p.get("InnerConeAngle", 0.0),
-                    "width": p.get("SourceWidth", 64.0), "height": p.get("SourceHeight", 64.0),
-                    "shadows": p.get("CastShadows", True), "actor": actor[1],
-                })
-        return out
+    def lights_near(self, ref: str, target, reach_cm: float = 6000):
+        return [l for l in self.around(ref)[1] if math.dist(l["pos"], target) <= reach_cm + l["radius"] * 0.5]
 
-    def lights_near(self, target, reach_cm: float = 6000):
-        return [l for l in self.lights if math.dist(l["pos"], target) <= reach_cm + l["radius"] * 0.5]
-
-    def meshes(self, target, reach_cm: float = 15000):
+    def meshes(self, ref: str, target, reach_cm: float = 15000):
         """instances whose origin is within reach (big meshes have far origins; the renderer culls by bounds)"""
         out: dict[str, list] = {}
         n = int(reach_cm // self.CELL) + 1
+        grids = self.around(ref)[0]
         cx, cy = int(target[0] // self.CELL), int(target[1] // self.CELL)
         for gx in range(cx - n, cx + n + 1):
             for gy in range(cy - n, cy + n + 1):
-                for path, xf in self.grid.get((gx, gy), []):
+                for path, xf in itertools.chain.from_iterable(grid.get((gx, gy), []) for grid in grids):
                     if math.dist(xf[1], target) <= reach_cm:
                         out.setdefault(path, []).append([round(v, 4) for v in mat16(xf)])
         return out
@@ -191,12 +127,12 @@ class MapIndex:
 
 def write_scene(idx: MapIndex, mid: str, ref: str, target, points, radius_m: float):
     sid = shot_id(ref)
-    meshes = idx.meshes(target)
+    meshes = idx.meshes(ref, target)
     land = idx.landscape(target)
     dst = ROOT / f"scenes/{mid}/{sid}.json"
     dst.parent.mkdir(parents=True, exist_ok=True)
     dst.write_text(json.dumps({"map": mid, "id": ref, "target": target, "points": points, "radius": radius_m * 100,
-                               "meshes": meshes, "landscape": land, "lights": idx.lights_near(target)}))
+                               "meshes": meshes, "landscape": land, "lights": idx.lights_near(ref, target)}))
     return dst, meshes, land
 
 
@@ -213,9 +149,9 @@ def far_scene(idx: MapIndex, mid: str, min_size_cm: float = 2500):
     for cell in idx.grid.values():
         for path, xf in cell:
             if "#sp=" in path and path not in size:  # bent: as long as its curve
-                if not (meta_dir / (hashlib.sha1(path.split("#")[0].lower().encode()).hexdigest()[:16] + ".json")).exists():
-                    missing.add(path.split("#")[0])
-                c = [float(x) for x in path.split("=")[1].split(",")]
+                if not (meta_dir / (hashlib.sha1(path.split("#sp=")[0].lower().encode()).hexdigest()[:16] + ".json")).exists():
+                    missing.add(path.split("#sp=")[0])
+                c = [float(x) for x in path.split("#sp=")[1].split(",")]
                 size[path] = math.dist(c[:3], c[6:9])
             if path not in size:
                 m = meta_dir / (hashlib.sha1(path.lower().encode()).hexdigest()[:16] + ".json")
@@ -278,7 +214,7 @@ def main():
     meshes, lands = set(), set()
     for sid, target, points in todo:
         dst, m, land = write_scene(idx, mid, sid, target, points, radius)
-        meshes |= {p.split('#')[0] for p in m}
+        meshes |= {p.split("#sp=")[0] for p in m}
         lands |= {f"{l['pkg']}|{l['proxy']}" for l in land}
     base = ROOT / f"scenes/{mid}"
     (base / "meshes.txt").write_text("\n".join(sorted(meshes)) + "\n")

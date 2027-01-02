@@ -1,6 +1,6 @@
 # Render speed-up plan (before the full TheDam_02 run)
 
-Status: Phases 0 and 1 done (2026-12-08), results below. Later phases not started.
+Status: done. The latest timings are in the last section; the plan is kept for its measurements.
 
 Function names here are those of the one-file `blender_render.py` of that time; its code is now in `scripts/spot_render/`
 (PIPELINE.md §6b has a table of what is where).
@@ -510,3 +510,35 @@ scene build included), no failures. Reviewed by eye; the useless ones are in `sc
 | eye + top, 3 jobs | 420 | 2382 s | 5.7 s |
 | repair of 71 spots, 3 jobs | 142 | 846 s | 6.0 s |
 | sections, 3 jobs | 193 | 5121 s | 26.5 s |
+
+## Eight thousand pictures again, 2026-12-30
+
+Seven maps after the texture and decal fixes, both views, one batch after the other. Times include building the scenes and
+everything else that ran on the computer meanwhile.
+
+| map | spots | time | per picture |
+| --- | --- | --- | --- |
+| Stella Montis | 210 | 71 min | 10.1 s |
+| Riven Tides | 437 | 97 min | 6.7 s |
+| Buried City (part) | 588 | 103 min | 5.3 s |
+| The Dam | 1097 | 276 min | 7.5 s |
+| Frozen Trail (part) | 650 | 172 min | 7.9 s |
+| Spaceport (part) | 349 | 50 min | 4.3 s |
+| Blue Gate (part) | 707 | 148 min | 6.3 s |
+
+Together 4038 spots in 15.3 h, 6.8 s per picture. Repeats after the fixes found on the way took another 4 h.
+
+Sections (cut-open pictures) after that, 3 jobs, only those near changed textures on the last four maps:
+
+| map | pictures | time | each |
+| --- | --- | --- | --- |
+| Stella Montis | 162 | 26 min | 9.7 s |
+| Riven Tides | 100 | 19 min | 11.1 s |
+| The Dam | 162 | 36 min | 13.5 s |
+| Buried City (part) | 214 | 37 min | 10.4 s |
+| Frozen Trail (part) | 180 | 40 min | 13.4 s |
+| Spaceport (part) | 111 | 18 min | 9.6 s |
+| Blue Gate (part) | 87 | 17 min | 11.9 s |
+
+The computer went down in the middle: the three pictures written last were empty files, and the script takes a picture that
+exists for a finished one. After such a stop delete empty pictures first, then run the script again.

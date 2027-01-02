@@ -36,10 +36,11 @@ def lower_cut(shot: Shot, hit: Hit) -> None:
 
 
 def find_roof(shot: Shot, rays: Rays) -> None:
-    """Something (not a tree, not terrain) above the spot"""
+    """Something (not a tree, not terrain) above the spot. A blade of grass over it once cut a meadow open like a room,
+    with a black hole for the land above the cut (Blue Gate 289)"""
     for hit in rays.through(shot.above(50), UP, 25.0 if shot.spot.is_dam else 80.0):
         ob, wreck = hit.object, is_wreck(hit.object)
-        if not wreck and not shot.is_terrain(ob) and is_built(ob):
+        if not wreck and not shot.is_terrain(ob) and is_built(ob) and not is_scattered(ob):
             shot.cut.on = shot.covered = True
             shot.roof = ob
             say(f"roof: {ob.name} {','.join(material_names(ob))[:80]}")

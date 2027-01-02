@@ -13,7 +13,7 @@ static class MaterialParameters
 {
     static readonly Regex Wanted = new(
         Environment.GetEnvironmentVariable("MATPARAMS_WANT")
-            ?? @"Decal|Mural|Sticker|XEM|M_PropPreset|TreeTrunk|M_Tarmac",
+            ?? @"Decal|Mural|Sticker|XEM|RaiderMark|M_PropPreset|TreeTrunk|M_Tarmac",
         RegexOptions.IgnoreCase);
 
     public static void Run(IFileProvider provider, string listFile, string outDir)
