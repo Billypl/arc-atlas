@@ -103,4 +103,6 @@ the public page, but never in a repository.
   on, without stopping the queue: test it on a copy first, then replace the file in one step (`mv`).
 - Before saying that something is not in the game files, go through the checklist in `pipeline/datamine/EXTRACTING.md` §10.
 - Record what you learn about the game files in `EXTRACTING.md`, and about rendering in `pipeline/maps/docs/PIPELINE.md`.
+- Record a dead end only if someone could walk into it again: what looked right, why it was wrong, how to tell. Two or three lines
+  next to the topic, no diary. Update or replace the old entry instead of adding another one.
 - Use a git worktree for parallel work, so sessions don't switch each other's branch.
