@@ -5,7 +5,7 @@
  },
  "loot-map": {
   "files": 270,
-  "sha256": "22d2b861b086d296f1d9d27cd55fdce5bad373a703d2acfd15ef2aaa2596ac93"
+  "sha256": "b687103de4465f090262a5c1aea3ed4aa1da3f463581fef706abb906bb362726"
  },
  "loot-tables": {
   "files": 75,
@@ -25,7 +25,7 @@
  },
  "pictures": {
   "files": 13081,
-  "sha256": "23b59f866d24cd393ae49914b3ce52472364b15009a14bb305294992ba5ac87c"
+  "sha256": "2fbf27183c97321d4823bdf6e093337d797374e93a2597f420c9954b16b4dc70"
  },
  "places": {
   "files": 1987,
