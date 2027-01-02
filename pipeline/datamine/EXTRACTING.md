@@ -376,6 +376,7 @@ Kilka razy uznaliśmy, że czegoś nie ma, a było:
 | Dwa układy osłon przed laserami, ruch laserów | `BP_LaserBlocker` w trasach, krzywe `C_Collector_Laser_*` | bryły potraktowane jak nieruchome, trasy nieporównane ze sobą |
 | W których salach są hydry | poradniki graczy | po braku w plikach nie zajrzeliśmy nigdzie indziej |
 | Dokładne miejsca hydr i rodzaje pozostałych maszyn | publiczne dane społeczności, dopasowane po id spawnerów | „nie ma w kliencie” wzięliśmy za „nie da się ustalić” |
+| Metoda ustawiania spawnera (`PlacementMethod`) | na komponencie `ActorSpawnerComponent` | czytaliśmy ją z aktora; pusty wynik u wszystkich braliśmy za „gra tego nie podaje” |
 
 Lista kontrolna:
 
@@ -385,7 +386,10 @@ Lista kontrolna:
 4. **Kryptonim i nazwa:** szukaj obu (`Kebab` i `Hydra`), w `out/` i w surowym pliku (`raw`), z próbą kontrolną na nazwie, która na pewno tam jest.
 5. **Ruch i czas:** krzywe `C_*`, timeline'y i bytecode blueprintu, nie same bryły.
 6. **Gracze:** porównaj z wiki i poradnikami. To, co opisują, a czego u nas nie ma, jest na liście braków.
-7. **Zapis braku:** pisz „nie znalazłem w X i Y”, nie „nie ma”. „Nie ma” dopiero po punktach 1–4, z dowodem.
+7. **Puste pole to nie odpowiedź.** Gra zapisuje tylko to, co różni się od domyślnego. Gdy pole jest puste wszędzie, sprawdź, czy nie
+   leży na komponencie albo w blueprincie. Gdy puste jest tylko u części, znaczy „wartość domyślna”: listy wartości i ich kolejność
+   są w pliku `.usmap` (pierwsza, 0, to zwykle domyślna).
+8. **Zapis braku:** pisz „nie znalazłem w X i Y”, nie „nie ma”. „Nie ma” dopiero po punktach 1–4 i 7, z dowodem.
 
 ## 11. Deszyfrowanie skryptów AngelScript
 
@@ -483,11 +487,19 @@ Rzeczy z plików gry, na których potknęły się obrazy miejsc. Jak renderer je
   Biblioteka, która mnoży kolor przez alfę, psuje teksturę.
 - **Frozen Trail ma własne materiały przyrody:** skały i zaspy wychodzą z `M_FZT_Nature_01` i `M_FZT_SnowPiles_01`, a nie z tych co na
   innych mapach. Reguła szukająca przyrody po nazwie materiału musi znać oba.
-- **Beton ścian** (`M_ArchitecturePreset_Concrete_01`) ma oprócz tekstury koloru parametry, których renderer jeszcze nie używa:
-  - `Tint`: liczby od 0,45 do 0,73 (możliwe, że 0,5 to „bez zmiany”; niesprawdzone),
-  - `Overlay`: tekstura plam `T_Concrete_Color_Var_*`,
+- **Beton ścian** (`M_ArchitecturePreset_Concrete_01`) ma oprócz tekstury koloru parametry. Strona ich jeszcze nie pokazuje,
+  próbna wersja jest za przełącznikiem `CONCRETE=1`:
+  - `Tint`: mnoży teksturę razy dwa, więc 0,5 to „bez zmiany” (tak najlepiej wychodzą średnie z `RT Base Color`),
+  - `Tiling`: jak gęsto powtarza się wzór na UV ściany. Ściany są rozwinięte w jednej skali, 2,33 m na powtórzenie, więc 0,25 daje
+    9,3 m. Bez tego parametru wzór powtarza się za często,
+  - `Overlay`: tekstura plam `T_Concrete_Color_Var_*`. Działa tylko z przełącznikiem `UseOverlay` (domyślnie wyłączony).
+    `Use UV0 as Overlay UVs` też jest domyślnie wyłączony, więc plamy liczymy w skali wzoru ściany. To wniosek, nie pewność:
+    zrzutów z gry do porównania nie mamy,
+  - `T_Concrete_Color_Var_11` ma namalowane ciemne kwadratowe płyty i na podłodze daje szachownicę (używa go 10 z 463 materiałów),
+  - druga tekstura (`CR Blend`, 172 materiały z `Enable Blend Textures`): nie wiadomo, jaka maska ją nakłada,
   - farba: `Use Paint`, `PaintColor1`, `PaintColor2`, `PaintLimit*`.
 
+  Wartości domyślne przełączników są w `CachedExpressionData` materiału głównego.
   Jak gra je łączy, nie wiadomo: grafu materiału nie znaleźliśmy w paczkach. `RT Base Color` to średni kolor materiału: dla
   `MI_LaunchTunnelWalls_02` wynosi (0,558, 0,521, 0,456), a średnia tekstury (0,565, 0,539, 0,485), obie liniowo.
   Nadaje się do sprawdzenia, czy wybrana tekstura jest właściwa.

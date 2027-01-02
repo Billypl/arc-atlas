@@ -1009,3 +1009,39 @@ What the 16-spot check of Riven Tides turned up; all of it is in the pipeline no
 - **Copies of one mesh in the same plane** (`spot_render/apart.py`): overlapping sheets of snow in the atrium of Stella Montis (126) shaded
   each other black. Meshes were already kept up to 3 mm apart from other meshes; overlapping copies of one mesh are too now, also on the Dam.
 - **The queue reads the code of its checkout** at every batch: change the renderer in another worktree while a render runs.
+
+### Loot points that are not in the game, and the camera they misled (2027-01-02)
+
+What happened, with the wrong turns, because the same trap can come back:
+
+1. **Seen:** the eye view of Frozen Trail 889 stood behind the wall of another room.
+2. **First guess, wrong:** the camera is inside a hollow block. Measured: it is not.
+3. **Half right:** the camera aims at the average of a spot's points, and two of the four were behind the wall. A rule that picks the
+   room with most points helped (local branch `fix/camera-room`), but treated the symptom. Its first version also made 3 of 7
+   outside views worse; of 320 spots the final one changes 9.
+4. **Second guess, wrong:** the game's designers copied the racks with their points, so the points themselves are odd. The copies are real,
+   but the game does not use them.
+5. **Cause:** `PlacementMethod` was read from the actor instead of its component, came out empty for every spawner, and that was taken for
+   "the game does not say". Without `PointList` a list is a leftover (EXTRACTING.md §6, rule 4). 19 racks on Frozen Trail (875-893), a
+   backpack at the Spaceport (218) and a spot on Blue Gate without visible effect (122).
+
+How the positions were checked, worth repeating when a place looks wrong:
+
+- **Another way of computing:** quaternions instead of our matrices, 17,696 points, at most 0.5 cm apart (rounding). A check that
+  only turned by the yaw "failed" on 886: that rack is tilted. Compare with the full rotation.
+- **The ground under them:** of 188 points of turned spawners, 164 are within 12 cm of a surface; without the rotation 66, with the
+  opposite one 71.
+
+To repeat the affected spots only: `map_loot.py build` (all maps, or `summary.md` loses the others), `import_data.py`, the scenes of the
+spots, `spot_xforms.py`, the pictures into another `SHOTS_DIR`. A spot's floor label and cut-open picture depend on its points too.
+**Keep the floor scans:** `cache/floors_scan` was gone, so the neighbours had to be scanned again to label 20 spots.
+
+### Concrete walls: what was tried (2026-12-31, not on the page yet)
+
+Local branch `feat/concrete-stains`, `CONCRETE=1 CONCRETE_CONTRAST=0.28`. Parameters: EXTRACTING.md §12.
+
+- **Stains at full strength:** far too strong. A limit on their contrast (0.28) looks right.
+- **One neutral colour for all stains** (`CONCRETE_NEUTRAL`): dropped, the average of each stain texture is better.
+- **Stains on the plain UV:** the same patch came back every 2.33 m, and the user saw the pattern at once. They follow the wall's `Tiling` now.
+- **42 random spots and 6 cut-open buildings:** nearly the same or better where concrete shows. One fault: the chessboard floor from `T_Concrete_Color_Var_11`.
+- A full render with it would take about 17 h and up to 4 h for the cut-open pictures. Not approved.
