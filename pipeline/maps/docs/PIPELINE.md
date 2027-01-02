@@ -1036,6 +1036,14 @@ To repeat the affected spots only: `map_loot.py build` (all maps, or `summary.md
 spots, `spot_xforms.py`, the pictures into another `SHOTS_DIR`. A spot's floor label and cut-open picture depend on its points too.
 **Keep the floor scans:** `cache/floors_scan` was gone, so the neighbours had to be scanned again to label 20 spots.
 
+Found while looking at the new pictures:
+
+- **Indoors, a view through a wall could win** (886, from the street): the beam above the roof made the spot "seen". It now costs
+  `OTHER_ROOM_COST`, and such a view does not end the search (`good_view.py`). Of these 20 spots only 886 changed; not measured on others.
+- **Floor labels beside a wall are weak:** half of the columns around the point are in the street, so a rack in a room is called
+  outdoors. Set by hand for 876 and 885 (floor 1), taken out for 877, 878 and 884. `floors.py` would bring the wrong ones back.
+- Temporary files in `/tmp` are gone after a restart: keep the lists and scripts of a longer job in `cache/`.
+
 ### Concrete walls: what was tried (2026-12-31, not on the page yet)
 
 Local branch `feat/concrete-stains`, `CONCRETE=1 CONCRETE_CONTRAST=0.28`. Parameters: EXTRACTING.md §12.
