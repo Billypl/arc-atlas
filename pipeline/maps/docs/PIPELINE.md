@@ -1010,39 +1010,19 @@ What the 16-spot check of Riven Tides turned up; all of it is in the pipeline no
   each other black. Meshes were already kept up to 3 mm apart from other meshes; overlapping copies of one mesh are too now, also on the Dam.
 - **The queue reads the code of its checkout** at every batch: change the renderer in another worktree while a render runs.
 
-### Loot points that are not in the game, and the camera they misled (2027-01-02)
+### Loot points that look impossible (2027-01-02)
 
-What happened, with the wrong turns, because the same trap can come back:
-
-1. **Seen:** the eye view of Frozen Trail 889 stood behind the wall of another room.
-2. **First guess, wrong:** the camera is inside a hollow block. Measured: it is not.
-3. **Half right:** the camera aims at the average of a spot's points, and two of the four were behind the wall. A rule that picks the
-   room with most points helped (local branch `fix/camera-room`), but treated the symptom. Its first version also made 3 of 7
-   outside views worse; of 320 spots the final one changes 9.
-4. **Second guess, wrong:** the game's designers copied the racks with their points, so the points themselves are odd. The copies are real,
-   but the game does not use them.
-5. **Cause:** `PlacementMethod` was read from the actor instead of its component, came out empty for every spawner, and that was taken for
-   "the game does not say". Without `PointList` a list is a leftover (EXTRACTING.md §6, rule 4). 19 racks on Frozen Trail (875-893), a
-   backpack at the Spaceport (218) and a spot on Blue Gate without visible effect (122).
-
-How the positions were checked, worth repeating when a place looks wrong:
-
-- **Another way of computing:** quaternions instead of our matrices, 17,696 points, at most 0.5 cm apart (rounding). A check that
-  only turned by the yaw "failed" on 886: that rack is tilted. Compare with the full rotation.
-- **The ground under them:** of 188 points of turned spawners, 164 are within 12 cm of a surface; without the rotation 66, with the
-  opposite one 71.
-
-To repeat the affected spots only: `map_loot.py build` (all maps, or `summary.md` loses the others), `import_data.py`, the scenes of the
-spots, `spot_xforms.py`, the pictures into another `SHOTS_DIR`. A spot's floor label and cut-open picture depend on its points too.
-**Keep the floor scans:** `cache/floors_scan` was gone, so the neighbours had to be scanned again to label 20 spots.
-
-Found while looking at the new pictures:
-
-- **Indoors, a view through a wall could win** (886, from the street): the beam above the roof made the spot "seen". It now costs
-  `OTHER_ROOM_COST`, and such a view does not end the search (`good_view.py`). Of these 20 spots only 886 changed; not measured on others.
-- **Floor labels beside a wall are weak:** half of the columns around the point are in the street, so a rack in a room is called
-  outdoors. Set by hand for 876 and 885 (floor 1), taken out for 877, 878 and 884. `floors.py` would bring the wrong ones back.
-- Temporary files in `/tmp` are gone after a restart: keep the lists and scripts of a longer job in `cache/`.
+- **Points behind a wall or in the open** (weapons racks, Frozen Trail 875-893): check the spawner's `PlacementMethod` on its component
+  first (EXTRACTING.md §6, rule 4). The list was a leftover; the camera, aimed at the average of the points, only followed it.
+- **Checking positions:** compute them another way (quaternions; with the full rotation, some racks are tilted) and look for ground
+  under them. Right now: 17,696 points at most 0.5 cm apart; of 188 points 164 stand within 12 cm of a surface, without the rotation 66.
+- **Correcting a few spots:** `map_loot.py build` for all maps (else `summary.md` loses the others), `import_data.py`, the spots' scenes,
+  `spot_xforms.py`, the pictures into another `SHOTS_DIR`, then floor labels and cut-open pictures, which depend on the points too.
+  Keep `cache/floors_scan`: without it the neighbours have to be scanned again.
+- **Indoors, a view through a wall could win** (886): the beam above the roof made the spot "seen". It costs `OTHER_ROOM_COST` now and
+  does not end the search (`good_view.py`). Measured on 20 spots only: one changed.
+- **Floor labels beside a wall are weak:** half of the columns are in the street, so a rack in a room is called outdoors. Set by hand
+  for 876 and 885, taken out for 877, 878 and 884; `floors.py` would bring the wrong ones back.
 
 ### Concrete walls: what was tried (2026-12-31, not on the page yet)
 
